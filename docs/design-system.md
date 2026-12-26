@@ -24,6 +24,9 @@ Tipografia proposta: Inter, com fallback de sistema. Ícones Lucide (validar lic
 
 Acentos são identificação secundária, não substituem cores semânticas e devem ser ajustados por contraste.
 
+## Organização no monorepo
+A fundação proposta está em [packages/design-system](../packages/design-system/README.md). A ordem visual e de navegação é Studio, Ads, DMFlow, KLEAD e Oferta Ativa. O pacote não deve ser aplicado aos aplicativos antes da auditoria, revisão e aceite.
+
 ## Contratos
 - Menu lateral, cabeçalho, breadcrumbs, estados de carregamento, vazios e erros comuns.
 - Tokens de espaçamento, borda, radius, tipografia, foco, status e dark/light.

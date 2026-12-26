@@ -3,7 +3,7 @@
 Componente novo. Não contém lógica de CRM, telefonia, automação ou renderização.
 
 ## Requisitos
-- Domínio principal, menu persistente para módulos habilitados, navegação aos subdomínios e identidade global.
+- Domínio principal, menu persistente para módulos habilitados, navegação aos subdomínios e identidade global. Ordem oficial: Visão geral, Conteúdo, Anúncios, Automação, CRM, Prospecção, Conexões, Configurações.
 - Autenticação via IdP (OIDC), gestão de perfis e acesso. Não substituir autorização dos módulos.
 - Visão geral com métricas reais agregadas através de adapters e APIs; indicador indisponível quando não disponível, sem números inventados.
 - Central de conexões e status (Instagram, Meta Ads, WhatsApp, telefonia, IA) com segredos restritos ao backend.

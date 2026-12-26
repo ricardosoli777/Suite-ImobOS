@@ -1,6 +1,6 @@
 # KLEAD — ordem de trabalho KL-001
 
-**Status:** planejamento; nenhuma mudança no repositório original. Escopo: eliminar disparos em massa e adicionar Zernio para Meta Ads, sem prejudicar CRM e atendimento.
+**Status:** planejamento; nenhuma mudança no código do aplicativo. Escopo: eliminar disparos em massa e adicionar Zernio para Meta Ads, sem prejudicar CRM e atendimento.
 
 ## Baseline documentado
 Next.js/React, FastAPI/Python, PostgreSQL, Evolution Go, integração Meta Lead Ads direta e SDR/Inbox. Versões e dependências exatas devem ser capturadas a partir da branch e commit auditados.

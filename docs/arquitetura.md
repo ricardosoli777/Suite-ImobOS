@@ -1,7 +1,7 @@
 # Arquitetura
 
 ## Modelo alvo
-Suites self-hosted: um deployment por cliente, um domínio, serviços isolados e orquestrador comum. Cada aplicativo conserva seu repositório e seus releases. O Core não incorpora os códigos dos demais.
+Suites self-hosted: um deployment por cliente, um domínio, serviços isolados e orquestrador comum. Todos os aplicativos vivem no monorepo oficial, em apps/<modulo>, com suas fontes e releases independentes. O Core não importa a lógica interna dos demais.
 
 ```mermaid
 flowchart TD
@@ -46,11 +46,14 @@ Traefik é o único ingress HTTP/HTTPS. Evitar duplicação de proxies e não ex
 
 ## Contratos
 - Cada módulo oferece health/readiness (especificação futura; não supor endpoints existentes), versão, escopo de permissões e métricas agregadas autorizadas.
-- Core consome APIs, não consulta tabelas internas dos módulos.
+- Core consome APIs, não consulta tabelas internas dos módulos. Integrações opcionais, versionadas e autenticadas entre módulos; falhas de integrações não devem impedir funções individuais.
 - Webhooks possuem autenticação, validação de esquema, deduplicação, retries e observabilidade.
 - Navegação usa URLs de subdomínios; sem iframe permanente. Menu compartilhado via tokens/configuração/implementação local.
 - Redes privadas por módulo, rede ingress e integração explicitamente autorizada. Usuários e volumes independentes.
 - Se Core ficar indisponível, módulos já autenticados devem manter suas funções quando seguro; falhas de módulo não paralisam outros módulos.
+
+## Navegação e Design System
+O menu oficial é Visão geral, Conteúdo, Anúncios, Automação, CRM, Prospecção, Conexões e Configurações. Design System mestre em packages/design-system com contratos de tokens independentes de framework. Auditar antes de aplicar.
 
 ## Ambientes
 Desenvolvimento local, staging isolado e produção cliente. Docker Swarm/Traefik é a direção inicial por proximidade com os projetos; validar recursos antes de consolidar. Não adotar novo orquestrador sem ADR.

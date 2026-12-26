@@ -15,6 +15,9 @@ Objetivo: uma experiência de configuração central, aproveitando a conexão In
 
 Referências oficiais: [conexões](https://docs.zernio.com/guides/connecting-accounts), [Meta Ads](https://docs.zernio.com/platforms/meta-ads), [lead forms](https://docs.zernio.com/platforms/meta-ads/lead-forms), [webhooks](https://docs.zernio.com/webhooks).
 
+## Conexões entre módulos
+Consultar [mapa de integrações](mapa-integracoes.md). Avaliar Madison–KLEAD para indicadores comerciais (visitas/propostas/vendas) e outros fluxos opcionais sem acoplamento obrigatório. API e eventos autenticados, versionados; dados mínimos e correlação somente se viável.
+
 ## Evolution Go
 Preservar o conector WhatsApp e sessões já existentes do KLEAD. Verificar compatibilidade, termos da plataforma e alternativa oficial. Não compartilhar token ou sessão com outro módulo sem contrato específico.
 
