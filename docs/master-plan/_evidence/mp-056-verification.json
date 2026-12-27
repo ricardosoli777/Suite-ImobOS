@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "taskId": "MP-056",
-  "verifiedAt": "2026-12-27T03:53:02.939160+00:00",
+  "verifiedAt": "2026-12-27T20:51:08.976521+00:00",
   "tokensVersion": "0.2",
   "tokensSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
   "generatedFiles": {
     "tokens.css": "7e6322ee36c0a47509b8308ca9420e03dd82073647c35240d1fc7dc84470e4d9",
-    "metadata.json": "8e349156d8d92fc7bd61e947b9edd3254e292993fc0829d8f0ba5862a6aefd0b",
-    "navigation.js": "d0e0db9df88259e12e27aaea60083890060fb0011d76e45cb494d65b2fdfe8ae",
-    "navigation.d.ts": "c591c84d60afcbc725189d2a35137072cd1c31553e626e501aa36b2728be1d96",
+    "metadata.json": "9c60b48bfb54a6de915fa2f2e12d3dcba66e7324d3d2b754678e6a3c80a045b7",
+    "navigation.js": "2aaef365fae021c1a992e28bbdb7be087be2f225d8b5fb0fb1c1274ff24760f5",
+    "navigation.d.ts": "4e0429a7e3c116b827661a12bd33cf9e48246ca3996447cd50318937eb351a1a",
     "adapters/core.css": "3d194404b0d1d5de183d3843e5dfabcdfc298369b0e7a852e2e6607c464603fc",
     "adapters/klead.css": "77f51fe21bd6c4c9dc0174a68acc19a9696bc598c733ec88126b1a4d11a53110",
     "adapters/dmflow.css": "4b272c57683c4dc425308ee8bf304777c91c601b25beaac47129cec323812aea",

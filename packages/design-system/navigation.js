@@ -6,6 +6,7 @@
  */
 
 export const DESIGN_SYSTEM_VERSION = "0.2";
+export const SUITE_ROOT_DOMAIN = "imobos.win";
 export const TOKENS_SOURCE_SHA256 = "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da";
 
 export const MODULE_ACCENTS = Object.freeze({
@@ -48,7 +49,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": null,
     "accent": null,
-    "category": "core"
+    "category": "core",
+    "url": "https://imobos.win/"
   },
   {
     "order": 2,
@@ -60,7 +62,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": "studio",
     "accent": "#ec4899",
-    "category": "module"
+    "category": "module",
+    "url": "https://studio.imobos.win/"
   },
   {
     "order": 3,
@@ -72,7 +75,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": "ads",
     "accent": "#f97316",
-    "category": "module"
+    "category": "module",
+    "url": "https://ads.imobos.win/"
   },
   {
     "order": 4,
@@ -84,7 +88,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": "dmflow",
     "accent": "#a855f7",
-    "category": "module"
+    "category": "module",
+    "url": "https://dmflow.imobos.win/"
   },
   {
     "order": 5,
@@ -96,7 +101,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": "klead",
     "accent": "#3b82f6",
-    "category": "module"
+    "category": "module",
+    "url": "https://crm.imobos.win/"
   },
   {
     "order": 6,
@@ -108,7 +114,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/",
     "accentKey": "ofertaAtiva",
     "accent": "#22c55e",
-    "category": "module"
+    "category": "module",
+    "url": "https://oferta.imobos.win/"
   },
   {
     "order": 7,
@@ -120,7 +127,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/connections",
     "accentKey": null,
     "accent": null,
-    "category": "system"
+    "category": "system",
+    "url": "https://imobos.win/connections"
   },
   {
     "order": 8,
@@ -132,6 +140,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
     "path": "/settings",
     "accentKey": null,
     "accent": null,
-    "category": "system"
+    "category": "system",
+    "url": "https://imobos.win/settings"
   }
 ]);

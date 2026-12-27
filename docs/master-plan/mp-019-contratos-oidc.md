@@ -9,19 +9,19 @@
 
 ## 1. Provedor central fixado
 
-- **IdP:** `Keycloak 26.8.4` em `auth.<suite-domain>`, realm `imobos`, emissor `https://auth.<suite-domain>/realms/imobos`.
+- **IdP:** `Keycloak 26.8.4` em `auth.imobos.win` (`ADR-022`, parametrizável via `auth.<suite-domain>`), realm `imobos`, emissor `https://auth.imobos.win/realms/imobos`.
 - **Modo obrigatório:** produção (`start-dev` proibido), banco dedicado `identity`, proxy reverso explícito e console administrativo sem exposição pública aberta.
 
 ## 2. Clientes OIDC confidenciais (`Authorization Code` + `PKCE S256`)
 
 | Cliente | Módulo | Host | Callback HTTPS exato | Modelo local preservado |
 |---|---|---|---|---|
-| `imobos-core` | Core | `<suite-domain>` | `https://<suite-domain>/api/auth/callback/imobos` | Sessão/perfis próprios do Core (nunca proxy obrigatório) |
-| `imobos-klead` | KLEAD | `crm.<suite-domain>` | `https://crm.<suite-domain>/api/proxy/auth/oidc/callback` | `klead_token`, `allowed_instances`/`owned_instances`, 2FA TOTP via `crypto_utils` |
-| `imobos-dmflow` | DMFlow | `dmflow.<suite-domain>` | `https://dmflow.<suite-domain>/api/auth/oidc/callback` | `AuthSession.jti`, `WorkspaceMember`, `X-Workspace-Id` |
-| `imobos-oa` | Oferta Ativa | `oferta.<suite-domain>` | `https://oferta.<suite-domain>/auth/oidc/callback` | SQLite `sessions`/`session_token`, `admins` isolada (**sem promoção automática a `superadmin`**) |
-| `imobos-ads` | Madison | `ads.<suite-domain>` | `https://ads.<suite-domain>/api/auth/oauth2/callback/imobos` | Better Auth (`emailVerified === true` estrito + allowlist de staff) |
-| `imobos-studio` | Studio | `studio.<suite-domain>` | `https://studio.<suite-domain>/api/auth/oidc/callback` | Nova sessão de servidor + autorização de projetos (YouTube OAuth preservado) |
+| `imobos-core` | Core | `imobos.win` | `https://imobos.win/api/auth/callback/imobos` | Sessão/perfis próprios do Core (nunca proxy obrigatório) |
+| `imobos-klead` | KLEAD | `crm.imobos.win` | `https://crm.imobos.win/api/proxy/auth/oidc/callback` | `klead_token`, `allowed_instances`/`owned_instances`, 2FA TOTP via `crypto_utils` |
+| `imobos-dmflow` | DMFlow | `dmflow.imobos.win` | `https://dmflow.imobos.win/api/auth/oidc/callback` | `AuthSession.jti`, `WorkspaceMember`, `X-Workspace-Id` |
+| `imobos-oa` | Oferta Ativa | `oferta.imobos.win` | `https://oferta.imobos.win/auth/oidc/callback` | SQLite `sessions`/`session_token`, `admins` isolada (**sem promoção automática a `superadmin`**) |
+| `imobos-ads` | Madison | `ads.imobos.win` | `https://ads.imobos.win/api/auth/oauth2/callback/imobos` | Better Auth (`emailVerified === true` estrito + allowlist de staff) |
+| `imobos-studio` | Studio | `studio.imobos.win` | `https://studio.imobos.win/api/auth/oidc/callback` | Nova sessão de servidor + autorização de projetos (YouTube OAuth preservado) |
 
 *(Nenhum `redirectUri`, `postLogoutRedirectUri` ou `backchannelLogoutUri` aceita curinga `*`.)*
 

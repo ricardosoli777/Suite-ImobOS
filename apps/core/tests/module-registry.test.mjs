@@ -48,3 +48,18 @@ test("nenhum iframe permanente ou hash divergente no Core", () => {
   }
   assert.ok(registrySource.includes(metadata.sourceSha256));
 });
+
+test("domínio padrão oficial imobos.win gera URLs exatas dos 5 módulos (ADR-022)", () => {
+  assert.match(registrySource, /"imobos\.win"/);
+  const expectedUrls = [
+    "https://studio.imobos.win/",
+    "https://ads.imobos.win/",
+    "https://dmflow.imobos.win/",
+    "https://crm.imobos.win/",
+    "https://oferta.imobos.win/",
+  ];
+  const actualUrls = metadata.navigation
+    .filter((item) => item.category === "module")
+    .map((item) => item.url);
+  assert.deepEqual(actualUrls, expectedUrls);
+});

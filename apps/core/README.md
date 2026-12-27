@@ -3,7 +3,7 @@
 **Implementado localmente (sem Docker).** Dashboard raiz independente da suíte imobOS utilizando o Design System canônico v0.2 ([packages/design-system](../../packages/design-system/README.md)) e navegação direta por subdomínios, sem `<iframe>` permanente e sem métricas fictícias.
 
 - **Responsabilidade:** visão geral, navegação ordenada (**Conteúdo → Anúncios → Automação → CRM → Prospecção**), referências somente leitura de conexões e preferências de tema.
-- **Endereço:** raiz do domínio configurado em `NEXT_PUBLIC_SUITE_ROOT_DOMAIN` (fallback `imobos.local`).
+- **Endereço:** raiz do domínio configurado em `NEXT_PUBLIC_SUITE_ROOT_DOMAIN` (padrão oficial `imobos.win` — `ADR-022`: `https://imobos.win`, `https://studio.imobos.win`, `https://ads.imobos.win`, `https://dmflow.imobos.win`, `https://crm.imobos.win`, `https://oferta.imobos.win`).
 - **Stack:** Next.js `16.2.10`, React `19.2.4`, TypeScript `5` (sem dependências de UI externas).
 - **Design System:** `app/imobos-theme.css` sincronizado por `node packages/design-system/scripts/sync-apps.mjs`.
 

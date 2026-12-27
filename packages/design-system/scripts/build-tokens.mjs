@@ -214,10 +214,19 @@ const NAV_META = {
   },
 };
 
-const navigationItems = tokens.navigation.map((id, index) => ({
-  order: index + 1,
-  ...NAV_META[id],
-}));
+const SUITE_ROOT_DOMAIN = "imobos.win";
+
+const navigationItems = tokens.navigation.map((id, index) => {
+  const meta = NAV_META[id];
+  const url = meta.subdomain
+    ? `https://${meta.subdomain}.${SUITE_ROOT_DOMAIN}${meta.path}`
+    : `https://${SUITE_ROOT_DOMAIN}${meta.path}`;
+  return {
+    order: index + 1,
+    ...meta,
+    url,
+  };
+});
 
 // ── 1. tokens.css ────────────────────────────────────────────────────────────
 const tokensCss = `${headerCss("Tokens semânticos canônicos")}
@@ -314,6 +323,7 @@ const metadata = {
   schemaVersion: "1.0.0",
   name: "@imobos/design-system",
   version: VERSION,
+  rootDomain: SUITE_ROOT_DOMAIN,
   sourceFile: "tokens.json",
   sourceSha256,
   primaryLanguage: "pt-BR",
@@ -341,6 +351,7 @@ const metadata = {
 // ── 3. navigation.js + navigation.d.ts ───────────────────────────────────────
 const navigationJs = `${headerJs("Metadados de navegação e tokens (ESM)")}
 export const DESIGN_SYSTEM_VERSION = ${JSON.stringify(VERSION)};
+export const SUITE_ROOT_DOMAIN = ${JSON.stringify(SUITE_ROOT_DOMAIN)};
 export const TOKENS_SOURCE_SHA256 = ${JSON.stringify(sourceSha256)};
 
 export const MODULE_ACCENTS = Object.freeze(${JSON.stringify(accents, null, 2)});
@@ -352,6 +363,7 @@ export const NAVIGATION_ITEMS = Object.freeze(${JSON.stringify(navigationItems, 
 
 const navigationDts = `${headerJs("Declarações TypeScript de navegação e tokens")}
 export declare const DESIGN_SYSTEM_VERSION: "0.2";
+export declare const SUITE_ROOT_DOMAIN: "imobos.win";
 export declare const TOKENS_SOURCE_SHA256: string;
 
 export interface ImobOSThemeColors {
@@ -390,6 +402,7 @@ export interface ImobOSNavigationItem {
   readonly module: string;
   readonly subdomain: string | null;
   readonly path: string;
+  readonly url: string;
   readonly accentKey: keyof ImobOSModuleAccents | null;
   readonly accent: string | null;
   readonly category: "core" | "module" | "system";

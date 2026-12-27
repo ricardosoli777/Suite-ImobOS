@@ -38,7 +38,7 @@ export const DESIGN_SYSTEM_TOKENS_SHA256 =
 
 export const DEFAULT_SUITE_ROOT_DOMAIN =
   (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_SUITE_ROOT_DOMAIN?.trim()) ||
-  "imobos.local";
+  "imobos.win";
 
 export const SUITE_NAVIGATION: readonly SuiteModuleItem[] = Object.freeze([
   {
@@ -153,7 +153,7 @@ export const SUITE_MODULES: readonly SuiteModuleItem[] = Object.freeze(
 
 export function normalizeRootDomain(rootDomain: string): string {
   const cleaned = rootDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-  return cleaned || "imobos.local";
+  return cleaned || "imobos.win";
 }
 
 export function resolveModuleUrl(

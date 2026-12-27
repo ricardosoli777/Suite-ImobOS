@@ -30,7 +30,7 @@ Madison and the Studio currently enforce local-only request/login boundaries. Th
 
 ## Contrato OIDC consolidado (MP-019)
 
-O contrato canônico executável foi fixado em [oidc-identity-v1.json](../infrastructure/contracts/oidc-identity-v1.json) (`Keycloak 26.8.4`, realm `imobos`, host `auth.<suite-domain>`, modo de produção com `start-dev` proibido e banco dedicado `identity`), validado offline por [test_mp019_oidc_contract.py](master-plan/_evidence/test_mp019_oidc_contract.py) — detalhes no [relatório MP-019](master-plan/mp-019-contratos-oidc.md).
+O contrato canônico executável foi fixado em [oidc-identity-v1.json](../infrastructure/contracts/oidc-identity-v1.json) (`Keycloak 26.8.4`, realm `imobos`, host `auth.imobos.win` / emissor `https://auth.imobos.win/realms/imobos` conforme `ADR-022`, modo de produção com `start-dev` proibido e banco dedicado `identity`), validado offline por [test_mp019_oidc_contract.py](master-plan/_evidence/test_mp019_oidc_contract.py) — detalhes no [relatório MP-019](master-plan/mp-019-contratos-oidc.md).
 
 - **6 clientes OIDC confidenciais (Authorization Code + PKCE `S256`, sem curingas):** `imobos-core`, `imobos-klead`, `imobos-dmflow`, `imobos-oa`, `imobos-ads` e `imobos-studio`, cada um com `redirectUri`, `postLogoutRedirectUri` e `backchannelLogoutUri` HTTPS exatos no próprio subdomínio.
 - **Vínculo estrito `(iss, sub)`:** acesso negado por padrão (`deny-by-default`), proibida união automática por e-mail (mesmo verificado sem prova administrativa), contas locais desativadas sempre negadas e grupos do IdP nunca concedem `superadmin` nem acesso a instâncias/workspaces/troncos sem vínculo local explícito.

@@ -2,6 +2,7 @@
   "schemaVersion": "1.0.0",
   "name": "@imobos/design-system",
   "version": "0.2",
+  "rootDomain": "imobos.win",
   "sourceFile": "tokens.json",
   "sourceSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
   "primaryLanguage": "pt-BR",
@@ -89,7 +90,8 @@
       "path": "/",
       "accentKey": null,
       "accent": null,
-      "category": "core"
+      "category": "core",
+      "url": "https://imobos.win/"
     },
     {
       "order": 2,
@@ -101,7 +103,8 @@
       "path": "/",
       "accentKey": "studio",
       "accent": "#ec4899",
-      "category": "module"
+      "category": "module",
+      "url": "https://studio.imobos.win/"
     },
     {
       "order": 3,
@@ -113,7 +116,8 @@
       "path": "/",
       "accentKey": "ads",
       "accent": "#f97316",
-      "category": "module"
+      "category": "module",
+      "url": "https://ads.imobos.win/"
     },
     {
       "order": 4,
@@ -125,7 +129,8 @@
       "path": "/",
       "accentKey": "dmflow",
       "accent": "#a855f7",
-      "category": "module"
+      "category": "module",
+      "url": "https://dmflow.imobos.win/"
     },
     {
       "order": 5,
@@ -137,7 +142,8 @@
       "path": "/",
       "accentKey": "klead",
       "accent": "#3b82f6",
-      "category": "module"
+      "category": "module",
+      "url": "https://crm.imobos.win/"
     },
     {
       "order": 6,
@@ -149,7 +155,8 @@
       "path": "/",
       "accentKey": "ofertaAtiva",
       "accent": "#22c55e",
-      "category": "module"
+      "category": "module",
+      "url": "https://oferta.imobos.win/"
     },
     {
       "order": 7,
@@ -161,7 +168,8 @@
       "path": "/connections",
       "accentKey": null,
       "accent": null,
-      "category": "system"
+      "category": "system",
+      "url": "https://imobos.win/connections"
     },
     {
       "order": 8,
@@ -173,7 +181,8 @@
       "path": "/settings",
       "accentKey": null,
       "accent": null,
-      "category": "system"
+      "category": "system",
+      "url": "https://imobos.win/settings"
     }
   ],
   "adapters": [

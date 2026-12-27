@@ -6,6 +6,7 @@
  */
 
 export declare const DESIGN_SYSTEM_VERSION: "0.2";
+export declare const SUITE_ROOT_DOMAIN: "imobos.win";
 export declare const TOKENS_SOURCE_SHA256: string;
 
 export interface ImobOSThemeColors {
@@ -44,6 +45,7 @@ export interface ImobOSNavigationItem {
   readonly module: string;
   readonly subdomain: string | null;
   readonly path: string;
+  readonly url: string;
   readonly accentKey: keyof ImobOSModuleAccents | null;
   readonly accent: string | null;
   readonly category: "core" | "module" | "system";

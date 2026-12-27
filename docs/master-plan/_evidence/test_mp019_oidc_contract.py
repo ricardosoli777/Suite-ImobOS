@@ -43,7 +43,7 @@ def simulate_oidc_callback(
     if not client:
         return 400, "unknown_client"
 
-    expected_redirect = client["redirectUri"].replace("<suite-domain>", "imobos.example")
+    expected_redirect = client["redirectUri"]
     if "*" in redirect_uri or redirect_uri != expected_redirect:
         return 400, "invalid_redirect_uri"
 
@@ -68,7 +68,7 @@ def simulate_oidc_callback(
     if not nonce or nonce in used_nonces:
         return 401, "nonce_replay_detected"
 
-    issuer = contract["idp"]["issuerPattern"].replace("<suite-domain>", "imobos.example")
+    issuer = contract["idp"]["issuer"]
     if token_claims.get("iss") != issuer:
         return 401, "invalid_issuer"
     if token_claims.get("aud") != client_id:
@@ -105,7 +105,7 @@ def main() -> int:
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     checks: dict[str, bool] = {}
 
-    issuer = "https://auth.imobos.example/realms/imobos"
+    issuer = "https://auth.imobos.win/realms/imobos"
     now = 1_767_000_000
 
     # 1. Schema do contrato válido
@@ -122,6 +122,9 @@ def main() -> int:
         contract["idp"]["product"] == "Keycloak"
         and contract["idp"]["version"] == "26.8.4"
         and contract["idp"]["realm"] == "imobos"
+        and contract["idp"]["host"] == "auth.imobos.win"
+        and contract["idp"]["issuer"] == issuer
+        and contract["rootDomain"] == "imobos.win"
         and contract["idp"]["startDevProhibited"] is True
         and contract["idp"]["dedicatedDatabase"] == "identity"
         and actual_clients == expected_clients
@@ -134,15 +137,15 @@ def main() -> int:
         )
     )
 
-    # 2. Callbacks HTTPS exatos sem curingas
+    # 2. Callbacks HTTPS exatos em imobos.win sem curingas
     callbacks_ok = True
     for c in contract["clients"]:
         for field in ("redirectUri", "postLogoutRedirectUri", "backchannelLogoutUri"):
             raw = c[field]
             if "*" in raw:
                 callbacks_ok = False
-            parsed = urlparse(raw.replace("<suite-domain>", "imobos.example"))
-            if parsed.scheme != "https" or not parsed.netloc.endswith("imobos.example"):
+            parsed = urlparse(raw)
+            if parsed.scheme != "https" or not (parsed.netloc == "imobos.win" or parsed.netloc.endswith(".imobos.win")):
                 callbacks_ok = False
     checks["exact_https_callbacks_no_wildcards"] = callbacks_ok
 
@@ -173,13 +176,13 @@ def main() -> int:
         "aud": "imobos-klead",
         "exp": now + 300,
         "nonce": "nonce-001",
-        "email": "admin@imobos.example",
+        "email": "admin@imobos.win",
         "email_verified": True,
     }
     st, msg = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="state-abc",
         received_state="state-abc",
         used_nonces=set(),
@@ -196,7 +199,7 @@ def main() -> int:
     st, msg = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="state-abc",
         received_state="state-abc",
         used_nonces=set(),
@@ -212,14 +215,14 @@ def main() -> int:
     st1, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="state-abc",
         received_state="state-abc",
         used_nonces=set(),
         token_claims={
             **base_claims,
             "sub": "sub-attacker",
-            "email": "admin@imobos.example",
+            "email": "admin@imobos.win",
             "email_verified": False,
             "nonce": "n3",
         },
@@ -236,7 +239,7 @@ def main() -> int:
     st, msg = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="state-abc",
         received_state="state-abc",
         used_nonces=set(),
@@ -252,7 +255,7 @@ def main() -> int:
     st_oa, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-oa",
-        redirect_uri="https://oferta.imobos.example/auth/oidc/callback",
+        redirect_uri="https://oferta.imobos.win/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -266,7 +269,7 @@ def main() -> int:
     st_kl, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -280,7 +283,7 @@ def main() -> int:
     st_dm, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-dmflow",
-        redirect_uri="https://dmflow.imobos.example/api/auth/oidc/callback",
+        redirect_uri="https://dmflow.imobos.win/api/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -301,7 +304,7 @@ def main() -> int:
     st_csrf, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="expected",
         received_state="forged",
         used_nonces=used_nonces,
@@ -314,7 +317,7 @@ def main() -> int:
     st_first, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="ok",
         received_state="ok",
         used_nonces=used_nonces,
@@ -327,7 +330,7 @@ def main() -> int:
     st_replay, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="ok",
         received_state="ok",
         used_nonces=used_nonces,
@@ -343,7 +346,7 @@ def main() -> int:
     st_wild, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://*.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://*.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -372,7 +375,7 @@ def main() -> int:
     st_cookie, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -386,7 +389,7 @@ def main() -> int:
     st_url, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -400,7 +403,7 @@ def main() -> int:
     st_ls, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -421,7 +424,7 @@ def main() -> int:
     st_none, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),
@@ -434,7 +437,7 @@ def main() -> int:
     st_jwks, _ = simulate_oidc_callback(
         contract=contract,
         client_id="imobos-klead",
-        redirect_uri="https://crm.imobos.example/api/proxy/auth/oidc/callback",
+        redirect_uri="https://crm.imobos.win/api/proxy/auth/oidc/callback",
         expected_state="s",
         received_state="s",
         used_nonces=set(),

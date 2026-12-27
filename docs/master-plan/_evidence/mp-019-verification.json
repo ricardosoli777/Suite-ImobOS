@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
   "taskId": "MP-019",
-  "verifiedAt": "2026-12-27T20:44:22.285507+00:00",
+  "verifiedAt": "2026-12-27T20:51:25.018563+00:00",
   "offline": true,
   "contractFile": "infrastructure/contracts/oidc-identity-v1.json",
-  "contractSha256": "e53097d2ca3c1b6beb5950462e4a648591f70f044508aae0b9cd6784836dc016",
+  "contractSha256": "caa8c9fddee1edd8b14ed638fae24acadd4558b7b1ff07f2ba7c6d905dfd1bf7",
   "clientsCount": 6,
   "threatModelCount": 10,
   "sourcesAllPresent": true,

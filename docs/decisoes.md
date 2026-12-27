@@ -66,3 +66,21 @@ Decisões complementares aprovadas para a frente `MP-030`–`MP-035`:
 - **Pré-requisito de conta real:** confirmar na conta real Zernio que o plano e as regras de encaminhamento aceitam tanto os eventos padrão Meta (`Lead`, `Contact`, `Schedule`, `Purchase`) quanto os estágios customizados (`ContatoQuente`, `Visita`).
 
 A `ADR-021` não altera o `Madison` (que continua sendo o módulo responsável por visualizar, auditar e monitorar KPIs/dados de anúncios). Nenhuma edição de código em `apps/klead/` é executada na `MP-030`; a implementação ocorrerá na `MP-031` mediante autorização explícita de Rica.
+
+## ADR-022 — domínio raiz oficial da suíte: imobos.win (27/12/2026)
+
+Decisão explícita de Rica: o domínio raiz oficial da suíte imobOS é **`imobos.win`**. Todos os serviços usam subdomínios dessa mesma raiz (sem compra de domínio por módulo):
+
+| Serviço / Módulo | Registro DNS | URL canônica |
+|---|---|---|
+| **Core** (Dashboard raiz) | `@` | `https://imobos.win` |
+| **Identidade** (Keycloak OIDC) | `auth` | `https://auth.imobos.win` (emissor `https://auth.imobos.win/realms/imobos`) |
+| **Conteúdo** (Studio) | `studio` | `https://studio.imobos.win` |
+| **Anúncios** (Madison) | `ads` | `https://ads.imobos.win` |
+| **Automação** (DMFlow) | `dmflow` | `https://dmflow.imobos.win` |
+| **CRM** (KLEAD) | `crm` | `https://crm.imobos.win` |
+| **Prospecção** (Oferta Ativa) | `oferta` | `https://oferta.imobos.win` |
+
+Os contratos, o `apps/core` e o instalador mantêm suporte parametrizável (`NEXT_PUBLIC_SUITE_ROOT_DOMAIN` / `<suite-domain>`) para que terceiros que obtiverem a suíte pelo GitHub possam usar o próprio domínio raiz.
+
+**DNS no Cloudflare:** os 7 registros `A` (`@`, `auth`, `studio`, `ads`, `dmflow`, `crm`, `oferta`) devem ser criados com proxy desligado (`DNS only`) para emissão e renovação direta de TLS pelo Traefik na VPS de destino. A criação efetiva dos registros aguarda confirmação do IPv4 da VPS limpa escolhida para hospedar a suíte completa.
