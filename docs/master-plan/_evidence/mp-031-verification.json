@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-031",
+  "adrRef": "ADR-021",
+  "contractRef": "infrastructure/contracts/klead-zernio-v2.json",
+  "verifiedAt": "2026-12-27T03:39:09+00:00",
+  "commits": {
+    "metaOAuthRemoval": "583f10c1fa7a948f960b088739f5f020812165a3",
+    "zernioV2Integration": "672c866ab2fc45e610ffc4635b5d8242c9561b78"
+  },
+  "backendValidation": {
+    "command": "pytest (isolated .local-mp004/klead-venv, non-loopback sockets blocked)",
+    "log": ".local-mp004/mp031-cache/step2-pytest.log",
+    "passed": 472,
+    "failed": 0,
+    "warnings": 1,
+    "durationSeconds": 86.37,
+    "exitCode": 0,
+    "newTests": {
+      "test_meta_oauth_removed.py": 2,
+      "test_zernio_integration.py": 4
+    }
+  },
+  "frontendValidation": {
+    "command": "npm run lint && npm run build (isolated .local-mp004/klead/dashboard/frontend with backup/restore)",
+    "oauthHitsRemaining": 0,
+    "lintExitCode": 0,
+    "buildExitCode": 0
+  },
+  "files": {
+    "deleted": [
+      "apps/klead/dashboard/backend/routers/meta_oauth.py",
+      "apps/klead/dashboard/backend/services/meta_oauth_service.py",
+      "apps/klead/dashboard/backend/services/meta_oauth_pg_service.py",
+      "apps/klead/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+      "apps/klead/dashboard/backend/tests/test_meta_oauth_refresh.py"
+    ],
+    "decoupledBackend": [
+      "apps/klead/dashboard/backend/main.py",
+      "apps/klead/dashboard/backend/routers/instances.py",
+      "apps/klead/dashboard/backend/routers/webhook.py",
+      "apps/klead/dashboard/backend/services/meta_capi_service.py",
+      "apps/klead/dashboard/backend/services/outbound_routing.py"
+    ],
+    "createdBackend": [
+      "apps/klead/dashboard/backend/routers/zernio.py",
+      "apps/klead/dashboard/backend/services/zernio_service.py",
+      "apps/klead/dashboard/backend/tests/test_meta_oauth_removed.py",
+      "apps/klead/dashboard/backend/tests/test_zernio_integration.py"
+    ],
+    "updatedBackend": [
+      "apps/klead/dashboard/backend/services/instances_pg_service.py",
+      "apps/klead/dashboard/backend/tests/test_meta_ads_explorer.py",
+      "apps/klead/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+      "apps/klead/dashboard/backend/tests/test_meta_graph_v27.py",
+      "apps/klead/dashboard/backend/tests/test_meta_webhooks.py",
+      "apps/klead/dashboard/backend/tests/test_outbound_routing.py"
+    ],
+    "updatedFrontend": [
+      "apps/klead/dashboard/frontend/lib/api.ts",
+      "apps/klead/dashboard/frontend/app/instances/[id]/page.tsx",
+      "apps/klead/dashboard/frontend/app/instances/new/page.tsx"
+    ]
+  },
+  "preservedGuardrails": {
+    "dropTableMetaConnectionsExecuted": false,
+    "cryptoUtilsDecryptFieldForUserPreserved": true,
+    "defenseInDepthMetaOAuthPrefixInCrmRouter": true,
+    "manualMetaFieldsPreserved": true,
+    "madisonRemainsAdsKpiViewer": true,
+    "bulkBroadcastRemovalKeptSeparate": true
+  },
+  "externalPrerequisitesBeforeRealCutover": [
+    "Confirmar na conta real Zernio v2 a aceitacao dos eventos customizados ContatoQuente e Visita alem de Lead, Contact, Schedule e Purchase."
+  ],
+  "approvedManifestIntact": true,
+  "approvedManifestEntriesChecked": 17,
+  "originalsIntact": "3505/3505"
+}
