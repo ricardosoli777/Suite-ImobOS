@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-070",
+  "verifiedAt": "2026-12-27T21:08:51.609761+00:00",
+  "offline": true,
+  "checksPassed": 10,
+  "checksTotal": 10,
+  "checks": {
+    "deterministic_plan_16_digests_and_block_on_fail": true,
+    "approval_binding_and_invalidation_on_change": true,
+    "exclusive_lock_blocks_concurrency": true,
+    "private_atomic_state_and_resume_guard": true,
+    "env_adoption_preserves_and_redacts_secrets": true,
+    "no_secrets_in_plan_approval_or_reports": true,
+    "secret_file_template_no_real_values": true,
+    "plan_cli_generates_and_approves": true,
+    "regression_mp069_10_of_10": true,
+    "originals_and_approved_manifest_intact": true
+  },
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17"
+}

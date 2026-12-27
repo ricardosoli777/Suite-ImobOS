@@ -1,11 +1,13 @@
-# Instalador único imobOS — Descoberta e pré-verificação (`MP-069`)
+# Instalador único imobOS — Descoberta, plano e estado (`MP-069` / `MP-070`)
 
-**Estado:** etapa **`MP-069`** implementada e validada offline (somente leitura, zero dependências externas, Python 3 stdlib).
+**Estado:** etapas **`MP-069`** e **`MP-070`** implementadas e validadas offline (zero dependências externas, Python 3 stdlib).
 
+- **Guia prático para novos usuários:** [docs/guia-instalacao-novos-usuarios.md](../docs/guia-instalacao-novos-usuarios.md)
 - **Schemas:** [discovery-snapshot.schema.json](schemas/discovery-snapshot.schema.json) e [preflight-report.schema.json](schemas/preflight-report.schema.json)
-- **Descoberta e propriedade:** `installer/discover/ownership.py` e `installer/discover/collector.py`
-- **Pré-verificação e CLI:** `installer/preflight/checks.py` e `installer/preflight/cli.py`
-- **Suíte determinística:** [test_mp069_preflight.py](tests/test_mp069_preflight.py)
+- **Descoberta e propriedade (`MP-069`):** `installer/discover/ownership.py` e `installer/discover/collector.py`
+- **Pré-verificação e CLI (`MP-069`):** `installer/preflight/checks.py` e `installer/preflight/cli.py`
+- **Plano, aprovação por hash, trava e estado (`MP-070`):** `installer/plan/{planner,cli}.py`, `installer/state/{lock,store}.py` e `installer/adapters/config/adoption.py`
+- **Suítes determinísticas:** [test_mp069_preflight.py](tests/test_mp069_preflight.py) e [test_mp070_plan_state_config.py](tests/test_mp070_plan_state_config.py)
 
 ## Garantias de segurança
 
