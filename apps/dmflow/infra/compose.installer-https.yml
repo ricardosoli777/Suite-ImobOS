@@ -1,0 +1,25 @@
+# Standalone VPS. Use with docker-compose.yml; never replaces another reverse proxy.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DMFLOW_APP_DOMAIN: ${DMFLOW_APP_DOMAIN:?Configure o domínio do painel}
+      DMFLOW_API_DOMAIN: ${DMFLOW_API_DOMAIN:?Configure o domínio da API}
+      DMFLOW_ACME_EMAIL: ${DMFLOW_ACME_EMAIL:?Configure o e-mail do administrador}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/Caddyfile.installer:/etc/caddy/Caddyfile:ro
+      - dmflow_caddy_data:/data
+      - dmflow_caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+volumes:
+  dmflow_caddy_data:
+  dmflow_caddy_config:

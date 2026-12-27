@@ -1,0 +1,4 @@
+CREATE TABLE "IntegrationKey" ("id" TEXT PRIMARY KEY, "workspaceId" TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT ON UPDATE CASCADE, "name" TEXT NOT NULL, "tokenHash" TEXT NOT NULL UNIQUE, "revokedAt" TIMESTAMP(3), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "IntegrationKey_workspaceId_idx" ON "IntegrationKey"("workspaceId");
+CREATE TABLE "ExternalAutomation" ("id" TEXT PRIMARY KEY, "workspaceId" TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT ON UPDATE CASCADE, "externalId" TEXT NOT NULL, "requestHash" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'pending', "flowId" TEXT, "triggerId" TEXT, "error" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE UNIQUE INDEX "ExternalAutomation_workspaceId_externalId_key" ON "ExternalAutomation"("workspaceId", "externalId");

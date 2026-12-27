@@ -1,0 +1,38 @@
+name: Installer
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  installer-tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s installer/tests -v
+      - name: Validate Bash syntax
+        if: runner.os != 'Windows'
+        run: bash -n setup.sh installer/install.sh scripts/doctor.sh
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          foreach ($file in @('setup.ps1','installer/install.ps1','installer/windows-prerequisites.ps1')) {
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$null, [ref]$parseErrors) | Out-Null
+            if ($parseErrors) { throw ($parseErrors | Out-String) }
+          }
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install and resume on a fresh Docker host
+        run: python installer/tests/smoke.py

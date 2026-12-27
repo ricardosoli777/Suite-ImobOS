@@ -1,0 +1,36 @@
+# dependências
+node_modules/
+.pnpm-store/
+
+# build
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# env / segredos
+.env
+.env.*
+!.env.example
+credenciais.txt
+.dmflow-install/
+.dmflow-source
+__pycache__/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor/os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Microsoft/Windows/PowerShell/ModuleAnalysisCache
+
+# docker
+*.pid
+
+# testes
+coverage/

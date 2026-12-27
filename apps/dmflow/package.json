@@ -1,0 +1,42 @@
+{
+  "name": "dmflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automação de mensagens do Instagram com editor visual de fluxos",
+  "workspaces": [
+    "packages/db",
+    "packages/flow-core",
+    "packages/media",
+    "backend",
+    "worker",
+    "frontend"
+  ],
+  "scripts": {
+    "pretest": "npm run build --workspace=@dmflow/flow-core && npm run build --workspace=@dmflow/media",
+    "db:generate": "npm run generate --workspace=@dmflow/db",
+    "db:migrate": "npm run migrate:dev --workspace=@dmflow/db",
+    "db:migrate:deploy": "npm run migrate:deploy --workspace=@dmflow/db",
+    "seed": "npm run seed --workspace=@dmflow/backend",
+    "dev:backend": "npm run dev --workspace=@dmflow/backend",
+    "dev:worker": "npm run dev --workspace=@dmflow/worker",
+    "dev:frontend": "npm run dev --workspace=@dmflow/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && npm run test:integration",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.7",
+    "jsdom": "^26.1.0",
+    "vitest": "5.1.0",
+    "@types/node": "^22.0.0",
+    "vite": "8.3.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "postcss": "8.5.32",
+    "source-map-js": "1.2.2"
+  }
+}

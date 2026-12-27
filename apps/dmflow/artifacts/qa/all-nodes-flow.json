@@ -1,0 +1,111 @@
+{
+  "start": "message",
+  "nodes": [
+    {
+      "id": "message",
+      "type": "message",
+      "text": "Auditoria DMFlow",
+      "next": "buttons"
+    },
+    {
+      "id": "buttons",
+      "type": "buttons",
+      "text": "Continuar",
+      "options": [
+        {
+          "label": "Continuar",
+          "next": "image"
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "type": "image",
+      "assetId": "00000000-0000-4000-8000-000000000001",
+      "next": "audio"
+    },
+    {
+      "id": "audio",
+      "type": "audio",
+      "assetId": "00000000-0000-4000-8000-000000000002",
+      "next": "video"
+    },
+    {
+      "id": "video",
+      "type": "video",
+      "assetId": "00000000-0000-4000-8000-000000000003",
+      "next": "delay"
+    },
+    {
+      "id": "delay",
+      "type": "delay",
+      "duration": 1,
+      "unit": "seconds",
+      "next": "capture"
+    },
+    {
+      "id": "capture",
+      "type": "capture",
+      "prompt": "Qual seu email?",
+      "field": "email",
+      "validation": "email",
+      "next": "tag"
+    },
+    {
+      "id": "tag",
+      "type": "tag",
+      "tag": "QA",
+      "next": "condition"
+    },
+    {
+      "id": "condition",
+      "type": "condition",
+      "field": "email",
+      "operator": "equals",
+      "equals": "qa@example.com",
+      "thenNext": "router",
+      "elseNext": "failure"
+    },
+    {
+      "id": "router",
+      "type": "router",
+      "routes": [
+        {
+          "id": "qa",
+          "name": "QA",
+          "mode": "and",
+          "conditions": [
+            {
+              "dataType": "tag",
+              "operator": "has_tag",
+              "value": "QA"
+            }
+          ],
+          "next": "webhook"
+        }
+      ],
+      "defaultNext": "failure"
+    },
+    {
+      "id": "webhook",
+      "type": "webhook",
+      "url": "https://qa.example.com/audit",
+      "responseMappings": [
+        {
+          "source": "result",
+          "target": "auditResult"
+        }
+      ],
+      "successNext": "end",
+      "errorNext": "failure"
+    },
+    {
+      "id": "end",
+      "type": "end"
+    },
+    {
+      "id": "failure",
+      "type": "end"
+    }
+  ]
+}

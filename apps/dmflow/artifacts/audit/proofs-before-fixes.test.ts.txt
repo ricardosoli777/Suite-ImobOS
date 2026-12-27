@@ -1,0 +1,33 @@
+import { describe,it,expect,vi } from 'vitest';
+import Fastify from 'fastify';
+import jwt from '@fastify/jwt';
+const mocks=vi.hoisted(()=>({workspaceMember:{findUnique:vi.fn(),update:vi.fn()}}));
+vi.mock('../../backend/src/lib/prisma',()=>({prisma:mocks}));
+vi.mock('../../backend/src/env',()=>({env:{PUBLIC_APP_URL:'https://example.invalid'}}));
+import {workspaceRoutes} from '../../backend/src/routes/workspace';
+import {inspectFlow} from '../../backend/src/lib/flow-readiness';
+describe('Evidências de auditoria — comportamento atual, sem correção',()=>{
+ it('JWT emitido com configuração atual não inclui exp',async()=>{
+  const app=Fastify();await app.register(jwt,{secret:'audit-only-secret-not-used-in-production'});
+  const token=app.jwt.sign({sub:'audit-user'});
+  expect(app.jwt.decode(token)).not.toHaveProperty('exp');await app.close();
+ });
+ it('único proprietário consegue rebaixar a própria permissão',async()=>{
+  mocks.workspaceMember.findUnique.mockResolvedValue({id:'owner',userId:'u',workspaceId:'w',role:'OWNER'});
+  mocks.workspaceMember.update.mockImplementation(async({data}:any)=>({id:'owner',...data}));
+  const app=Fastify();app.addHook('preHandler',async(req)=>{req.workspaceId='w';req.userId='u';req.role='OWNER';});await app.register(workspaceRoutes);
+  const response=await app.inject({method:'PATCH',url:'/workspace/members/owner',payload:{role:'MEMBER'}});
+  expect(response.statusCode).toBe(200);expect(response.json().role).toBe('MEMBER');await app.close();
+ });
+ it('botão URL null recebe readiness ready apesar de não ter ação executável',()=>{
+  const report=inspectFlow({start:'a',nodes:[{id:'a',type:'buttons',text:'Abrir',options:[{label:'Abrir',url:null}],next:'end'},{id:'end',type:'end'}]});
+  expect(report.ready).toBe(true);
+ });
+ it('logger padrão mantém token fictício na URL mesmo com redação de Authorization',async()=>{
+  const logs:string[]=[];
+  const app=Fastify({logger:{redact:['req.headers.authorization'],stream:{write:(line:string)=>logs.push(line)}}});
+  app.get('/auth/magic-link/verify',async()=>({status:'audit-only'}));
+  await app.inject('/auth/magic-link/verify?token=AUDIT_FAKE_TOKEN');
+  expect(logs.join('')).toContain('AUDIT_FAKE_TOKEN');await app.close();
+ });
+});

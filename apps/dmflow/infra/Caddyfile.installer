@@ -1,0 +1,11 @@
+{
+    email {$DMFLOW_ACME_EMAIL}
+}
+
+{$DMFLOW_APP_DOMAIN} {
+    reverse_proxy frontend:3000
+}
+
+{$DMFLOW_API_DOMAIN} {
+    reverse_proxy backend:4000
+}
