@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createChannel, createInstance, getInstanceQrcode, getMetaWebhookInfo, getAiGlobalConfig, getMe, startMetaConnect, type CurrentUser } from "@/lib/api";
+import { createChannel, createInstance, getInstanceQrcode, getMetaWebhookInfo, getAiGlobalConfig, getMe, type CurrentUser } from "@/lib/api";
 
 type Step = "form" | "qrcode" | "meta-webhook" | "done";
 
@@ -11,7 +11,6 @@ export default function NewInstance() {
   const EVOLUTION_API_URL = "https://go.seudominio.com";
   const router = useRouter();
   const [provider, setProvider] = useState<"evolution" | "meta">("evolution");
-  const [metaMode, setMetaMode] = useState<"oauth" | "manual">("oauth");
   const [step, setStep] = useState<Step>("form");
   const [createdId, setCreatedId] = useState("");
   const [qrCode, setQrCode] = useState("");
@@ -105,8 +104,8 @@ export default function NewInstance() {
         setLoading(false);
       }
     } else {
-      if (metaMode === "manual" && !form.meta_token.trim()) return setError("Token da Meta é obrigatório.");
-      if (metaMode === "manual" && !form.phone_number_id.trim()) return setError("Phone Number ID é obrigatório.");
+      if (!form.meta_token.trim()) return setError("Token da Meta é obrigatório.");
+      if (!form.phone_number_id.trim()) return setError("Phone Number ID é obrigatório.");
 
       setLoading(true);
       try {
@@ -123,22 +122,6 @@ export default function NewInstance() {
         if (res.ok) {
           const iid = res.instance_id || form.instance_id.trim();
           setCreatedId(iid);
-          if (metaMode === "oauth") {
-            const connect = await startMetaConnect(iid);
-            if (!connect.ok || !connect.authorize_url) {
-              router.push(`/instances/${encodeURIComponent(iid)}?meta_error=${encodeURIComponent(connect.detail || "falha_ao_iniciar_oauth")}`);
-              return;
-            }
-            if (connect.csrf) {
-              const hostname = window.location.hostname.toLowerCase();
-              const domain = hostname === "klead.com.br" || hostname.endsWith(".klead.com.br")
-                ? "; domain=.klead.com.br"
-                : "";
-              document.cookie = `klead_meta_csrf=${connect.csrf}; path=/; max-age=300; secure; samesite=lax${domain}`;
-            }
-            window.location.href = connect.authorize_url;
-            return;
-          }
           try {
             const info = await getMetaWebhookInfo(iid);
             setMetaWebhookUrl(info.webhook_url);
@@ -431,23 +414,14 @@ export default function NewInstance() {
           {/* Credenciais Meta */}
           {provider === "meta" && (
             <div className="bg-[#E8E4DF] rounded-2xl border border-[#D4CFC9] p-5 space-y-4">
-              <label className="block text-[#6B5E55] text-xs font-semibold uppercase tracking-wide mb-1">
-                Forma de conexão Meta Cloud API
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => setMetaMode("oauth")} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${metaMode === "oauth" ? "bg-[#CC3300] border-[#CC3300] text-white" : "bg-[#F0EDE8] border-[#D4CFC9] text-[#6B5E55]"}`}>
-                  Conectar com Meta
-                </button>
-                <button type="button" onClick={() => setMetaMode("manual")} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${metaMode === "manual" ? "bg-[#CC3300] border-[#CC3300] text-white" : "bg-[#F0EDE8] border-[#D4CFC9] text-[#6B5E55]"}`}>
-                  Configuração manual
-                </button>
+              <div className="space-y-1">
+                <label className="block text-[#6B5E55] text-xs font-semibold uppercase tracking-wide">
+                  Configuração manual Meta Cloud API
+                </label>
+                <p className="text-xs text-[#6B5E55] leading-relaxed">
+                  Conecte manualmente com o token e os IDs da Meta. Após criar a instância, você pode configurar a integração Zernio v2 (leads e CAPI) na página da instância.
+                </p>
               </div>
-              {metaMode === "oauth" ? (
-                <div className="rounded-xl border border-[#CC3300]/30 bg-[#FDE8E4] p-4 text-sm text-[#6B5E55] leading-relaxed">
-                  Após criar, você autoriza a conta Meta e seleciona o WABA e o número. Token, Phone Number ID e webhook serão configurados pelo KLEAD. Conta de anúncio, página e Pixel são opcionais.
-                </div>
-              ) : (
-                <>
               <div>
                 <label className="block text-sm font-medium text-[#1A1410] mb-1.5">
                   Token de Acesso <span className="text-[#CC3300]">*</span>
@@ -479,7 +453,7 @@ export default function NewInstance() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#1A1410] mb-1.5">
-                  App Secret <span className="text-[#6B5E55] text-xs">(opcional com o app KLEAD)</span>
+                  App Secret <span className="text-[#6B5E55] text-xs">(opcional para validação HMAC do webhook)</span>
                 </label>
                 <input
                   type="text"
@@ -507,8 +481,6 @@ export default function NewInstance() {
                 />
                 <p className="text-xs text-[#6B5E55] mt-1.5">Deixe vazio para texto livre (janela 24h).</p>
               </div>
-                </>
-              )}
             </div>
           )}
 
@@ -525,7 +497,7 @@ export default function NewInstance() {
           >
             {loading
               ? provider === "evolution" ? "Criando canal..." : "Criando instância..."
-              : provider === "evolution" ? "Criar Canal e Conectar WhatsApp" : metaMode === "oauth" ? "Criar e Conectar com Meta" : "Criar Instância"
+              : provider === "evolution" ? "Criar Canal e Conectar WhatsApp" : "Criar Instância"
             }
           </button>
         </form>

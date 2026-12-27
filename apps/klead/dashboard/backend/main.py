@@ -47,6 +47,7 @@ from services import conversation_pg_service, meta_pg_service, instances_pg_serv
 from services import (
     identity_resolver_service,
     identity_alias_pg_service,
+    zernio_service,
 )
 from services.meta_capi_service import (
     get_meta_capi_audit,
@@ -273,7 +274,8 @@ def _normalize_meta_ad_account_id(ad_account_id: str) -> str:
 
 _SENSITIVE_FIELDS = ("api_key", "openai_key", "llm_api_key", "meta_token", "meta_app_secret",
                      "meta_capi_access_token", "meta_page_access_token", "global_api_key",
-                     "key_openai", "key_anthropic", "key_groq", "evo_global_api_key")
+                     "key_openai", "key_anthropic", "key_groq", "evo_global_api_key",
+                     "zernio_api_key", "zernio_webhook_secret")
 
 _PROVIDER_KEY_FIELD = {"openai": "key_openai", "anthropic": "key_anthropic", "groq": "key_groq"}
 
@@ -551,6 +553,9 @@ app.include_router(_media_router)
 from routers.guide import router as _guide_router
 app.include_router(_guide_router)
 
+from routers.zernio import router as _zernio_router
+app.include_router(_zernio_router)
+
 
 from starlette.concurrency import run_in_threadpool
 
@@ -729,6 +734,14 @@ def _build_instance_config(iid: str, inst: dict) -> dict:
                 "auto_release_minutes":  inst.get("auto_release_minutes", 3),
                 "tts_enabled":           inst.get("tts_enabled", False),
                 "auto_suggest_enabled":  inst.get("auto_suggest_enabled", True),
+                "zernio_enabled":        bool(inst.get("zernio_enabled", False)),
+                "zernio_api_key":        _encrypt_field(fernet, inst.get("zernio_api_key", "")),
+                "zernio_webhook_secret": _encrypt_field(fernet, inst.get("zernio_webhook_secret", "")),
+                "zernio_account_id":     inst.get("zernio_account_id", ""),
+                "zernio_page_id":        inst.get("zernio_page_id", ""),
+                "zernio_form_ids":       list(inst.get("zernio_form_ids") or []),
+                "zernio_intake_authority": inst.get("zernio_intake_authority", "meta_manual"),
+                "zernio_capi_transport": inst.get("zernio_capi_transport", "meta_manual"),
                 # webhook_secret: texto plano por design (token de verificação de
                 # webhook, não credencial de acesso — ver plano de por-instância).
                 "webhook_secret":        inst.get("webhook_secret", ""),
@@ -1319,6 +1332,14 @@ def _make_instance(
     tts_enabled: bool = False,
     webhook_secret: str = "",
     auto_suggest_enabled: bool = True,
+    zernio_enabled: bool = False,
+    zernio_api_key: str = "",
+    zernio_webhook_secret: str = "",
+    zernio_account_id: str = "",
+    zernio_page_id: str = "",
+    zernio_form_ids: list = None,
+    zernio_intake_authority: str = "meta_manual",
+    zernio_capi_transport: str = "meta_manual",
 ) -> dict:
     return {
         "api_url":               api_url,
@@ -1356,6 +1377,14 @@ def _make_instance(
         "auto_release_minutes":  auto_release_minutes,
         "tts_enabled":           tts_enabled,
         "auto_suggest_enabled":  auto_suggest_enabled,
+        "zernio_enabled":        zernio_enabled,
+        "zernio_api_key":        zernio_api_key,
+        "zernio_webhook_secret": zernio_webhook_secret,
+        "zernio_account_id":     zernio_account_id,
+        "zernio_page_id":        zernio_page_id,
+        "zernio_form_ids":       list(zernio_form_ids or []),
+        "zernio_intake_authority": zernio_intake_authority,
+        "zernio_capi_transport": zernio_capi_transport,
         # Backfill lazy: instâncias antigas (sem secret persistido) ganham um
         # secret novo aqui mesmo, no boot ou na criação — nunca fica vazio.
         "webhook_secret":        webhook_secret or secrets.token_urlsafe(32),
@@ -1413,6 +1442,14 @@ def _load_instance_from_cfg(iid: str, cfg: dict):
         auto_release_minutes=cfg.get("auto_release_minutes", 3),
         tts_enabled=cfg.get("tts_enabled", False),
         webhook_secret=cfg.get("webhook_secret", ""),
+        zernio_enabled=bool(cfg.get("zernio_enabled", False)),
+        zernio_api_key=cfg.get("zernio_api_key", ""),
+        zernio_webhook_secret=cfg.get("zernio_webhook_secret", ""),
+        zernio_account_id=cfg.get("zernio_account_id", ""),
+        zernio_page_id=cfg.get("zernio_page_id", ""),
+        zernio_form_ids=cfg.get("zernio_form_ids", []),
+        zernio_intake_authority=cfg.get("zernio_intake_authority", "meta_manual"),
+        zernio_capi_transport=cfg.get("zernio_capi_transport", "meta_manual"),
     )
     instances[iid]["contacts"] = cfg.get("contacts", [])
     instances[iid]["meta_page_subscribed"] = cfg.get("meta_page_subscribed", False)
@@ -2942,12 +2979,11 @@ def _try_link_existing_leadgen_id(lead: dict) -> bool:
 def _maybe_queue_meta_capi_event(inst: dict | None, lead: dict, origem: str, event_name: str = "Lead"):
     if not inst:
         return
-    if not is_meta_capi_enabled(inst, lead):
+    transport = zernio_service.resolve_capi_transport(inst)
+    if transport == "disabled":
         return
-    # O provider define somente o transporte do WhatsApp (Evolution GO ou
-    # Cloud API). CAPI é independente: as credenciais são resolvidas pelo
-    # send_meta_capi_event, priorizando OAuth da instância e usando a
-    # configuração manual como fallback. Não exigir token manual aqui.
+    if transport == "meta_manual" and not is_meta_capi_enabled(inst, lead):
+        return
     if event_name == "Lead":
         if _lead_already_known_to_meta(lead) or _try_link_existing_leadgen_id(lead):
             logger.info(
@@ -2967,6 +3003,16 @@ def _maybe_queue_meta_capi_event(inst: dict | None, lead: dict, origem: str, eve
 
     def _worker():
         try:
+            if transport == "zernio":
+                ok, detail = zernio_service.send_zernio_capi_event(
+                    inst_copy.get("zernio_api_key", ""),
+                    stage_key="",
+                    lead=lead_copy,
+                    event_name=event_name,
+                )
+                if not ok:
+                    logger.info(f"[ZERNIO-CAPI] Falha ao enviar '{event_name}': {detail}")
+                return
             ok, detail = send_meta_capi_event(inst_copy, lead_copy, origem=origem, event_name=event_name)
             if not ok:
                 if is_permanent_capi_failure(detail):
@@ -3524,6 +3570,7 @@ app.state.build_meta_message_source_meta = _build_meta_message_source_meta
 app.state.persist_meta_identity_aliases = _persist_meta_identity_aliases
 app.state.meta_webhook_verify          = _meta_webhook_verify
 app.state.process_meta_webhook_body    = _process_meta_webhook_body
+app.state.seed_meta_form_conversation  = _seed_meta_form_conversation
 app.state.build_webhook_url            = _build_webhook_url
 app.state.register_webhook_evolution   = _register_webhook_evolution
 app.state.register_webhook_postgres    = _register_webhook_postgres

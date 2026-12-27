@@ -55,6 +55,14 @@ CREATE TABLE IF NOT EXISTS instances (
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS webhook_secret varchar(64) NOT NULL DEFAULT '';
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS meta_waba_subscribed boolean NOT NULL DEFAULT false;
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS auto_suggest_enabled boolean NOT NULL DEFAULT true;
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_api_key text NOT NULL DEFAULT '';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_webhook_secret text NOT NULL DEFAULT '';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_account_id varchar(128) NOT NULL DEFAULT '';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_page_id varchar(128) NOT NULL DEFAULT '';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_form_ids jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_intake_authority varchar(32) NOT NULL DEFAULT 'meta_manual';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_capi_transport varchar(32) NOT NULL DEFAULT 'meta_manual';
 CREATE UNIQUE INDEX IF NOT EXISTS instances_instance_id_lower_uidx
     ON instances (lower(instance_id));
 """
@@ -71,9 +79,12 @@ _COLUMNS = [
     "followup_enabled", "followup_delay_hours", "followup_max",
     "scoring_criteria", "evo_instance_name", "auto_release_minutes", "tts_enabled",
     "webhook_secret", "auto_suggest_enabled",
+    "zernio_enabled", "zernio_api_key", "zernio_webhook_secret",
+    "zernio_account_id", "zernio_page_id", "zernio_form_ids",
+    "zernio_intake_authority", "zernio_capi_transport",
 ]
 
-_JSONB_COLUMNS = {"contacts", "auto_handoff_keywords"}
+_JSONB_COLUMNS = {"contacts", "auto_handoff_keywords", "zernio_form_ids"}
 
 _DEFAULTS: dict = {
     "api_url": "", "api_key": "", "openai_key": "", "prompt": "", "contacts": [],
@@ -89,6 +100,9 @@ _DEFAULTS: dict = {
     "followup_enabled": True, "followup_delay_hours": 24, "followup_max": 3,
     "scoring_criteria": "", "evo_instance_name": "", "auto_release_minutes": 5,
     "tts_enabled": False, "webhook_secret": "", "auto_suggest_enabled": True,
+    "zernio_enabled": False, "zernio_api_key": "", "zernio_webhook_secret": "",
+    "zernio_account_id": "", "zernio_page_id": "", "zernio_form_ids": [],
+    "zernio_intake_authority": "meta_manual", "zernio_capi_transport": "meta_manual",
 }
 
 

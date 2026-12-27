@@ -1,0 +1,519 @@
+"""
+Serviço de integração Zernio v2 para o KLEAD (ADR-021 / MP-030 / MP-031).
+
+Cobre:
+- Verificação de webhook Standard Webhooks v1 (HMAC-SHA256, janela 300s, limite 256 KiB).
+- Normalização de eventos `lead.received` (Meta Lead Ads via Zernio).
+- Deduplicação idempotente de entrega e chave canônica (instance_id, page_id, leadgen_id).
+  Em memória com lock + persistência aditiva em PostgreSQL quando configurado.
+- Consulta de contas/páginas autorizadas (`GET /v2/accounts`).
+- Despacho exclusivo de eventos CRM -> Meta CAPI via `POST /v2/tracking/events`.
+
+Usa apenas biblioteca padrão + `requests` (zero novas dependências).
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import re
+import threading
+import time
+from typing import Any
+
+import requests
+
+from services import pg_pool
+
+logger = logging.getLogger("klead.zernio")
+
+ZERNIO_API_BASE = "https://api.zernio.com/v2"
+MAX_WEBHOOK_BYTES = 262144  # 256 KiB
+MAX_CLOCK_SKEW_SECONDS = 300
+INTAKE_AUTHORITIES = ("meta_manual", "zernio", "shadow_compare")
+CAPI_TRANSPORTS = ("disabled", "meta_manual", "zernio")
+
+STAGE_TO_CAPI_EVENT: dict[str, dict[str, Any]] = {
+    "lead": {"eventName": "Lead", "requiresValue": False},
+    "contato": {"eventName": "Contact", "requiresValue": False},
+    "contato_quente": {"eventName": "ContatoQuente", "requiresValue": False},
+    "agendamento": {"eventName": "Schedule", "requiresValue": False},
+    "visita": {"eventName": "Visita", "requiresValue": False},
+    "venda": {"eventName": "Purchase", "requiresValue": True},
+}
+
+_EVENT_NAME_TO_STAGE: dict[str, str] = {
+    "Lead": "lead",
+    "Contact": "contato",
+    "SubmitApplication": "contato_quente",
+    "ContatoQuente": "contato_quente",
+    "Schedule": "agendamento",
+    "Visita": "visita",
+    "Purchase": "venda",
+}
+
+_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS zernio_deliveries (
+    instance_id varchar(128) NOT NULL,
+    provider varchar(32) NOT NULL DEFAULT 'zernio',
+    event_id varchar(255) NOT NULL,
+    meta_page_id varchar(128) NOT NULL DEFAULT '',
+    leadgen_id varchar(128) NOT NULL DEFAULT '',
+    intake_mode varchar(32) NOT NULL DEFAULT 'zernio',
+    status varchar(32) NOT NULL DEFAULT 'accepted',
+    payload_summary jsonb NOT NULL DEFAULT '{}'::jsonb,
+    received_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (instance_id, provider, event_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS zernio_deliveries_canonical_uidx
+    ON zernio_deliveries (instance_id, meta_page_id, leadgen_id)
+    WHERE meta_page_id <> '' AND leadgen_id <> '';
+
+CREATE TABLE IF NOT EXISTS zernio_pending_bindings (
+    event_id varchar(255) PRIMARY KEY,
+    account_id varchar(128) NOT NULL DEFAULT '',
+    page_id varchar(128) NOT NULL DEFAULT '',
+    form_id varchar(128) NOT NULL DEFAULT '',
+    leadgen_id varchar(128) NOT NULL DEFAULT '',
+    reason varchar(64) NOT NULL DEFAULT 'missing_binding',
+    received_at timestamptz NOT NULL DEFAULT now()
+);
+"""
+
+_lock = threading.Lock()
+_mem_deliveries: set[tuple[str, str, str]] = set()
+_mem_canonical: set[tuple[str, str, str]] = set()
+_mem_pending: dict[str, dict[str, Any]] = {}
+_schema_ensured = False
+
+
+def _pg_settings() -> dict[str, Any]:
+    host = os.getenv("INST_PG_HOST") or os.getenv("EVO_PG_HOST", "")
+    port = int(os.getenv("INST_PG_PORT") or os.getenv("EVO_PG_PORT", "5432"))
+    user = os.getenv("INST_PG_USER") or os.getenv("EVO_PG_USER", "postgres")
+    password = os.getenv("INST_PG_PASSWORD") or os.getenv("EVO_PG_PASSWORD", "")
+    dbname = os.getenv("INST_PG_DB") or "klead"
+    return {"host": host, "port": port, "user": user, "password": password, "dbname": dbname}
+
+
+def _pg_configured() -> bool:
+    cfg = _pg_settings()
+    return bool(cfg["host"] and cfg["password"] and cfg["dbname"])
+
+
+def _ensure_schema() -> bool:
+    global _schema_ensured
+    if _schema_ensured or not _pg_configured():
+        return _schema_ensured
+    try:
+        conn = pg_pool.get_connection(_pg_settings())
+        try:
+            cur = conn.cursor()
+            cur.execute(_SCHEMA_SQL)
+            conn.commit()
+            cur.close()
+        finally:
+            conn.close()
+        _schema_ensured = True
+        return True
+    except Exception as exc:
+        logger.warning(f"[ZERNIO] Falha ao garantir schema Postgres (seguindo com memória): {exc}")
+        return False
+
+
+def reset_memory_state() -> None:
+    """Auxiliar para testes unitários isolados."""
+    with _lock:
+        _mem_deliveries.clear()
+        _mem_canonical.clear()
+        _mem_pending.clear()
+
+
+def normalize_br_phone(raw: str) -> str:
+    digits = re.sub(r"\D+", "", str(raw or ""))
+    if len(digits) in (10, 11) and not digits.startswith("55"):
+        return "55" + digits
+    return digits
+
+
+def _parse_brl_value(raw: Any) -> float:
+    if isinstance(raw, (int, float)):
+        return float(raw) if raw > 0 else 0.0
+    clean = re.sub(r"[^\d.,]", "", str(raw or "")).strip()
+    if not clean:
+        return 0.0
+    try:
+        if "." in clean and "," in clean:
+            if clean.rfind(".") > clean.rfind(","):
+                clean = clean.replace(",", "")
+            else:
+                clean = clean.replace(".", "").replace(",", ".")
+        elif "." in clean:
+            after = len(clean) - clean.rfind(".") - 1
+            if after == 3 or clean.count(".") > 1:
+                clean = clean.replace(".", "")
+        elif "," in clean:
+            after = len(clean) - clean.rfind(",") - 1
+            if after == 3 or clean.count(",") > 1:
+                clean = clean.replace(",", "")
+            else:
+                clean = clean.replace(",", ".")
+        val = float(clean)
+        return val if val > 0 else 0.0
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def _decode_webhook_secret(secret: str) -> bytes:
+    cleaned = (secret or "").strip()
+    if cleaned.startswith("whsec_"):
+        raw_part = cleaned[len("whsec_"):]
+        try:
+            return base64.b64decode(raw_part)
+        except Exception:
+            return cleaned.encode("utf-8")
+    return cleaned.encode("utf-8")
+
+
+def sign_standard_webhook(secret: str, webhook_id: str, timestamp: int, raw_body: bytes) -> str:
+    key = _decode_webhook_secret(secret)
+    signed_content = f"{webhook_id}.{timestamp}.".encode("utf-8") + raw_body
+    digest = hmac.new(key, signed_content, hashlib.sha256).digest()
+    return "v1," + base64.b64encode(digest).decode("ascii")
+
+
+def verify_standard_webhook(
+    secret: str,
+    headers: dict[str, str],
+    raw_body: bytes,
+    now_ts: int | None = None,
+    max_skew_seconds: int = MAX_CLOCK_SKEW_SECONDS,
+    max_bytes: int = MAX_WEBHOOK_BYTES,
+) -> tuple[bool, int, str]:
+    if len(raw_body) > max_bytes:
+        return False, 413, "payload_too_large"
+    if not (secret or "").strip():
+        return False, 401, "missing_secret"
+
+    lowered = {k.lower(): v for k, v in headers.items()}
+    wid = (lowered.get("webhook-id") or "").strip()
+    wts_str = (lowered.get("webhook-timestamp") or "").strip()
+    wsig = (lowered.get("webhook-signature") or "").strip()
+    if not (wid and wts_str and wsig):
+        return False, 401, "missing_headers"
+    try:
+        wts = int(wts_str)
+    except ValueError:
+        return False, 401, "invalid_timestamp"
+
+    ref_now = int(time.time()) if now_ts is None else int(now_ts)
+    if abs(ref_now - wts) > max_skew_seconds:
+        return False, 401, "timestamp_expired"
+
+    expected = sign_standard_webhook(secret, wid, wts, raw_body)
+    valid = any(hmac.compare_digest(part.strip(), expected) for part in wsig.split(" ") if part.strip())
+    if not valid:
+        return False, 401, "invalid_signature"
+    return True, 200, "ok"
+
+
+def normalize_lead_received(payload: dict[str, Any]) -> tuple[bool, dict[str, Any], str]:
+    if not isinstance(payload, dict):
+        return False, {}, "invalid_payload"
+    event_type = str(payload.get("eventType") or "").strip()
+    if event_type != "lead.received":
+        return False, {}, "unsupported_event_type"
+
+    event_id = str(payload.get("eventId") or "").strip()
+    data = payload.get("data") or {}
+    if not isinstance(data, dict):
+        return False, {}, "invalid_data"
+
+    leadgen_id = str(data.get("leadgenId") or "").strip()
+    page_id = str(data.get("pageId") or "").strip()
+    form_id = str(data.get("formId") or "").strip()
+    account_id = str(data.get("accountId") or "").strip()
+    if not (event_id and leadgen_id and page_id and form_id and account_id):
+        return False, {}, "missing_required_fields"
+
+    raw_fields = data.get("fields") or {}
+    if not isinstance(raw_fields, dict):
+        raw_fields = {}
+
+    lowered_fields = {str(k).strip().lower(): str(v).strip() for k, v in raw_fields.items() if v not in (None, "")}
+    nome = (
+        lowered_fields.get("nome")
+        or lowered_fields.get("full_name")
+        or lowered_fields.get("nome_completo")
+        or lowered_fields.get("name")
+        or ""
+    )
+    telefone = normalize_br_phone(
+        lowered_fields.get("telefone")
+        or lowered_fields.get("phone_number")
+        or lowered_fields.get("phone")
+        or lowered_fields.get("whatsapp")
+        or ""
+    )
+    email = (lowered_fields.get("email") or lowered_fields.get("e-mail") or "").lower()
+    cep = re.sub(r"\D+", "", lowered_fields.get("cep") or lowered_fields.get("postal_code") or "")
+
+    skip_keys = {"nome", "full_name", "nome_completo", "name", "telefone", "phone_number", "phone", "whatsapp", "email", "e-mail", "cep", "postal_code"}
+    extras = [f"{k}: {v}" for k, v in raw_fields.items() if str(k).strip().lower() not in skip_keys and v not in (None, "")]
+
+    normalized = {
+        "event_id": event_id,
+        "timestamp": str(payload.get("timestamp") or ""),
+        "leadgen_id": leadgen_id,
+        "page_id": page_id,
+        "form_id": form_id,
+        "account_id": account_id,
+        "nome": nome,
+        "telefone": telefone,
+        "email": email,
+        "cep": cep,
+        "campanha": str(data.get("campaignName") or ""),
+        "extras_formatted": "\n".join(extras),
+        "fields": raw_fields,
+        "source_meta": {
+            "provider": "zernio",
+            "zernio_event_id": event_id,
+            "zernio_account_id": account_id,
+            "page_id": page_id,
+            "form_id": form_id,
+            "leadgen_id": leadgen_id,
+            "ad_id": str(data.get("adId") or ""),
+            "ad_name": str(data.get("adName") or ""),
+            "adset_id": str(data.get("adsetId") or ""),
+            "campaign_id": str(data.get("campaignId") or ""),
+            "campaign_name": str(data.get("campaignName") or ""),
+            "platform": str(data.get("platform") or "meta"),
+            "created_time": str(data.get("createdTime") or ""),
+            "lead_fields": raw_fields,
+        },
+    }
+    return True, normalized, ""
+
+
+def record_delivery_once(
+    instance_id: str,
+    event_id: str,
+    page_id: str,
+    leadgen_id: str,
+    intake_mode: str,
+    payload_summary: dict[str, Any] | None = None,
+) -> tuple[bool, str]:
+    """Registra entrega atomicamente. Bloqueia duplicata de event_id ou chave canônica."""
+    d_key = (instance_id, "zernio", event_id)
+    c_key = (instance_id, page_id, leadgen_id)
+
+    with _lock:
+        if d_key in _mem_deliveries:
+            return False, "duplicate_delivery"
+        if page_id and leadgen_id and c_key in _mem_canonical:
+            return False, "duplicate_canonical"
+
+        if _ensure_schema():
+            try:
+                conn = pg_pool.get_connection(_pg_settings())
+                try:
+                    cur = conn.cursor()
+                    cur.execute(
+                        """
+                        INSERT INTO zernio_deliveries
+                            (instance_id, provider, event_id, meta_page_id, leadgen_id, intake_mode, status, payload_summary)
+                        VALUES (%s, 'zernio', %s, %s, %s, %s, 'accepted', %s::jsonb)
+                        """,
+                        (
+                            instance_id,
+                            event_id,
+                            page_id,
+                            leadgen_id,
+                            intake_mode,
+                            json.dumps(payload_summary or {}),
+                        ),
+                    )
+                    conn.commit()
+                    cur.close()
+                finally:
+                    conn.close()
+            except Exception as exc:
+                msg = str(exc).lower()
+                if "duplicate key" in msg or "unique" in msg:
+                    if "canonical" in msg:
+                        _mem_canonical.add(c_key)
+                        return False, "duplicate_canonical"
+                    _mem_deliveries.add(d_key)
+                    return False, "duplicate_delivery"
+                logger.warning(f"[ZERNIO] Falha ao persistir entrega no Postgres (mantendo controle local): {exc}")
+
+        _mem_deliveries.add(d_key)
+        if page_id and leadgen_id:
+            _mem_canonical.add(c_key)
+        return True, "accepted"
+
+
+def record_pending_binding(lead_data: dict[str, Any], reason: str = "missing_binding") -> None:
+    eid = str(lead_data.get("event_id") or "")
+    if not eid:
+        return
+    record = {
+        "event_id": eid,
+        "account_id": str(lead_data.get("account_id") or ""),
+        "page_id": str(lead_data.get("page_id") or ""),
+        "form_id": str(lead_data.get("form_id") or ""),
+        "leadgen_id": str(lead_data.get("leadgen_id") or ""),
+        "reason": reason,
+    }
+    with _lock:
+        _mem_pending[eid] = record
+        if _ensure_schema():
+            try:
+                conn = pg_pool.get_connection(_pg_settings())
+                try:
+                    cur = conn.cursor()
+                    cur.execute(
+                        """
+                        INSERT INTO zernio_pending_bindings (event_id, account_id, page_id, form_id, leadgen_id, reason)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (event_id) DO NOTHING
+                        """,
+                        (record["event_id"], record["account_id"], record["page_id"], record["form_id"], record["leadgen_id"], reason),
+                    )
+                    conn.commit()
+                    cur.close()
+                finally:
+                    conn.close()
+            except Exception as exc:
+                logger.warning(f"[ZERNIO] Falha ao registrar pending_binding no Postgres: {exc}")
+
+
+def count_pending_bindings() -> int:
+    with _lock:
+        return len(_mem_pending)
+
+
+def list_authorized_accounts(api_key: str) -> tuple[bool, list[dict[str, Any]], str]:
+    key = (api_key or "").strip()
+    if not key:
+        return False, [], "zernio_api_key_missing"
+    try:
+        resp = requests.get(
+            f"{ZERNIO_API_BASE}/accounts",
+            headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+            timeout=15,
+        )
+        if resp.status_code != 200:
+            return False, [], f"http_{resp.status_code}"
+        body = resp.json()
+        raw_items = body.get("accounts") if isinstance(body, dict) else body if isinstance(body, list) else []
+        accounts = raw_items if isinstance(raw_items, list) else []
+        return True, accounts, ""
+    except Exception as exc:
+        logger.warning(f"[ZERNIO] Erro ao listar contas autorizadas: {type(exc).__name__}")
+        return False, [], "request_failed"
+
+
+def resolve_capi_transport(inst: dict[str, Any] | None) -> str:
+    """Retorna o transporte CAPI exclusivo efetivo: 'disabled' | 'meta_manual' | 'zernio'."""
+    if not inst:
+        return "disabled"
+    mode = (inst.get("zernio_capi_transport") or "").strip().lower()
+    if mode == "disabled":
+        return "disabled"
+    if mode == "zernio":
+        if inst.get("zernio_enabled") and (inst.get("zernio_api_key") or "").strip():
+            return "zernio"
+        return "disabled"
+    return "meta_manual"
+
+
+def resolve_stage_key(stage_key: str = "", event_name: str = "") -> str:
+    s = (stage_key or "").strip().lower()
+    if s in STAGE_TO_CAPI_EVENT:
+        return s
+    return _EVENT_NAME_TO_STAGE.get((event_name or "").strip(), "lead")
+
+
+def build_zernio_tracking_event(
+    stage_key: str,
+    lead: dict[str, Any],
+    *,
+    event_name: str = "",
+    value_brl: float | None = None,
+    event_time: int | None = None,
+) -> dict[str, Any]:
+    resolved_stage = resolve_stage_key(stage_key, event_name)
+    mapping = STAGE_TO_CAPI_EVENT[resolved_stage]
+    out_event_name = mapping["eventName"]
+
+    source_meta = lead.get("source_meta") or {}
+    leadgen_id = str(lead.get("leadgen_id") or (source_meta.get("leadgen_id") if isinstance(source_meta, dict) else "") or "").strip()
+    lead_id = str(lead.get("id") or "").strip()
+    lead_ref = leadgen_id or lead_id or "unknown"
+
+    user: dict[str, Any] = {}
+    if leadgen_id:
+        user["leadgenId"] = leadgen_id
+    phone = normalize_br_phone(lead.get("telefone") or "")
+    if phone:
+        user["phone"] = phone
+    email = str(lead.get("email") or "").strip().lower()
+    if email and "@" in email:
+        user["email"] = email
+    nome = str(lead.get("nome") or "").strip()
+    if nome:
+        parts = nome.split(" ", 1)
+        user["firstName"] = parts[0]
+        if len(parts) > 1:
+            user["lastName"] = parts[1]
+    if lead_id:
+        user["externalId"] = lead_id
+
+    payload: dict[str, Any] = {
+        "eventName": out_event_name,
+        "eventId": f"{lead_ref}:{out_event_name}:{resolved_stage}",
+        "eventTime": int(time.time()) if event_time is None else int(event_time),
+        "user": user,
+    }
+    if mapping["requiresValue"]:
+        val = _parse_brl_value(value_brl if value_brl is not None else lead.get("valor_estimado"))
+        payload["value"] = val if val > 0 else 0.0
+        payload["currency"] = "BRL"
+    return payload
+
+
+def send_zernio_capi_event(
+    api_key: str,
+    stage_key: str,
+    lead: dict[str, Any],
+    *,
+    event_name: str = "",
+    value_brl: float | None = None,
+) -> tuple[bool, str]:
+    key = (api_key or "").strip()
+    if not key:
+        return False, "zernio_api_key_missing"
+    payload = build_zernio_tracking_event(stage_key, lead, event_name=event_name, value_brl=value_brl)
+    if not payload["user"]:
+        return False, "zernio_capi_missing_match_data"
+    try:
+        resp = requests.post(
+            f"{ZERNIO_API_BASE}/tracking/events",
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json=payload,
+            timeout=15,
+        )
+        if 200 <= resp.status_code < 300:
+            return True, ""
+        return False, f"http_{resp.status_code}"
+    except Exception as exc:
+        logger.warning(f"[ZERNIO-CAPI] Erro ao enviar evento '{payload['eventName']}': {type(exc).__name__}")
+        return False, "request_failed"

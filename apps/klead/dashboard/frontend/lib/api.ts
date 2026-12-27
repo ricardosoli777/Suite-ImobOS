@@ -273,89 +273,83 @@ export async function updateCredentials(instance_id: string, data: {
   return r.json();
 }
 
-// ── Integração Meta via OAuth ───────────────────────────────────────────────
+// ── Integração Zernio v2 (ADR-021 / MP-031) ──────────────────────────────────
 
-export type MetaAsset = { id: string; name: string; account_id?: string };
-export type MetaPageAsset = MetaAsset & { instagram_business_account_id?: string; instagram_username?: string; lead_forms_error?: string };
-export type MetaPhoneAsset = { id: string; display_phone_number: string; verified_name?: string; waba_id: string; waba_name?: string };
-export type MetaPixelAsset = { id: string; name: string; ad_account_id: string; ad_account_name?: string };
-export type MetaLeadFormAsset = { id: string; name: string; status?: string; page_id: string; route_instance_id?: string };
+export type ZernioIntakeAuthority = "meta_manual" | "zernio" | "shadow_compare";
+export type ZernioCapiTransport = "disabled" | "meta_manual" | "zernio";
 
-export type MetaAssetsResponse = {
+export type ZernioStatusResponse = {
   ok: boolean;
-  businesses: MetaAsset[];
-  ad_accounts: MetaAsset[];
-  pages: MetaPageAsset[];
-  lead_forms: MetaLeadFormAsset[];
-  whatsapp_business_accounts: MetaAsset[];
-  phone_numbers: MetaPhoneAsset[];
-  pixels: MetaPixelAsset[];
+  instance_id: string;
+  enabled: boolean;
+  configured: boolean;
+  api_key_masked: string;
+  webhook_secret_configured: boolean;
+  account_id: string;
+  page_id: string;
+  form_ids: string[];
+  intake_authority: ZernioIntakeAuthority;
+  capi_transport: ZernioCapiTransport;
+  effective_capi_transport: ZernioCapiTransport;
+  webhook_url: string;
+  pending_bindings_count: number;
   detail?: string;
 };
 
-export type MetaSavedAssets = {
-  business_id: string; business_name: string;
-  ad_account_id: string; ad_account_name: string;
-  page_id: string; page_name: string;
-  instagram_id: string; waba_id: string;
-  phone_number_id: string; phone_display_number: string;
-  pixel_id: string; pixel_name: string;
-  whatsapp_enabled: boolean; lead_ads_enabled: boolean;
-  status: string;
-} | null;
-
-export type MetaStatusResponse = {
-  ok: boolean;
-  connected: boolean;
-  connection: { meta_user_id: string; updated_at: string } | null;
-  assets: MetaSavedAssets;
-  lead_ads?: { enabled: boolean; default_for_page: boolean };
-  whatsapp?: {
-    enabled: boolean;
-    configured: boolean;
-    waba_id: string;
-    phone_number_id: string;
-    webhook_subscribed: boolean;
-    credential_source: "oauth" | "manual";
-    webhook_url: string;
-  };
+export type ZernioConfigPayload = {
+  enabled: boolean;
+  api_key?: string;
+  webhook_secret?: string;
+  intake_authority: ZernioIntakeAuthority;
+  capi_transport: ZernioCapiTransport;
+  meta_capi_enabled?: boolean;
 };
 
-export async function getMetaStatus(instance_id: string): Promise<MetaStatusResponse> {
-  const r = await apiFetch(`${API}/meta/status/${instance_id}`, { headers: extraHeaders() });
+export type ZernioBindingsPayload = {
+  account_id: string;
+  page_id: string;
+  form_ids: string[];
+  intake_authority?: ZernioIntakeAuthority;
+};
+
+export type ZernioAccountItem = {
+  id?: string;
+  _id?: string;
+  name?: string;
+  platform?: string;
+  pageId?: string;
+};
+
+export async function getZernioStatus(instance_id: string): Promise<ZernioStatusResponse> {
+  const r = await apiFetch(`${API}/integrations/zernio/status/${instance_id}`, { headers: extraHeaders() });
   return r.json();
 }
 
-export async function startMetaConnect(instance_id: string): Promise<{ ok: boolean; authorize_url?: string; csrf?: string; detail?: string }> {
-  const r = await apiFetch(`${API}/meta/connect/${instance_id}`, { headers: extraHeaders() });
-  return r.json();
-}
-
-export async function getMetaAssets(instance_id: string): Promise<MetaAssetsResponse> {
-  // A descoberta percorre BMs, contas, páginas, formulários, WABAs, números e
-  // pixels na Graph API. Em contas com muitos ativos isso pode passar do
-  // timeout padrão de 30s mesmo quando o backend conclui com sucesso.
-  const r = await apiFetch(
-    `${API}/meta/assets/${instance_id}`,
-    { headers: extraHeaders() },
-    FETCH_TIMEOUT_AI_MS,
-  );
-  return r.json();
-}
-
-export type MetaAssetSelection = Record<string, string | boolean | Array<{ id: string; name: string }>>;
-
-export async function saveMetaAssets(instance_id: string, selection: MetaAssetSelection): Promise<{ ok: boolean; detail?: string; whatsapp_configured?: boolean; webhook_subscribed?: boolean; webhook_detail?: string; lead_ads_subscribed?: boolean; lead_ads_detail?: string; lead_forms_routed?: number }> {
-  const r = await apiFetch(`${API}/meta/assets/${instance_id}`, {
-    method: "POST",
+export async function saveZernioConfig(instance_id: string, payload: ZernioConfigPayload): Promise<ZernioStatusResponse> {
+  const r = await apiFetch(`${API}/integrations/zernio/config/${instance_id}`, {
+    method: "PUT",
     headers: extraHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify(selection),
+    body: JSON.stringify(payload),
   });
   return r.json();
 }
 
-export async function disconnectMeta(instance_id: string): Promise<{ ok: boolean; detail?: string }> {
-  const r = await apiFetch(`${API}/meta/disconnect/${instance_id}`, {
+export async function getZernioAccounts(instance_id: string): Promise<{ ok: boolean; accounts?: ZernioAccountItem[]; detail?: string }> {
+  const r = await apiFetch(`${API}/integrations/zernio/accounts/${instance_id}`, { headers: extraHeaders() });
+  return r.json();
+}
+
+export async function saveZernioBindings(instance_id: string, payload: ZernioBindingsPayload): Promise<ZernioStatusResponse> {
+  const r = await apiFetch(`${API}/integrations/zernio/bindings/${instance_id}`, {
+    method: "PUT",
+    headers: extraHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(payload),
+  });
+  return r.json();
+}
+
+export async function disconnectZernio(instance_id: string): Promise<{ ok: boolean; detail?: string }> {
+  const r = await apiFetch(`${API}/integrations/zernio/config/${instance_id}`, {
     method: "DELETE",
     headers: extraHeaders(),
   });
@@ -1069,6 +1063,8 @@ export async function getMetaAdsByAd(instance_id: string, opts?: MetaAdsExplorer
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? `Erro ${r.status}`);
   return r.json();
 }
+
+export type MetaAsset = { id: string; name: string; account_id?: string };
 
 export type MetaAdsBusinessTree = { id: string; name: string; ad_accounts: MetaAsset[] };
 

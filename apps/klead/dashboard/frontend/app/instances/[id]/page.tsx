@@ -23,8 +23,8 @@ import {
   getMetaHealth,
   getMetaCapiAudit,
   type MetaCapiAuditItem,
-  getMetaStatus, startMetaConnect, getMetaAssets, saveMetaAssets, disconnectMeta,
-  type MetaAssetsResponse, type MetaSavedAssets, type MetaStatusResponse,
+  getZernioStatus, saveZernioConfig, getZernioAccounts, saveZernioBindings, disconnectZernio,
+  type ZernioStatusResponse, type ZernioIntakeAuthority, type ZernioCapiTransport, type ZernioAccountItem,
   crmGetListas, crmGetListaContatos,
   type TimingConfig,
   type KnowledgeFile,
@@ -186,454 +186,304 @@ function safeApiMsg(raw: string): string {
   }
 }
 
-// ── Card de Integração Meta (OAuth) ─────────────────────────────────────────────
+// ── Card de Integração Zernio v2 (ADR-021 / MP-031) ─────────────────────────────
 
-type MetaCardState = "loading" | "disconnected" | "connecting" | "connected_no_assets" | "connected_saved" | "error";
-
-function MetaIntegrationCard({ instanceId, provider }: { instanceId: string; provider: string }) {
-  const [state, setState] = useState<MetaCardState>("loading");
-  const [errorMsg, setErrorMsg] = useState("");
-  const [assets, setAssets] = useState<MetaAssetsResponse | null>(null);
-  const [saved, setSaved] = useState<MetaSavedAssets>(null);
-  const [whatsappStatus, setWhatsappStatus] = useState<MetaStatusResponse["whatsapp"]>();
-  const [leadAdsStatus, setLeadAdsStatus] = useState<MetaStatusResponse["lead_ads"]>();
+function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
+  const [status, setStatus] = useState<ZernioStatusResponse | null>(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [webhookWarning, setWebhookWarning] = useState("");
-  const [selection, setSelection] = useState({
-    business_id: "", business_name: "",
-    ad_account_id: "", ad_account_name: "",
-    page_id: "", page_name: "",
-    instagram_id: "", instagram_username: "",
-    waba_id: "", waba_name: "",
-    phone_number_id: "", phone_display_number: "",
-    pixel_id: "", pixel_name: "",
-    whatsapp_enabled: provider === "meta",
-    lead_ads_enabled: true,
-    lead_ads_default: false,
-    lead_forms: [] as Array<{ id: string; name: string }>,
-    confirm_route_transfer: false,
-  });
+  const [loadingAccounts, setLoadingAccounts] = useState(false);
+  const [accounts, setAccounts] = useState<ZernioAccountItem[]>([]);
+  const [message, setMessage] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const [enabled, setEnabled] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [webhookSecret, setWebhookSecret] = useState("");
+  const [accountId, setAccountId] = useState("");
+  const [pageId, setPageId] = useState("");
+  const [formIdsText, setFormIdsText] = useState("");
+  const [intakeAuthority, setIntakeAuthority] = useState<ZernioIntakeAuthority>("meta_manual");
+  const [capiTransport, setCapiTransport] = useState<ZernioCapiTransport>("meta_manual");
 
   const loadStatus = useCallback(async () => {
+    setLoading(true);
     try {
-      const status = await getMetaStatus(instanceId);
-      setWhatsappStatus(status.whatsapp);
-      setLeadAdsStatus(status.lead_ads);
-      if (!status.connected) {
-        setState("disconnected");
-        return;
-      }
-      if (status.assets && status.assets.status === "active") {
-        setSaved(status.assets);
-        setState("connected_saved");
+      const res = await getZernioStatus(instanceId);
+      if (res.ok) {
+        setStatus(res);
+        setEnabled(Boolean(res.enabled));
+        setApiKey(res.api_key_masked || "");
+        setWebhookSecret(res.webhook_secret_configured ? "••••••••" : "");
+        setAccountId(res.account_id || "");
+        setPageId(res.page_id || "");
+        setFormIdsText((res.form_ids || []).join(", "));
+        setIntakeAuthority(res.intake_authority || "meta_manual");
+        setCapiTransport(res.capi_transport || "meta_manual");
       } else {
-        setState("connected_no_assets");
+        setErrorMsg(res.detail || "Não foi possível carregar o status da integração Zernio.");
       }
     } catch {
-      setState("error");
-      setErrorMsg("Não foi possível verificar o status da integração Meta.");
+      setErrorMsg("Não foi possível verificar o status da integração Zernio.");
+    } finally {
+      setLoading(false);
     }
   }, [instanceId]);
 
   useEffect(() => {
     loadStatus();
-    // Se voltamos do redirect OAuth (?meta_connected=1), limpa a URL depois de ler.
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("meta_connected") || params.get("meta_error")) {
-      const url = new URL(window.location.href);
-      const metaError = url.searchParams.get("meta_error");
-      url.searchParams.delete("meta_connected");
-      url.searchParams.delete("meta_error");
-      window.history.replaceState({}, "", url.toString());
-      if (metaError) {
-        setState("error");
-        setErrorMsg(`A conexão com a Meta falhou (${metaError}). Tente novamente.`);
-      }
-    }
   }, [loadStatus]);
 
-  useEffect(() => {
-    if (state !== "connected_no_assets") return;
-    getMetaAssets(instanceId)
-      .then((res) => {
-        if (!res.ok) {
-          setState("error");
-          setErrorMsg(res.detail || "Erro ao buscar ativos da Meta.");
-          return;
-        }
-        setAssets(res);
-        if (saved) {
-          setSelection((current) => ({
-            ...current,
-            ...saved,
-            whatsapp_enabled: Boolean(saved.whatsapp_enabled),
-            lead_ads_enabled: Boolean(saved.lead_ads_enabled),
-            lead_ads_default: Boolean(leadAdsStatus?.default_for_page),
-            lead_forms: res.lead_forms
-              .filter((formAsset) => formAsset.page_id === saved.page_id && formAsset.route_instance_id === instanceId)
-              .map((formAsset) => ({ id: formAsset.id, name: formAsset.name })),
-          }));
-        }
-      })
-      .catch((err: unknown) => {
-        setState("error");
-        const isTimeout = err instanceof DOMException
-          ? err.name === "TimeoutError" || err.name === "AbortError"
-          : err instanceof Error && /timeout|aborted/i.test(`${err.name} ${err.message}`);
-        setErrorMsg(isTimeout
-          ? "A Meta demorou mais de 2 minutos para listar os ativos. Tente novamente em alguns instantes."
-          : err instanceof Error && err.message
-            ? `Não foi possível buscar os ativos da Meta: ${err.message}`
-            : "Erro de conexão ao buscar ativos da Meta.");
-      });
-  }, [state, instanceId, saved, leadAdsStatus?.default_for_page]);
-
-  const handleConnect = async () => {
-    setState("connecting");
-    setErrorMsg("");
-    try {
-      const res = await startMetaConnect(instanceId);
-      if (!res.ok || !res.authorize_url) {
-        setState("error");
-        setErrorMsg(res.detail || "Não foi possível iniciar a conexão com a Meta.");
-        return;
-      }
-      if (res.csrf) {
-        // Em produção o callback roda em api.klead.com.br, então o cookie deve
-        // pertencer a .klead.com.br. Não derive com as duas últimas partes:
-        // em domínios brasileiros isso produziria o domínio público .com.br,
-        // que o navegador rejeita. Em dev/outros hosts, use cookie host-only.
-        const hostname = window.location.hostname.toLowerCase();
-        const domain = hostname === "klead.com.br" || hostname.endsWith(".klead.com.br")
-          ? "; domain=.klead.com.br"
-          : "";
-        document.cookie = `klead_meta_csrf=${res.csrf}; path=/; max-age=300; secure; samesite=lax${domain}`;
-      }
-      window.location.href = res.authorize_url;
-    } catch {
-      setState("error");
-      setErrorMsg("Erro de conexão ao iniciar login com a Meta.");
-    }
-  };
-
-  const handleSave = async () => {
+  async function handleSave() {
     setSaving(true);
+    setErrorMsg("");
+    setMessage("");
     try {
-      let res;
-      try {
-        res = await saveMetaAssets(instanceId, selection);
-      } catch (err) {
-        const detail = err instanceof Error ? err.message : "";
-        if (!detail.startsWith("transfer_confirmation_required:")) throw err;
-        const conflict = detail.replace("transfer_confirmation_required:", "");
-        if (!confirm(`Estes destinos já pertencem a outra instância:\n${conflict}\n\nTransferir para ${instanceId}?`)) {
-          return;
-        }
-        res = await saveMetaAssets(instanceId, { ...selection, confirm_route_transfer: true });
-      }
-      if (!res.ok) {
-        setState("error");
-        setErrorMsg(res.detail || "Erro ao salvar a seleção de ativos.");
+      const cfg = await saveZernioConfig(instanceId, {
+        enabled,
+        api_key: apiKey,
+        webhook_secret: webhookSecret,
+        intake_authority: intakeAuthority,
+        capi_transport: capiTransport,
+      });
+      if (!cfg.ok) {
+        setErrorMsg(cfg.detail || "Erro ao salvar configuração Zernio.");
         return;
       }
-      setWebhookWarning(selection.whatsapp_enabled && res.webhook_subscribed === false
-        ? `Ativos salvos, mas a assinatura do webhook ficou pendente${res.webhook_detail ? `: ${res.webhook_detail}` : "."}`
-        : "");
+      const formIds = formIdsText.split(",").map((s) => s.trim()).filter(Boolean);
+      const bind = await saveZernioBindings(instanceId, {
+        account_id: accountId.trim(),
+        page_id: pageId.trim(),
+        form_ids: formIds,
+        intake_authority: intakeAuthority,
+      });
+      if (!bind.ok) {
+        setErrorMsg(bind.detail || "Configuração salva, mas houve erro ao salvar vínculos.");
+        return;
+      }
+      setStatus(bind);
+      setMessage("Integração Zernio v2 salva com sucesso.");
       await loadStatus();
     } catch {
-      setState("error");
-      setErrorMsg("Erro de conexão ao salvar ativos.");
+      setErrorMsg("Falha de comunicação ao salvar integração Zernio.");
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  const handleDisconnect = async () => {
-    if (!confirm("Desconectar a integração Meta desta instância? Os ativos selecionados serão removidos — você pode reconectar depois.")) return;
+  async function handleLoadAccounts() {
+    setLoadingAccounts(true);
+    setErrorMsg("");
     try {
-      await disconnectMeta(instanceId);
-      setSaved(null);
-      setState("disconnected");
+      const res = await getZernioAccounts(instanceId);
+      if (!res.ok) {
+        setErrorMsg(res.detail || "Não foi possível listar contas autorizadas na Zernio.");
+        return;
+      }
+      setAccounts(res.accounts || []);
     } catch {
-      setState("error");
-      setErrorMsg("Erro ao desconectar a integração Meta.");
+      setErrorMsg("Falha ao consultar contas autorizadas na Zernio.");
+    } finally {
+      setLoadingAccounts(false);
     }
-  };
+  }
 
-  const selectClass = "w-full bg-[#F0EDE8] border border-[#D4CFC9] rounded-xl px-3 py-2 text-sm text-[#1A1410] focus:outline-none focus:border-[#CC3300] transition-colors";
+  async function handleDisconnect() {
+    setSaving(true);
+    setErrorMsg("");
+    setMessage("");
+    try {
+      const res = await disconnectZernio(instanceId);
+      if (!res.ok) {
+        setErrorMsg(res.detail || "Não foi possível desconectar a integração Zernio.");
+        return;
+      }
+      setAccounts([]);
+      setMessage("Integração Zernio desconectada. Leads e histórico foram preservados.");
+      await loadStatus();
+    } catch {
+      setErrorMsg("Falha ao desconectar integração Zernio.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const fieldCls = "w-full bg-[#E8E4DF] border border-[#D4CFC9] rounded-xl px-3 py-2 text-sm text-[#1A1410] placeholder-[#8A7D74] focus:outline-none focus:border-[#CC3300]";
 
   return (
-    <div className="rounded-2xl border border-[#D4CFC9] bg-[#F0EDE8] p-4 space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="rounded-2xl border border-[#D4CFC9] bg-[#F0EDE8] p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#CC3300]">Integração Meta</p>
-          {state === "connected_saved" && <p className="text-xs text-[#6B5E55] mt-0.5">Meta conectada</p>}
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#CC3300]">Integração Zernio v2</p>
+          <p className="text-xs text-[#6B5E55] mt-0.5">
+            Receba leads de formulários Meta Lead Ads e, opcionalmente, envie eventos de estágio do CRM para Meta CAPI via Zernio.
+          </p>
         </div>
-        {(state === "connected_no_assets" || state === "connected_saved") && (
-          <button onClick={handleDisconnect} className="text-xs text-[#6B5E55] hover:text-[#F87171] transition-colors">
-            Desconectar Meta
-          </button>
+        {status?.configured && status.enabled && (
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FDE8E4] text-[#CC3300] border border-[#CC3300]/30">
+            Ativa
+          </span>
         )}
       </div>
 
-      {state === "loading" && (
-        <p className="text-sm text-[#6B5E55]">Carregando...</p>
-      )}
+      {loading && <p className="text-xs text-[#6B5E55]">Carregando status Zernio...</p>}
 
-      {state === "disconnected" && (
+      {!loading && (
         <div className="space-y-3">
-          <p className="text-sm text-[#6B5E55] leading-relaxed">
-            Conecte sua conta Meta para importar contas de anúncio, páginas, Instagram, WhatsApp Business e dados de KPI.
-          </p>
-          <button
-            onClick={handleConnect}
-            className="w-full bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-bold py-2.5 rounded-xl text-sm transition-colors"
-          >
-            Conectar com Meta
-          </button>
-        </div>
-      )}
-
-      {state === "connecting" && (
-        <button disabled className="w-full bg-[#CC3300]/50 text-[#F0EDE8] font-bold py-2.5 rounded-xl text-sm cursor-not-allowed">
-          Redirecionando para a Meta...
-        </button>
-      )}
-
-      {state === "error" && (
-        <div className="space-y-3">
-          <p className="text-sm text-[#F87171] bg-[#2D0A0A] border border-[#F87171]/30 rounded-xl px-3 py-2">{errorMsg}</p>
-          <button
-            onClick={handleConnect}
-            className="w-full bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-bold py-2.5 rounded-xl text-sm transition-colors"
-          >
-            Reconectar Meta
-          </button>
-        </div>
-      )}
-
-      {state === "connected_no_assets" && (
-        <div className="space-y-3">
-          {!assets ? (
-            <p className="text-sm text-[#6B5E55]">Buscando ativos disponíveis na sua conta Meta...</p>
-          ) : (
-            <>
-              <div className="grid sm:grid-cols-2 gap-3">
-                <label className={`rounded-xl border p-3 cursor-pointer ${selection.lead_ads_enabled ? "border-[#CC3300] bg-[#FDE8E4]" : "border-[#D4CFC9]"}`}>
-                  <input type="checkbox" className="mr-2" checked={selection.lead_ads_enabled} onChange={(e) => setSelection({ ...selection, lead_ads_enabled: e.target.checked })} />
-                  <span className="text-sm font-semibold text-[#1A1410]">Receber Lead Ads</span>
-                  <p className="text-xs text-[#6B5E55] mt-1">Página e formulários, sem exigir WhatsApp API.</p>
-                </label>
-                <label className={`rounded-xl border p-3 cursor-pointer ${selection.whatsapp_enabled ? "border-[#CC3300] bg-[#FDE8E4]" : "border-[#D4CFC9]"}`}>
-                  <input type="checkbox" className="mr-2" checked={selection.whatsapp_enabled} onChange={(e) => setSelection({ ...selection, whatsapp_enabled: e.target.checked })} />
-                  <span className="text-sm font-semibold text-[#1A1410]">Usar WhatsApp Oficial</span>
-                  <p className="text-xs text-[#6B5E55] mt-1">Ativa WABA, número e mensagens pela Cloud API.</p>
-                </label>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">Business Manager</label>
-                <select
-                  className={selectClass}
-                  value={selection.business_id}
-                  onChange={(e) => {
-                    const biz = assets.businesses.find((b) => b.id === e.target.value);
-                    setSelection({ ...selection, business_id: e.target.value, business_name: biz?.name || "" });
-                  }}
-                >
-                  <option value="">Selecione...</option>
-                  {assets.businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
-              </div>
-              {selection.lead_ads_enabled && selection.page_id && (
-                <div className="rounded-xl border border-[#D4CFC9] p-3 space-y-2">
-                  <label className="flex items-center gap-2 text-sm text-[#1A1410]">
-                    <input type="checkbox" checked={selection.lead_ads_default} onChange={(e) => setSelection({ ...selection, lead_ads_default: e.target.checked })} />
-                    Esta instância é o destino padrão desta Página
-                  </label>
-                  <p className="text-xs text-[#6B5E55]">Formulários sem regra específica usarão este destino.</p>
-                  <div className="space-y-1.5 pt-1">
-                    {assets.lead_forms.filter((f) => f.page_id === selection.page_id).map((formAsset) => {
-                      const selected = selection.lead_forms.some((f) => f.id === formAsset.id);
-                      return (
-                        <label key={formAsset.id} className="flex items-start gap-2 rounded-lg bg-[#E8E4DF] px-3 py-2 text-sm">
-                          <input
-                            type="checkbox"
-                            className="mt-0.5"
-                            checked={selected}
-                            onChange={(e) => setSelection({
-                              ...selection,
-                              lead_forms: e.target.checked
-                                ? [...selection.lead_forms, { id: formAsset.id, name: formAsset.name }]
-                                : selection.lead_forms.filter((f) => f.id !== formAsset.id),
-                            })}
-                          />
-                          <span className="text-[#1A1410]">
-                            {formAsset.name}
-                            {formAsset.route_instance_id && formAsset.route_instance_id !== instanceId && (
-                              <span className="block text-xs text-[#F0B429]">Atualmente: {formAsset.route_instance_id}</span>
-                            )}
-                          </span>
-                        </label>
-                      );
-                    })}
-                    {assets.lead_forms.filter((f) => f.page_id === selection.page_id).length === 0 && (
-                      <p className={assets.pages.find((p) => p.id === selection.page_id)?.lead_forms_error ? "text-xs text-[#F0B429]" : "text-xs text-[#6B5E55]"}>
-                        {assets.pages.find((p) => p.id === selection.page_id)?.lead_forms_error || "Nenhum formulário disponível nesta Página."}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">Conta de anúncio</label>
-                <select
-                  className={selectClass}
-                  value={selection.ad_account_id}
-                  onChange={(e) => {
-                    const acc = assets.ad_accounts.find((a) => a.id === e.target.value);
-                    setSelection({ ...selection, ad_account_id: e.target.value, ad_account_name: acc?.name || "", pixel_id: "", pixel_name: "" });
-                  }}
-                >
-                  <option value="">Selecione...</option>
-                  {assets.ad_accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">
-                  Pixel / Dataset <span className="normal-case font-normal text-[#6B5E55]">— usado para enviar KPIs de volta à Meta</span>
-                </label>
-                <select
-                  className={selectClass}
-                  value={selection.pixel_id}
-                  disabled={!selection.ad_account_id}
-                  onChange={(e) => {
-                    const px = assets.pixels.find((p) => p.id === e.target.value);
-                    setSelection({ ...selection, pixel_id: e.target.value, pixel_name: px?.name || "" });
-                  }}
-                >
-                  <option value="">{selection.ad_account_id ? "Selecione (opcional)..." : "Selecione uma conta de anúncio primeiro"}</option>
-                  {assets.pixels.filter((p) => p.ad_account_id === selection.ad_account_id).map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">Página</label>
-                <select
-                  className={selectClass}
-                  value={selection.page_id}
-                  onChange={(e) => {
-                    const page = assets.pages.find((p) => p.id === e.target.value);
-                    setSelection({
-                      ...selection,
-                      page_id: e.target.value,
-                      page_name: page?.name || "",
-                      instagram_id: page?.instagram_business_account_id || "",
-                      instagram_username: page?.instagram_username || "",
-                      lead_forms: [],
-                      lead_ads_default: false,
-                    });
-                  }}
-                >
-                  <option value="">Selecione...</option>
-                  {assets.pages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">Instagram conectado</label>
-                <input
-                  readOnly
-                  value={selection.instagram_id
-                    ? `${selection.instagram_username ? `@${selection.instagram_username} — ` : ""}ID: ${selection.instagram_id}`
-                    : "Nenhum vinculado à página selecionada"}
-                  className={`${selectClass} opacity-70 cursor-not-allowed`}
-                />
-              </div>
-              {selection.whatsapp_enabled && <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">WhatsApp Business Account</label>
-                <select
-                  className={selectClass}
-                  value={selection.waba_id}
-                  onChange={(e) => {
-                    const waba = assets.whatsapp_business_accounts.find((w) => w.id === e.target.value);
-                    setSelection({ ...selection, waba_id: e.target.value, waba_name: waba?.name || "", phone_number_id: "", phone_display_number: "" });
-                  }}
-                >
-                  <option value="">Selecione...</option>
-                  {assets.whatsapp_business_accounts.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-                </select>
-              </div>}
-              {selection.whatsapp_enabled && <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1">Número WhatsApp</label>
-                <select
-                  className={selectClass}
-                  value={selection.phone_number_id}
-                  disabled={!selection.waba_id}
-                  onChange={(e) => {
-                    const phone = assets.phone_numbers.find((p) => p.id === e.target.value);
-                    setSelection({ ...selection, phone_number_id: e.target.value, phone_display_number: phone?.display_phone_number || "" });
-                  }}
-                >
-                  <option value="">{selection.waba_id ? "Selecione..." : "Selecione um WABA primeiro"}</option>
-                  {assets.phone_numbers.filter((p) => p.waba_id === selection.waba_id).map((p) => (
-                    <option key={p.id} value={p.id}>{p.display_phone_number}</option>
-                  ))}
-                </select>
-              </div>}
-              <button
-                onClick={handleSave}
-                disabled={saving || (!selection.lead_ads_enabled && !selection.whatsapp_enabled) || (selection.lead_ads_enabled && !selection.page_id) || (selection.whatsapp_enabled && (!selection.waba_id || !selection.phone_number_id))}
-                className="w-full bg-[#CC3300] hover:bg-[#991F00] disabled:bg-[#CC3300]/40 text-[#F0EDE8] font-bold py-2.5 rounded-xl text-sm transition-colors"
-              >
-                {saving ? "Salvando..." : "Salvar Integração Meta"}
-              </button>
-              <p className="text-xs text-[#6B5E55]">Lead Ads exige Página. WhatsApp Oficial exige WABA e número. Os dois modos são independentes.</p>
-              {webhookWarning && <p className="text-xs text-[#F0B429]">{webhookWarning}</p>}
-            </>
-          )}
-        </div>
-      )}
-
-      {state === "connected_saved" && saved && (
-        <div className="space-y-2 text-sm">
-          {provider === "meta" && whatsappStatus?.enabled && (
-            <div className={`rounded-xl border p-3 ${whatsappStatus.configured && whatsappStatus.webhook_subscribed ? "border-[#CC3300]/30 bg-[#FDE8E4]" : "border-[#F0B429]/30 bg-[#FFF7E0]"}`}>
-              <p className="font-semibold text-[#1A1410]">
-                {whatsappStatus.configured && whatsappStatus.webhook_subscribed ? "WhatsApp Oficial conectado" : "WhatsApp Oficial com configuração pendente"}
-              </p>
-              <p className="text-xs text-[#6B5E55] mt-1">Credencial: {whatsappStatus.credential_source === "oauth" ? "conexão automática" : "manual"}</p>
-              {!whatsappStatus.webhook_subscribed && <p className="text-xs text-[#F0B429] mt-1">Assinatura do WABA pendente. Reconecte ou salve os ativos novamente.</p>}
-              <p className="text-[11px] text-[#6B5E55] mt-1 break-all">Callback: {whatsappStatus.webhook_url}</p>
+          {status?.webhook_url && (
+            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] px-3 py-2">
+              <p className="text-[11px] font-semibold text-[#6B5E55]">Webhook de entrada (Standard Webhooks v1)</p>
+              <p className="text-xs text-[#1A1410] font-mono break-all mt-0.5">{status.webhook_url}</p>
             </div>
           )}
-          {provider === "meta" && whatsappStatus && !whatsappStatus.enabled && (
-            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-3">
-              <p className="font-semibold text-[#1A1410]">WhatsApp Oficial não ativado</p>
-              <p className="text-xs text-[#6B5E55] mt-1">
-                A integração Meta continua disponível para Lead Ads, anúncios e CAPI. Para enviar pela Cloud API, altere os ativos e selecione um WABA e um número.
-              </p>
+
+          <label className="flex items-center gap-2 text-sm text-[#1A1410] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+              className="rounded border-[#D4CFC9] accent-[#CC3300]"
+            />
+            <span>Habilitar integração Zernio v2 nesta instância</span>
+          </label>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">API Key Zernio</label>
+              <input
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="zn_..."
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                className={fieldCls}
+              />
             </div>
-          )}
-          {saved.lead_ads_enabled && (
-            <div className="rounded-xl border border-[#CC3300]/30 bg-[#FDE8E4] p-3">
-              <p className="font-semibold text-[#1A1410]">Lead Ads ativo</p>
-              <p className="text-xs text-[#6B5E55] mt-1">Os formulários selecionados serão encaminhados por regra.</p>
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Webhook Secret</label>
+              <input
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="whsec_..."
+                value={webhookSecret}
+                onChange={(e) => setWebhookSecret(e.target.value)}
+                className={fieldCls}
+              />
             </div>
-          )}
-          <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-3 space-y-1.5">
-            <p><span className="text-[#6B5E55]">Business:</span> <span className="text-[#1A1410]">{saved.business_name || "—"}</span></p>
-            <p><span className="text-[#6B5E55]">Conta de anúncio:</span> <span className="text-[#1A1410]">{saved.ad_account_name || "—"}</span></p>
-            <p><span className="text-[#6B5E55]">Página:</span> <span className="text-[#1A1410]">{saved.page_name || "—"}</span></p>
-            <p><span className="text-[#6B5E55]">Instagram:</span> <span className="text-[#1A1410]">{saved.instagram_id || "Nenhum"}</span></p>
-            {saved.whatsapp_enabled && <p><span className="text-[#6B5E55]">Número WhatsApp:</span> <span className="text-[#1A1410]">{saved.phone_display_number || "—"}</span></p>}
-            <p><span className="text-[#6B5E55]">Pixel/Dataset (KPIs):</span> <span className="text-[#1A1410]">{saved.pixel_name || "Nenhum — KPIs não serão enviados"}</span></p>
           </div>
-          <button
-            onClick={() => setState("connected_no_assets")}
-            className="w-full border border-[#D4CFC9] text-[#6B5E55] hover:text-[#1A1410] font-medium py-2 rounded-xl text-xs transition-colors"
-          >
-            Alterar ativos
-          </button>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Autoridade de entrada de leads</label>
+              <select
+                value={intakeAuthority}
+                onChange={(e) => setIntakeAuthority(e.target.value as ZernioIntakeAuthority)}
+                className={fieldCls}
+              >
+                <option value="meta_manual">Manual Meta (padrão atual)</option>
+                <option value="shadow_compare">Comparação sombra (sem duplicar CRM)</option>
+                <option value="zernio">Zernio v2</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Transporte CAPI (exclusivo)</label>
+              <select
+                value={capiTransport}
+                onChange={(e) => setCapiTransport(e.target.value as ZernioCapiTransport)}
+                className={fieldCls}
+              >
+                <option value="meta_manual">Meta Manual (direto)</option>
+                <option value="zernio">Zernio v2 (/v2/tracking/events)</option>
+                <option value="disabled">Desativado</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Account ID</label>
+              <input
+                type="text"
+                placeholder="acc_..."
+                value={accountId}
+                onChange={(e) => setAccountId(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Page ID</label>
+              <input
+                type="text"
+                placeholder="123456789"
+                value={pageId}
+                onChange={(e) => setPageId(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#6B5E55] mb-1">Form IDs (separados por vírgula)</label>
+              <input
+                type="text"
+                placeholder="opcional"
+                value={formIdsText}
+                onChange={(e) => setFormIdsText(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+          </div>
+
+          {accounts.length > 0 && (
+            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-1">
+              <p className="font-semibold text-[#1A1410]">Contas autorizadas ({accounts.length}):</p>
+              {accounts.map((acc, idx) => (
+                <p key={acc.id || acc._id || idx} className="text-[#6B5E55] font-mono">
+                  {(acc.id || acc._id || "—")} · {acc.name || acc.platform || "conta"}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {typeof status?.pending_bindings_count === "number" && status.pending_bindings_count > 0 && (
+            <p className="text-xs text-[#991F00]">
+              Existem {status.pending_bindings_count} evento(s) aguardando vínculo explícito (pending_binding).
+            </p>
+          )}
+          {message && <p className="text-xs text-[#2E7D32] font-medium">{message}</p>}
+          {errorMsg && <p className="text-xs text-[#CC3300] font-medium">{errorMsg}</p>}
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex-1 bg-[#CC3300] hover:bg-[#991F00] disabled:bg-[#CC3300]/40 text-[#F0EDE8] font-bold py-2 px-3 rounded-xl text-xs transition-colors"
+            >
+              {saving ? "Salvando..." : "Salvar integração Zernio"}
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadAccounts}
+              disabled={loadingAccounts}
+              className="border border-[#D4CFC9] text-[#1A1410] hover:bg-[#E8E4DF] font-medium py-2 px-3 rounded-xl text-xs transition-colors"
+            >
+              {loadingAccounts ? "Consultando..." : "Carregar contas autorizadas"}
+            </button>
+            {status?.enabled && (
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                disabled={saving}
+                className="border border-[#CC3300]/40 text-[#CC3300] hover:bg-[#FDE8E4] font-medium py-2 px-3 rounded-xl text-xs transition-colors"
+              >
+                Desconectar
+              </button>
+            )}
+          </div>
+          <p className="text-[11px] text-[#6B5E55]">
+            Apenas um transporte CAPI pode ficar ativo por instância. Para auditoria e KPIs de anúncios, use o módulo Anúncios (Madison).
+          </p>
         </div>
       )}
     </div>
@@ -720,10 +570,7 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
       }
 
       if (form.provider === "meta") {
-        const [health, oauthStatus] = await Promise.all([
-          getMetaHealth(instanceId),
-          getMetaStatus(instanceId),
-        ]);
+        const health = await getMetaHealth(instanceId);
         if (!health || !health.ok) {
           setError("As credenciais foram salvas, mas não foi possível consultar a saúde da integração Meta.");
           return;
@@ -732,22 +579,10 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
         setSaved(true);
         if (saveRes.activation) setActivationStatus(saveRes.activation);
 
-        const leadAdsActive = Boolean(oauthStatus.connected && oauthStatus.lead_ads?.enabled);
-        const whatsappEnabled = Boolean(oauthStatus.whatsapp?.enabled);
-        const whatsappReady = Boolean(
-          whatsappEnabled
-          && oauthStatus.whatsapp?.configured
-          && health.token_valid
-        );
         const capiActive = Boolean(health.capi_enabled);
         const results = [
-          leadAdsActive ? "Lead Ads conectado" : "Lead Ads não ativado",
-          capiActive ? "CAPI ativa" : "CAPI não ativada",
-          whatsappReady
-            ? "WhatsApp Oficial conectado"
-            : whatsappEnabled
-              ? "WhatsApp Oficial com configuração pendente"
-              : "WhatsApp Oficial não ativado",
+          health.token_valid ? "Token manual válido" : "Token manual pendente/inválido",
+          capiActive ? "CAPI manual ativa" : "CAPI manual não ativada",
         ];
         setValidationInfo(`Verificação concluída: ${results.join("; ")}.`);
         return;
@@ -845,7 +680,7 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
             )}
 
             <div className="grid gap-4">
-              <MetaIntegrationCard instanceId={instanceId} provider={form.provider} />
+              <ZernioIntegrationCard instanceId={instanceId} />
 
               <div className="rounded-2xl border border-[#D4CFC9] bg-[#F0EDE8]">
                 <button
@@ -901,8 +736,8 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
                   className="w-full flex items-center justify-between px-4 py-3 text-left"
                 >
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#CC3300]">Configuração manual avançada</p>
-                    <p className="text-xs text-[#6B5E55] mt-0.5">Cole credenciais Meta diretamente, sem usar o OAuth acima. Clique para {showMetaManualBlock ? "ocultar" : "ver"}.</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#CC3300]">Configuração manual Meta</p>
+                    <p className="text-xs text-[#6B5E55] mt-0.5">Configure ID da página, conta de anúncio, Pixel/Dataset e tokens Meta manualmente. Clique para {showMetaManualBlock ? "ocultar" : "ver"}.</p>
                   </div>
                   <span className="text-[#6B5E55] text-lg">{showMetaManualBlock ? "▲" : "▼"}</span>
                 </button>
