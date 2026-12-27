@@ -1,0 +1,419 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-027",
+  "capturedAt": "2026-12-27T03:12:39.160154+00:00",
+  "kleadSourceCommit": "5b66c06c5052",
+  "externalNetworkBlocked": true,
+  "approvedManifestIntact": true,
+  "approvedManifestEntriesChecked": 17,
+  "originalsIntact": "3505/3505",
+  "appsWorktreeClean": true,
+  "totals": {
+    "testFiles": 36,
+    "domains": 9,
+    "tests": 499,
+    "passed": 499,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "domains": {
+    "sdr_respostas_ia": {
+      "preserved": true,
+      "tests": 44,
+      "passed": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_responder_service.py": {
+          "tests": 21,
+          "passed": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_prompt_injection_guardrails.py": {
+          "tests": 23,
+          "passed": 23,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "followup_agendamento": {
+      "preserved": true,
+      "tests": 18,
+      "passed": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_scheduler.py": {
+          "tests": 4,
+          "passed": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_confirmation_service.py": {
+          "tests": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "roleta_atribuicao": {
+      "preserved": true,
+      "tests": 13,
+      "passed": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_assignment_roleta.py": {
+          "tests": 13,
+          "passed": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "envio_individual_evolution": {
+      "preserved": true,
+      "tests": 15,
+      "passed": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_outbound_routing.py": {
+          "tests": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_evolution_service_qr.py": {
+          "tests": 5,
+          "passed": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_reconnect_cache.py": {
+          "tests": 3,
+          "passed": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "inbox_webhooks_polls": {
+      "preserved": true,
+      "tests": 60,
+      "passed": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_webhook_inbound_flow.py": {
+          "tests": 32,
+          "passed": 32,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_inbox_polls.py": {
+          "tests": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_webhook_secret_rotation.py": {
+          "tests": 4,
+          "passed": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_identity_resolver.py": {
+          "tests": 6,
+          "passed": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_identity_alias_pg_service.py": {
+          "tests": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "crm_funil_historico": {
+      "preserved": true,
+      "tests": 66,
+      "passed": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_crm_history_archive.py": {
+          "tests": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_crm_source_meta.py": {
+          "tests": 1,
+          "passed": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_crm_waitlist_persistence.py": {
+          "tests": 4,
+          "passed": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_pg_services.py": {
+          "tests": 50,
+          "passed": 50,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_perf_hot_paths.py": {
+          "tests": 4,
+          "passed": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "meta_direto_oauth_capi": {
+      "preserved": true,
+      "tests": 112,
+      "passed": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_meta_webhooks.py": {
+          "tests": 43,
+          "passed": 43,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_oauth_instance_scope.py": {
+          "tests": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_oauth_refresh.py": {
+          "tests": 12,
+          "passed": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_capi_transport_independence.py": {
+          "tests": 10,
+          "passed": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_graph_v27.py": {
+          "tests": 19,
+          "passed": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_ads_explorer.py": {
+          "tests": 5,
+          "passed": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_bsuid.py": {
+          "tests": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_meta_status.py": {
+          "tests": 2,
+          "passed": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "auth_seguranca_billing": {
+      "preserved": true,
+      "tests": 144,
+      "passed": 144,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_2fa.py": {
+          "tests": 12,
+          "passed": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_audit_trail.py": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_billing_webhook.py": {
+          "tests": 16,
+          "passed": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_email_verification.py": {
+          "tests": 18,
+          "passed": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_instance_ownership_integrity.py": {
+          "tests": 8,
+          "passed": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_security_fixes.py": {
+          "tests": 79,
+          "passed": 79,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "disparos_e_gating_referencia_pre_mp028": {
+      "preserved": false,
+      "tests": 27,
+      "passed": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "files": {
+        "test_campaign_disparador.py": {
+          "tests": 3,
+          "passed": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_plan_gating.py": {
+          "tests": 8,
+          "passed": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_plans_features.py": {
+          "tests": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_lite_endpoint_gating.py": {
+          "tests": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    }
+  },
+  "keyFileHashes": {
+    "apps/klead/dashboard/backend/services/campaign_service.py": {
+      "bytes": 22988,
+      "sha256": "c9bb42d6f3ea435fc2c45cd8aed584d1633d45f19e9728f6c7d1181605b8186b"
+    },
+    "apps/klead/dashboard/backend/routers/instances.py": {
+      "bytes": 90730,
+      "sha256": "33267571e2269e95938b6181fe8f2d2ab53bfa6348f2ae46d92f7435fac42874"
+    },
+    "apps/klead/dashboard/backend/services/plans.py": {
+      "bytes": 4017,
+      "sha256": "f787b20986544de41708ead4aa39efdd6afdd6a70a560f571eea3a1dadef932e"
+    },
+    "apps/klead/dashboard/backend/main.py": {
+      "bytes": 154511,
+      "sha256": "bd2fe1ebea708912b5052fafaa3a5cb3ad54d615f5f98f7a75c96eb5faad48ef"
+    },
+    "apps/klead/dashboard/backend/core/state.py": {
+      "bytes": 355,
+      "sha256": "a04c2bac60777ea73dad96085487bad0670448bae50c559d6185d6cd94ef5404"
+    },
+    "apps/klead/dashboard/backend/routers/meta_oauth.py": {
+      "bytes": 27229,
+      "sha256": "a317bbc0a7fe4f28c96d6421d642adf116bc668e0ebeee19b24b2c281e0dccca"
+    },
+    "apps/klead/dashboard/backend/routers/webhook.py": {
+      "bytes": 68615,
+      "sha256": "2a637a864e722ec2dd408afcc869487bca9568332b4f0aa2d7b0badeddb138cb"
+    },
+    "apps/klead/dashboard/backend/services/responder_service.py": {
+      "bytes": 20903,
+      "sha256": "bbf3174022e6b9af4994e3b742d760dbb2e655a57af54f613b334374f2aeb7c7"
+    },
+    "apps/klead/dashboard/backend/services/scheduler.py": {
+      "bytes": 2853,
+      "sha256": "868e2073c00ca1b1291b10185ce291be539ea7f1aaa3776e117cbae70a4f250a"
+    },
+    "apps/klead/dashboard/backend/services/assignment_service.py": {
+      "bytes": 27348,
+      "sha256": "64a3334d7db5fd2932e189a8b845711f1a44b3ee06e134306ddf60945e8b26d6"
+    },
+    "apps/klead/dashboard/backend/services/outbound_routing.py": {
+      "bytes": 5615,
+      "sha256": "34f58bc588f57ebd7bc2f0a342cdb9aa9736f5dca1965b732755ef8457d14a55"
+    },
+    "apps/klead/dashboard/frontend/app/instances/[id]/page.tsx": {
+      "bytes": 207153,
+      "sha256": "1ffd58f3dbc13601c74c8c83be4ba02086269f39e487ab8b85fa7c90b8d2c473"
+    },
+    "apps/klead/dashboard/frontend/lib/api.ts": {
+      "bytes": 72898,
+      "sha256": "7919ae90d0e79c3a54aed30f78a8e8d3015cabf120b6b02af27a40f36d7be3c0"
+    }
+  }
+}
