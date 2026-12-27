@@ -14,9 +14,9 @@ export default function OverviewPage() {
         </h1>
         <p className="imobos-muted">
           Domínio raiz configurado: <span className="imobos-mono">{DEFAULT_SUITE_ROOT_DOMAIN}</span>.
-          Estado dos serviços: <strong>não verificado</strong> (adaptadores somente leitura serão
-          ativados na etapa <span className="imobos-mono">MP-063</span>). Nenhuma métrica fictícia é
-          exibida aqui.
+          Estado dos serviços: <strong>não verificado na renderização estática</strong> — consulte o
+          endpoint somente leitura <span className="imobos-mono">GET /api/v1/modules</span>{" "}
+          (<span className="imobos-mono">MP-063</span>). Nenhuma métrica fictícia é exibida aqui.
         </p>
       </section>
 

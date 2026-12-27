@@ -18,11 +18,13 @@
 | `app/page.tsx` | Visão geral com os 5 módulos em ordem oficial e estado `Não verificado`. |
 | `app/connections/page.tsx` | Central somente leitura de referências de conexões (sem segredos). |
 | `app/settings/page.tsx` | Diagnóstico do domínio raiz e versão/SHA-256 do Design System v0.2. |
+| `lib/adapters/types.ts` / `registry.ts` | Adaptadores versionados somente leitura v1 (`MP-063`), com cache/TTL, timeout, `stale` explícito e desligamento individual (`IMOBOS_ADAPTER_<MOD>_DISABLED=true`). |
+| `app/api/v1/modules/route.ts` | Endpoint `GET /api/v1/modules` (`no-store`) retornando o estado consolidado sem expor segredos nem acessar bancos externos. |
 | `tests/module-registry.test.mjs` | Validação automatizada da ordem oficial, paridade com `metadata.json`, ausência de métricas fictícias e ausência de `<iframe>`. |
 
 ## Limites atuais
 
-- Adaptadores somente leitura de saúde/métricas pertencem à **`MP-063`**.
+- Os adaptadores somente leitura de saúde/versão/capacidade (`MP-063`) retornam `unconfigured` até que as variáveis `IMOBOS_ADAPTER_<MOD>_URL` e `IMOBOS_ADAPTER_<MOD>_TOKEN` sejam definidas.
 - Autenticação real (OIDC/IdP) pertence às **`MP-019`/`MP-020`**; o seletor RBAC no menu lateral é apenas prévia visual de navegação.
 - Cada módulo continua acessível diretamente pelo próprio subdomínio mesmo se o Core estiver indisponível.
 
