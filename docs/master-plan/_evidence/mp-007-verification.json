@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-007",
+  "verifiedAt": "2026-12-27T03:04:05.775809+00:00",
+  "onlineRevalidation": false,
+  "zeroLatestViolations": 0,
+  "thirdPartyImagesVerified": 8,
+  "baseImagesVerified": 8,
+  "multiArchVerifiedCount": 16,
+  "postgresCommonConsistent": true,
+  "sourceBuiltImagesVerified": 14,
+  "localArtifactHashesVerified": 28,
+  "legacyMutableTagFindingsConfirmed": 3,
+  "approvedManifestIntact": true,
+  "approvedManifestEntriesChecked": 17,
+  "originalsIntact": "3505/3505"
+}

@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-007",
+  "masterPlanVersion": "MP-1.1-pt-BR",
+  "resolvedAt": "2026-12-27",
+  "primaryPlatform": "linux/amd64",
+  "secondaryPlatformObserved": "linux/arm64",
+  "multiArchCoverageNote": "Todas as 16 imagens oficiais de registro (8 thirdPartyImages + 8 baseImages) expõem manifests tanto para linux/amd64 quanto para linux/arm64 (ou linux/arm64/v8).",
+  "zeroLatestPolicy": true,
+  "dockerEngineRequirement": ">=28.0.0",
+  "dockerEngineLockNote": "A versão exata do pacote docker-ce (Ubuntu 24.04 amd64) será travada na MP-011 sobre a VPS limpa de homologação.",
+  "monorepoBaseCommit": "775a59775a1a0665b304e7591438d45109738da7",
+  "postgresCommonImage": {
+    "image": "docker.io/library/postgres:18.7-bookworm",
+    "indexDigest": "sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+    "platformDigests": {
+      "linux/amd64": "sha256:6cac465fdb2d06f43c6ea5460c735aeab0040349dde4999a13b5f50ac48cf774",
+      "linux/arm64/v8": "sha256:cbf115aa75eb3255271dab09143a60428d152d27c182fff6c299c0425dbae7ec"
+    },
+    "scope": "Base única obrigatória para Core, Keycloak, KLEAD, Evolution Go, DMFlow, Madison e Studio (bancos e perfis independentes)."
+  },
+  "thirdPartyImages": [
+    {
+      "id": "traefik",
+      "registry": "registry-1.docker.io",
+      "repository": "library/traefik",
+      "tag": "v3.5.3",
+      "image": "docker.io/library/traefik:v3.5.3",
+      "pinnedRef": "docker.io/library/traefik:v3.5.3@sha256:d6be8725d21b45bdd84b93ea01438256e0e3c94aa8fa51834fe87f37cd5d4af8",
+      "indexDigest": "sha256:d6be8725d21b45bdd84b93ea01438256e0e3c94aa8fa51834fe87f37cd5d4af8",
+      "platformDigests": {
+        "linux/amd64": "sha256:c8bcb479c8057a29b05b1f3a5dcfb580fa67bc6adc41e48eabb168512c6a8c8b",
+        "linux/arm64/v8": "sha256:bf34d2e927fe9d597b16923ae8e02ae8a03e551b506d9156947839c4a51364e1"
+      },
+      "license": "MIT",
+      "role": "Ingress HTTP/HTTPS único e terminação TLS"
+    },
+    {
+      "id": "postgres",
+      "registry": "registry-1.docker.io",
+      "repository": "library/postgres",
+      "tag": "18.7-bookworm",
+      "image": "docker.io/library/postgres:18.7-bookworm",
+      "pinnedRef": "docker.io/library/postgres:18.7-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+      "indexDigest": "sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0",
+      "platformDigests": {
+        "linux/amd64": "sha256:6cac465fdb2d06f43c6ea5460c735aeab0040349dde4999a13b5f50ac48cf774",
+        "linux/arm64/v8": "sha256:cbf115aa75eb3255271dab09143a60428d152d27c182fff6c299c0425dbae7ec"
+      },
+      "license": "PostgreSQL",
+      "role": "Cluster comum PostgreSQL 18.7 com bancos lógicos e roles isolados"
+    },
+    {
+      "id": "keycloak",
+      "registry": "quay.io",
+      "repository": "keycloak/keycloak",
+      "tag": "26.8.4",
+      "image": "quay.io/keycloak/keycloak:26.8.4",
+      "pinnedRef": "quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165",
+      "indexDigest": "sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165",
+      "platformDigests": {
+        "linux/amd64": "sha256:0e7db0ed311b10b5e379c6a6315a6c107b05e58e4b2eeb3ee551a9d2c8400f4f",
+        "linux/arm64": "sha256:9e492e285f1fc43166e7d57dc3c65dc0bb4ed91655e09277e6ba7b10be619824"
+      },
+      "license": "Apache-2.0",
+      "role": "Provedor de identidade central OIDC/SSO"
+    },
+    {
+      "id": "redis",
+      "registry": "registry-1.docker.io",
+      "repository": "library/redis",
+      "tag": "7.4-alpine",
+      "image": "docker.io/library/redis:7.4-alpine",
+      "pinnedRef": "docker.io/library/redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "indexDigest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "platformDigests": {
+        "linux/amd64": "sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446",
+        "linux/arm64/v8": "sha256:52d1ea8a654b10f06af3ecda4e9dbcd035c7868b5c49ee7975de917f81de13db"
+      },
+      "license": "RSALv2/SSPLv1/AGPLv3",
+      "licenseNote": "Verificar conformidade da política de licença do Redis 7.4 na revisão de distribuição (MP-079).",
+      "role": "Filas BullMQ e persistência AOF do DMFlow"
+    },
+    {
+      "id": "asterisk",
+      "registry": "registry-1.docker.io",
+      "repository": "andrius/asterisk",
+      "tag": null,
+      "image": "docker.io/andrius/asterisk",
+      "pinnedRef": "docker.io/andrius/asterisk@sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92",
+      "indexDigest": "sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92",
+      "platformDigests": {
+        "linux/amd64": "sha256:2a9f6de5db907c1487f14de87b4cb483f24cfeb2e2759516ad7fc0aa55572efa",
+        "linux/arm64": "sha256:f6bb3d92a25213befd766fd6fcdf8c67c147f36e399fa1cc84d994e927928eda"
+      },
+      "license": "GPL-2.0 (Asterisk) + MIT (wrapper)",
+      "role": "PBX SIP/RTP/WSS do Oferta Ativa (digest preservado da fonte original)"
+    },
+    {
+      "id": "prometheus",
+      "registry": "registry-1.docker.io",
+      "repository": "prom/prometheus",
+      "tag": "v3.17.0",
+      "image": "docker.io/prom/prometheus:v3.17.0",
+      "pinnedRef": "docker.io/prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
+      "indexDigest": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
+      "platformDigests": {
+        "linux/amd64": "sha256:d186bac2228c7c13e8e5f882c19239eaea083061282dc8e9586450fcea049bc9",
+        "linux/arm64": "sha256:edf14390f821ce04e6544c7e32624348af1e366f896774009b22ca626f8fc6e7"
+      },
+      "license": "Apache-2.0",
+      "role": "Coleta de métricas operacionais com retenção limitada"
+    },
+    {
+      "id": "node-exporter",
+      "registry": "registry-1.docker.io",
+      "repository": "prom/node-exporter",
+      "tag": "v1.13.1",
+      "image": "docker.io/prom/node-exporter:v1.13.1",
+      "pinnedRef": "docker.io/prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe",
+      "indexDigest": "sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe",
+      "platformDigests": {
+        "linux/amd64": "sha256:f99f6e8dcad00fb95ff9fe81ceb1e6442fd9b4180f177da02e8437c845d570eb",
+        "linux/arm64": "sha256:d367841185d3ad8b86200cb24eecca906d2f01056e7ae72b88c5be16508cf90a"
+      },
+      "license": "Apache-2.0",
+      "role": "Métricas de host (CPU, RAM, disco, rede)"
+    },
+    {
+      "id": "restic",
+      "registry": "registry-1.docker.io",
+      "repository": "restic/restic",
+      "tag": "0.20.0",
+      "image": "docker.io/restic/restic:0.20.0",
+      "pinnedRef": "docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a",
+      "indexDigest": "sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a",
+      "platformDigests": {
+        "linux/amd64": "sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91",
+        "linux/arm64": "sha256:dcff2f682d90d58b58ac3d72cb1d62411943989c266a38d530414bc026afb303"
+      },
+      "license": "BSD-2-Clause",
+      "role": "Backup criptografado consistente para destino externo S3 compatível"
+    }
+  ],
+  "baseImages": [
+    {
+      "id": "python-3.12-slim",
+      "registry": "registry-1.docker.io",
+      "repository": "library/python",
+      "tag": "3.12-slim",
+      "image": "docker.io/library/python:3.12-slim",
+      "pinnedRef": "docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "indexDigest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "platformDigests": {
+        "linux/amd64": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+        "linux/arm64/v8": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+      }
+    },
+    {
+      "id": "python-3.11-slim",
+      "registry": "registry-1.docker.io",
+      "repository": "library/python",
+      "tag": "3.11-slim",
+      "image": "docker.io/library/python:3.11-slim",
+      "pinnedRef": "docker.io/library/python:3.11-slim@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93",
+      "indexDigest": "sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93",
+      "platformDigests": {
+        "linux/amd64": "sha256:00af38ae2ed311628970782e8a2d7f014d8909dbc63cb97bc0a158187f4db045",
+        "linux/arm64/v8": "sha256:4fcdc7a15c936b4ffb35dac253215a8e679ea4d25d5e0ffa025fca0d6a702448"
+      }
+    },
+    {
+      "id": "node-20-alpine",
+      "registry": "registry-1.docker.io",
+      "repository": "library/node",
+      "tag": "20-alpine",
+      "image": "docker.io/library/node:20-alpine",
+      "pinnedRef": "docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "indexDigest": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "platformDigests": {
+        "linux/amd64": "sha256:afdf98210b07b586eb71fa22ba2e432e058e4cd1304d31ed60888755b8c865fb",
+        "linux/arm64/v8": "sha256:d63c387675b0ec5d7ef0c15b03691ac9f82803a8b30c87de3ce8a16960831cbc"
+      }
+    },
+    {
+      "id": "node-22-alpine",
+      "registry": "registry-1.docker.io",
+      "repository": "library/node",
+      "tag": "22-alpine",
+      "image": "docker.io/library/node:22-alpine",
+      "pinnedRef": "docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+      "indexDigest": "sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+      "platformDigests": {
+        "linux/amd64": "sha256:b68355f52e69a1401b0dfa53f8655f4fe906cf92729e6a5a4b25966de109c975",
+        "linux/arm64/v8": "sha256:f07ae5cb45e7dbdbeca2aaf75785dc05ca94df420a3ad73d62801574e673e962"
+      }
+    },
+    {
+      "id": "node-24-trixie-slim",
+      "registry": "registry-1.docker.io",
+      "mirrorVerified": "mirror.gcr.io/library/node:24-trixie-slim",
+      "repository": "library/node",
+      "tag": "24-trixie-slim",
+      "image": "docker.io/library/node:24-trixie-slim",
+      "pinnedRef": "docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6",
+      "indexDigest": "sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6",
+      "platformDigests": {
+        "linux/amd64": "sha256:b44e0a7ec392495ac86efbc9de372f1924e45c4921257ff8692af039930cd2bb",
+        "linux/arm64/v8": "sha256:9f7e96684f3146f7232caa302555b8a53d7ae7354f041d5425ca62fcbe47e1ed"
+      }
+    },
+    {
+      "id": "node-24-bookworm-slim",
+      "registry": "registry-1.docker.io",
+      "repository": "library/node",
+      "tag": "24-bookworm-slim",
+      "image": "docker.io/library/node:24-bookworm-slim",
+      "pinnedRef": "docker.io/library/node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+      "indexDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+      "platformDigests": {
+        "linux/amd64": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0",
+        "linux/arm64/v8": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+      }
+    },
+    {
+      "id": "golang-1.26-alpine",
+      "registry": "registry-1.docker.io",
+      "repository": "library/golang",
+      "tag": "1.26-alpine",
+      "image": "docker.io/library/golang:1.26-alpine",
+      "pinnedRef": "docker.io/library/golang:1.26-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "indexDigest": "sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "platformDigests": {
+        "linux/amd64": "sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af",
+        "linux/arm64/v8": "sha256:8c0efc95db37abb6926bc0470d8889050d3a4d77bf6fe4caa8574ec9ae495df8"
+      }
+    },
+    {
+      "id": "alpine-3.23",
+      "registry": "registry-1.docker.io",
+      "repository": "library/alpine",
+      "tag": "3.23",
+      "image": "docker.io/library/alpine:3.23",
+      "pinnedRef": "docker.io/library/alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
+      "indexDigest": "sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
+      "platformDigests": {
+        "linux/amd64": "sha256:644c1ad8fc45cc581ab1b5ea7ec1bebc9b037fd4801ad697ca124deb3f9c9332",
+        "linux/arm64/v8": "sha256:5dda816445facf5f7282dc7689a333278834c74265ba25db2e2eb90509e3a9dd"
+      }
+    }
+  ],
+  "sourceBuiltImages": [
+    {
+      "id": "imobos/dmflow-minio",
+      "module": "dmflow",
+      "dockerfile": "apps/dmflow/infra/minio/Dockerfile",
+      "dockerfileSha256": "f592bcec332317058394baaa7163725467947151adc631e35f17fde43f0e9428",
+      "upstreamRepo": "https://github.com/minio/minio",
+      "upstreamCommit": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f",
+      "upstreamArchiveChecksum": "sha256:71794c2df26aad0cc99e8421c58b7aa2dd55969f979b0e7d1e931042e9fabcd6",
+      "baseImageRefs": [
+        "golang-1.26-alpine",
+        "alpine-3.23"
+      ],
+      "license": "AGPL-3.0-only",
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/evolution-go",
+      "module": "klead",
+      "buildScript": "apps/klead/scripts/build-evolution-go-redacted.sh",
+      "buildScriptSha256": "fc3305adb5ec735f914d9ad9af8857002d20aaad14b524fc328a7d667c75078a",
+      "upstreamRepo": "https://github.com/evolution-foundation/evolution-go.git",
+      "upstreamCommit": "80d7c72c0727e091425d10f5654b7ccf07e01abe",
+      "versionArg": "0.7.3-klead-patches1",
+      "patches": [
+        {
+          "path": "apps/klead/patches/evolution-go-redact-webhook-url.patch",
+          "sha256": "bb49b36e6a872aaa025609af80c83623d4b163a41e1fae03e5e06754b2fb1829"
+        },
+        {
+          "path": "apps/klead/patches/evolution-go-poll-vote-jid.patch",
+          "sha256": "19e3c7c4c10c97b9857470a5fce6b2d00f08b9e0a541284dbdf8790c0c3b6431"
+        },
+        {
+          "path": "apps/klead/patches/evolution-go-wa-handshake-version.patch",
+          "sha256": "1680475040ddbb93ae3ee282d89ed27c834e4832e62542045753573b7115cebc"
+        }
+      ],
+      "baseImageRefs": [],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/klead-backend",
+      "module": "klead",
+      "monorepoCommit": "5b66c06c5052",
+      "dockerfile": "apps/klead/dashboard/backend/Dockerfile",
+      "dockerfileSha256": "b9138b69d671ba4c849385a9f56e06d536870dab70a3a86bb75dd74786b504fb",
+      "lockfiles": [
+        {
+          "path": "apps/klead/dashboard/backend/requirements.txt",
+          "sha256": "5b2589595f79bb0a294dc0c1f2a8d09f6e5879191acaff39ab07ff30544dddb2"
+        }
+      ],
+      "baseImageRefs": [
+        "python-3.12-slim"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/klead-frontend",
+      "module": "klead",
+      "monorepoCommit": "5b66c06c5052",
+      "dockerfile": "apps/klead/dashboard/frontend/Dockerfile",
+      "dockerfileSha256": "0c165e91834d0f67e3ed593a9a2f2eb7d161b8242e42c6377e6cdfc0213fd388",
+      "lockfiles": [
+        {
+          "path": "apps/klead/dashboard/frontend/package-lock.json",
+          "sha256": "1c4a107d802a2c50f3448009abc5cd8d5bae369bfbfb644cfe3d5f8f0c14cbd5"
+        }
+      ],
+      "baseImageRefs": [
+        "node-20-alpine"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/dmflow-backend",
+      "module": "dmflow",
+      "monorepoCommit": "0ae0e605f6e9",
+      "dockerfile": "apps/dmflow/backend/Dockerfile",
+      "dockerfileSha256": "ca91be258caa4c64219856276b0ac2c78bca59d2ac2de820b1846bd0da7e8154",
+      "lockfiles": [
+        {
+          "path": "apps/dmflow/package-lock.json",
+          "sha256": "d3508b03b5d91b55fc3f3e5cb86214d50b3d169758ef45cacc1a6b686afe240f"
+        }
+      ],
+      "baseImageRefs": [
+        "node-22-alpine"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/dmflow-frontend",
+      "module": "dmflow",
+      "monorepoCommit": "0ae0e605f6e9",
+      "dockerfile": "apps/dmflow/frontend/Dockerfile",
+      "dockerfileSha256": "c1500707f89b798dc336f0c1d30616d33d6b3894547ee65625dd05a4235a205e",
+      "lockfiles": [
+        {
+          "path": "apps/dmflow/package-lock.json",
+          "sha256": "d3508b03b5d91b55fc3f3e5cb86214d50b3d169758ef45cacc1a6b686afe240f"
+        }
+      ],
+      "baseImageRefs": [
+        "node-22-alpine"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/dmflow-worker",
+      "module": "dmflow",
+      "monorepoCommit": "0ae0e605f6e9",
+      "dockerfile": "apps/dmflow/worker/Dockerfile",
+      "dockerfileSha256": "fa928a7eeb8ce67ec280d2701fcb9dc7d2a8f50255df4148d0c20beb0b602cb6",
+      "lockfiles": [
+        {
+          "path": "apps/dmflow/package-lock.json",
+          "sha256": "d3508b03b5d91b55fc3f3e5cb86214d50b3d169758ef45cacc1a6b686afe240f"
+        }
+      ],
+      "baseImageRefs": [
+        "node-22-alpine"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/madison-web",
+      "module": "madison",
+      "monorepoCommit": "c59c3a45e6b3",
+      "dockerfile": "apps/madison/Dockerfile",
+      "dockerfileTarget": "web",
+      "dockerfileSha256": "8ef8860b8ae4d43ab6e062ffaa79ae9e41ff277d4df234e183cce00860d81632",
+      "lockfiles": [
+        {
+          "path": "apps/madison/pnpm-lock.yaml",
+          "sha256": "8e2a6db7f714009f910925630cc2acc87ca27558e6d8deb525f5b4d7f53755f1"
+        }
+      ],
+      "baseImageRefs": [
+        "node-24-trixie-slim"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/madison-agent",
+      "module": "madison",
+      "monorepoCommit": "c59c3a45e6b3",
+      "dockerfile": "apps/madison/Dockerfile",
+      "dockerfileTarget": "agent",
+      "dockerfileSha256": "8ef8860b8ae4d43ab6e062ffaa79ae9e41ff277d4df234e183cce00860d81632",
+      "lockfiles": [
+        {
+          "path": "apps/madison/pnpm-lock.yaml",
+          "sha256": "8e2a6db7f714009f910925630cc2acc87ca27558e6d8deb525f5b4d7f53755f1"
+        }
+      ],
+      "baseImageRefs": [
+        "node-24-trixie-slim"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/madison-scheduler",
+      "module": "madison",
+      "monorepoCommit": "c59c3a45e6b3",
+      "dockerfile": "apps/madison/Dockerfile",
+      "dockerfileTarget": "agent",
+      "dockerfileSha256": "8ef8860b8ae4d43ab6e062ffaa79ae9e41ff277d4df234e183cce00860d81632",
+      "lockfiles": [
+        {
+          "path": "apps/madison/pnpm-lock.yaml",
+          "sha256": "8e2a6db7f714009f910925630cc2acc87ca27558e6d8deb525f5b4d7f53755f1"
+        }
+      ],
+      "baseImageRefs": [
+        "node-24-trixie-slim"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/oferta-ativa-backend",
+      "module": "oferta-ativa",
+      "monorepoCommit": "0e5cb1b77e63",
+      "dockerfile": "apps/oferta-ativa/backend/Dockerfile",
+      "dockerfileSha256": "53a9ba96066210f362cca096607abfb7dfc6f933a73489aefa7522fccedddc7f",
+      "lockfiles": [
+        {
+          "path": "apps/oferta-ativa/backend/requirements.txt",
+          "sha256": "70023e2532e27c54fbbff3360f1ce6369eee01ab6fb6a73cb2d97a1f756f9c68"
+        },
+        {
+          "path": "apps/oferta-ativa/frontend/package-lock.json",
+          "sha256": "3c35f4531b24965a113d7d01a74047828b3c4668fde01f0df186e1602486feb2"
+        }
+      ],
+      "baseImageRefs": [
+        "python-3.11-slim"
+      ],
+      "buildStatus": "receita-fixada-aguarda-build-linux"
+    },
+    {
+      "id": "imobos/studio-api",
+      "module": "studio",
+      "monorepoCommit": "c8f992dad042",
+      "dockerfile": null,
+      "lockfiles": [
+        {
+          "path": "apps/studio/package.json",
+          "sha256": "e66102de43366695ea25f2dde852b5327a361ce9b2ade064884b862a99137ed3"
+        },
+        {
+          "path": "apps/studio/package-lock.json",
+          "sha256": "1da59478907a3065d7d29a93ae678b657003a73506548f731745dcdd430c9c67"
+        }
+      ],
+      "baseImageRefs": [
+        "node-24-bookworm-slim"
+      ],
+      "buildStatus": "pendente-empacotamento-linux-mp-045"
+    },
+    {
+      "id": "imobos/studio-worker",
+      "module": "studio",
+      "monorepoCommit": "c8f992dad042",
+      "dockerfile": null,
+      "lockfiles": [
+        {
+          "path": "apps/studio/package.json",
+          "sha256": "e66102de43366695ea25f2dde852b5327a361ce9b2ade064884b862a99137ed3"
+        },
+        {
+          "path": "apps/studio/package-lock.json",
+          "sha256": "1da59478907a3065d7d29a93ae678b657003a73506548f731745dcdd430c9c67"
+        }
+      ],
+      "baseImageRefs": [
+        "node-24-bookworm-slim"
+      ],
+      "buildStatus": "pendente-empacotamento-linux-mp-045"
+    },
+    {
+      "id": "imobos/core",
+      "module": "core",
+      "monorepoCommit": null,
+      "dockerfile": null,
+      "lockfiles": [],
+      "baseImageRefs": [
+        "node-24-bookworm-slim"
+      ],
+      "buildStatus": "pendente-construcao-mp-062"
+    }
+  ],
+  "sbomAndBuildQualification": {
+    "requiredFormats": [
+      "SPDX-2.3",
+      "CycloneDX-1.5"
+    ],
+    "recommendedTooling": [
+      "docker buildx build --sbom=true --provenance=mode=max",
+      "syft"
+    ],
+    "localHostLimitation": "O host local Windows não possui Docker Engine instalado. A compilação reproduzível e a geração de SBOMs das imagens próprias (sourceBuiltImages) ficam vinculadas ao host Linux com Docker Engine >= 28 antes da promoção (MP-008/MP-011/MP-076/MP-079)."
+  },
+  "legacyMutableTagFindings": [
+    {
+      "file": "apps/dmflow/infra/docker-stack.yml",
+      "reference": "minio/minio:latest",
+      "status": "BLOQUEADA_NA_SUITE",
+      "replacement": "imobos/dmflow-minio (compilado via apps/dmflow/infra/minio/Dockerfile)"
+    },
+    {
+      "file": "apps/klead/docker-compose.yml",
+      "reference": "cloudflare/cloudflared:latest",
+      "status": "BLOQUEADA_NA_SUITE",
+      "replacement": "Não utilizada na suíte (ingress único via Traefik v3.5.3 pinado por digest)"
+    },
+    {
+      "file": "apps/klead/docker-stack.yml",
+      "reference": "klead_backend:latest / klead_frontend:latest (valores default)",
+      "status": "BLOQUEADA_NA_SUITE",
+      "replacement": "imobos/klead-backend e imobos/klead-frontend pinados por digest após build Linux"
+    }
+  ]
+}
