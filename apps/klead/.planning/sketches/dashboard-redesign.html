@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZapMan SDR — Design Mockup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0D1117;
+    color: #E6EDF3;
+    min-height: 100vh;
+  }
+
+  /* ── Variant switcher ── */
+  .switcher {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 999;
+    display: flex;
+    gap: 8px;
+    background: #161B22;
+    border: 1px solid #21262D;
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .switcher button {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    background: transparent;
+    color: #8B949E;
+  }
+  .switcher button.active {
+    background: #21262D;
+    color: #E6EDF3;
+  }
+
+  /* ── Shared layout ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ════════════════════════════════════════════
+     VARIANT A — Refined WhatsApp + Blue accent
+  ════════════════════════════════════════════ */
+  #va {
+    --bg:       #0D1117;
+    --surface:  #161B22;
+    --border:   #21262D;
+    --primary:  #25D366;
+    --blue:     #3B82F6;
+    --muted:    #8B949E;
+    --text:     #E6EDF3;
+    --danger:   #F85149;
+    --warn:     #E3B341;
+    background: var(--bg);
+  }
+
+  #va header {
+    background: linear-gradient(135deg, #0D1F17 0%, #0D1117 60%);
+    border-bottom: 1px solid #1A2A1F;
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #va .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #va .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  #va .logo-text { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+  #va .logo-sub  { font-size: 11px; color: var(--muted); }
+  #va .header-right { display: flex; align-items: center; gap: 10px; }
+  #va .badge-live {
+    display: flex; align-items: center; gap: 5px;
+    background: #0D2B1F;
+    border: 1px solid #25D36640;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px; color: #25D366; font-weight: 600;
+  }
+  #va .badge-live span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #25D366;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+  #va .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  #va .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Nav */
+  #va nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  #va nav a {
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 14px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all .2s;
+  }
+  #va nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
+  #va nav a:hover:not(.active) { color: var(--text); }
+  #va nav .nav-icon { font-size: 14px; }
+
+  /* Content */
+  #va .content { padding: 28px; max-width: 1100px; margin: 0 auto; }
+
+  /* Section header */
+  #va .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  #va .section-title { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+  #va .section-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #va .time-badge {
+    font-size: 11px; color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 10px;
+  }
+
+  /* KPI Grid */
+  #va .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  #va .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s, transform .15s;
+    cursor: default;
+  }
+  #va .kpi-card:hover { border-color: #2D333B; transform: translateY(-1px); }
+  #va .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent, #25D366) 0%, transparent 100%);
+  }
+  #va .kpi-card.blue::before  { --accent: #3B82F6; }
+  #va .kpi-card.warn::before  { --accent: #E3B341; }
+  #va .kpi-card.danger::before{ --accent: #F85149; }
+
+  #va .kpi-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .6px; color: var(--muted); margin-bottom: 10px;
+  }
+  #va .kpi-value {
+    font-size: 38px; font-weight: 800; letter-spacing: -1.5px;
+    line-height: 1; margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  #va .kpi-value.green  { color: #25D366; }
+  #va .kpi-value.blue   { color: #3B82F6; }
+  #va .kpi-value.warn   { color: #E3B341; }
+  #va .kpi-value.danger { color: #F85149; }
+  #va .kpi-value.white  { color: var(--text); }
+  #va .kpi-sub {
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  #va .kpi-delta {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 6px; border-radius: 6px;
+  }
+  #va .kpi-delta.up   { background: #0D2B1F; color: #25D366; }
+  #va .kpi-delta.down { background: #2D0A0A; color: #F85149; }
+
+  /* Bottom grid */
+  #va .bottom-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+  }
+  #va .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  #va .card-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 4px; letter-spacing: -.2px;
+  }
+  #va .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  /* Funnel */
+  #va .funnel-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  #va .funnel-label { width: 110px; font-size: 12px; color: var(--muted); text-align: right; }
+  #va .funnel-bar-bg {
+    flex: 1; height: 10px; border-radius: 6px;
+    background: #21262D;
+    overflow: hidden;
+  }
+  #va .funnel-bar { height: 10px; border-radius: 6px; transition: width .6s ease; }
+  #va .funnel-count {
+    width: 70px; font-size: 12px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  #va .funnel-count strong { color: var(--text); font-weight: 700; }
+  #va .funnel-count span   { color: var(--muted); }
+
+  /* Score dist */
+  #va .score-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  #va .score-row:last-child { border-bottom: none; }
+  #va .score-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  #va .score-label { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  #va .score-val   { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+
+  /* ════════════════════════════════════════════
+     VARIANT B — Darker, more contrast, glass cards
+  ════════════════════════════════════════════ */
+  #vb {
+    --bg:       #080C10;
+    --surface:  #0E1318;
+    --surface2: #131920;
+    --border:   #1C2530;
+    --primary:  #25D366;
+    --blue:     #60A5FA;
+    --muted:    #64748B;
+    --text:     #F1F5F9;
+    background: var(--bg);
+  }
+
+  #vb header {
+    background: #080C10;
+    border-bottom: 1px solid #1C2530;
+    padding: 0 28px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #vb .logo { display: flex; align-items: center; gap: 10px; }
+  #vb .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #25D366 0%, #0A8A45 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 0 16px #25D36630;
+  }
+  #vb .logo-text { font-size: 15px; font-weight: 700; letter-spacing: -.3px; color: var(--text); }
+  #vb .logo-instance {
+    font-size: 12px; color: var(--muted);
+    background: #1C2530; border-radius: 6px; padding: 2px 8px; margin-left: 4px;
+  }
+  #vb .header-right { display: flex; align-items: center; gap: 8px; }
+  #vb .pill {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  #vb .pill.green { background: #0A2B1A; border: 1px solid #25D36640; color: #25D366; }
+  #vb .pill.blue  { background: #0A1628; border: 1px solid #60A5FA40; color: #60A5FA; }
+  #vb .pill span  { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+
+  #vb nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex; gap: 0;
+  }
+  #vb nav a {
+    display: flex; align-items: center; gap: 6px;
+    padding: 13px 16px; font-size: 12px; font-weight: 500;
+    color: var(--muted); text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all .2s;
+  }
+  #vb nav a.active { color: var(--primary); border-bottom-color: var(--primary); background: #0A1A10; }
+  #vb nav a:hover:not(.active) { color: var(--text); background: #0E1318; }
+
+  #vb .content { padding: 28px; max-width: 1100px; margin: 0 auto; }
+  #vb .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+
+  #vb .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative; overflow: hidden;
+    transition: all .2s;
+  }
+  #vb .kpi-card:hover { border-color: #25D36630; box-shadow: 0 0 24px #25D36610; }
+  #vb .kpi-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; margin-bottom: 16px;
+  }
+  #vb .kpi-icon.g { background: #0A2B1A; }
+  #vb .kpi-icon.b { background: #0A1628; }
+  #vb .kpi-icon.w { background: #E3B34115; }
+  #vb .kpi-icon.r { background: #F8514915; }
+  #vb .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin-bottom: 6px; }
+  #vb .kpi-value { font-size: 36px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #vb .kpi-value.g { color: #25D366; }
+  #vb .kpi-value.b { color: #60A5FA; }
+  #vb .kpi-value.w { color: #E3B341; }
+  #vb .kpi-value.r { color: #F85149; }
+  #vb .kpi-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  #vb .kpi-sub2 { font-size: 11px; color: var(--muted); }
+
+  #vb .bottom-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  #vb .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  #vb .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  #vb .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  #vb .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  #vb .funnel-label { width: 120px; font-size: 12px; color: var(--muted); text-align: right; }
+  #vb .funnel-bar-bg { flex: 1; height: 8px; border-radius: 4px; background: #1C2530; overflow: hidden; }
+  #vb .funnel-bar    { height: 8px; border-radius: 4px; }
+  #vb .funnel-count  { width: 75px; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  #vb .funnel-count strong { color: var(--text); }
+  #vb .funnel-count span   { color: var(--muted); }
+
+  #vb .score-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  #vb .score-item:last-child { border-bottom: none; }
+  #vb .score-left { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  #vb .dot { width: 8px; height: 8px; border-radius: 50%; }
+  #vb .score-num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* section header shared */
+  .sec-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .sec-hdr-left h2 { font-size: 17px; font-weight: 700; letter-spacing: -.4px; }
+  .sec-hdr-left p  { font-size: 12px; color: #8B949E; margin-top: 3px; }
+  .sec-hdr-right   { font-size: 11px; color: #8B949E; display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Variant switcher -->
+<div class="switcher">
+  <button class="active" onclick="show('va',this)">A — Refinado</button>
+  <button onclick="show('vb',this)">B — Escuro+Contraste</button>
+</div>
+
+<!-- ══════════════════════════════════════ VARIANT A ══ -->
+<div id="va" class="screen active">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">ZapMan SDR</div>
+        <div class="logo-sub">Ramon-SDR</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="badge-live"><span></span> Ao vivo</div>
+      <button class="btn-outline">Abrir Inbox</button>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#" class="nav-icon">📊</a>
+    <a href="#" class="active"><span class="nav-icon">📈</span> Dashboard</a>
+    <a href="#"><span class="nav-icon">💬</span> Inbox SDR</a>
+    <a href="#"><span class="nav-icon">⚙️</span> Config. SDR</a>
+    <a href="#"><span class="nav-icon">📋</span> Campanha</a>
+    <a href="#"><span class="nav-icon">👥</span> CRM</a>
+  </nav>
+
+  <div class="content">
+    <div class="sec-hdr">
+      <div class="sec-hdr-left">
+        <h2>Métricas de Qualificação</h2>
+        <p>Últimas 24h — atualiza a cada 15s</p>
+      </div>
+      <div class="sec-hdr-right">
+        🕐 Atualizado às 14:32
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total de Leads</div>
+        <div class="kpi-value white">247</div>
+        <div class="kpi-sub">
+          <span class="kpi-delta up">↑ 12%</span> vs. ontem
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Taxa de Conversão</div>
+        <div class="kpi-value green">38%</div>
+        <div class="kpi-sub">
+          <span class="kpi-delta up">↑ 5%</span> 94 qualificados
+        </div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Score Médio</div>
+        <div class="kpi-value blue">72</div>
+        <div class="kpi-sub" style="color:#8B949E">de 0 a 100</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Aguardando Humano</div>
+        <div class="kpi-value warn">18</div>
+        <div class="kpi-sub" style="color:#8B949E">precisam de atenção</div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">Funil de Qualificação</div>
+        <div class="card-sub">Distribuição dos leads por estágio</div>
+
+        <div class="funnel-row">
+          <div class="funnel-label">Qualificando</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:65%;background:#E3B341"></div></div>
+          <div class="funnel-count"><strong>160</strong> <span>(65%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Precisa humano</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:38%;background:#25D366"></div></div>
+          <div class="funnel-count"><strong>94</strong> <span>(38%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Iniciou conv.</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:82%;background:#3B82F6"></div></div>
+          <div class="funnel-count"><strong>203</strong> <span>(82%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Desqualificado</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:22%;background:#F85149"></div></div>
+          <div class="funnel-count"><strong>54</strong> <span>(22%)</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Score por Temperatura</div>
+        <div class="card-sub">Distribuição de potencial de compra</div>
+        <div class="score-row">
+          <div class="score-label"><span class="score-dot" style="background:#25D366"></span> Quente (≥70)</div>
+          <div class="score-val" style="color:#25D366">89</div>
+        </div>
+        <div class="score-row">
+          <div class="score-label"><span class="score-dot" style="background:#E3B341"></span> Morno (40–69)</div>
+          <div class="score-val" style="color:#E3B341">112</div>
+        </div>
+        <div class="score-row">
+          <div class="score-label"><span class="score-dot" style="background:#F85149"></span> Frio (&lt;40)</div>
+          <div class="score-val" style="color:#F85149">46</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ VARIANT B ══ -->
+<div id="vb" class="screen">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="logo-text">ZapMan SDR</span>
+        <span class="logo-instance">Ramon-SDR</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pill green"><span></span> SDR ativo</div>
+      <div class="pill blue"><span></span> 18 aguardando</div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#" style="padding:13px 14px;font-size:14px">⚡</a>
+    <a href="#" class="active">📊 Dashboard</a>
+    <a href="#">💬 Inbox SDR</a>
+    <a href="#">⚙️ Config. SDR</a>
+    <a href="#">📋 Campanha</a>
+    <a href="#">👥 CRM</a>
+    <a href="#">🎯 Ads Manager</a>
+  </nav>
+
+  <div class="content">
+    <div class="sec-hdr">
+      <div class="sec-hdr-left">
+        <h2>Métricas de Qualificação</h2>
+        <p>Tempo real · atualiza a cada 15s</p>
+      </div>
+      <div class="sec-hdr-right" style="color:#64748B">
+        🕐 14:32:07
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon g">👥</div>
+        <div class="kpi-label">Total de Leads</div>
+        <div class="kpi-value g">247</div>
+        <div class="kpi-footer">
+          <span class="kpi-sub2">conversas ativas</span>
+          <span style="font-size:11px;font-weight:700;color:#25D366;background:#0A2B1A;padding:2px 7px;border-radius:6px">↑ 12%</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon b">🎯</div>
+        <div class="kpi-label">Taxa de Conversão</div>
+        <div class="kpi-value b">38%</div>
+        <div class="kpi-footer">
+          <span class="kpi-sub2">94 qualificados</span>
+          <span style="font-size:11px;font-weight:700;color:#60A5FA;background:#0A1628;padding:2px 7px;border-radius:6px">↑ 5%</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon w">⭐</div>
+        <div class="kpi-label">Score Médio</div>
+        <div class="kpi-value w">72</div>
+        <div class="kpi-footer">
+          <span class="kpi-sub2">de 0 a 100</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon r">🔔</div>
+        <div class="kpi-label">Aguardando Humano</div>
+        <div class="kpi-value r">18</div>
+        <div class="kpi-footer">
+          <span class="kpi-sub2">precisam atenção</span>
+          <span style="font-size:11px;font-weight:700;color:#F85149;background:#2D0A0A;padding:2px 7px;border-radius:6px">urgente</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">Funil de Qualificação</div>
+        <div class="card-sub">Distribuição por estágio atual</div>
+
+        <div class="funnel-row">
+          <div class="funnel-label">Qualificando</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:65%;background:linear-gradient(90deg,#E3B341,#D97706)"></div></div>
+          <div class="funnel-count"><strong>160</strong> <span>(65%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Precisa humano</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:38%;background:linear-gradient(90deg,#25D366,#059669)"></div></div>
+          <div class="funnel-count"><strong>94</strong> <span>(38%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Iniciou conv.</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:82%;background:linear-gradient(90deg,#60A5FA,#3B82F6)"></div></div>
+          <div class="funnel-count"><strong>203</strong> <span>(82%)</span></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Desqualificado</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar" style="width:22%;background:linear-gradient(90deg,#F85149,#DC2626)"></div></div>
+          <div class="funnel-count"><strong>54</strong> <span>(22%)</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Score por Temperatura</div>
+        <div class="card-sub">Potencial de compra dos leads</div>
+        <div class="score-item">
+          <div class="score-left"><span class="dot" style="background:#25D366;box-shadow:0 0 8px #25D36660"></span> Quente (≥70)</div>
+          <div class="score-num" style="color:#25D366">89</div>
+        </div>
+        <div class="score-item">
+          <div class="score-left"><span class="dot" style="background:#E3B341;box-shadow:0 0 8px #E3B34160"></span> Morno (40–69)</div>
+          <div class="score-num" style="color:#E3B341">112</div>
+        </div>
+        <div class="score-item">
+          <div class="score-left"><span class="dot" style="background:#F85149;box-shadow:0 0 8px #F8514960"></span> Frio (&lt;40)</div>
+          <div class="score-num" style="color:#F85149">46</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.switcher button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

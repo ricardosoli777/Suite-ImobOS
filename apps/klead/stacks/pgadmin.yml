@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# pgAdmin 4 — Painel de administração do PostgreSQL (uso interno)
+#
+# SEGURANÇA: NÃO exposto publicamente (traefik.enable=false). O acesso é feito
+# por túnel SSH até a VPS, nunca pela internet. A senha vem do .env — nunca
+# escreva a senha real neste arquivo (ele é versionado no Git).
+#
+# Deploy (o docker stack deploy NÃO lê .env sozinho):
+#   set -a; source /root/klead/.env; set +a
+#   docker stack deploy -c stacks/pgadmin.yml pgadmin
+#
+# PRÉ-REQUISITOS NA VPS:
+#   - Rede externa RicaNet criada e com o Traefik/Postgres acessíveis nela
+#   - Volume externo pgadmin_data criado (docker volume create pgadmin_data)
+#   - PGADMIN_PASSWORD definido no /root/klead/.env
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "3.7"
+
+services:
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    networks:
+      - RicaNet
+
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=clientekds@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}
+      - PGADMIN_CONFIG_WTF_CSRF_SSL_STRICT=False
+      - PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=False
+      - PGADMIN_CONFIG_SESSION_COOKIE_SECURE=False
+      - PGADMIN_CONFIG_SESSION_COOKIE_SAMESITE='Lax'
+
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1024M
+      labels:
+        # Mantido desabilitado de propósito — pgAdmin é acessado só por túnel SSH.
+        # As labels de router ficam registradas mas inertes enquanto enable=false.
+        - traefik.enable=false
+        - traefik.http.routers.pgadmin.rule=Host(`pgadmin.klead.com.br`)
+        - traefik.http.services.pgadmin.loadbalancer.server.port=80
+        - traefik.http.routers.pgadmin.service=pgadmin
+        - traefik.http.routers.pgadmin.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.pgadmin.entrypoints=websecure
+        - traefik.http.routers.pgadmin.tls=true
+
+volumes:
+  pgadmin_data:
+    external: true
+
+networks:
+  RicaNet:
+    name: RicaNet
+    external: true
