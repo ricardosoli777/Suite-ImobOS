@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-071",
+  "verifiedAt": "2026-12-27T21:17:13.438603+00:00",
+  "offline": true,
+  "checksPassed": 10,
+  "checksTotal": 10,
+  "checks": {
+    "idempotent_dns_create_and_preserve_external": true,
+    "aaaa_only_when_ipv6_verified": true,
+    "cname_conflict_blocked_preserving_external": true,
+    "manual_mode_generates_instructions_without_token": true,
+    "invalid_token_fails_without_mutation": true,
+    "dns_rollback_removes_only_owned": true,
+    "acme_staging_required_before_prod": true,
+    "cert_renewal_exact_routes_and_rollback": true,
+    "regression_mp069_and_mp070_pass": true,
+    "originals_and_approved_manifest_intact": true
+  },
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17"
+}

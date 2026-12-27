@@ -7,7 +7,8 @@
 - **Descoberta e propriedade (`MP-069`):** `installer/discover/ownership.py` e `installer/discover/collector.py`
 - **Pré-verificação e CLI (`MP-069`):** `installer/preflight/checks.py` e `installer/preflight/cli.py`
 - **Plano, aprovação por hash, trava e estado (`MP-070`):** `installer/plan/{planner,cli}.py`, `installer/state/{lock,store}.py` e `installer/adapters/config/adoption.py`
-- **Suítes determinísticas:** [test_mp069_preflight.py](tests/test_mp069_preflight.py) e [test_mp070_plan_state_config.py](tests/test_mp070_plan_state_config.py)
+- **DNS/TLS idempotentes (`MP-071`):** `installer/adapters/dns/reconciler.py` e `installer/adapters/tls/traefik.py`
+- **Suítes determinísticas:** [test_mp069_preflight.py](tests/test_mp069_preflight.py), [test_mp070_plan_state_config.py](tests/test_mp070_plan_state_config.py) e [test_mp071_dns_tls.py](tests/test_mp071_dns_tls.py)
 
 ## Garantias de segurança
 
