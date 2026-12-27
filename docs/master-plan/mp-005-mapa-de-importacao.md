@@ -25,9 +25,9 @@ Executada por [simulate_mp005_import_map.py](_evidence/simulate_mp005_import_map
 | `studio` | 291 | 200 | 91 | 0 | 9/9 |
 | `madison` | 2.581 | 2.511 | 69 | 1 | 48/48 |
 | `dmflow` | 320 | 315 | 5 | 0 | 39/39 |
-| `klead` | 223 | 218 | 5 | 0 | 7/7 |
+| `klead` | 223 | 215 | 5 | 3 | 7/7 |
 | `oferta-ativa` | 90 | 84 | 3 | 3 | 6/6 |
-| **Total** | **3.505** | **3.328** | **173** | **4** | **109/109** |
+| **Total** | **3.505** | **3.325** | **173** | **7** | **109/109** |
 
 **Invariantes verificadas:**
 - Integridade da baseline original: **`3.505/3.505`** arquivos com SHA-256 idêntico à Fase 001.
@@ -42,8 +42,10 @@ Executada por [simulate_mp005_import_map.py](_evidence/simulate_mp005_import_map
 1. **Histórico privado do KLEAD com banco antigo:** `klead-complete.git` contém referência histórica a um banco SQLite legado descontinuado. Por isso, a `MP-006` usará commits de árvore verificada (`snapshot-with-provenance-trailers`), mantendo os bundles completos privados fora do Git público.
 2. **Históricos parciais externos:** `madison.git` (16 objetos não textuais retidos) e `studio.git` (43 objetos não textuais retidos) continuam preservados localmente em `.local-provenance/`, sem risco de quebra de checkouts offline no monorepo.
 3. **Colisão dos 5 `README.md`:** todos os 5 módulos com código-fonte possuem `README.md` na raiz e colidem com os guias de entrada em `apps/*/README.md` do repositório oficial. Regra fixada: o `README.md` original da aplicação vence e é preservado intacto; os guias da suíte ficam em `docs/modulos/*.md` (ou `IMOBOS.md`).
-4. **Exclusões imediatas da seleção pública (4 arquivos):**
+4. **Exclusões imediatas da seleção pública (7 arquivos — `3.498` importados na `MP-006`):**
    - `apps/madison/infra/sandbox/Dockerfile` (incorpora binário Claude — `MP-002`).
+   - `apps/klead/.claude/settings.local.json` (configuração local de ferramenta ignorada pelo `.gitignore` interno do KLEAD).
+   - `apps/klead/contatos/processados/20260331_194023_teste.txt` e `20260331_194426_fucardo.txt` (arquivos de contatos/teste com sequências de 10+ dígitos ignorados pelo `.gitignore` interno do KLEAD; excluídos conforme `MP-002` e Regra 7 de `AGENTS.md`).
    - `apps/oferta-ativa/frontend/assets/silvio-santos-avatar-states.png`, `silvio-santos-face-welcome.png` e `silvio-santos-welcome.png` (imagem/personalidade de terceiro sem licença; substituir antes da liberação).
 5. **Ajuste técnico de exclusão global (`/secrets/`):** a regra não ancorada `secrets/` casava incorretamente com os 7 arquivos TypeScript de gestão/criptografia de chaves em `madison/packages/core/madison/secrets/*.ts`. A regra foi ancorada como `/secrets/` na raiz do módulo, mantendo os 7 fontes preservados.
 6. **Triagem dos 32 candidatos sensíveis:** inspecionados todos os 32 registros de `sensitive-candidate-locations.json` (1 em DMFlow, 31 em Madison) — **30 fixtures de testes unitários**, **1 comentário explicativo** e **1 URL fictícia em CI**. Nenhum segredo real encontrado.

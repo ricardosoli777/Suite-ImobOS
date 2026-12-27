@@ -56,8 +56,10 @@ O commit oficial `49ead060c65d8682716732fd8cf2407927d6c9c5` possui 6 placeholder
 ### Exclusões globais permanentes
 `.local-provenance/`, `.local-mp004/`, `.env`, `.env.*` (permitindo apenas `.env.example` e `.env.schema`), `*.pem`, `*.key`, `*.p12`, `*.sqlite`, `*.sqlite3`, `*.db`, `*.dump`, `backups/`, `/secrets/` (ancorado na raiz para não excluir o código-fonte `apps/madison/packages/core/madison/secrets/*.ts`), `node_modules/`, `.venv/`, `__pycache__/`.
 
-### Exclusões específicas da seleção pública (`excludeFromPublicSelection`)
+### Exclusões específicas da seleção pública (`excludeFromPublicSelection` — 7 arquivos)
 - `apps/madison/infra/sandbox/Dockerfile`: receita incorpora binário Claude (MP-002) — mantida fora da seleção pública até comprovar direitos de empacotamento.
+- `apps/klead/.claude/settings.local.json`: configuração local de ferramenta já ignorada pelo `.gitignore` interno do KLEAD — mantida fora da seleção pública e preservada na pasta original.
+- `apps/klead/contatos/processados/20260331_194023_teste.txt` e `20260331_194426_fucardo.txt`: arquivos de contato/teste contendo sequências de 10+ dígitos já ignorados pelo `.gitignore` interno do KLEAD — excluídos da seleção pública conforme `MP-002` e Regra 7 de `AGENTS.md`, preservados na pasta original.
 - `apps/oferta-ativa/frontend/assets/silvio-santos-avatar-states.png`, `silvio-santos-face-welcome.png`, `silvio-santos-welcome.png`: imagem/personalidade de terceiro sem licença — excluir da seleção pública e substituir por ativos próprios antes da liberação.
 
 *(Exclusões preventivas registradas: fontes comerciais do Windows e Kit Premium não estão no snapshot local de `volktra-editor-main`; o histórico antigo privado do `KLEAD` permanece retido fora do Git público pela política de histórico.)*

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "taskId": "MP-005",
-  "executedAt": "2026-12-27T02:03:01.304316+00:00",
+  "executedAt": "2026-12-27T02:08:42.033422+00:00",
   "readOnlyOnSources": true,
   "baselineOk": 3505,
   "baselineTotal": 3505,
@@ -14,9 +14,9 @@
   "globalExclusionViolations": 0,
   "totals": {
     "totalMapped": 3505,
-    "incluirPadrao": 3328,
+    "incluirPadrao": 3325,
     "revisarAntesPublicacao": 173,
-    "excluirSelecaoPublica": 4
+    "excluirSelecaoPublica": 7
   },
   "modules": {
     "studio": {
@@ -239,10 +239,14 @@
       "sourcePath": "KLEAD-main/KLEAD-main",
       "expectedFileCount": 223,
       "actualFileCount": 223,
-      "incluirPadrao": 218,
+      "incluirPadrao": 215,
       "revisarAntesPublicacao": 5,
-      "excluirSelecaoPublica": 0,
-      "excludedFiles": [],
+      "excluirSelecaoPublica": 3,
+      "excludedFiles": [
+        ".claude/settings.local.json",
+        "contatos/processados/20260331_194023_teste.txt",
+        "contatos/processados/20260331_194426_fucardo.txt"
+      ],
       "reviewFiles": [
         "dashboard/frontend/public/apple-icon.png",
         "dashboard/frontend/public/icon-192.png",

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-006",
+  "executedAt": "2026-12-27T02:56:33.442674+00:00",
+  "branch": "main",
+  "officialBaseCommit": "49ead060c65d8682716732fd8cf2407927d6c9c5",
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": true,
+  "approvedManifestEntriesChecked": 17,
+  "totalImportedFiles": 3498,
+  "totalExcludedFiles": 7,
+  "excludedDetails": [
+    {
+      "module": "madison",
+      "source": "madison-main/madison-main/infra/sandbox/Dockerfile",
+      "excludedFrom": "apps/madison/infra/sandbox/Dockerfile"
+    },
+    {
+      "module": "klead",
+      "source": "KLEAD-main/KLEAD-main/.claude/settings.local.json",
+      "excludedFrom": "apps/klead/.claude/settings.local.json"
+    },
+    {
+      "module": "klead",
+      "source": "KLEAD-main/KLEAD-main/contatos/processados/20260331_194023_teste.txt",
+      "excludedFrom": "apps/klead/contatos/processados/20260331_194023_teste.txt"
+    },
+    {
+      "module": "klead",
+      "source": "KLEAD-main/KLEAD-main/contatos/processados/20260331_194426_fucardo.txt",
+      "excludedFrom": "apps/klead/contatos/processados/20260331_194426_fucardo.txt"
+    },
+    {
+      "module": "oferta-ativa",
+      "source": "ofertaativa-main/ofertaativa-main/frontend/assets/silvio-santos-avatar-states.png",
+      "excludedFrom": "apps/oferta-ativa/frontend/assets/silvio-santos-avatar-states.png"
+    },
+    {
+      "module": "oferta-ativa",
+      "source": "ofertaativa-main/ofertaativa-main/frontend/assets/silvio-santos-face-welcome.png",
+      "excludedFrom": "apps/oferta-ativa/frontend/assets/silvio-santos-face-welcome.png"
+    },
+    {
+      "module": "oferta-ativa",
+      "source": "ofertaativa-main/ofertaativa-main/frontend/assets/silvio-santos-welcome.png",
+      "excludedFrom": "apps/oferta-ativa/frontend/assets/silvio-santos-welcome.png"
+    }
+  ],
+  "forbiddenTrackedFiles": 0,
+  "foundationVerified": [
+    {
+      "path": "apps/core/README.md",
+      "gitBlob": "8d4753b2ced2801c22ac3c15fc8c1e9abf0de86f",
+      "verified": true
+    },
+    {
+      "path": "packages/design-system/README.md",
+      "gitBlob": "2d02485833c1e9cd41bc2f6762e9cbb4bd67fd02",
+      "verified": true
+    },
+    {
+      "path": "packages/design-system/tokens.json",
+      "gitBlob": "9c857a1c5921f6c9cc8374c93fc55fd74fa1ebab",
+      "verified": true
+    }
+  ],
+  "modules": {
+    "studio": {
+      "destination": "apps/studio",
+      "commitSha": "c8f992dad042ee5e31389b02782b870641a15a47",
+      "sourceCommit": "e302613ca9a0a57d27e7be08d52794006a4ac6bc",
+      "sourceTree": "b0b92d299f5151e6aa0330926be8a0e84271bf2f",
+      "importedFiles": 291,
+      "excludedFiles": 0,
+      "excludedList": [],
+      "sha256AndGitBlobVerified": true,
+      "trailersVerified": true
+    },
+    "madison": {
+      "destination": "apps/madison",
+      "commitSha": "c59c3a45e6b33f3d8fb56db2a9351cb19f028713",
+      "sourceCommit": "12a4c389f0564110c7577801f8dfa3b903dbbb5e",
+      "sourceTree": "a6038b107a0cc34251bca055a0ae8568914ea8d3",
+      "importedFiles": 2580,
+      "excludedFiles": 1,
+      "excludedList": [
+        "infra/sandbox/Dockerfile"
+      ],
+      "sha256AndGitBlobVerified": true,
+      "trailersVerified": true
+    },
+    "dmflow": {
+      "destination": "apps/dmflow",
+      "commitSha": "0ae0e605f6e9814e0904dc74b3fea39379daa21e",
+      "sourceCommit": "dce510acea30b932269e6773f9ad8b1bb708b564",
+      "sourceTree": "85d0c739b55a3457a05f496245127955a854d9e4",
+      "importedFiles": 320,
+      "excludedFiles": 0,
+      "excludedList": [],
+      "sha256AndGitBlobVerified": true,
+      "trailersVerified": true
+    },
+    "klead": {
+      "destination": "apps/klead",
+      "commitSha": "5b66c06c5052bae78a1079fed2000108eaa04372",
+      "sourceCommit": "f62c7ddd4461df2aec660b8447053a5e0321dd4c",
+      "sourceTree": "5ad9045905e8165bcb09d15adeff4e9dd3683e8e",
+      "importedFiles": 220,
+      "excludedFiles": 3,
+      "excludedList": [
+        ".claude/settings.local.json",
+        "contatos/processados/20260331_194023_teste.txt",
+        "contatos/processados/20260331_194426_fucardo.txt"
+      ],
+      "sha256AndGitBlobVerified": true,
+      "trailersVerified": true
+    },
+    "oferta-ativa": {
+      "destination": "apps/oferta-ativa",
+      "commitSha": "0e5cb1b77e63e71e9d8ef58abcbc084eec4eb490",
+      "sourceCommit": "25b59a28d485ea99810a55cfc925f0c01f613894",
+      "sourceTree": "91ebd91946a7d7aa6255a5a86746197c7a55a48b",
+      "importedFiles": 87,
+      "excludedFiles": 3,
+      "excludedList": [
+        "frontend/assets/silvio-santos-avatar-states.png",
+        "frontend/assets/silvio-santos-face-welcome.png",
+        "frontend/assets/silvio-santos-welcome.png"
+      ],
+      "sha256AndGitBlobVerified": true,
+      "trailersVerified": true
+    }
+  },
+  "baselineVerification": {
+    "kleadBackend": {
+      "tests": 499,
+      "passed": 499,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failedCases": [],
+      "exitCode": 0,
+      "reusedJunit": true
+    },
+    "ofertaAtivaBackend": {
+      "tests": 114,
+      "passed": 113,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failedCases": [
+        "tests.test_smoke::test_attendant_activity_snapshot_without_running_campaign"
+      ],
+      "exitCode": 1,
+      "reusedJunit": true,
+      "postSummaryHangWindows": true,
+      "note": "No Windows, o pytest do Oferta Ativa concluiu os 114 testes em 27,41s e gravou oferta.xml/oferta.log completos ('1 failed, 113 passed, 4 warnings in 27.41s'), mas manteve o processo aberto no teardown apos o resumo."
+    },
+    "mp004LabParity": {
+      "dmflow": {
+        "filesCompared": 320,
+        "identicalToMp004Lab": true
+      },
+      "madison": {
+        "filesCompared": 2580,
+        "identicalToMp004Lab": true
+      },
+      "studio": {
+        "filesCompared": 291,
+        "identicalToMp004Lab": true
+      }
+    },
+    "appsWorktreeCleanAfterTests": true
+  },
+  "remotePushPerformed": true,
+  "remotePushTarget": "https://github.com/ricardosoli777/Suite-ImobOS (refs/heads/main)",
+  "repositoryVisibility": "PUBLIC (mantida por autorização explícita de Rica)"
+}

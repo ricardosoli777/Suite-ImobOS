@@ -377,7 +377,16 @@
         "dashboard/frontend/package-lock.json",
         "scripts/build-evolution-go-redacted.sh"
       ],
-      "excludeFromPublicSelection": [],
+      "excludeFromPublicSelection": [
+        ".claude/settings.local.json",
+        "contatos/processados/20260331_194023_teste.txt",
+        "contatos/processados/20260331_194426_fucardo.txt"
+      ],
+      "excludeReasons": {
+        ".claude/settings.local.json": "Configuração local de ferramenta já ignorada pelo .gitignore interno do KLEAD; mantida fora da seleção pública e preservada na pasta original KLEAD-main/.",
+        "contatos/processados/20260331_194023_teste.txt": "Arquivo de contato/teste com sequência de 10+ dígitos já ignorado pelo .gitignore interno do KLEAD; excluído da seleção pública conforme MP-002 e Regra 7 de AGENTS.md, preservado na pasta original KLEAD-main/.",
+        "contatos/processados/20260331_194426_fucardo.txt": "Arquivo de contato/teste com sequência de 10+ dígitos já ignorado pelo .gitignore interno do KLEAD; excluído da seleção pública conforme MP-002 e Regra 7 de AGENTS.md, preservado na pasta original KLEAD-main/."
+      },
       "preventiveExclusionNotes": [
         "O histórico privado antigo do KLEAD contém artefatos legados descontinuados e permanece fora do Git público pela política snapshot-with-provenance-trailers."
       ],
