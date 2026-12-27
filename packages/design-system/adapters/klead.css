@@ -1,0 +1,18 @@
+/*
+ * imobOS Design System — Adaptador opt-in para KLEAD (--wz-* / Tailwind 4)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+[data-imobos-adapter="klead"] {
+  --imobos-module-accent: var(--imobos-accent-klead);
+  --wz-bg: var(--imobos-bg);
+  --wz-surface: var(--imobos-surface);
+  --wz-border: var(--imobos-border);
+  --wz-text: var(--imobos-text);
+  --wz-text2: var(--imobos-muted);
+  --wz-green: var(--imobos-primary);
+  --background: var(--imobos-bg);
+  --foreground: var(--imobos-text);
+}

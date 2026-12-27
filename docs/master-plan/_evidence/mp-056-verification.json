@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-056",
+  "verifiedAt": "2026-12-27T03:49:29.179221+00:00",
+  "tokensVersion": "0.2",
+  "tokensSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+  "generatedFiles": {
+    "tokens.css": "7e6322ee36c0a47509b8308ca9420e03dd82073647c35240d1fc7dc84470e4d9",
+    "metadata.json": "8e349156d8d92fc7bd61e947b9edd3254e292993fc0829d8f0ba5862a6aefd0b",
+    "navigation.js": "d0e0db9df88259e12e27aaea60083890060fb0011d76e45cb494d65b2fdfe8ae",
+    "navigation.d.ts": "c591c84d60afcbc725189d2a35137072cd1c31553e626e501aa36b2728be1d96",
+    "adapters/core.css": "561369132c0ea1a8fb1e2f1cbe5eef5ccaea89ceca52d839ef736ced6eaa9b32",
+    "adapters/klead.css": "8d60cf1d072c5c4f86c3e470b31553b74fbee6107e08ec1a93509342184d0736",
+    "adapters/dmflow.css": "f29709b4b59c7369d5cd52a48f0c9292cd45bc1636bdeb8ef394ad14dd58ad44",
+    "adapters/madison.css": "a09ca52fe8f98de3f269e03adc9e267275cfdf02760ed28812d52fa4ef41aec2",
+    "adapters/studio.css": "2116e362545ea875cf732051eed880305b5941cb6a61e5002a10a1e488bef8ec",
+    "adapters/oferta-ativa.css": "7c223c50c225ddbc4fe281abe455ffdccc4a6303e81afcb193d1cca07331aae5"
+  },
+  "checksPassed": 12,
+  "checksTotal": 12,
+  "checks": {
+    "tokens_json_sha256_unchanged": true,
+    "build_tokens_idempotent": true,
+    "generated_headers_include_version_and_hash": true,
+    "no_hidden_hex_colors_in_css": true,
+    "tokens_css_contains_all_v02_values": true,
+    "focus_visible_and_reduced_motion_present": true,
+    "hsl_roundtrip_within_1_step": true,
+    "navigation_order_and_ptbr_labels_exact": true,
+    "wcag_aa_semantic_pairs_all_pass": true,
+    "originals_3505_intact": true,
+    "approved_manifest_17_intact": true,
+    "preview_html_offline_no_external_urls": true
+  },
+  "hiddenHexColors": [],
+  "hslMaxRgbDiff": 0,
+  "contrastSemantic": {
+    "light": {
+      "text/background": {
+        "fg": "#17120f",
+        "bg": "#faf8f6",
+        "ratio": 17.54,
+        "wcagAA_normal": true
+      },
+      "text/surface": {
+        "fg": "#17120f",
+        "bg": "#ffffff",
+        "ratio": 18.59,
+        "wcagAA_normal": true
+      },
+      "muted/background": {
+        "fg": "#59524d",
+        "bg": "#faf8f6",
+        "ratio": 7.24,
+        "wcagAA_normal": true
+      },
+      "muted/surface": {
+        "fg": "#59524d",
+        "bg": "#ffffff",
+        "ratio": 7.67,
+        "wcagAA_normal": true
+      },
+      "onPrimary/primary": {
+        "fg": "#ffffff",
+        "bg": "#b7440b",
+        "ratio": 5.46,
+        "wcagAA_normal": true
+      },
+      "primary/background": {
+        "fg": "#b7440b",
+        "bg": "#faf8f6",
+        "ratio": 5.16,
+        "wcagAA_normal": true
+      },
+      "primary/surface": {
+        "fg": "#b7440b",
+        "bg": "#ffffff",
+        "ratio": 5.46,
+        "wcagAA_normal": true
+      }
+    },
+    "dark": {
+      "text/background": {
+        "fg": "#faf7f5",
+        "bg": "#17120f",
+        "ratio": 17.42,
+        "wcagAA_normal": true
+      },
+      "text/surface": {
+        "fg": "#faf7f5",
+        "bg": "#211c19",
+        "ratio": 15.82,
+        "wcagAA_normal": true
+      },
+      "muted/background": {
+        "fg": "#b8afa8",
+        "bg": "#17120f",
+        "ratio": 8.62,
+        "wcagAA_normal": true
+      },
+      "muted/surface": {
+        "fg": "#b8afa8",
+        "bg": "#211c19",
+        "ratio": 7.82,
+        "wcagAA_normal": true
+      },
+      "onPrimary/primary": {
+        "fg": "#17120f",
+        "bg": "#ff9a63",
+        "ratio": 8.9,
+        "wcagAA_normal": true
+      },
+      "primary/background": {
+        "fg": "#ff9a63",
+        "bg": "#17120f",
+        "ratio": 8.9,
+        "wcagAA_normal": true
+      },
+      "primary/surface": {
+        "fg": "#ff9a63",
+        "bg": "#211c19",
+        "ratio": 8.08,
+        "wcagAA_normal": true
+      }
+    }
+  },
+  "contrastModuleAccentsAdvisory": {
+    "studio": {
+      "onLightSurface": 3.53,
+      "onDarkSurface": 4.78
+    },
+    "ads": {
+      "onLightSurface": 2.8,
+      "onDarkSurface": 6.02
+    },
+    "dmflow": {
+      "onLightSurface": 3.96,
+      "onDarkSurface": 4.26
+    },
+    "klead": {
+      "onLightSurface": 3.68,
+      "onDarkSurface": 4.59
+    },
+    "ofertaAtiva": {
+      "onLightSurface": 2.28,
+      "onDarkSurface": 7.4
+    }
+  },
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17",
+  "reviewHtmlIntact": true
+}

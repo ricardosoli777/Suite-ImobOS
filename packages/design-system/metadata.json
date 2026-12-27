@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "@imobos/design-system",
+  "version": "0.2",
+  "sourceFile": "tokens.json",
+  "sourceSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+  "primaryLanguage": "pt-BR",
+  "generatedBy": "scripts/build-tokens.mjs",
+  "status": "proposta-nao-aplicada",
+  "tokens": {
+    "typography": {
+      "fontFamily": "Inter, system-ui, sans-serif"
+    },
+    "theme": {
+      "dark": {
+        "background": "#17120f",
+        "surface": "#211c19",
+        "border": "#3d342f",
+        "text": "#faf7f5",
+        "muted": "#b8afa8",
+        "primary": "#ff9a63",
+        "onPrimary": "#17120f"
+      },
+      "light": {
+        "background": "#faf8f6",
+        "surface": "#ffffff",
+        "border": "#ded8d3",
+        "text": "#17120f",
+        "muted": "#59524d",
+        "primary": "#b7440b",
+        "onPrimary": "#ffffff"
+      }
+    },
+    "moduleAccent": {
+      "studio": "#ec4899",
+      "ads": "#f97316",
+      "dmflow": "#a855f7",
+      "klead": "#3b82f6",
+      "ofertaAtiva": "#22c55e"
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32
+    },
+    "radius": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    },
+    "hsl": {
+      "light": {
+        "background": "30 28.6% 97.3%",
+        "surface": "0 0% 100%",
+        "border": "27.3 14.3% 84.9%",
+        "text": "22.5 21.1% 7.5%",
+        "muted": "25 7.2% 32.5%",
+        "primary": "19.9 88.7% 38%",
+        "onPrimary": "0 0% 100%"
+      },
+      "dark": {
+        "background": "22.5 21.1% 7.5%",
+        "surface": "22.5 13.8% 11.4%",
+        "border": "21.4 13% 21.2%",
+        "text": "24 33.3% 97.1%",
+        "muted": "26.3 10.1% 69%",
+        "primary": "21.2 100% 69.4%",
+        "onPrimary": "22.5 21.1% 7.5%"
+      },
+      "moduleAccent": {
+        "studio": "330.4 81.2% 60.4%",
+        "ads": "24.6 95% 53.1%",
+        "dmflow": "270.7 91% 65.1%",
+        "klead": "217.2 91.2% 59.8%",
+        "ofertaAtiva": "142.1 70.6% 45.3%"
+      }
+    }
+  },
+  "navigation": [
+    {
+      "order": 1,
+      "id": "overview",
+      "label": "Visão geral",
+      "description": "Painel central da suíte imobOS",
+      "module": "core",
+      "subdomain": null,
+      "path": "/",
+      "accentKey": null,
+      "accent": null,
+      "category": "core"
+    },
+    {
+      "order": 2,
+      "id": "studio",
+      "label": "Conteúdo",
+      "description": "Estúdio criativo de vídeo, cortes e artes",
+      "module": "studio",
+      "subdomain": "studio",
+      "path": "/",
+      "accentKey": "studio",
+      "accent": "#ec4899",
+      "category": "module"
+    },
+    {
+      "order": 3,
+      "id": "ads",
+      "label": "Anúncios",
+      "description": "Análise, KPIs e gestão de campanhas (Madison)",
+      "module": "madison",
+      "subdomain": "ads",
+      "path": "/",
+      "accentKey": "ads",
+      "accent": "#f97316",
+      "category": "module"
+    },
+    {
+      "order": 4,
+      "id": "dmflow",
+      "label": "Automação",
+      "description": "Fluxos, gatilhos e atendimento automatizado",
+      "module": "dmflow",
+      "subdomain": "dmflow",
+      "path": "/",
+      "accentKey": "dmflow",
+      "accent": "#a855f7",
+      "category": "module"
+    },
+    {
+      "order": 5,
+      "id": "klead",
+      "label": "CRM",
+      "description": "Inbox, funil, roleta e atendimento SDR",
+      "module": "klead",
+      "subdomain": "crm",
+      "path": "/",
+      "accentKey": "klead",
+      "accent": "#3b82f6",
+      "category": "module"
+    },
+    {
+      "order": 6,
+      "id": "oferta-ativa",
+      "label": "Prospecção",
+      "description": "Discagem e atendimento telefônico ativo",
+      "module": "oferta-ativa",
+      "subdomain": "oferta",
+      "path": "/",
+      "accentKey": "ofertaAtiva",
+      "accent": "#22c55e",
+      "category": "module"
+    },
+    {
+      "order": 7,
+      "id": "connections",
+      "label": "Conexões",
+      "description": "Referências de integrações e provedores autorizados",
+      "module": "core",
+      "subdomain": null,
+      "path": "/connections",
+      "accentKey": null,
+      "accent": null,
+      "category": "system"
+    },
+    {
+      "order": 8,
+      "id": "settings",
+      "label": "Configurações",
+      "description": "Preferências da suíte, tema e administração",
+      "module": "core",
+      "subdomain": null,
+      "path": "/settings",
+      "accentKey": null,
+      "accent": null,
+      "category": "system"
+    }
+  ],
+  "adapters": [
+    {
+      "id": "core",
+      "file": "adapters/core.css",
+      "runtime": "Dashboard raiz (apps/core)"
+    },
+    {
+      "id": "klead",
+      "file": "adapters/klead.css",
+      "runtime": "React 19 / Next.js / Tailwind 4 (--wz-*)"
+    },
+    {
+      "id": "dmflow",
+      "file": "adapters/dmflow.css",
+      "runtime": "React 18 / Tailwind 3 / Radix (HSL)"
+    },
+    {
+      "id": "madison",
+      "file": "adapters/madison.css",
+      "runtime": "Next 16 / tokens product/legacy (HSL)"
+    },
+    {
+      "id": "studio",
+      "file": "adapters/studio.css",
+      "runtime": "HTML/CSS estático (chrome sem alterar canvas)"
+    },
+    {
+      "id": "oferta-ativa",
+      "file": "adapters/oferta-ativa.css",
+      "runtime": "HTML/CSS estático (sem React, preserva SIP)"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+/*
+ * imobOS Design System — Adaptador base da casca do dashboard raiz (apps/core)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+[data-imobos-adapter="core"] {
+  font-family: var(--imobos-font-sans);
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+  min-height: 100vh;
+}
+
+.imobos-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+}
+
+.imobos-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--imobos-space-md);
+  padding: var(--imobos-space-lg) var(--imobos-space-md);
+  background: var(--imobos-surface);
+  border-right: 1px solid var(--imobos-border);
+}
+
+.imobos-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--imobos-space-xs);
+}
+
+.imobos-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--imobos-space-sm);
+  padding: var(--imobos-space-sm) var(--imobos-space-md);
+  border: 1px solid transparent;
+  border-radius: var(--imobos-radius-md);
+  color: var(--imobos-text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.imobos-nav-item:hover {
+  border-color: var(--imobos-border);
+  background: var(--imobos-bg);
+}
+
+.imobos-nav-item[aria-current="page"] {
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+  border-color: var(--imobos-primary);
+}
+
+.imobos-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: var(--imobos-item-accent, var(--imobos-muted));
+}
+
+.imobos-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.imobos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--imobos-space-md);
+  padding: var(--imobos-space-md) var(--imobos-space-lg);
+  background: var(--imobos-surface);
+  border-bottom: 1px solid var(--imobos-border);
+}
+
+.imobos-content {
+  padding: var(--imobos-space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--imobos-space-lg);
+}
+
+.imobos-card {
+  background: var(--imobos-surface);
+  border: 1px solid var(--imobos-border);
+  border-radius: var(--imobos-radius-lg);
+  padding: var(--imobos-space-md);
+}
+
+.imobos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--imobos-space-sm);
+  padding: var(--imobos-space-sm) var(--imobos-space-md);
+  border-radius: var(--imobos-radius-md);
+  border: 1px solid var(--imobos-border);
+  background: var(--imobos-surface);
+  color: var(--imobos-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.imobos-btn-primary {
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+  border-color: var(--imobos-primary);
+}
+
+.imobos-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--imobos-space-xs);
+  padding: 2px var(--imobos-space-sm);
+  border-radius: 999px;
+  border: 1px solid var(--imobos-border);
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .imobos-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .imobos-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--imobos-border);
+  }
+}

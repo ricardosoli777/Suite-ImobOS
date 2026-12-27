@@ -1,0 +1,18 @@
+/*
+ * imobOS Design System — Adaptador opt-in para Studio (interface/chrome sem alterar canvas/WebGL)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+[data-imobos-adapter="studio"] {
+  --imobos-module-accent: var(--imobos-accent-studio);
+  --fundo: var(--imobos-bg);
+  --painel: var(--imobos-surface);
+  --linha: var(--imobos-border);
+  --texto: var(--imobos-text);
+  --texto-2: var(--imobos-muted);
+  --verde: var(--imobos-primary);
+  --canto-p: var(--imobos-radius-md);
+  --canto-m: var(--imobos-radius-lg);
+}

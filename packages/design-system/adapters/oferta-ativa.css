@@ -1,0 +1,19 @@
+/*
+ * imobOS Design System — Adaptador opt-in leve para Oferta Ativa (HTML estático, preserva SIP/WebRTC)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+[data-imobos-adapter="oferta-ativa"] {
+  --imobos-module-accent: var(--imobos-accent-oferta-ativa);
+  --bg: var(--imobos-bg);
+  --surface: var(--imobos-surface);
+  --border: var(--imobos-border);
+  --text: var(--imobos-text);
+  --muted: var(--imobos-muted);
+  --accent: var(--imobos-primary);
+  --radius: var(--imobos-radius-lg);
+  --font-sans: var(--imobos-font-sans);
+  --focus-ring: var(--imobos-focus-ring);
+}

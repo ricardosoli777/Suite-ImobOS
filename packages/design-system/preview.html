@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR" data-imobos-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imobOS Design System v0.2 — Prévia Interativa</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./adapters/core.css">
+  <link rel="stylesheet" href="./adapters/klead.css">
+  <link rel="stylesheet" href="./adapters/dmflow.css">
+  <link rel="stylesheet" href="./adapters/madison.css">
+  <link rel="stylesheet" href="./adapters/studio.css">
+  <link rel="stylesheet" href="./adapters/oferta-ativa.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--imobos-font-sans); background: var(--imobos-bg); color: var(--imobos-text); line-height: 1.5; }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand strong { font-size: 16px; letter-spacing: -0.01em; }
+    .brand span { font-size: 12px; color: var(--imobos-muted); }
+    .muted { color: var(--imobos-muted); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--imobos-space-md); }
+    .swatch { display: flex; flex-direction: column; gap: var(--imobos-space-sm); }
+    .swatch-box { height: 56px; border-radius: var(--imobos-radius-md); border: 1px solid var(--imobos-border); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: var(--imobos-space-sm) var(--imobos-space-md); border-bottom: 1px solid var(--imobos-border); text-align: left; vertical-align: middle; }
+    th { color: var(--imobos-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .table-wrap { overflow-x: auto; }
+    .adapter-card { display: flex; flex-direction: column; gap: var(--imobos-space-sm); border: 1px solid var(--imobos-border); border-radius: var(--imobos-radius-lg); padding: var(--imobos-space-md); background: var(--imobos-surface); }
+    .adapter-bar { height: 6px; border-radius: 999px; background: var(--imobos-module-accent, var(--imobos-primary)); }
+    .focus-row { display: flex; flex-wrap: wrap; gap: var(--imobos-space-sm); align-items: center; }
+    .input-demo { padding: var(--imobos-space-sm) var(--imobos-space-md); border-radius: var(--imobos-radius-md); border: 1px solid var(--imobos-border); background: var(--imobos-bg); color: var(--imobos-text); font: inherit; font-size: 14px; }
+    h1, h2, h3 { margin: 0; }
+    h2 { font-size: 18px; margin-bottom: var(--imobos-space-sm); }
+    p { margin: 0; }
+    .section-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: var(--imobos-space-md); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: var(--imobos-space-sm); }
+  </style>
+</head>
+<body data-imobos-adapter="core">
+  <div class="imobos-shell">
+    <aside class="imobos-sidebar" aria-label="Navegação oficial da suíte imobOS">
+      <div class="brand">
+        <strong>imobOS Design System</strong>
+        <span>Fundação canônica v0.2 · pt-BR</span>
+      </div>
+
+      <nav class="imobos-nav" id="sidebar-nav" aria-label="Ordem oficial dos módulos"></nav>
+
+      <div class="imobos-card" style="margin-top: auto;">
+        <p class="muted"><strong>Estado:</strong> prévia local estática sem chamadas externas.</p>
+        <p class="muted" style="margin-top: 6px;">Indicadores de negócio só aparecem quando houver fonte verificada.</p>
+      </div>
+    </aside>
+
+    <div class="imobos-main">
+      <header class="imobos-header">
+        <div>
+          <h1 style="font-size: 20px;">Prévia visual e acessibilidade (MP-056)</h1>
+          <p class="muted" id="meta-line">Tokens derivados diretamente de <span class="mono">tokens.json</span> v0.2.</p>
+        </div>
+        <div class="focus-row">
+          <button type="button" class="imobos-btn" id="btn-theme" aria-pressed="false">
+            Alternar para tema escuro
+          </button>
+          <a class="imobos-btn imobos-btn-primary" href="#contraste">Ver contraste WCAG</a>
+        </div>
+      </header>
+
+      <main class="imobos-content">
+        <section class="imobos-card" aria-labelledby="sec-tokens">
+          <div class="section-head">
+            <h2 id="sec-tokens">Tokens semânticos do tema ativo</h2>
+            <p class="muted">Nenhuma cor oculta adicionada fora de <span class="mono">tokens.json</span> v0.2.</p>
+          </div>
+          <div class="grid" id="semantic-grid"></div>
+        </section>
+
+        <section class="imobos-card" aria-labelledby="sec-accents">
+          <div class="section-head">
+            <h2 id="sec-accents">Acentos secundários de módulo</h2>
+            <p class="muted">Usados apenas como identificação visual complementar — sempre acompanhados de rótulo.</p>
+          </div>
+          <div class="pill-row" id="accent-pills"></div>
+        </section>
+
+        <section class="imobos-card" id="contraste" aria-labelledby="sec-contrast">
+          <div class="section-head">
+            <h2 id="sec-contrast">Auditoria de contraste WCAG 2.2 AA</h2>
+            <p class="muted">Texto normal exige razão &ge; 4,5:1; componentes gráficos e texto grande &ge; 3,0:1.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tema</th>
+                  <th>Par semântico</th>
+                  <th>Amostra</th>
+                  <th>Razão</th>
+                  <th>Status AA</th>
+                </tr>
+              </thead>
+              <tbody id="contrast-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="imobos-card" aria-labelledby="sec-adapters">
+          <div class="section-head">
+            <h2 id="sec-adapters">Adaptadores opt-in por aplicativo</h2>
+            <p class="muted">Ativação incremental via atributo <span class="mono">data-imobos-adapter</span>, mantendo reversão imediata.</p>
+          </div>
+          <div class="grid" id="adapters-grid">
+            <div class="adapter-card" data-imobos-adapter="core">
+              <div class="adapter-bar"></div>
+              <strong>Core (dashboard raiz)</strong>
+              <span class="muted mono">adapters/core.css</span>
+              <span class="muted">Consome tokens semânticos diretamente.</span>
+            </div>
+            <div class="adapter-card" data-imobos-adapter="studio">
+              <div class="adapter-bar"></div>
+              <strong>Studio (Conteúdo)</strong>
+              <span class="muted mono">adapters/studio.css</span>
+              <span class="muted">Mapeia <span class="mono">--fundo / --painel / --linha / --texto</span> sem afetar canvas.</span>
+            </div>
+            <div class="adapter-card" data-imobos-adapter="madison">
+              <div class="adapter-bar"></div>
+              <strong>Madison (Anúncios)</strong>
+              <span class="muted mono">adapters/madison.css</span>
+              <span class="muted">Tripletas HSL para seletor product/legacy.</span>
+            </div>
+            <div class="adapter-card" data-imobos-adapter="dmflow">
+              <div class="adapter-bar"></div>
+              <strong>DMFlow (Automação)</strong>
+              <span class="muted mono">adapters/dmflow.css</span>
+              <span class="muted">Tripletas HSL compatíveis com Tailwind 3 / React 18.</span>
+            </div>
+            <div class="adapter-card" data-imobos-adapter="klead">
+              <div class="adapter-bar"></div>
+              <strong>KLEAD (CRM)</strong>
+              <span class="muted mono">adapters/klead.css</span>
+              <span class="muted">Mapeia <span class="mono">--wz-*</span> para Tailwind 4 / React 19.</span>
+            </div>
+            <div class="adapter-card" data-imobos-adapter="oferta-ativa">
+              <div class="adapter-bar"></div>
+              <strong>Oferta Ativa (Prospecção)</strong>
+              <span class="muted mono">adapters/oferta-ativa.css</span>
+              <span class="muted">CSS estático leve, preserva eventos SIP/WebRTC.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="imobos-card" aria-labelledby="sec-keyboard">
+          <div class="section-head">
+            <h2 id="sec-keyboard">Teste rápido de foco por teclado (<kbd>Tab</kbd>)</h2>
+            <p class="muted">Todos os controles usam <span class="mono">:focus-visible</span> com o token <span class="mono">--imobos-primary</span> e respeitam <span class="mono">prefers-reduced-motion</span>.</p>
+          </div>
+          <div class="focus-row">
+            <button type="button" class="imobos-btn imobos-btn-primary">Ação principal</button>
+            <button type="button" class="imobos-btn">Ação secundária</button>
+            <label for="campo-demo" class="muted">Campo:</label>
+            <input id="campo-demo" class="input-demo" type="text" placeholder="Digite para testar foco">
+            <select aria-label="Exemplo de seletor" class="input-demo">
+              <option>Tema sincronizado</option>
+              <option>Somente claro</option>
+              <option>Somente escuro</option>
+            </select>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Dados embutidos espelhados diretamente de tokens.json v0.2 (permite abrir via file:// sem CORS).
+    const DATA = {
+      version: "0.2",
+      theme: {
+        light: {
+          background: "#faf8f6",
+          surface: "#ffffff",
+          border: "#ded8d3",
+          text: "#17120f",
+          muted: "#59524d",
+          primary: "#b7440b",
+          onPrimary: "#ffffff"
+        },
+        dark: {
+          background: "#17120f",
+          surface: "#211c19",
+          border: "#3d342f",
+          text: "#faf7f5",
+          muted: "#b8afa8",
+          primary: "#ff9a63",
+          onPrimary: "#17120f"
+        }
+      },
+      accents: [
+        { key: "studio", label: "Conteúdo (Studio)", hex: "#ec4899" },
+        { key: "ads", label: "Anúncios (Madison)", hex: "#f97316" },
+        { key: "dmflow", label: "Automação (DMFlow)", hex: "#a855f7" },
+        { key: "klead", label: "CRM (KLEAD)", hex: "#3b82f6" },
+        { key: "ofertaAtiva", label: "Prospecção (Oferta Ativa)", hex: "#22c55e" }
+      ],
+      nav: [
+        { id: "overview", label: "Visão geral", accent: null },
+        { id: "studio", label: "Conteúdo", accent: "#ec4899" },
+        { id: "ads", label: "Anúncios", accent: "#f97316" },
+        { id: "dmflow", label: "Automação", accent: "#a855f7" },
+        { id: "klead", label: "CRM", accent: "#3b82f6" },
+        { id: "oferta-ativa", label: "Prospecção", accent: "#22c55e" },
+        { id: "connections", label: "Conexões", accent: null },
+        { id: "settings", label: "Configurações", accent: null }
+      ]
+    };
+
+    function luminance(hex) {
+      const n = hex.replace("#", "");
+      const rgb = [0, 2, 4].map((i) => {
+        const c = parseInt(n.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    }
+
+    function contrast(a, b) {
+      const l1 = luminance(a);
+      const l2 = luminance(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    // Navegação oficial
+    const navEl = document.getElementById("sidebar-nav");
+    DATA.nav.forEach((item, idx) => {
+      const a = document.createElement("a");
+      a.href = "#sec-tokens";
+      a.className = "imobos-nav-item";
+      if (idx === 0) a.setAttribute("aria-current", "page");
+      if (item.accent) a.style.setProperty("--imobos-item-accent", item.accent);
+      const dot = document.createElement("span");
+      dot.className = "imobos-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = `${idx + 1}. ${item.label}`;
+      a.append(dot, text);
+      a.addEventListener("click", () => {
+        navEl.querySelectorAll("a").forEach((el) => el.removeAttribute("aria-current"));
+        a.setAttribute("aria-current", "page");
+      });
+      navEl.appendChild(a);
+    });
+
+    // Acentos secundários
+    const pillEl = document.getElementById("accent-pills");
+    DATA.accents.forEach((ac) => {
+      const badge = document.createElement("span");
+      badge.className = "imobos-badge";
+      badge.style.setProperty("--imobos-item-accent", ac.hex);
+      const dot = document.createElement("span");
+      dot.className = "imobos-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const lbl = document.createElement("span");
+      lbl.textContent = `${ac.label} (${ac.hex})`;
+      badge.append(dot, lbl);
+      pillEl.appendChild(badge);
+    });
+
+    // Renderizar tokens do tema atual
+    function renderSemantic(mode) {
+      const grid = document.getElementById("semantic-grid");
+      grid.innerHTML = "";
+      const palette = DATA.theme[mode];
+      Object.entries(palette).forEach(([name, hex]) => {
+        const card = document.createElement("div");
+        card.className = "imobos-card swatch";
+        const box = document.createElement("div");
+        box.className = "swatch-box";
+        box.style.background = hex;
+        const textColor = contrast(hex, "#17120f") >= contrast(hex, "#ffffff") ? "#17120f" : "#ffffff";
+        box.style.color = textColor;
+        box.textContent = hex;
+        const title = document.createElement("strong");
+        title.textContent = name;
+        const varName = document.createElement("span");
+        varName.className = "muted mono";
+        varName.textContent = `--imobos-${name.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())}`;
+        card.append(box, title, varName);
+        grid.appendChild(card);
+      });
+    }
+
+    // Renderizar tabela WCAG 2.2 AA
+    const pairs = [
+      ["text", "background"],
+      ["text", "surface"],
+      ["muted", "background"],
+      ["muted", "surface"],
+      ["onPrimary", "primary"],
+      ["primary", "background"],
+      ["primary", "surface"]
+    ];
+    const tbody = document.getElementById("contrast-body");
+    ["light", "dark"].forEach((mode) => {
+      const p = DATA.theme[mode];
+      pairs.forEach(([fgKey, bgKey]) => {
+        const ratio = contrast(p[fgKey], p[bgKey]);
+        const tr = document.createElement("tr");
+        const ok = ratio >= 4.5;
+        tr.innerHTML = `
+          <td>${mode === "light" ? "Claro" : "Escuro"}</td>
+          <td class="mono">${fgKey} / ${bgKey}</td>
+          <td><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid ${p.border};background:${p[bgKey]};color:${p[fgKey]};font-weight:600;">Aa 123</span></td>
+          <td class="mono">${ratio.toFixed(2)}:1</td>
+          <td><strong>${ok ? "AA aprovado" : "Revisar"}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+
+    // Alternância claro/escuro
+    const root = document.documentElement;
+    const btn = document.getElementById("btn-theme");
+    function setMode(mode) {
+      root.setAttribute("data-imobos-theme", mode);
+      document.querySelectorAll("[data-imobos-adapter]").forEach((el) => {
+        el.setAttribute("data-imobos-theme", mode);
+        el.classList.toggle("dark", mode === "dark");
+      });
+      btn.setAttribute("aria-pressed", String(mode === "dark"));
+      btn.textContent = mode === "dark" ? "Alternar para tema claro" : "Alternar para tema escuro";
+      renderSemantic(mode);
+    }
+    btn.addEventListener("click", () => {
+      const current = root.getAttribute("data-imobos-theme") === "dark" ? "light" : "dark";
+      setMode(current);
+    });
+    setMode("light");
+  </script>
+</body>
+</html>
