@@ -45,8 +45,6 @@ import services.assignment_service as assignment_svc
 import services.patterns_service as patterns_svc
 from services import conversation_pg_service, meta_pg_service, instances_pg_service, settings_pg_service
 from services import (
-    meta_oauth_pg_service,
-    meta_oauth_service,
     identity_resolver_service,
     identity_alias_pg_service,
 )
@@ -549,9 +547,6 @@ app.include_router(_billing_router)
 
 from routers.media import router as _media_router
 app.include_router(_media_router)
-
-from routers.meta_oauth import router as _meta_oauth_router
-app.include_router(_meta_oauth_router)
 
 from routers.guide import router as _guide_router
 app.include_router(_guide_router)
@@ -1077,71 +1072,7 @@ def _purge_deleted_conversations_tick():
         logger.info(f"[Conversations] Lixeira: {purged} conversa(s) removida(s) definitivamente (>{_CONV_PURGE_RETENTION_DAYS}d).")
 
 
-# -- Renovação proativa do token OAuth da Meta ----------------------------------
-
-_META_OAUTH_APP_ID = os.getenv("META_OAUTH_APP_ID", "")
-_META_OAUTH_APP_SECRET = os.getenv("META_OAUTH_APP_SECRET", "")
-_META_TOKEN_REFRESH_WINDOW_DAYS = int(os.getenv("META_TOKEN_REFRESH_WINDOW_DAYS", "7"))
-
-
-def _refresh_meta_oauth_tokens_tick():
-    """
-    Verifica tokens vinculados na cadência do full-sync. A troca aceita pela
-    Meta não garante extensão da validade: só confirma renovação se o prazo
-    aumentar. Tokens vencidos exigem reconexão, sem novas tentativas de troca.
-    """
-    if not (_META_OAUTH_APP_ID and _META_OAUTH_APP_SECRET):
-        return
-    try:
-        expiring = meta_oauth_pg_service.list_connections_expiring_soon(_META_TOKEN_REFRESH_WINDOW_DAYS)
-    except Exception as exc:
-        logger.warning(f"[META-OAUTH] Falha ao listar conexões perto de expirar: {exc}")
-        return
-    for conn in expiring:
-        email = conn["user_email"]
-        now = datetime.now(timezone.utc)
-        expires_at = datetime.fromisoformat(conn["token_expires_at"]) if conn.get("token_expires_at") else None
-        if expires_at and expires_at <= now:
-            _append_alert(
-                "meta_oauth_token_expired",
-                f"Token Meta de {email} já expirou — reconecte a integração Meta.",
-                detail=f"Validade: {expires_at.isoformat()}",
-            )
-            continue
-        current_token = _decrypt_field_for_user(email, conn["access_token_encrypted"])
-        # expires_in é relativo à chamada, não ao término da requisição.
-        exchange_started_at = datetime.now(timezone.utc)
-        result = meta_oauth_service.exchange_for_long_lived_token(
-            _META_OAUTH_APP_ID, _META_OAUTH_APP_SECRET, current_token
-        )
-        if not result.get("ok"):
-            logger.warning(f"[META-OAUTH] Falha ao renovar token de {email}: {result.get('detail')}")
-            _append_alert(
-                "meta_oauth_token_expiring",
-                f"Token Meta de {email} expira em breve e a renovação automática falhou — "
-                "reconecte a integração Meta antes que pare de funcionar.",
-                detail=result.get("detail", ""),
-            )
-            continue
-        expires_in = result.get("expires_in", 0)
-        new_expires_at = (exchange_started_at + timedelta(seconds=expires_in)) if expires_in and expires_in > 0 else None
-        # Segundos de diferença por arredondamento/latência não comprovam
-        # que o token recebeu um novo período de validade.
-        if new_expires_at is None or (expires_at and new_expires_at <= expires_at + timedelta(seconds=60)):
-            _append_alert(
-                "meta_oauth_token_expiring",
-                f"Token Meta de {email} expira em breve — reconecte a integração Meta; "
-                "a troca automática não confirmou extensão da validade.",
-                detail="A Meta não informou uma validade maior que a atual.",
-            )
-            continue
-        fernet = _make_fernet_for_user(email)
-        encrypted = _encrypt_field(fernet, result["access_token"])
-        ok, detail = meta_oauth_pg_service.update_connection_token(conn["id"], encrypted, new_expires_at)
-        if ok:
-            logger.info(f"[META-OAUTH] Token renovado automaticamente para {email}.")
-        else:
-            logger.warning(f"[META-OAUTH] Token renovado na Meta mas falhou ao salvar para {email}: {detail}")
+# Meta OAuth por App removido conforme ADR-021 (mantido modo manual Meta e Zernio v2).
 
 
 def _parse_whatsapp_jid(raw_value: str) -> dict[str, object]:
@@ -2938,14 +2869,9 @@ def _parse_meta_lead_entry(entry: dict, origem: str, fetched_value: dict | None 
 
 
 def _find_instance_by_page_id(page_id: str, form_id: str = "") -> tuple[str, dict] | tuple[None, None]:
-    """Resolve formulário/Página configurados; mantém fallback legado."""
+    """Resolve instância configurada pelo meta_page_id (modo manual Meta)."""
     if not page_id:
         return None, None
-    routed_iid = meta_oauth_pg_service.resolve_lead_instance(page_id, form_id)
-    if routed_iid:
-        routed_inst = instances.get(routed_iid)
-        if routed_inst:
-            return routed_iid, routed_inst
     for iid, inst in instances.items():
         if inst.get("meta_page_id") == page_id and inst.get("provider") == "meta":
             return iid, inst
@@ -3495,10 +3421,6 @@ def _auto_save_tick():
             _purge_deleted_conversations_tick()
         except Exception as exc:
             logger.warning(f"[AutoSave] Falha ao purgar lixeira de conversas: {exc}")
-        try:
-            _refresh_meta_oauth_tokens_tick()
-        except Exception as exc:
-            logger.warning(f"[AutoSave] Falha ao renovar tokens Meta OAuth: {exc}")
 
 
 def _crm_periodic_backup_tick():

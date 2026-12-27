@@ -9,7 +9,6 @@ import pytest
 import requests
 
 from services import meta_graph_service as graph
-from services import meta_oauth_service as oauth
 from services import meta_service as whatsapp
 
 
@@ -97,17 +96,6 @@ def test_whatsapp_media_v27_uploads_then_sends_same_media_id():
         assert whatsapp.send_whatsapp_media_meta("phone", "token", "5511999990001", b"image", "image/png", "img.png") == (True, "")
     assert [c.args[0] for c in post.call_args_list] == ["https://graph.facebook.com/v27.0/phone/media", "https://graph.facebook.com/v27.0/phone/messages"]
     assert post.call_args.kwargs["json"]["image"]["id"] == "media-1"
-
-
-def test_oauth_v27_preserves_authorization_and_form_discovery():
-    url = oauth.build_authorize_url("app", "https://example.com/callback", "state")
-    assert url.startswith("https://www.facebook.com/v27.0/dialog/oauth?")
-    assert parse_qs(url.split("?", 1)[1])["scope"] == [",".join(oauth.REQUIRED_SCOPES)]
-    with patch.object(oauth.requests, "get", return_value=response({"data": [{"id": "form"}]})) as get:
-        assert oauth.list_lead_forms("page", "page-token")["data"] == [{"id": "form"}]
-    assert get.call_args.args == ("https://graph.facebook.com/v27.0/page/leadgen_forms",)
-    assert get.call_args.kwargs["params"]["fields"] == "id,name,status"
-    assert get.call_args.kwargs["params"]["access_token"] == "page-token"
 
 
 def test_lead_fetch_and_subscription_fallback_use_v27():

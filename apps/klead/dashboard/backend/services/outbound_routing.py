@@ -1,7 +1,5 @@
 from services.evolution_service import send_whatsapp_message, send_whatsapp_poll
 from services.meta_service import send_whatsapp_message_meta
-import services.crypto_utils as crypto_utils
-import services.meta_oauth_pg_service as meta_oauth_pg
 
 
 def has_evolution_outbound(inst: dict) -> bool:
@@ -10,23 +8,7 @@ def has_evolution_outbound(inst: dict) -> bool:
 
 
 def resolve_meta_outbound_credentials(inst: dict, instance_id: str = "") -> tuple[str, str, str]:
-    """Resolve (phone_number_id, token, fonte) para WhatsApp Cloud API.
-
-    Uma seleção OAuth de WABA/número tem prioridade porque representa a
-    escolha mais recente do usuário. A configuração manual permanece como
-    fallback para instâncias existentes e tokens de Usuário do Sistema.
-    """
-    iid = (instance_id or inst.get("id") or inst.get("instance_id") or "").strip()
-    if iid:
-        assets = meta_oauth_pg.get_instance_assets(iid)
-        if assets and assets.get("status") == "active" and assets.get("phone_number_id"):
-            connection = meta_oauth_pg.get_connection_by_id(assets.get("meta_connection_id", ""))
-            if connection:
-                token = crypto_utils.decrypt_field_for_user(
-                    connection.get("user_email", ""), connection.get("access_token_encrypted", "")
-                )
-                if token:
-                    return assets["phone_number_id"], token, "oauth"
+    """Resolve (phone_number_id, token, 'manual') para WhatsApp Cloud API (ADR-021)."""
     return (
         (inst.get("phone_number_id") or "").strip(),
         (inst.get("meta_token") or "").strip(),

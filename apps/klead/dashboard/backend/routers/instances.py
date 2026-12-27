@@ -27,7 +27,6 @@ from core.limiter import limiter
 
 import services.auth_service as auth_svc
 import services.audit_log_service as audit_log_svc
-import services.meta_oauth_pg_service as meta_oauth_pg_svc
 from services.auth_service import require_admin as _require_admin
 from services.campaign_service import (
     HISTORY_FILE,
@@ -645,14 +644,6 @@ def update_credentials(instance_id: str, payload: UpdateInstancePayload, request
     _subscribe_meta_page_leadgen = request.app.state.subscribe_meta_page_leadgen
     _meta_health_cache           = request.app.state.meta_health_cache
 
-    oauth_assets = meta_oauth_pg_svc.get_instance_assets(instance_id)
-    oauth_connection = meta_oauth_pg_svc.get_connection_for_instance(instance_id)
-    oauth_capi_active = bool(
-        oauth_assets
-        and oauth_assets.get("status") == "active"
-        and oauth_assets.get("pixel_id")
-    )
-
     with instances_lock:
         if instance_id not in instances:
             raise HTTPException(404, f"Instância '{instance_id}' não encontrada.")
@@ -674,12 +665,9 @@ def update_credentials(instance_id: str, payload: UpdateInstancePayload, request
         _set_secret("meta_app_secret", payload.meta_app_secret)
         inst["phone_number_id"]      = payload.phone_number_id
         inst["template_name"]        = payload.template_name
-        # Salvar/validar a Evolution não pode desligar uma CAPI configurada
-        # pelo card OAuth, cujo token vive fora dos campos manuais.
-        inst["meta_capi_enabled"]    = True if oauth_capi_active else payload.meta_capi_enabled
+        inst["meta_capi_enabled"]    = payload.meta_capi_enabled
         _set_secret("meta_capi_access_token", payload.meta_capi_access_token)
-        if payload.meta_capi_event_source_id or not oauth_capi_active:
-            inst["meta_capi_event_source_id"] = payload.meta_capi_event_source_id
+        inst["meta_capi_event_source_id"] = payload.meta_capi_event_source_id
         inst["meta_capi_test_event_code"] = payload.meta_capi_test_event_code
         inst["llm_provider"]         = payload.llm_provider
         _set_secret("llm_api_key", payload.llm_api_key)
@@ -707,11 +695,9 @@ def update_credentials(instance_id: str, payload: UpdateInstancePayload, request
             token_result = _validate_meta_token(real_token, payload.phone_number_id or "")
             if not token_result["ok"]:
                 logger.warning(f"[META] Token inválido para instância={instance_id}: {token_result.get('reason')}")
-        elif oauth_connection:
-            token_result = {"ok": True, "name": "conexão automática (OAuth)"}
 
-        capi_auto_enabled = oauth_capi_active
-        capi_token_valid = oauth_capi_active
+        capi_auto_enabled = False
+        capi_token_valid = False
         capi_token_error = ""
         with instances_lock:
             real_capi_token = instances[instance_id].get("meta_capi_access_token", "")
@@ -815,16 +801,6 @@ def get_credentials(instance_id: str, request: Request, _: str = Security(requir
         if instance_id not in instances:
             raise HTTPException(404, f"Instância '{instance_id}' não encontrada.")
         inst = dict(instances[instance_id])
-    oauth_assets = meta_oauth_pg_svc.get_instance_assets(instance_id)
-    oauth_capi_active = bool(
-        oauth_assets
-        and oauth_assets.get("status") == "active"
-        and oauth_assets.get("pixel_id")
-    )
-    effective_capi_source_id = (
-        inst.get("meta_capi_event_source_id", "")
-        or ((oauth_assets or {}).get("pixel_id", "") if oauth_capi_active else "")
-    )
     return {
         "api_url":               inst["api_url"],
         "api_key":               _mask_secret(inst.get("api_key", "")),
@@ -837,9 +813,9 @@ def get_credentials(instance_id: str, request: Request, _: str = Security(requir
         "meta_page_access_token":    _mask_secret(inst.get("meta_page_access_token", "")),
         "phone_number_id":           inst.get("phone_number_id", ""),
         "template_name":         inst.get("template_name", ""),
-        "meta_capi_enabled":     bool(inst.get("meta_capi_enabled") or oauth_capi_active),
+        "meta_capi_enabled":     bool(inst.get("meta_capi_enabled")),
         "meta_capi_access_token": _mask_secret(inst.get("meta_capi_access_token", "")),
-        "meta_capi_event_source_id": effective_capi_source_id,
+        "meta_capi_event_source_id": inst.get("meta_capi_event_source_id", ""),
         "meta_capi_test_event_code": inst.get("meta_capi_test_event_code", ""),
         "meta_ad_account_id":    inst.get("meta_ad_account_id", ""),
         "inbound_ai_enabled":    inst.get("inbound_ai_enabled", True),

@@ -35,7 +35,6 @@ import services.auth_service as auth_svc
 from services.auth_service import require_admin as _require_admin
 from services.ads_analyzer_service import analyze_meta_ads, chat_meta_ads, fetch_pixel_quality
 from services.meta_ads_history_service import save_snapshot, get_history, get_weekly_comparison
-import services.meta_oauth_pg_service as meta_oauth_pg
 from services.outbound_routing import has_evolution_outbound
 
 logger = logging.getLogger("klead")
@@ -236,47 +235,21 @@ def _safe_date_preset(value: str) -> str:
 
 
 def _resolve_ads_token(request: Request, instance_id: str, inst: dict, prefer_oauth: bool) -> str:
-    """
-    Token de leitura de Ads. O token OAuth vinculado à instância enxerga as
-    BMs/contas autorizadas; o meta_token manual normalmente só a conta
-    configurada. prefer_oauth=True quando o usuário pediu uma conta explícita.
-    """
-    manual = inst.get("meta_token", "").strip()
-    oauth = ""
-    try:
-        connection = meta_oauth_pg.get_connection_for_instance(instance_id)
-        if connection:
-            oauth = request.app.state.decrypt_field_for_user(connection["user_email"], connection["access_token_encrypted"]) or ""
-    except Exception:
-        oauth = ""
-    return (oauth or manual) if prefer_oauth else (manual or oauth)
+    """Retorna o meta_token manual da instância (Meta OAuth removido pela ADR-021)."""
+    return inst.get("meta_token", "").strip()
 
 
 def _resolve_ads_account_and_token(request: Request, instance_id: str, inst: dict, requested_account: str) -> tuple[str, str]:
     """
-    Resolve (ad_account, token) para os endpoints do explorador. Sem conexão
-    OAuth própria da instância, só o meta_token manual está
-    disponível — e esse token de sistema/agência pode enxergar contas de
-    OUTROS clientes no mesmo Business Manager. Sem travar isso, um usuário
-    desta instância poderia pedir o ad_account de outro tenant e puxar dados
-    dele usando o token manual configurado aqui.
+    Resolve (ad_account, token) usando somente o modo manual da instância.
+    Bloqueia requisições para contas diferentes de meta_ad_account_id para
+    evitar vazamento cross-tenant caso o token tenha acesso a múltiplas contas.
     """
     own_account = _normalize_meta_ad_account_id(inst.get("meta_ad_account_id", ""))
     account = _normalize_meta_ad_account_id(requested_account) if requested_account else ""
 
-    oauth_token = ""
-    try:
-        connection = meta_oauth_pg.get_connection_for_instance(instance_id)
-        if connection:
-            oauth_token = request.app.state.decrypt_field_for_user(connection["user_email"], connection["access_token_encrypted"]) or ""
-    except Exception:
-        oauth_token = ""
-
-    if oauth_token:
-        return (account or own_account), oauth_token
-
     if account and account != own_account:
-        raise HTTPException(403, "Sem conexão OAuth própria — só é possível explorar a conta de anúncio desta instância.")
+        raise HTTPException(403, "Só é possível explorar a conta de anúncio configurada nesta instância.")
     return own_account, inst.get("meta_token", "").strip()
 
 
@@ -304,7 +277,7 @@ async def verify_meta_leads(request: Request):
 async def receive_meta_leads(request: Request, token: str = ""):
     raw_body = await request.body()
     sig = request.headers.get("x-hub-signature-256", "")
-    META_APP_SECRET = os.getenv("META_APP_SECRET", "") or os.getenv("META_OAUTH_APP_SECRET", "")
+    META_APP_SECRET = os.getenv("META_APP_SECRET", "")
     # Aceita: assinatura do app Meta da KLEAD (fluxo OAuth) OU token por
     # instância/global (cliente com app Meta próprio). Fail-closed: sem
     # nenhuma credencial válida, rejeita — mesmo se os secrets não estiverem setados.
@@ -334,7 +307,7 @@ async def verify_meta_forms(request: Request):
 async def receive_meta_forms(request: Request, token: str = ""):
     raw_body = await request.body()
     sig = request.headers.get("x-hub-signature-256", "")
-    META_APP_SECRET = os.getenv("META_APP_SECRET", "") or os.getenv("META_OAUTH_APP_SECRET", "")
+    META_APP_SECRET = os.getenv("META_APP_SECRET", "")
     # Mesma regra do meta-leads: assinatura KLEAD OU token por instância/global.
     signature_ok = bool(META_APP_SECRET and sig and _verify_meta_signature(raw_body, sig, META_APP_SECRET))
     if not signature_ok and not _valid_leadgen_token(token):
@@ -784,7 +757,7 @@ async def receive_meta_whatsapp(request: Request):
         return {"ok": False, "reason": "invalid json"}
     if body.get("object") == "page":
         sig = request.headers.get("x-hub-signature-256", "")
-        app_secret = os.getenv("META_APP_SECRET", "") or os.getenv("META_OAUTH_APP_SECRET", "")
+        app_secret = os.getenv("META_APP_SECRET", "")
         if not app_secret or not sig or not _verify_meta_signature(raw_body, sig, app_secret):
             logger.warning("[META-LEADS] Callback global rejeitado — assinatura inválida.")
             return Response(status_code=403)
@@ -849,7 +822,7 @@ def _receive_webhook_sync(instance_id: str, request: Request, raw_body: bytes, t
     _extract_message_text        = request.app.state.extract_message_text
     _is_audio_message            = request.app.state.is_audio_message
     _detect_media_message        = request.app.state.detect_media_message
-    META_APP_SECRET              = os.getenv("META_APP_SECRET", "") or os.getenv("META_OAUTH_APP_SECRET", "")
+    META_APP_SECRET              = os.getenv("META_APP_SECRET", "")
 
     # ── Meta Cloud API: identifica pelo campo "object" ─────────────────────────
     try:

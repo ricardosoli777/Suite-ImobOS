@@ -479,7 +479,7 @@ class TestWebhookReceive:
 
     def test_callback_global_processa_payload_de_pagina_assinado(self):
         client, _ = self._client()
-        with patch.dict(os.environ, {"META_OAUTH_APP_SECRET": "oauth-secret", "META_APP_SECRET": ""}), \
+        with patch.dict(os.environ, {"META_APP_SECRET": "app-secret"}), \
              patch("routers.webhook._verify_meta_signature", return_value=True), \
              patch("main._record_webhook_event"), \
              patch("main._record_meta_form_submission"), \

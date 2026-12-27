@@ -33,7 +33,6 @@ import uuid as _uuid
 from services import settings_pg_service as _svc_pg
 from services import pg_pool
 from services import crypto_utils
-from services import meta_oauth_pg_service as _meta_oauth_pg
 
 _AUDIT_SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta_capi_audit (
@@ -595,45 +594,8 @@ def get_meta_capi_audit(*, lead_id: str = "", instance_id: str = "", limit: int 
 
 
 
-def _resolve_capi_oauth(instance_id: str) -> tuple[str, str]:
-    """
-    Resolve (event_source_id, access_token) a partir da conexão OAuth
-    (Integração Meta) da instância, se houver um Pixel selecionado.
-    A conexão OAuth tem prioridade sobre o token manual — ver
-    preview_meta_capi_event/send_meta_capi_event. Retorna ("", "") se não
-    houver conexão ativa ou pixel selecionado.
-    """
-    if not instance_id:
-        return "", ""
-    assets = _meta_oauth_pg.get_instance_assets(instance_id)
-    if not assets or assets.get("status") != "active":
-        return "", ""
-    pixel_id = assets.get("pixel_id", "")
-    if not pixel_id:
-        return "", ""
-    connection = _meta_oauth_pg.get_connection_by_id(assets.get("meta_connection_id", ""))
-    if not connection:
-        return "", ""
-    access_token = crypto_utils.decrypt_field_for_user(connection["user_email"], connection["access_token_encrypted"])
-    if not access_token:
-        return "", ""
-    return pixel_id, access_token
-
-
 def _resolve_capi_credentials(inst: dict[str, Any], lead: dict[str, Any]) -> tuple[str, str, str]:
-    """
-    OAuth (Integração Meta) tem prioridade sobre o token manual quando há um
-    Pixel selecionado via OAuth — reflete a intenção mais recente do usuário
-    (conectar e escolher ativos) em vez de um token manual esquecido de uma
-    configuração anterior. Cai para o manual só quando não há OAuth conectado.
-    Retorna (event_source_id, access_token, credential_source) — credential_source
-    é "oauth" ou "manual", registrado no log de auditoria para o usuário
-    conseguir ver qual credencial disparou cada evento.
-    """
-    instance_id = _normalize_text(lead.get("instancia_id", "") or inst.get("id", ""))
-    oauth_event_source_id, oauth_token = _resolve_capi_oauth(instance_id)
-    if oauth_token:
-        return oauth_event_source_id, oauth_token, "oauth"
+    """Resolve (event_source_id, access_token, 'manual') — Meta OAuth removido pela ADR-021."""
     return (
         _normalize_text(inst.get("meta_capi_event_source_id", "")),
         _normalize_text(inst.get("meta_capi_access_token", "")),
@@ -642,19 +604,10 @@ def _resolve_capi_credentials(inst: dict[str, Any], lead: dict[str, Any]) -> tup
 
 
 def is_meta_capi_enabled(inst: dict[str, Any], lead: dict[str, Any]) -> bool:
-    """Estado efetivo da CAPI, independente do transporte do WhatsApp.
-
-    Uma conexão OAuth ativa com Pixel/Dataset selecionado habilita a CAPI por
-    si só. A flag ``meta_capi_enabled`` continua sendo o liga/desliga do modo
-    manual legado.
-    """
+    """Estado efetivo da CAPI manual da instância, independente do transporte do WhatsApp."""
     if not inst:
         return False
-    if inst.get("meta_capi_enabled"):
-        return True
-    instance_id = _normalize_text(lead.get("instancia_id", "") or inst.get("id", ""))
-    event_source_id, access_token = _resolve_capi_oauth(instance_id)
-    return bool(event_source_id and access_token)
+    return bool(inst.get("meta_capi_enabled"))
 
 
 def preview_meta_capi_event(
@@ -666,11 +619,9 @@ def preview_meta_capi_event(
 ) -> tuple[bool, dict[str, Any] | None, str]:
     if not inst:
         return False, None, "meta_instance_missing"
-    event_source_id, access_token, credential_source = _resolve_capi_credentials(inst, lead)
-    # OAuth + pixel selecionado é uma configuração completa e não depende da
-    # flag do formulário manual. Sem OAuth, a flag continua obrigatória.
-    if credential_source != "oauth" and not inst.get("meta_capi_enabled"):
+    if not inst.get("meta_capi_enabled"):
         return False, None, "meta_capi_disabled"
+    event_source_id, access_token, credential_source = _resolve_capi_credentials(inst, lead)
     if not event_source_id or not access_token:
         return False, None, "meta_capi_missing_credentials"
 
