@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "tasks": [
+    "MP-057",
+    "MP-058",
+    "MP-059",
+    "MP-060",
+    "MP-061",
+    "MP-062"
+  ],
+  "verifiedAt": "2026-12-27T03:54:31.699073+00:00",
+  "tokensVersion": "0.2",
+  "tokensSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+  "wiring": {
+    "studio": true,
+    "madison": true,
+    "dmflow": true,
+    "klead": true,
+    "oferta-ativa": true,
+    "core": true
+  },
+  "syncedThemeHashes": {
+    "apps/studio/interface/publico/imobos-theme.css": "bf942b2786a5947dec3def258ff195ec0fd1ee141a075bd995345992d9309960",
+    "apps/madison/apps/web/app/imobos-theme.css": "3fdb04621c3256dfcd37ba443fa9b576d2f2588a994957cf4ae1b725c08b48ef",
+    "apps/dmflow/frontend/app/imobos-theme.css": "7273f1ec41c729a827cbc83cd6e0687a4c92ba1a3de2311700cb37bce4655dc9",
+    "apps/klead/dashboard/frontend/app/imobos-theme.css": "51fdf4357456fa5ffcef6cd45ab211f6834f5854cec9780e2a92192077f9acd5",
+    "apps/oferta-ativa/frontend/styles/imobos-theme.css": "d0dd5c0a40a2fa09c1e6fa7a9746ed476b77f56dd7e37b4ded0f09a17d749532",
+    "apps/core/app/imobos-theme.css": "f2b70a479fbd647dad8eec06e99a0f62209c4267f75fb0bb06e0629a404b5e9e"
+  },
+  "hiddenHexColors": [],
+  "studioLooseFontOrRadius": [],
+  "forbiddenDirsInApps": [],
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17",
+  "checksPassed": 8,
+  "checksTotal": 8,
+  "checks": {
+    "tokens_json_sha256_unchanged": true,
+    "all_6_synced_themes_exact_match": true,
+    "no_hidden_hex_in_synced_themes": true,
+    "all_6_apps_wired_opt_in": true,
+    "studio_no_loose_font_or_radius_px": true,
+    "apps_clean_no_build_or_dep_artifacts": true,
+    "originals_3505_intact": true,
+    "approved_manifest_17_intact": true
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "taskId": "MP-056",
-  "verifiedAt": "2026-12-27T03:49:29.179221+00:00",
+  "verifiedAt": "2026-12-27T03:53:02.939160+00:00",
   "tokensVersion": "0.2",
   "tokensSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
   "generatedFiles": {
@@ -9,12 +9,12 @@
     "metadata.json": "8e349156d8d92fc7bd61e947b9edd3254e292993fc0829d8f0ba5862a6aefd0b",
     "navigation.js": "d0e0db9df88259e12e27aaea60083890060fb0011d76e45cb494d65b2fdfe8ae",
     "navigation.d.ts": "c591c84d60afcbc725189d2a35137072cd1c31553e626e501aa36b2728be1d96",
-    "adapters/core.css": "561369132c0ea1a8fb1e2f1cbe5eef5ccaea89ceca52d839ef736ced6eaa9b32",
-    "adapters/klead.css": "8d60cf1d072c5c4f86c3e470b31553b74fbee6107e08ec1a93509342184d0736",
-    "adapters/dmflow.css": "f29709b4b59c7369d5cd52a48f0c9292cd45bc1636bdeb8ef394ad14dd58ad44",
-    "adapters/madison.css": "a09ca52fe8f98de3f269e03adc9e267275cfdf02760ed28812d52fa4ef41aec2",
-    "adapters/studio.css": "2116e362545ea875cf732051eed880305b5941cb6a61e5002a10a1e488bef8ec",
-    "adapters/oferta-ativa.css": "7c223c50c225ddbc4fe281abe455ffdccc4a6303e81afcb193d1cca07331aae5"
+    "adapters/core.css": "3d194404b0d1d5de183d3843e5dfabcdfc298369b0e7a852e2e6607c464603fc",
+    "adapters/klead.css": "77f51fe21bd6c4c9dc0174a68acc19a9696bc598c733ec88126b1a4d11a53110",
+    "adapters/dmflow.css": "4b272c57683c4dc425308ee8bf304777c91c601b25beaac47129cec323812aea",
+    "adapters/madison.css": "fd5c88d300fc78ecdb464f36d14cb176419351d4647893f6a3eb9b7200886261",
+    "adapters/studio.css": "d3d11470e5e7c5f88d1791517af628dab11cb88f3866276dc6c4c7f74dac64ff",
+    "adapters/oferta-ativa.css": "0d1956905a977b4bc8ea20edd51de73b37a1d213ac91076d60950b9255ee79ed"
   },
   "checksPassed": 12,
   "checksTotal": 12,
