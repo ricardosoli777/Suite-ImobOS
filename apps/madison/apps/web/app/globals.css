@@ -6,6 +6,7 @@
 @import './site-base.css';
 @import './madison-charts.css';
 @import './madison-accent.css';
+@import './imobos-theme.css';
 
 @config '../tailwind.config.js';
 /* pnpm links the packages into apps/web/node_modules, so the classes of these two are found there. */

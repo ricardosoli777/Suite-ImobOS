@@ -1,0 +1,120 @@
+/*
+ * imobOS Design System — tema sincronizado para klead
+ * Versão canônica: 0.2
+ * Fonte: packages/design-system/tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node packages/design-system/scripts/sync-apps.mjs`. Não edite manualmente.
+ */
+
+/*
+ * imobOS Design System — Tokens semânticos canônicos
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+:root,
+[data-imobos-theme="light"] {
+  color-scheme: light;
+
+  /* Tipografia */
+  --imobos-font-sans: Inter, system-ui, sans-serif;
+
+  /* Espaçamento */
+  --imobos-space-xs: 4px;
+  --imobos-space-sm: 8px;
+  --imobos-space-md: 16px;
+  --imobos-space-lg: 24px;
+  --imobos-space-xl: 32px;
+
+  /* Raios */
+  --imobos-radius-sm: 4px;
+  --imobos-radius-md: 8px;
+  --imobos-radius-lg: 12px;
+
+  /* Acentos secundários de módulo (sempre acompanhados de rótulo/ícone) */
+  --imobos-accent-studio: #ec4899;
+  --imobos-accent-ads: #f97316;
+  --imobos-accent-dmflow: #a855f7;
+  --imobos-accent-klead: #3b82f6;
+  --imobos-accent-oferta-ativa: #22c55e;
+
+  /* Superfícies e cores semânticas — tema claro */
+  --imobos-bg: #faf8f6;
+  --imobos-surface: #ffffff;
+  --imobos-border: #ded8d3;
+  --imobos-text: #17120f;
+  --imobos-muted: #59524d;
+  --imobos-primary: #b7440b;
+  --imobos-on-primary: #ffffff;
+
+  /* Foco derivado do token primary (sem nova paleta) */
+  --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 35%, transparent);
+}
+
+[data-imobos-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Superfícies e cores semânticas — tema escuro */
+  --imobos-bg: #17120f;
+  --imobos-surface: #211c19;
+  --imobos-border: #3d342f;
+  --imobos-text: #faf7f5;
+  --imobos-muted: #b8afa8;
+  --imobos-primary: #ff9a63;
+  --imobos-on-primary: #17120f;
+
+  --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-imobos-theme="system"] {
+    color-scheme: dark;
+    --imobos-bg: #17120f;
+    --imobos-surface: #211c19;
+    --imobos-border: #3d342f;
+    --imobos-text: #faf7f5;
+    --imobos-muted: #b8afa8;
+    --imobos-primary: #ff9a63;
+    --imobos-on-primary: #17120f;
+    --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 40%, transparent);
+  }
+}
+
+/* Acessibilidade: foco visível consistente por teclado */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--imobos-primary);
+  outline-offset: 2px;
+}
+
+/* Acessibilidade: respeitar preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * imobOS Design System — Adaptador opt-in para KLEAD (--wz-* / Tailwind 4)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+html[data-imobos-adapter="klead"] {
+  --imobos-module-accent: var(--imobos-accent-klead);
+  --wz-bg: var(--imobos-bg);
+  --wz-surface: var(--imobos-surface);
+  --wz-surface2: var(--imobos-border);
+  --wz-border: var(--imobos-border);
+  --wz-text: var(--imobos-text);
+  --wz-text2: var(--imobos-muted);
+  --wz-green: var(--imobos-primary);
+  --background: var(--imobos-bg);
+  --foreground: var(--imobos-text);
+}

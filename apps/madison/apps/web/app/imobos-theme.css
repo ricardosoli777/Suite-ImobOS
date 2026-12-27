@@ -1,0 +1,151 @@
+/*
+ * imobOS Design System — tema sincronizado para madison
+ * Versão canônica: 0.2
+ * Fonte: packages/design-system/tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node packages/design-system/scripts/sync-apps.mjs`. Não edite manualmente.
+ */
+
+/*
+ * imobOS Design System — Tokens semânticos canônicos
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+:root,
+[data-imobos-theme="light"] {
+  color-scheme: light;
+
+  /* Tipografia */
+  --imobos-font-sans: Inter, system-ui, sans-serif;
+
+  /* Espaçamento */
+  --imobos-space-xs: 4px;
+  --imobos-space-sm: 8px;
+  --imobos-space-md: 16px;
+  --imobos-space-lg: 24px;
+  --imobos-space-xl: 32px;
+
+  /* Raios */
+  --imobos-radius-sm: 4px;
+  --imobos-radius-md: 8px;
+  --imobos-radius-lg: 12px;
+
+  /* Acentos secundários de módulo (sempre acompanhados de rótulo/ícone) */
+  --imobos-accent-studio: #ec4899;
+  --imobos-accent-ads: #f97316;
+  --imobos-accent-dmflow: #a855f7;
+  --imobos-accent-klead: #3b82f6;
+  --imobos-accent-oferta-ativa: #22c55e;
+
+  /* Superfícies e cores semânticas — tema claro */
+  --imobos-bg: #faf8f6;
+  --imobos-surface: #ffffff;
+  --imobos-border: #ded8d3;
+  --imobos-text: #17120f;
+  --imobos-muted: #59524d;
+  --imobos-primary: #b7440b;
+  --imobos-on-primary: #ffffff;
+
+  /* Foco derivado do token primary (sem nova paleta) */
+  --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 35%, transparent);
+}
+
+[data-imobos-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Superfícies e cores semânticas — tema escuro */
+  --imobos-bg: #17120f;
+  --imobos-surface: #211c19;
+  --imobos-border: #3d342f;
+  --imobos-text: #faf7f5;
+  --imobos-muted: #b8afa8;
+  --imobos-primary: #ff9a63;
+  --imobos-on-primary: #17120f;
+
+  --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-imobos-theme="system"] {
+    color-scheme: dark;
+    --imobos-bg: #17120f;
+    --imobos-surface: #211c19;
+    --imobos-border: #3d342f;
+    --imobos-text: #faf7f5;
+    --imobos-muted: #b8afa8;
+    --imobos-primary: #ff9a63;
+    --imobos-on-primary: #17120f;
+    --imobos-focus-ring: 0 0 0 3px color-mix(in srgb, var(--imobos-primary) 40%, transparent);
+  }
+}
+
+/* Acessibilidade: foco visível consistente por teclado */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--imobos-primary);
+  outline-offset: 2px;
+}
+
+/* Acessibilidade: respeitar preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * imobOS Design System — Adaptador opt-in para Madison (HSL / seletor product-legacy)
+ * Versão canônica: 0.2
+ * Fonte: tokens.json (SHA-256: c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da)
+ * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
+ */
+
+@layer base {
+  html[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="light"] {
+    --imobos-module-accent: var(--imobos-accent-ads);
+    --background: 30 28.6% 97.3%;
+    --foreground: 22.5 21.1% 7.5%;
+    --card: 0 0% 100%;
+    --card-foreground: 22.5 21.1% 7.5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 22.5 21.1% 7.5%;
+    --border: 27.3 14.3% 84.9%;
+    --input: 27.3 14.3% 84.9%;
+    --muted-foreground: 25 7.2% 32.5%;
+    --primary: 19.9 88.7% 38%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 19.9 88.7% 38%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 22.5 21.1% 7.5%;
+    --sidebar-border: 27.3 14.3% 84.9%;
+    --sidebar-ring: 19.9 88.7% 38%;
+    --radius: 8px;
+  }
+
+  html.dark[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="dark"] {
+    --background: 22.5 21.1% 7.5%;
+    --foreground: 24 33.3% 97.1%;
+    --card: 22.5 13.8% 11.4%;
+    --card-foreground: 24 33.3% 97.1%;
+    --popover: 22.5 13.8% 11.4%;
+    --popover-foreground: 24 33.3% 97.1%;
+    --border: 21.4 13% 21.2%;
+    --input: 21.4 13% 21.2%;
+    --muted-foreground: 26.3 10.1% 69%;
+    --primary: 21.2 100% 69.4%;
+    --primary-foreground: 22.5 21.1% 7.5%;
+    --ring: 21.2 100% 69.4%;
+    --sidebar-background: 22.5 13.8% 11.4%;
+    --sidebar-foreground: 24 33.3% 97.1%;
+    --sidebar-border: 21.4 13% 21.2%;
+    --sidebar-ring: 21.2 100% 69.4%;
+  }
+}

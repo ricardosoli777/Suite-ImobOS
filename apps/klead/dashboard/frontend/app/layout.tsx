@@ -29,10 +29,12 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
+      data-imobos-adapter="klead"
+      data-imobos-theme="light"
       suppressHydrationWarning
       className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col bg-[#F0EDE8] text-[#1A1410]">
+      <body className="min-h-full flex flex-col bg-[var(--wz-bg)] text-[var(--wz-text)]">
         <ErrorBoundary><AppShell>{children}</AppShell></ErrorBoundary>
       </body>
     </html>

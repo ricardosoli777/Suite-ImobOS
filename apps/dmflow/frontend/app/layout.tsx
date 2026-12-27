@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" translate="no" className={inter.variable} suppressHydrationWarning>
+    <html lang="pt-BR" translate="no" data-imobos-adapter="dmflow" className={inter.variable} suppressHydrationWarning>
       <head><meta name="google" content="notranslate" /><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body className="font-sans">
         <Providers>{children}<UsageGuide /></Providers>

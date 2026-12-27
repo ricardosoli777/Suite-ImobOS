@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./imobos-theme.css";
 
 :root {
   --wz-bg:           #F0EDE8;
@@ -35,16 +36,16 @@
   --font-sans:              var(--font-geist-sans);
   --font-mono:              var(--font-geist-mono);
 
-  --color-wz-bg:            #F0EDE8;
-  --color-wz-surface:       #E8E4DF;
-  --color-wz-surface2:      #D4CFC9;
-  --color-wz-green:         #CC3300;
+  --color-wz-bg:            var(--wz-bg);
+  --color-wz-surface:       var(--wz-surface);
+  --color-wz-surface2:      var(--wz-surface2);
+  --color-wz-green:         var(--wz-green);
   --color-wz-green-dark:    #991F00;
   --color-wz-green-header:  #3D0A00;
   --color-wz-bubble:        #F5D5C8;
-  --color-wz-text:          #1A1410;
-  --wz-text2:               #6B5E55;
-  --color-wz-border:        #D4CFC9;
+  --color-wz-text:          var(--wz-text);
+  --wz-text2:               var(--wz-text2);
+  --color-wz-border:        var(--wz-border);
   --color-wz-blue:          #3B82F6;
 }
 
