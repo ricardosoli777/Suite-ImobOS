@@ -1,21 +1,33 @@
-# ImobOS Core — Dashboard
+# imobOS Core — Dashboard raiz (`MP-062`)
 
-**Estado:** diretório documental; nenhuma fonte funcional importada.
+**Implementado localmente (sem Docker).** Dashboard raiz independente da suíte imobOS utilizando o Design System canônico v0.2 ([packages/design-system](../../packages/design-system/README.md)) e navegação direta por subdomínios, sem `<iframe>` permanente e sem métricas fictícias.
 
-- **Responsabilidade:** Dashboard, navegação, status, identidade e administração.
-- **Endereço:** raiz do domínio.
-- **Stack inicial:** Componente novo, runtime a confirmar.
-- **Prioridade de auditoria:** SSO, contratos, menu oficial, conexões e indicadores reais; nunca acessar tabelas de outros módulos.
+- **Responsabilidade:** visão geral, navegação ordenada (**Conteúdo → Anúncios → Automação → CRM → Prospecção**), referências somente leitura de conexões e preferências de tema.
+- **Endereço:** raiz do domínio configurado em `NEXT_PUBLIC_SUITE_ROOT_DOMAIN` (fallback `imobos.local`).
+- **Stack:** Next.js `16.2.10`, React `19.2.4`, TypeScript `5` (sem dependências de UI externas).
+- **Design System:** `app/imobos-theme.css` sincronizado por `node packages/design-system/scripts/sync-apps.mjs`.
 
-## Documentação individual
+## Arquivos principais
 
-- [Especificação e critérios de aceite](../../docs/modulos/core.md)
-- [Protocolo de importação](../../docs/monorepo.md)
-- [Mapa de APIs e integrações](../../docs/mapa-integracoes.md)
-- [Inventário](../../docs/inventario.md)
+| Arquivo | Responsabilidade |
+|---|---|
+| `package.json` | Scripts `dev`, `build`, `start` e `test` (`node --test`). |
+| `lib/module-registry.ts` | Ordem oficial dos 8 itens, resolução de URLs por subdomínio, filtro RBAC e referências de conexões (`unverified`). |
+| `components/SuiteShell.tsx` | Casca responsiva, link de acessibilidade "Pular para o conteúdo principal", alternador Claro/Escuro/Sistema e prévia RBAC. |
+| `app/layout.tsx` / `app/globals.css` | Ativação `data-imobos-adapter="core"` e estilos base em `pt-BR`. |
+| `app/page.tsx` | Visão geral com os 5 módulos em ordem oficial e estado `Não verificado`. |
+| `app/connections/page.tsx` | Central somente leitura de referências de conexões (sem segredos). |
+| `app/settings/page.tsx` | Diagnóstico do domínio raiz e versão/SHA-256 do Design System v0.2. |
+| `tests/module-registry.test.mjs` | Validação automatizada da ordem oficial, paridade com `metadata.json`, ausência de métricas fictícias e ausência de `<iframe>`. |
 
-## Índice de arquivos
+## Limites atuais
 
-A preencher pelo Codex após leitura dos arquivos locais. Para cada arquivo relevante: caminho, responsabilidade, contratos, dependências, versão, testes e decisão de preservar/adaptar. Não presumir que os arquivos de código já estão aqui.
+- Adaptadores somente leitura de saúde/métricas pertencem à **`MP-063`**.
+- Autenticação real (OIDC/IdP) pertence às **`MP-019`/`MP-020`**; o seletor RBAC no menu lateral é apenas prévia visual de navegação.
+- Cada módulo continua acessível diretamente pelo próprio subdomínio mesmo se o Core estiver indisponível.
 
-Preservar README original e históricos na incorporação; nenhuma substituição automática. Não publicar fonte privada, chaves ou dados sem aprovação.
+## Documentação relacionada
+
+- [Especificação](../../docs/modulos/core.md)
+- [Plano de Design System](../../docs/master-plan/04-design-system-plan.md)
+- [Protocolo do monorepo](../../docs/monorepo.md)

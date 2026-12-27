@@ -1,0 +1,125 @@
+@import "./imobos-theme.css";
+
+* {
+  box-sizing: border-box;
+}
+
+.imobos-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: var(--imobos-space-sm) var(--imobos-space-md);
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+  border-radius: var(--imobos-radius-md);
+  font-weight: 600;
+}
+
+.imobos-skip-link:focus {
+  left: var(--imobos-space-md);
+  top: var(--imobos-space-md);
+}
+
+.imobos-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.imobos-brand strong {
+  font-size: 18px;
+}
+
+.imobos-brand span {
+  font-size: 12px;
+  color: var(--imobos-muted);
+}
+
+.imobos-muted {
+  color: var(--imobos-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.imobos-mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
+.imobos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--imobos-space-md);
+}
+
+.imobos-module-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--imobos-space-sm);
+}
+
+.imobos-accent-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--imobos-item-accent, var(--imobos-primary));
+}
+
+.imobos-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--imobos-space-xs);
+}
+
+.imobos-sidebar-note {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--imobos-space-xs);
+}
+
+.imobos-select {
+  width: 100%;
+  padding: var(--imobos-space-sm);
+  border-radius: var(--imobos-radius-md);
+  border: 1px solid var(--imobos-border);
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.imobos-table-wrap {
+  overflow-x: auto;
+}
+
+.imobos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.imobos-table th,
+.imobos-table td {
+  padding: var(--imobos-space-sm) var(--imobos-space-md);
+  border-bottom: 1px solid var(--imobos-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.imobos-table th {
+  color: var(--imobos-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.imobos-page-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.imobos-section-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
