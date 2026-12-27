@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-069",
+  "verifiedAt": "2026-12-27T20:55:06.883428+00:00",
+  "offline": true,
+  "readOnly": true,
+  "mutatedHost": false,
+  "checksPassed": 10,
+  "checksTotal": 10,
+  "checks": {
+    "clean_install_passes": true,
+    "foreign_vps_preserved_and_port_conflict_fails": true,
+    "ambiguous_ownership_blocked": true,
+    "incompatible_os_and_arch_fail": true,
+    "insufficient_resources_fail": true,
+    "docker_old_and_permission_denied_fail": true,
+    "dns_conflicts_detected_and_mx_txt_preserved": true,
+    "clock_skew_fails": true,
+    "secret_redaction_determinism_and_cli": true,
+    "manifest_mp007_originals_and_approved_manifest": true
+  },
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17"
+}

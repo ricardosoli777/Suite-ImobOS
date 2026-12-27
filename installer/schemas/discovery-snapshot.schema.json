@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://imobos.win/schemas/installer/discovery-snapshot.schema.json",
+  "title": "imobOS Discovery Snapshot (somente leitura)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "readOnly",
+    "rootDomain",
+    "os",
+    "resources",
+    "docker",
+    "portsInUse",
+    "services",
+    "networks",
+    "volumes",
+    "dns",
+    "clock"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "readOnly": { "type": "boolean", "const": true },
+    "rootDomain": { "type": "string", "minLength": 3 },
+    "mode": { "type": "string", "enum": ["live", "fixture"] },
+    "os": {
+      "type": "object",
+      "required": ["id", "versionId", "arch"],
+      "properties": {
+        "id": { "type": "string" },
+        "versionId": { "type": "string" },
+        "prettyName": { "type": "string" },
+        "arch": { "type": "string" }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["vcpus", "ramGiB", "diskFreeGiB"],
+      "properties": {
+        "vcpus": { "type": "integer", "minimum": 0 },
+        "ramGiB": { "type": "number", "minimum": 0 },
+        "diskFreeGiB": { "type": "number", "minimum": 0 },
+        "diskTotalGiB": { "type": "number", "minimum": 0 }
+      }
+    },
+    "docker": {
+      "type": "object",
+      "required": ["installed", "accessible", "version", "swarmState"],
+      "properties": {
+        "installed": { "type": "boolean" },
+        "accessible": { "type": "boolean" },
+        "version": { "type": ["string", "null"] },
+        "swarmState": { "type": "string", "enum": ["active", "inactive", "pending", "unknown"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "portsInUse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["port", "protocol"],
+        "properties": {
+          "port": { "type": "integer" },
+          "protocol": { "type": "string" },
+          "owner": { "type": "string" },
+          "labels": { "type": "object" },
+          "ownership": { "type": "string", "enum": ["imobos_owned", "ambiguous", "foreign"] }
+        }
+      }
+    },
+    "services": { "type": "array", "items": { "type": "object" } },
+    "networks": { "type": "array", "items": { "type": "object" } },
+    "volumes": { "type": "array", "items": { "type": "object" } },
+    "dns": {
+      "type": "object",
+      "properties": {
+        "records": { "type": "array", "items": { "type": "object" } },
+        "preservedNonWebTypes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "required": ["ntpSynced", "clockSkewSeconds"],
+      "properties": {
+        "ntpSynced": { "type": "boolean" },
+        "clockSkewSeconds": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
