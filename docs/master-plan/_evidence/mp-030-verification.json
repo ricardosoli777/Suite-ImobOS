@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-030",
+  "adrRef": "ADR-021",
+  "verifiedAt": "2026-12-27T03:23:38.337399+00:00",
+  "offline": true,
+  "metaOAuthRemovalFilesVerified": 10,
+  "checksPassed": 11,
+  "checksTotal": 11,
+  "checks": {
+    "webhook_valid_signature_200": true,
+    "webhook_invalid_signature_401": true,
+    "webhook_expired_timestamp_401": true,
+    "webhook_payload_too_large_413": true,
+    "lead_received_normalized_and_bound": true,
+    "delivery_idempotency_key_stable": true,
+    "shadow_compare_canonical_key_matches_manual": true,
+    "unbound_lead_pending_binding": true,
+    "missing_leadgen_id_rejected": true,
+    "capi_transport_exclusivity_enforced": true,
+    "capi_all_6_stages_and_ddi55_verified": true
+  },
+  "approvedManifestIntact": true,
+  "approvedManifestEntriesChecked": 17,
+  "originalsIntact": "3505/3505"
+}

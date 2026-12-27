@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-030",
+  "adrRef": "ADR-021",
+  "createdAt": "2026-12-27",
+  "apiBaseUrl": "https://api.zernio.com/v2",
+  "v1RejectedOnV2Endpoints": true,
+  "connectionModes": {
+    "meta_manual": "Conexão manual preservada no KLEAD (meta_page_id, meta_ad_account_id, meta_capi_event_source_id, meta_token, meta_capi_access_token, meta_app_secret).",
+    "zernio": "Conexão via API Zernio v2 (entrada de formulários lead.received + saída opcional CAPI via POST /v2/tracking/events).",
+    "removed": "Meta OAuth por App (aplicativo particular do titular — remoção planejada na MP-031)."
+  },
+  "webhookIngress": {
+    "route": "POST /integrations/zernio/webhook",
+    "collisionAvoidanceNote": "Prefixo isolado /integrations/zernio para não colidir com /webhook/{instance_id}, proxy Next.js ou callbacks existentes.",
+    "signatureStandard": "standard-webhooks-v1",
+    "requiredHeaders": [
+      "webhook-id",
+      "webhook-timestamp",
+      "webhook-signature"
+    ],
+    "signatureAlgorithm": "HMAC-SHA256 base64 prefixado com 'v1,' sobre '{webhook-id}.{webhook-timestamp}.{raw_body}'",
+    "maxClockSkewSeconds": 300,
+    "maxBodyBytes": 262144,
+    "ackPolicy": {
+      "httpOk": "Responder 200 somente após persistência atômica da chave de entrega (ou duplicata reconhecida).",
+      "invalidSignatureStatus": 401,
+      "expiredTimestampStatus": 401,
+      "payloadTooLargeStatus": 413,
+      "missingOrAmbiguousBinding": "Persistir em estado pending_binding sem escolher instância arbitrária."
+    }
+  },
+  "managementRoutes": [
+    {
+      "method": "GET",
+      "path": "/integrations/zernio/status/{instance_id}",
+      "purpose": "Estado da conexão, autoridade de entrada, transporte CAPI, contadores de pendências e último evento recebido (sem expor segredos)."
+    },
+    {
+      "method": "PUT",
+      "path": "/integrations/zernio/config/{instance_id}",
+      "purpose": "Salvar API key criptografada por instância, webhook_secret, intake_authority, capi_transport e mapeamento de estágios."
+    },
+    {
+      "method": "GET",
+      "path": "/integrations/zernio/accounts/{instance_id}",
+      "purpose": "Listar contas, páginas e formulários autorizados pela credencial Zernio da instância."
+    },
+    {
+      "method": "PUT",
+      "path": "/integrations/zernio/bindings/{instance_id}",
+      "purpose": "Vincular explicitamente zernio_account_id, meta_page_id e form_ids[] à instância."
+    },
+    {
+      "method": "DELETE",
+      "path": "/integrations/zernio/config/{instance_id}",
+      "purpose": "Desconectar Zernio preservando leads, conversas, auditoria e histórico."
+    }
+  ],
+  "leadIntake": {
+    "eventType": "lead.received",
+    "requiredFields": [
+      "eventId",
+      "eventType",
+      "timestamp",
+      "data.leadgenId",
+      "data.pageId",
+      "data.formId",
+      "data.accountId"
+    ],
+    "optionalPreservedFields": [
+      "data.fields",
+      "data.adId",
+      "data.adName",
+      "data.adsetId",
+      "data.campaignId",
+      "data.campaignName",
+      "data.platform",
+      "data.createdTime"
+    ],
+    "deliveryIdempotencyKey": [
+      "instance_id",
+      "provider",
+      "event_id"
+    ],
+    "canonicalSubmissionKey": [
+      "instance_id",
+      "meta_page_id",
+      "leadgen_id"
+    ],
+    "intakeAuthorityModes": [
+      "meta_manual",
+      "zernio",
+      "shadow_compare"
+    ],
+    "behaviorGuarantee": "Preservar política atual do KLEAD: inbox com respostas do formulário visíveis, lead no CRM com leadgen_id salvo, sem alterar regras de SDR, roleta ou follow-up."
+  },
+  "capiDispatch": {
+    "endpoint": "POST /v2/tracking/events",
+    "exclusiveTransportModes": [
+      "disabled",
+      "meta_manual",
+      "zernio"
+    ],
+    "exclusivityRule": "Nunca disparar meta_manual e zernio simultaneamente para a mesma instância.",
+    "eventIdFormula": "{leadgen_id_or_lead_id}:{event_name}:{stage_key}",
+    "currencyDefault": "BRL",
+    "stageMapping": {
+      "lead": {
+        "eventName": "Lead",
+        "requiresValue": false
+      },
+      "contato": {
+        "eventName": "Contact",
+        "requiresValue": false
+      },
+      "contato_quente": {
+        "eventName": "ContatoQuente",
+        "requiresValue": false
+      },
+      "agendamento": {
+        "eventName": "Schedule",
+        "requiresValue": false
+      },
+      "visita": {
+        "eventName": "Visita",
+        "requiresValue": false
+      },
+      "venda": {
+        "eventName": "Purchase",
+        "requiresValue": true
+      }
+    },
+    "userMatchFields": [
+      "leadgenId",
+      "phone",
+      "email",
+      "firstName",
+      "lastName",
+      "city",
+      "state",
+      "zip",
+      "country",
+      "externalId"
+    ],
+    "phoneNormalizationRule": "Remover não-dígitos e prefixar DDI 55 quando houver 10 ou 11 dígitos sem 55; PII nunca em logs.",
+    "realAccountPrerequisite": "Confirmar no plano e regras de encaminhamento da conta Zernio real a aceitação dos eventos customizados (ContatoQuente, Visita) além dos padrão Meta (Lead, Contact, Schedule, Purchase)."
+  },
+  "metaOAuthRemovalPlan": {
+    "targetTask": "MP-031",
+    "nonDestructiveDbRule": "Não executar DROP TABLE meta_connections nem apagar dados históricos existentes.",
+    "envVarsToRemove": [
+      "META_OAUTH_APP_ID",
+      "META_OAUTH_APP_SECRET",
+      "META_OAUTH_REDIRECT_URI"
+    ],
+    "backendDelete": [
+      "apps/klead/dashboard/backend/routers/meta_oauth.py",
+      "apps/klead/dashboard/backend/services/meta_oauth_service.py",
+      "apps/klead/dashboard/backend/services/meta_oauth_pg_service.py"
+    ],
+    "backendDecoupleKeepManual": [
+      {
+        "path": "apps/klead/dashboard/backend/main.py",
+        "action": "Remover include_router de meta_oauth e tick de refresh OAuth; preservar demais schedulers e rotas."
+      },
+      {
+        "path": "apps/klead/dashboard/backend/routers/instances.py",
+        "action": "Remover lookups de meta_oauth_pg_service; manter campos manuais meta_page_id, meta_ad_account_id, meta_capi_event_source_id, meta_token, meta_capi_access_token e meta_app_secret."
+      },
+      {
+        "path": "apps/klead/dashboard/backend/routers/webhook.py",
+        "action": "Remover fallback META_OAUTH_APP_SECRET e lookup OAuth; preservar validação/webhook manual Meta."
+      },
+      {
+        "path": "apps/klead/dashboard/backend/services/meta_capi_service.py",
+        "action": "Remover _resolve_capi_oauth; preservar motor CAPI manual, auditoria e retry."
+      },
+      {
+        "path": "apps/klead/dashboard/backend/services/outbound_routing.py",
+        "action": "Remover lookup OAuth; preservar roteamento Evolution Go e manual Meta."
+      }
+    ],
+    "frontendUpdate": [
+      {
+        "path": "apps/klead/dashboard/frontend/lib/api.ts",
+        "action": "Remover chamadas /meta/connect e /meta/assets; adicionar cliente /integrations/zernio/*."
+      },
+      {
+        "path": "apps/klead/dashboard/frontend/app/instances/[id]/page.tsx",
+        "action": "Remover botão/fluxo OAuth por App; manter configuração manual Meta e adicionar aba/seção Zernio v2."
+      }
+    ]
+  }
+}

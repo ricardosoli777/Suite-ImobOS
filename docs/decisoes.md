@@ -52,3 +52,17 @@ Decisão explícita de Rica: “idioma principal portugues.br”. O imobOS adota
 Fonte: Rica autorizou iniciar o fechamento e definiu Gemini por chave AI Studio como principal, OpenAI/Anthropic opções e consulta completa de modelos por chave; descartou o limite de cinco. Definiu retirada do Resend do DMFlow e confirmou opção2, Gmail/senha de aplicativo para links após cadastro. Requisito confirmado; implementação não iniciada. Contas/planos não foram contratados nem consultados com segredo.
 
 MP-1.1-pt-BR incorpora90 tarefas, com6 contratos adicionais e dependências topológicas. Banco comum/SSO/monorepo/domínio/idioma/regras de negócio permanecem. Custos/cotas Google não são presumidos. A extensão para link central e bibliotecas OIDC são propostas sujeitas a origem/licença/compatibilidade; não equivalem a recursos instalados. Histórico em docs/master-plan/_evidence/before-tool-selection.json.
+
+## ADR-021 — KLEAD: remoção do Meta OAuth por App, manutenção do modo manual Meta e Zernio v2 com CAPI (27/12/2026)
+
+Decisão explícita de Rica: no módulo **KLEAD** (`apps/klead`), remover da suíte a conexão Meta via **OAuth por App** (routers/meta_oauth.py, services/meta_oauth_service.py, services/meta_oauth_pg_service.py, variáveis `META_OAUTH_APP_ID` / `META_OAUTH_APP_SECRET` / `META_OAUTH_REDIRECT_URI` e controles OAuth do frontend), pois o aplicativo Meta OAuth é particular do titular e não será disponibilizado a outros usuários da suíte.
+
+Decisões complementares aprovadas para a frente `MP-030`–`MP-035`:
+
+- **Manter a conexão manual Meta já existente:** preservar `meta_page_id`, `meta_ad_account_id`, `meta_capi_event_source_id`, `meta_token`, `meta_capi_access_token`, `meta_app_secret` e o motor CAPI direto (`services/meta_capi_service.py`) com normalização brasileira, auditoria (`meta_capi_audit`) e fila de retry.
+- **Preservação não destrutiva de banco:** não executar `DROP TABLE meta_connections` nem apagar dados históricos existentes durante a remoção do código OAuth na `MP-031`.
+- **Adicionar conexão via Zernio v2 no KLEAD:** suportar entrada de formulários Meta Lead Ads (`lead.received` + reconciliação) e envio opcional de eventos de estágio do CRM para Meta CAPI via `POST /v2/tracking/events`, usando o contrato [infrastructure/contracts/klead-zernio-v2.json](../infrastructure/contracts/klead-zernio-v2.json).
+- **Exclusividade de transporte CAPI por instância:** cada instância opera em exatamente um modo (`disabled` | `meta_manual` | `zernio`), impedindo envio duplicado de conversões à Meta.
+- **Pré-requisito de conta real:** confirmar na conta real Zernio que o plano e as regras de encaminhamento aceitam tanto os eventos padrão Meta (`Lead`, `Contact`, `Schedule`, `Purchase`) quanto os estágios customizados (`ContatoQuente`, `Visita`).
+
+A `ADR-021` não altera o `Madison` (que continua sendo o módulo responsável por visualizar, auditar e monitorar KPIs/dados de anúncios). Nenhuma edição de código em `apps/klead/` é executada na `MP-030`; a implementação ocorrerá na `MP-031` mediante autorização explícita de Rica.
