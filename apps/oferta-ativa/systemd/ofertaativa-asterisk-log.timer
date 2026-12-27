@@ -1,0 +1,11 @@
+[Unit]
+Description=Verificação horária dos logs Asterisk do Oferta Ativa
+
+[Timer]
+OnCalendar=*-*-* *:15:00 America/Sao_Paulo
+Persistent=true
+AccuracySec=1min
+Unit=ofertaativa-asterisk-log.service
+
+[Install]
+WantedBy=timers.target

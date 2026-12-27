@@ -1,0 +1,141 @@
+/* Oferta Ativa — componentes visuais reutilizáveis. */
+
+/* Cabeçalho padrão: mesmo acabamento visual da tela de boas-vindas em todas
+   as áreas do produto, inclusive no atendimento. */
+.welcome-header {
+  background: #fff !important;
+  border-bottom-color: var(--border) !important;
+}
+.welcome-header .logo {
+  background: none !important;
+  color: var(--accent2) !important;
+  -webkit-text-fill-color: var(--accent2) !important;
+}
+.welcome-header .header-context {
+  color: var(--accent2) !important;
+  -webkit-text-fill-color: var(--accent2) !important;
+}
+.welcome-header .ws-badge {
+  background: var(--info-bg) !important;
+  border-color: var(--border) !important;
+  color: var(--accent2) !important;
+}
+.welcome-header .header-right a,
+.welcome-header .header-right button {
+  color: var(--accent2) !important;
+  border-color: var(--border) !important;
+  background: var(--info-bg) !important;
+}
+.welcome-header .header-right a:hover,
+.welcome-header .header-right button:hover {
+  border-color: var(--accent) !important;
+  background: var(--surface2) !important;
+}
+
+@media (max-width: 600px) {
+  .welcome-header {
+    min-height: 60px;
+    height: auto !important;
+    padding: 9px 12px !important;
+    gap: 8px;
+  }
+  .welcome-header .logo { min-width: 0; }
+  .welcome-header .logo > span { white-space: nowrap; }
+  .welcome-header .header-context,
+  .welcome-header .ws-badge span { display: none; }
+  .welcome-header .header-right {
+    min-width: 0;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .welcome-header .header-right a,
+  .welcome-header .header-right button {
+    width: 36px;
+    height: 34px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0 !important;
+  }
+  .welcome-header .header-right a::before {
+    content: '🎧';
+    font-size: 16px;
+  }
+  .welcome-header .header-right button span:first-child { font-size: 16px; }
+  .welcome-header .header-settings-label { display: none; }
+  .welcome-header .ws-badge { padding: 8px; }
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 9px;
+  padding: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.btn-primary:hover { opacity: .85; }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-sm {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-sm:hover { border-color: var(--accent); color: var(--text); }
+.btn-danger-sm { border-color: var(--danger-border); background: var(--danger-bg); color: var(--red); }
+.btn-danger-sm:hover { border-color: var(--red); }
+
+.btn-act {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-act:hover { border-color: var(--accent); }
+.btn-act.start { background: var(--success-bg); border-color: var(--success-border); color: var(--green); }
+.btn-act.start:hover { background: #d8f2e1; }
+.btn-act.pause { background: var(--warning-bg); border-color: #e6c86b; color: #9a6a00; }
+.btn-act.del { background: var(--danger-bg); border-color: var(--danger-border); color: var(--red); }
+.btn-act.del:hover { background: var(--danger-bg-strong); }
+.btn-act:disabled { opacity: .3; cursor: not-allowed; }
+.btn-act:disabled:hover { border-color: var(--border); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+td { padding: 13px 16px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+.actions-cell { display: flex; gap: 6px; }
+
+.empty-state { padding: 60px 20px; text-align: center; color: var(--muted); }
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+.empty-state p { font-size: 14px; }

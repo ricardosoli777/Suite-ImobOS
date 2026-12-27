@@ -1,0 +1,25 @@
+[Unit]
+Description=Rotação segura dos logs Asterisk do Oferta Ativa
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /usr/local/lib/ofertaativa/asterisk_log_maintenance.py --execute --threshold-mib 100 --keep 14
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/run/lock
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=15min
+UMask=0077

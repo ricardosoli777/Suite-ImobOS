@@ -1,0 +1,23 @@
+[Unit]
+Description=Replica externa dos backups do Oferta Ativa
+After=network-online.target ofertaativa-backup.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /usr/local/lib/ofertaativa/ofertaativa_external_backup.py --execute
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadOnlyPaths=/root/ofertaativa-backups
+ReadOnlyPaths=/etc/ofertaativa/rclone.conf
+ReadWritePaths=/run/lock
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

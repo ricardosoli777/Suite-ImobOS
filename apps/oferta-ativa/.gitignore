@@ -1,0 +1,36 @@
+# Segredos / config local
+.env
+
+# Banco de dados (dados do usuário, não versionar)
+contacts/*.db
+
+# Backups locais podem conter bancos, configurações e credenciais
+.backups/
+
+# Artefatos temporários locais de auditoria e ferramentas
+.codex_tmp*/
+.git-publish-timezone/
+
+# Config PJSIP gerada dinamicamente pelo backend (não é fonte, é output)
+# pjsip.conf: um git pull sobrescrevia o arquivo real (com SIP_HOST/USER/PASS
+# resolvidos pelo backend) pelo template versionado com placeholders literais
+# ${SIP_HOST}, derrubando o registro do tronco. Fonte de referência agora é
+# pjsip.conf.example; o arquivo real é gerado por backend/main.py:_write_pjsip.
+asterisk/pjsip.conf
+asterisk/pjsip_agents.conf
+
+# Certificado DTLS-SRTP (self-signed, gerado por ambiente — não é fonte)
+asterisk/certs/*.pem
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Editor / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

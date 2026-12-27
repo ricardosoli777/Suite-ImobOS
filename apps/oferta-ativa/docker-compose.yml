@@ -1,0 +1,68 @@
+services:
+  asterisk:
+    image: ${ASTERISK_IMAGE:-andrius/asterisk@sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92}
+    container_name: asterisk
+    env_file: .env
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "8088:8088"
+      - "10000-10100:10000-10100/udp"
+    volumes:
+      - ./asterisk/extensions.conf:/etc/asterisk/extensions.conf
+      - ./asterisk/pjsip.conf:/etc/asterisk/pjsip.conf
+      - ./asterisk/pjsip_agents.conf:/etc/asterisk/pjsip_agents.conf
+      - ./asterisk/ari.conf:/etc/asterisk/ari.conf
+      - ./asterisk/manager.conf:/etc/asterisk/manager.conf
+      - ./asterisk/http.conf:/etc/asterisk/http.conf
+      - ./asterisk/rtp.conf:/etc/asterisk/rtp.conf
+      - ./asterisk/amd.conf:/etc/asterisk/amd.conf
+      - ./asterisk/modules.conf:/etc/asterisk/modules.conf
+      - ./asterisk/queues.conf:/etc/asterisk/queues.conf
+      - ./asterisk/certs:/etc/asterisk/certs
+      - ./asterisk/cdr-csv:/var/log/asterisk/cdr-csv
+      - ./backend/agi:/var/lib/asterisk/agi-bin
+    restart: unless-stopped
+
+  backend:
+    image: ofertaativa-backend:${IMAGE_VERSION:-1.0.3}
+    build: ./backend
+    container_name: ofertaativa-backend
+    env_file: .env
+    expose:
+      - "8000"
+    volumes:
+      - ./backend:/app
+      - ./contacts:/app/contacts
+      - ./frontend:/app/frontend
+      - ./asterisk:/app/asterisk_conf
+    environment:
+      - ASTERISK_HOST=asterisk
+      - ASTERISK_ARI_USER=${ARI_USER}
+      - ASTERISK_ARI_PASS=${ARI_PASS}
+      - DIAL_INTERVAL_MIN=${DIAL_INTERVAL_MIN}
+      - DIAL_INTERVAL_MAX=${DIAL_INTERVAL_MAX}
+      - DIAL_TIMEOUT=${DIAL_TIMEOUT}
+      - AGENT_RING_TIMEOUT=${AGENT_RING_TIMEOUT}
+      - ASTERISK_PUBLIC_IP=${ASTERISK_PUBLIC_IP}
+      - SIP_WS_PUBLIC_URL=ws://localhost:8088/ws
+      - ADMIN_NOME=${ADMIN_NOME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - RETENTION_DAYS_CHAMADAS=${RETENTION_DAYS_CHAMADAS}
+      - RETENTION_DAYS_CAMPANHAS=${RETENTION_DAYS_CAMPANHAS}
+      - CLEANUP_INTERVAL_HOURS=${CLEANUP_INTERVAL_HOURS}
+      - APP_TIMEZONE=${APP_TIMEZONE:-America/Sao_Paulo}
+    depends_on:
+      - asterisk
+    restart: unless-stopped
+
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.7.3}
+    container_name: ofertaativa-cloudflared
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes: {}

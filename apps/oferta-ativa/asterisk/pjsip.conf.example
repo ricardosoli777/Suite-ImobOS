@@ -1,0 +1,114 @@
+;==============================
+; TRANSPORTE
+;==============================
+[transport-udp]
+type = transport
+protocol = udp
+bind = 0.0.0.0
+; Em Docker, nunca anuncie o IP privado da bridge no Contact/SDP.
+local_net = 172.16.0.0/12
+external_signaling_address = 185.194.219.231
+external_signaling_port = 5060
+external_media_address = 185.194.219.231
+
+[transport-tcp]
+type = transport
+protocol = tcp
+bind = 0.0.0.0
+
+[transport-wss]
+type = transport
+protocol = wss
+bind = 0.0.0.0
+; O navegador WebRTC está fora da rede Docker. Sem estes endereços, o SDP
+; entregue ao Canal 01 contém IP privado e a sinalização funciona, mas não há
+; áudio RTP entre o celular e o softphone.
+local_net = 172.16.0.0/12
+external_media_address = 185.194.219.231
+
+;==============================
+; SIP TRUNK
+; Valores carregados do .env via docker-compose
+;==============================
+[trunk_provider]
+type = registration
+transport = transport-udp
+outbound_auth = trunk_provider_auth
+server_uri = sip:${SIP_HOST}
+client_uri = sip:${SIP_USER}@${SIP_HOST}
+contact_user = ${SIP_USER}
+retry_interval = 60
+expiration = 120
+
+[trunk_provider_auth]
+type = auth
+auth_type = userpass
+username = ${SIP_USER}
+password = ${SIP_PASS}
+
+[trunk_provider_aor]
+type = aor
+contact = sip:${SIP_HOST}
+
+[trunk_provider_endpoint]
+type = endpoint
+transport = transport-udp
+context = from-trunk
+disallow = all
+allow = ulaw
+allow = alaw
+outbound_auth = trunk_provider_auth
+aors = trunk_provider_aor
+from_user = ${SIP_USER}
+from_domain = ${SIP_HOST}
+; Caller ID que aparece para o lead (número portado)
+callerid = ${CALLER_ID}
+send_pai = no
+; Sem isto, o Asterisk tenta reinvitar o tronco pra mandar mídia direto pro
+; corretor (WebRTC/criptografado) — impossível entre PSTN puro e DTLS-SRTP,
+; e resultava em chamada conectada sem áudio nos dois lados.
+direct_media = no
+; A operadora manda reINVITE no meio da ligação com um IP privado na SDP
+; (rede interna dela). Sem rtp_symmetric, o Asterisk confia nesse endereço
+; cegamente e manda RTP pra um IP inalcançável — chamada muda dos dois lados
+; mesmo com o WebRTC do corretor funcionando. Com isto, ele aprende o
+; endereço real a partir do primeiro pacote RTP recebido de fato.
+rtp_symmetric = yes
+
+[trunk_provider_identify]
+type = identify
+endpoint = trunk_provider_endpoint
+match = 170.254.26.142
+
+;==============================
+; TEMPLATE AGENTE (base comum)
+;==============================
+[agente-template](!)
+type = endpoint
+context = agents
+disallow = all
+allow = ulaw
+allow = opus
+transport = transport-wss
+direct_media = no
+rewrite_contact = yes
+rtp_symmetric = yes
+from_domain = ofertaativa.app.br
+media_address = 185.194.219.231
+webrtc = yes
+; DTLS-SRTP é obrigatório em WebRTC (o navegador não negocia sem isto). Sem
+; certificado configurado, o handshake de mídia falha silenciosamente: a
+; sinalização funciona (toca, atende) mas nunca sai áudio nos dois lados.
+dtls_cert_file = /etc/asterisk/certs/dtls-cert.pem
+dtls_private_key = /etc/asterisk/certs/dtls-key.pem
+dtls_verify = no
+dtls_setup = actpass
+
+;==============================
+; AGENTES (corretores) — gerado dinamicamente pelo backend
+; Não edite manualmente: o arquivo pjsip_agents.conf é
+; reescrito pelo FastAPI (backend/agents.py) a cada
+; criação/edição/remoção de corretor via API, e o Asterisk
+; é recarregado automaticamente (reload do módulo res_pjsip via ARI).
+;==============================
+#include pjsip_agents.conf

@@ -1,0 +1,30 @@
+[Unit]
+Description=Allowlist SIP do Oferta Ativa para portas publicadas pelo Docker
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /usr/local/lib/ofertaativa/sip_firewall.py --apply --provider 170.254.26.142/32
+ExecStartPost=/usr/bin/python3 /usr/local/lib/ofertaativa/sip_firewall.py --verify --provider 170.254.26.142/32
+ExecStop=/usr/bin/python3 /usr/local/lib/ofertaativa/sip_firewall.py --rollback
+RemainAfterExit=yes
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=false
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

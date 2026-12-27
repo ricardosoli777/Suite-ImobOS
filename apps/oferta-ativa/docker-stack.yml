@@ -1,0 +1,506 @@
+version: "3.7"
+
+# Deploy no Docker Swarm da VPS, atrás do Traefik já existente
+# (rede overlay "Arkitekt", certresolver "letsencryptresolver").
+# Uso: docker stack deploy -c docker-stack.yml ofertaativa
+#
+# Diferente do docker-compose.yml (uso local): aqui as env vars vêm
+# inline (Swarm ignora env_file/build), e não há Cloudflare Tunnel —
+# quem termina TLS/WSS é o Traefik da própria VPS.
+
+services:
+
+  asterisk:
+    image: ${ASTERISK_IMAGE:-andrius/asterisk@sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92}
+    environment:
+      - ARI_PASS=${ARI_PASS:?defina_ARI_PASS}
+    ports:
+      - target: 5060
+        published: 5060
+        protocol: udp
+        mode: host
+      - target: 5060
+        published: 5060
+        protocol: tcp
+        mode: host
+      # Docker Swarm exige uma entrada explícita por porta para combinar a
+      # faixa RTP completa com mode: host.
+      - target: 10000
+        published: 10000
+        protocol: udp
+        mode: host
+      - target: 10001
+        published: 10001
+        protocol: udp
+        mode: host
+      - target: 10002
+        published: 10002
+        protocol: udp
+        mode: host
+      - target: 10003
+        published: 10003
+        protocol: udp
+        mode: host
+      - target: 10004
+        published: 10004
+        protocol: udp
+        mode: host
+      - target: 10005
+        published: 10005
+        protocol: udp
+        mode: host
+      - target: 10006
+        published: 10006
+        protocol: udp
+        mode: host
+      - target: 10007
+        published: 10007
+        protocol: udp
+        mode: host
+      - target: 10008
+        published: 10008
+        protocol: udp
+        mode: host
+      - target: 10009
+        published: 10009
+        protocol: udp
+        mode: host
+      - target: 10010
+        published: 10010
+        protocol: udp
+        mode: host
+      - target: 10011
+        published: 10011
+        protocol: udp
+        mode: host
+      - target: 10012
+        published: 10012
+        protocol: udp
+        mode: host
+      - target: 10013
+        published: 10013
+        protocol: udp
+        mode: host
+      - target: 10014
+        published: 10014
+        protocol: udp
+        mode: host
+      - target: 10015
+        published: 10015
+        protocol: udp
+        mode: host
+      - target: 10016
+        published: 10016
+        protocol: udp
+        mode: host
+      - target: 10017
+        published: 10017
+        protocol: udp
+        mode: host
+      - target: 10018
+        published: 10018
+        protocol: udp
+        mode: host
+      - target: 10019
+        published: 10019
+        protocol: udp
+        mode: host
+      - target: 10020
+        published: 10020
+        protocol: udp
+        mode: host
+      - target: 10021
+        published: 10021
+        protocol: udp
+        mode: host
+      - target: 10022
+        published: 10022
+        protocol: udp
+        mode: host
+      - target: 10023
+        published: 10023
+        protocol: udp
+        mode: host
+      - target: 10024
+        published: 10024
+        protocol: udp
+        mode: host
+      - target: 10025
+        published: 10025
+        protocol: udp
+        mode: host
+      - target: 10026
+        published: 10026
+        protocol: udp
+        mode: host
+      - target: 10027
+        published: 10027
+        protocol: udp
+        mode: host
+      - target: 10028
+        published: 10028
+        protocol: udp
+        mode: host
+      - target: 10029
+        published: 10029
+        protocol: udp
+        mode: host
+      - target: 10030
+        published: 10030
+        protocol: udp
+        mode: host
+      - target: 10031
+        published: 10031
+        protocol: udp
+        mode: host
+      - target: 10032
+        published: 10032
+        protocol: udp
+        mode: host
+      - target: 10033
+        published: 10033
+        protocol: udp
+        mode: host
+      - target: 10034
+        published: 10034
+        protocol: udp
+        mode: host
+      - target: 10035
+        published: 10035
+        protocol: udp
+        mode: host
+      - target: 10036
+        published: 10036
+        protocol: udp
+        mode: host
+      - target: 10037
+        published: 10037
+        protocol: udp
+        mode: host
+      - target: 10038
+        published: 10038
+        protocol: udp
+        mode: host
+      - target: 10039
+        published: 10039
+        protocol: udp
+        mode: host
+      - target: 10040
+        published: 10040
+        protocol: udp
+        mode: host
+      - target: 10041
+        published: 10041
+        protocol: udp
+        mode: host
+      - target: 10042
+        published: 10042
+        protocol: udp
+        mode: host
+      - target: 10043
+        published: 10043
+        protocol: udp
+        mode: host
+      - target: 10044
+        published: 10044
+        protocol: udp
+        mode: host
+      - target: 10045
+        published: 10045
+        protocol: udp
+        mode: host
+      - target: 10046
+        published: 10046
+        protocol: udp
+        mode: host
+      - target: 10047
+        published: 10047
+        protocol: udp
+        mode: host
+      - target: 10048
+        published: 10048
+        protocol: udp
+        mode: host
+      - target: 10049
+        published: 10049
+        protocol: udp
+        mode: host
+      - target: 10050
+        published: 10050
+        protocol: udp
+        mode: host
+      - target: 10051
+        published: 10051
+        protocol: udp
+        mode: host
+      - target: 10052
+        published: 10052
+        protocol: udp
+        mode: host
+      - target: 10053
+        published: 10053
+        protocol: udp
+        mode: host
+      - target: 10054
+        published: 10054
+        protocol: udp
+        mode: host
+      - target: 10055
+        published: 10055
+        protocol: udp
+        mode: host
+      - target: 10056
+        published: 10056
+        protocol: udp
+        mode: host
+      - target: 10057
+        published: 10057
+        protocol: udp
+        mode: host
+      - target: 10058
+        published: 10058
+        protocol: udp
+        mode: host
+      - target: 10059
+        published: 10059
+        protocol: udp
+        mode: host
+      - target: 10060
+        published: 10060
+        protocol: udp
+        mode: host
+      - target: 10061
+        published: 10061
+        protocol: udp
+        mode: host
+      - target: 10062
+        published: 10062
+        protocol: udp
+        mode: host
+      - target: 10063
+        published: 10063
+        protocol: udp
+        mode: host
+      - target: 10064
+        published: 10064
+        protocol: udp
+        mode: host
+      - target: 10065
+        published: 10065
+        protocol: udp
+        mode: host
+      - target: 10066
+        published: 10066
+        protocol: udp
+        mode: host
+      - target: 10067
+        published: 10067
+        protocol: udp
+        mode: host
+      - target: 10068
+        published: 10068
+        protocol: udp
+        mode: host
+      - target: 10069
+        published: 10069
+        protocol: udp
+        mode: host
+      - target: 10070
+        published: 10070
+        protocol: udp
+        mode: host
+      - target: 10071
+        published: 10071
+        protocol: udp
+        mode: host
+      - target: 10072
+        published: 10072
+        protocol: udp
+        mode: host
+      - target: 10073
+        published: 10073
+        protocol: udp
+        mode: host
+      - target: 10074
+        published: 10074
+        protocol: udp
+        mode: host
+      - target: 10075
+        published: 10075
+        protocol: udp
+        mode: host
+      - target: 10076
+        published: 10076
+        protocol: udp
+        mode: host
+      - target: 10077
+        published: 10077
+        protocol: udp
+        mode: host
+      - target: 10078
+        published: 10078
+        protocol: udp
+        mode: host
+      - target: 10079
+        published: 10079
+        protocol: udp
+        mode: host
+      - target: 10080
+        published: 10080
+        protocol: udp
+        mode: host
+      - target: 10081
+        published: 10081
+        protocol: udp
+        mode: host
+      - target: 10082
+        published: 10082
+        protocol: udp
+        mode: host
+      - target: 10083
+        published: 10083
+        protocol: udp
+        mode: host
+      - target: 10084
+        published: 10084
+        protocol: udp
+        mode: host
+      - target: 10085
+        published: 10085
+        protocol: udp
+        mode: host
+      - target: 10086
+        published: 10086
+        protocol: udp
+        mode: host
+      - target: 10087
+        published: 10087
+        protocol: udp
+        mode: host
+      - target: 10088
+        published: 10088
+        protocol: udp
+        mode: host
+      - target: 10089
+        published: 10089
+        protocol: udp
+        mode: host
+      - target: 10090
+        published: 10090
+        protocol: udp
+        mode: host
+      - target: 10091
+        published: 10091
+        protocol: udp
+        mode: host
+      - target: 10092
+        published: 10092
+        protocol: udp
+        mode: host
+      - target: 10093
+        published: 10093
+        protocol: udp
+        mode: host
+      - target: 10094
+        published: 10094
+        protocol: udp
+        mode: host
+      - target: 10095
+        published: 10095
+        protocol: udp
+        mode: host
+      - target: 10096
+        published: 10096
+        protocol: udp
+        mode: host
+      - target: 10097
+        published: 10097
+        protocol: udp
+        mode: host
+      - target: 10098
+        published: 10098
+        protocol: udp
+        mode: host
+      - target: 10099
+        published: 10099
+        protocol: udp
+        mode: host
+      - target: 10100
+        published: 10100
+        protocol: udp
+        mode: host
+    volumes:
+      - /root/ofertaativa/asterisk/extensions.conf:/etc/asterisk/extensions.conf
+      - /root/ofertaativa/asterisk/pjsip.conf:/etc/asterisk/pjsip.conf
+      - /root/ofertaativa/asterisk/pjsip_agents.conf:/etc/asterisk/pjsip_agents.conf
+      - /root/ofertaativa/asterisk/ari.conf:/etc/asterisk/ari.conf
+      - /root/ofertaativa/asterisk/manager.conf:/etc/asterisk/manager.conf
+      - /root/ofertaativa/asterisk/http.conf:/etc/asterisk/http.conf
+      - /root/ofertaativa/asterisk/rtp.conf:/etc/asterisk/rtp.conf
+      - /root/ofertaativa/asterisk/amd.conf:/etc/asterisk/amd.conf
+      - /root/ofertaativa/asterisk/modules.conf:/etc/asterisk/modules.conf
+      - /root/ofertaativa/asterisk/queues.conf:/etc/asterisk/queues.conf
+      - /root/ofertaativa/asterisk/certs:/etc/asterisk/certs
+      - /root/ofertaativa/asterisk/cdr-csv:/var/log/asterisk/cdr-csv
+      - /root/ofertaativa/backend/agi:/var/lib/asterisk/agi-bin
+    networks:
+      - Arkitekt
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.ofertaativa-ws.rule=(Host(`ofertaativa.app.br`) || Host(`ofertaativa.arkitekt.space`)) && PathPrefix(`/ws`)"
+        - "traefik.http.routers.ofertaativa-ws.entrypoints=websecure"
+        - "traefik.http.routers.ofertaativa-ws.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.ofertaativa-ws.loadbalancer.server.port=8088"
+        - "traefik.docker.network=Arkitekt"
+
+  backend:
+    image: ofertaativa-backend:${IMAGE_VERSION:-1.0.3}
+    volumes:
+      - /root/ofertaativa/contacts:/app/contacts
+      - /root/ofertaativa/frontend:/app/frontend
+      - /root/ofertaativa/asterisk:/app/asterisk_conf
+    environment:
+      - ASTERISK_HOST=ofertaativa_asterisk
+      - ASTERISK_ARI_USER=ofertaativa
+      - ASTERISK_ARI_PASS=${ARI_PASS:?defina_ARI_PASS}
+      - DIAL_MODE=single
+      - DIAL_INTERVAL_MIN=45
+      - DIAL_INTERVAL_MAX=120
+      - DIAL_TIMEOUT=30
+      - AGENT_RING_TIMEOUT=20
+      - ASTERISK_PUBLIC_IP=185.194.219.231
+      - SIP_WS_PUBLIC_URL=wss://ofertaativa.app.br/ws
+      - ADMIN_NOME=${ADMIN_NOME:?defina_ADMIN_NOME}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:?defina_ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?defina_ADMIN_PASSWORD}
+      - ARI_WEBHOOK_SECRET=${ARI_WEBHOOK_SECRET:?defina_ARI_WEBHOOK_SECRET}
+      - RETENTION_DAYS_CHAMADAS=365
+      - RETENTION_DAYS_CAMPANHAS=180
+      - CLEANUP_INTERVAL_HOURS=24
+      - APP_TIMEZONE=${APP_TIMEZONE:-America/Sao_Paulo}
+    networks:
+      - Arkitekt
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.ofertaativa.rule=Host(`ofertaativa.app.br`) || Host(`ofertaativa.arkitekt.space`)"
+        - "traefik.http.routers.ofertaativa.entrypoints=websecure"
+        - "traefik.http.routers.ofertaativa.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.ofertaativa.loadbalancer.server.port=8000"
+        - "traefik.docker.network=Arkitekt"
+
+networks:
+  Arkitekt:
+    external: true
+    name: Arkitekt

@@ -1,0 +1,11 @@
+[Unit]
+Description=Replica externa diária do Oferta Ativa às 02h40
+
+[Timer]
+OnCalendar=*-*-* 02:40:00 America/Sao_Paulo
+Persistent=true
+AccuracySec=1min
+Unit=ofertaativa-external-backup.service
+
+[Install]
+WantedBy=timers.target
