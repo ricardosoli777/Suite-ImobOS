@@ -5,14 +5,27 @@
  * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
  */
 
-[data-imobos-adapter="studio"] {
+html[data-imobos-adapter="studio"] {
   --imobos-module-accent: var(--imobos-accent-studio);
   --fundo: var(--imobos-bg);
   --painel: var(--imobos-surface);
+  --painel-2: var(--imobos-surface);
   --linha: var(--imobos-border);
   --texto: var(--imobos-text);
   --texto-2: var(--imobos-muted);
+  --texto-3: var(--imobos-muted);
   --verde: var(--imobos-primary);
+  --verde-2: var(--imobos-primary);
   --canto-p: var(--imobos-radius-md);
   --canto-m: var(--imobos-radius-lg);
+}
+
+html[data-imobos-adapter="studio"] body {
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+}
+
+html[data-imobos-adapter="studio"] .lateral {
+  background: var(--imobos-surface);
+  border-right-color: var(--imobos-border);
 }

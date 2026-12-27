@@ -5,7 +5,8 @@
  * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
  */
 
-[data-imobos-adapter="core"] {
+html[data-imobos-adapter="core"] body {
+  margin: 0;
   font-family: var(--imobos-font-sans);
   background: var(--imobos-bg);
   color: var(--imobos-text);

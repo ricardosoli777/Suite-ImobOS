@@ -5,10 +5,11 @@
  * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
  */
 
-[data-imobos-adapter="klead"] {
+html[data-imobos-adapter="klead"] {
   --imobos-module-accent: var(--imobos-accent-klead);
   --wz-bg: var(--imobos-bg);
   --wz-surface: var(--imobos-surface);
+  --wz-surface2: var(--imobos-border);
   --wz-border: var(--imobos-border);
   --wz-text: var(--imobos-text);
   --wz-text2: var(--imobos-muted);

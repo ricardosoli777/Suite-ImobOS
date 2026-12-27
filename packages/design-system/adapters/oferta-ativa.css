@@ -5,7 +5,7 @@
  * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
  */
 
-[data-imobos-adapter="oferta-ativa"] {
+html[data-imobos-adapter="oferta-ativa"] {
   --imobos-module-accent: var(--imobos-accent-oferta-ativa);
   --bg: var(--imobos-bg);
   --surface: var(--imobos-surface);

@@ -5,44 +5,46 @@
  * Arquivo gerado por `node scripts/build-tokens.mjs`. Não edite manualmente.
  */
 
-[data-imobos-adapter="madison"],
-[data-imobos-adapter="madison"][data-imobos-theme="light"] {
-  --imobos-module-accent: var(--imobos-accent-ads);
-  --background: 30 28.6% 97.3%;
-  --foreground: 22.5 21.1% 7.5%;
-  --card: 0 0% 100%;
-  --card-foreground: 22.5 21.1% 7.5%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 22.5 21.1% 7.5%;
-  --border: 27.3 14.3% 84.9%;
-  --input: 27.3 14.3% 84.9%;
-  --muted-foreground: 25 7.2% 32.5%;
-  --primary: 19.9 88.7% 38%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 19.9 88.7% 38%;
-  --sidebar-background: 0 0% 100%;
-  --sidebar-foreground: 22.5 21.1% 7.5%;
-  --sidebar-border: 27.3 14.3% 84.9%;
-  --sidebar-ring: 19.9 88.7% 38%;
-  --radius: 8px;
-}
+@layer base {
+  html[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="light"] {
+    --imobos-module-accent: var(--imobos-accent-ads);
+    --background: 30 28.6% 97.3%;
+    --foreground: 22.5 21.1% 7.5%;
+    --card: 0 0% 100%;
+    --card-foreground: 22.5 21.1% 7.5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 22.5 21.1% 7.5%;
+    --border: 27.3 14.3% 84.9%;
+    --input: 27.3 14.3% 84.9%;
+    --muted-foreground: 25 7.2% 32.5%;
+    --primary: 19.9 88.7% 38%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 19.9 88.7% 38%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 22.5 21.1% 7.5%;
+    --sidebar-border: 27.3 14.3% 84.9%;
+    --sidebar-ring: 19.9 88.7% 38%;
+    --radius: 8px;
+  }
 
-[data-imobos-adapter="madison"].dark,
-[data-imobos-adapter="madison"][data-imobos-theme="dark"] {
-  --background: 22.5 21.1% 7.5%;
-  --foreground: 24 33.3% 97.1%;
-  --card: 22.5 13.8% 11.4%;
-  --card-foreground: 24 33.3% 97.1%;
-  --popover: 22.5 13.8% 11.4%;
-  --popover-foreground: 24 33.3% 97.1%;
-  --border: 21.4 13% 21.2%;
-  --input: 21.4 13% 21.2%;
-  --muted-foreground: 26.3 10.1% 69%;
-  --primary: 21.2 100% 69.4%;
-  --primary-foreground: 22.5 21.1% 7.5%;
-  --ring: 21.2 100% 69.4%;
-  --sidebar-background: 22.5 13.8% 11.4%;
-  --sidebar-foreground: 24 33.3% 97.1%;
-  --sidebar-border: 21.4 13% 21.2%;
-  --sidebar-ring: 21.2 100% 69.4%;
+  html.dark[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="dark"] {
+    --background: 22.5 21.1% 7.5%;
+    --foreground: 24 33.3% 97.1%;
+    --card: 22.5 13.8% 11.4%;
+    --card-foreground: 24 33.3% 97.1%;
+    --popover: 22.5 13.8% 11.4%;
+    --popover-foreground: 24 33.3% 97.1%;
+    --border: 21.4 13% 21.2%;
+    --input: 21.4 13% 21.2%;
+    --muted-foreground: 26.3 10.1% 69%;
+    --primary: 21.2 100% 69.4%;
+    --primary-foreground: 22.5 21.1% 7.5%;
+    --ring: 21.2 100% 69.4%;
+    --sidebar-background: 22.5 13.8% 11.4%;
+    --sidebar-foreground: 24 33.3% 97.1%;
+    --sidebar-border: 21.4 13% 21.2%;
+    --sidebar-ring: 21.2 100% 69.4%;
+  }
 }

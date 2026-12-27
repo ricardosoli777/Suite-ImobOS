@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Fundação canônica v0.2 do Design System imobOS: tokens CSS, metadados pt-BR, navegação oficial e adaptadores opt-in por aplicativo.",
   "scripts": {
-    "build": "node scripts/build-tokens.mjs"
+    "build": "node scripts/build-tokens.mjs",
+    "sync": "node scripts/sync-apps.mjs"
   },
   "exports": {
     "./tokens.json": "./tokens.json",

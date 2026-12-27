@@ -407,10 +407,11 @@ export declare const NAVIGATION_ITEMS: ReadonlyArray<Readonly<ImobOSNavigationIt
 mkdirSync(adaptersDir, { recursive: true });
 
 const adapterKlead = `${headerCss("Adaptador opt-in para KLEAD (--wz-* / Tailwind 4)")}
-[data-imobos-adapter="klead"] {
+html[data-imobos-adapter="klead"] {
   --imobos-module-accent: var(--imobos-accent-klead);
   --wz-bg: var(--imobos-bg);
   --wz-surface: var(--imobos-surface);
+  --wz-surface2: var(--imobos-border);
   --wz-border: var(--imobos-border);
   --wz-text: var(--imobos-text);
   --wz-text2: var(--imobos-muted);
@@ -421,8 +422,8 @@ const adapterKlead = `${headerCss("Adaptador opt-in para KLEAD (--wz-* / Tailwin
 `;
 
 const adapterDmflow = `${headerCss("Adaptador opt-in para DMFlow (HSL / Tailwind 3 / React 18)")}
-[data-imobos-adapter="dmflow"],
-[data-imobos-adapter="dmflow"][data-imobos-theme="light"] {
+html[data-imobos-adapter="dmflow"],
+html[data-imobos-adapter="dmflow"][data-imobos-theme="light"] {
   --imobos-module-accent: var(--imobos-accent-dmflow);
   --background: ${hsl.light.background};
   --foreground: ${hsl.light.text};
@@ -436,8 +437,8 @@ const adapterDmflow = `${headerCss("Adaptador opt-in para DMFlow (HSL / Tailwind
   --radius: ${radius.lg}px;
 }
 
-[data-imobos-adapter="dmflow"].dark,
-[data-imobos-adapter="dmflow"][data-imobos-theme="dark"] {
+html.dark[data-imobos-adapter="dmflow"],
+html[data-imobos-adapter="dmflow"][data-imobos-theme="dark"] {
   --background: ${hsl.dark.background};
   --foreground: ${hsl.dark.text};
   --card: ${hsl.dark.surface};
@@ -451,65 +452,80 @@ const adapterDmflow = `${headerCss("Adaptador opt-in para DMFlow (HSL / Tailwind
 `;
 
 const adapterMadison = `${headerCss("Adaptador opt-in para Madison (HSL / seletor product-legacy)")}
-[data-imobos-adapter="madison"],
-[data-imobos-adapter="madison"][data-imobos-theme="light"] {
-  --imobos-module-accent: var(--imobos-accent-ads);
-  --background: ${hsl.light.background};
-  --foreground: ${hsl.light.text};
-  --card: ${hsl.light.surface};
-  --card-foreground: ${hsl.light.text};
-  --popover: ${hsl.light.surface};
-  --popover-foreground: ${hsl.light.text};
-  --border: ${hsl.light.border};
-  --input: ${hsl.light.border};
-  --muted-foreground: ${hsl.light.muted};
-  --primary: ${hsl.light.primary};
-  --primary-foreground: ${hsl.light.onPrimary};
-  --ring: ${hsl.light.primary};
-  --sidebar-background: ${hsl.light.surface};
-  --sidebar-foreground: ${hsl.light.text};
-  --sidebar-border: ${hsl.light.border};
-  --sidebar-ring: ${hsl.light.primary};
-  --radius: ${radius.md}px;
-}
+@layer base {
+  html[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="light"] {
+    --imobos-module-accent: var(--imobos-accent-ads);
+    --background: ${hsl.light.background};
+    --foreground: ${hsl.light.text};
+    --card: ${hsl.light.surface};
+    --card-foreground: ${hsl.light.text};
+    --popover: ${hsl.light.surface};
+    --popover-foreground: ${hsl.light.text};
+    --border: ${hsl.light.border};
+    --input: ${hsl.light.border};
+    --muted-foreground: ${hsl.light.muted};
+    --primary: ${hsl.light.primary};
+    --primary-foreground: ${hsl.light.onPrimary};
+    --ring: ${hsl.light.primary};
+    --sidebar-background: ${hsl.light.surface};
+    --sidebar-foreground: ${hsl.light.text};
+    --sidebar-border: ${hsl.light.border};
+    --sidebar-ring: ${hsl.light.primary};
+    --radius: ${radius.md}px;
+  }
 
-[data-imobos-adapter="madison"].dark,
-[data-imobos-adapter="madison"][data-imobos-theme="dark"] {
-  --background: ${hsl.dark.background};
-  --foreground: ${hsl.dark.text};
-  --card: ${hsl.dark.surface};
-  --card-foreground: ${hsl.dark.text};
-  --popover: ${hsl.dark.surface};
-  --popover-foreground: ${hsl.dark.text};
-  --border: ${hsl.dark.border};
-  --input: ${hsl.dark.border};
-  --muted-foreground: ${hsl.dark.muted};
-  --primary: ${hsl.dark.primary};
-  --primary-foreground: ${hsl.dark.onPrimary};
-  --ring: ${hsl.dark.primary};
-  --sidebar-background: ${hsl.dark.surface};
-  --sidebar-foreground: ${hsl.dark.text};
-  --sidebar-border: ${hsl.dark.border};
-  --sidebar-ring: ${hsl.dark.primary};
+  html.dark[data-imobos-adapter="madison"],
+  html[data-imobos-adapter="madison"][data-imobos-theme="dark"] {
+    --background: ${hsl.dark.background};
+    --foreground: ${hsl.dark.text};
+    --card: ${hsl.dark.surface};
+    --card-foreground: ${hsl.dark.text};
+    --popover: ${hsl.dark.surface};
+    --popover-foreground: ${hsl.dark.text};
+    --border: ${hsl.dark.border};
+    --input: ${hsl.dark.border};
+    --muted-foreground: ${hsl.dark.muted};
+    --primary: ${hsl.dark.primary};
+    --primary-foreground: ${hsl.dark.onPrimary};
+    --ring: ${hsl.dark.primary};
+    --sidebar-background: ${hsl.dark.surface};
+    --sidebar-foreground: ${hsl.dark.text};
+    --sidebar-border: ${hsl.dark.border};
+    --sidebar-ring: ${hsl.dark.primary};
+  }
 }
 `;
 
 const adapterStudio = `${headerCss("Adaptador opt-in para Studio (interface/chrome sem alterar canvas/WebGL)")}
-[data-imobos-adapter="studio"] {
+html[data-imobos-adapter="studio"] {
   --imobos-module-accent: var(--imobos-accent-studio);
   --fundo: var(--imobos-bg);
   --painel: var(--imobos-surface);
+  --painel-2: var(--imobos-surface);
   --linha: var(--imobos-border);
   --texto: var(--imobos-text);
   --texto-2: var(--imobos-muted);
+  --texto-3: var(--imobos-muted);
   --verde: var(--imobos-primary);
+  --verde-2: var(--imobos-primary);
   --canto-p: var(--imobos-radius-md);
   --canto-m: var(--imobos-radius-lg);
+}
+
+html[data-imobos-adapter="studio"] body {
+  background: var(--imobos-bg);
+  color: var(--imobos-text);
+}
+
+html[data-imobos-adapter="studio"] .lateral {
+  background: var(--imobos-surface);
+  border-right-color: var(--imobos-border);
 }
 `;
 
 const adapterOfertaAtiva = `${headerCss("Adaptador opt-in leve para Oferta Ativa (HTML estático, preserva SIP/WebRTC)")}
-[data-imobos-adapter="oferta-ativa"] {
+html[data-imobos-adapter="oferta-ativa"] {
   --imobos-module-accent: var(--imobos-accent-oferta-ativa);
   --bg: var(--imobos-bg);
   --surface: var(--imobos-surface);
@@ -524,7 +540,8 @@ const adapterOfertaAtiva = `${headerCss("Adaptador opt-in leve para Oferta Ativa
 `;
 
 const adapterCore = `${headerCss("Adaptador base da casca do dashboard raiz (apps/core)")}
-[data-imobos-adapter="core"] {
+html[data-imobos-adapter="core"] body {
+  margin: 0;
   font-family: var(--imobos-font-sans);
   background: var(--imobos-bg);
   color: var(--imobos-text);
