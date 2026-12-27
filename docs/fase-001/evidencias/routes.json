@@ -1,0 +1,2935 @@
+[
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/auth/magic-link/verify",
+    "path": "DmFlow-main/DmFlow-main/artifacts/audit/proofs-before-fixes.test.ts.txt",
+    "line": 29
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/health",
+    "path": "DmFlow-main/DmFlow-main/backend/src/index.ts",
+    "line": 60
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/auth/logout",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts",
+    "line": 23
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/auth/magic-link",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts",
+    "line": 27
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/auth/register",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts",
+    "line": 39
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/auth/magic-link/verify",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts",
+    "line": 73
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/contacts/:id/automation",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 22
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/contacts",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 34
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/contacts/export",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 44
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/contacts/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 65
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/contacts/:id/messages",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 79
+  },
+  {
+    "app": "DMFlow",
+    "method": "patch",
+    "route": "/contacts/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 87
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/contacts/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/contacts.ts",
+    "line": 103
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/integration-keys",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 26
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/integration-keys",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 27
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/integration-keys/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 33
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/external/v1/instances",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 47
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/external/v1/automations/:externalId",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 48
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/external/v1/automations/validate",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 78
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/external/v1/automations",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/external-automations.ts",
+    "line": 83
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flow-ai/catalog",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts",
+    "line": 15
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/flow-ai/models",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts",
+    "line": 16
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/flow-ai/generations",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts",
+    "line": 22
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flow-ai/generations/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts",
+    "line": 31
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flows",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 25
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flows/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 29
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/flows",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 36
+  },
+  {
+    "app": "DMFlow",
+    "method": "put",
+    "route": "/flows/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 42
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flows/:id/readiness",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 63
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/flows/:id/ready",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 70
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/flows/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 80
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flow-templates",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 102
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/flow-templates/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 106
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/flow-templates",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 113
+  },
+  {
+    "app": "DMFlow",
+    "method": "put",
+    "route": "/flow-templates/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 126
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/flow-templates/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/flows.ts",
+    "line": 137
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/instagram-accounts",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/instagram-accounts.ts",
+    "line": 12
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/instagram/media",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/instagram-media.ts",
+    "line": 21
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/r/:code",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/link-redirect.ts",
+    "line": 9
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/media",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts",
+    "line": 12
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/media",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts",
+    "line": 13
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/media/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts",
+    "line": 35
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/media/:id/content",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts",
+    "line": 40
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/media/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts",
+    "line": 47
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/contacts/:id/messages",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/messages.ts",
+    "line": 12
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/overview",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 11
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/recent-contacts",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 25
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/health",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 65
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/funnel/:flowId",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 111
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/steps/:flowId",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 124
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/message-status",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 129
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/event-diagnostics",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 130
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/events/:id/retry",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 131
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/metrics/automation-outcomes",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/metrics.ts",
+    "line": 143
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/tracked-links/:id/attribution",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/tracked-links.ts",
+    "line": 29
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/tracked-links",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/tracked-links.ts",
+    "line": 38
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/tracked-links",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/tracked-links.ts",
+    "line": 55
+  },
+  {
+    "app": "DMFlow",
+    "method": "patch",
+    "route": "/tracked-links/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/tracked-links.ts",
+    "line": 67
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/tracked-links/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/tracked-links.ts",
+    "line": 77
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/triggers/:id/check",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 54
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/triggers",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 60
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/triggers/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 68
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/triggers",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 78
+  },
+  {
+    "app": "DMFlow",
+    "method": "patch",
+    "route": "/triggers/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 121
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/triggers/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 161
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/triggers/:id/test",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/triggers.ts",
+    "line": 175
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/webhook-credentials",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/webhook-credentials.ts",
+    "line": 7
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/webhook-credentials",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/webhook-credentials.ts",
+    "line": 8
+  },
+  {
+    "app": "DMFlow",
+    "method": "delete",
+    "route": "/webhook-credentials/:id",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/webhook-credentials.ts",
+    "line": 12
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/webhooks/zernio/:connectionId",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/webhooks.ts",
+    "line": 14
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/workspace",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/workspace.ts",
+    "line": 14
+  },
+  {
+    "app": "DMFlow",
+    "method": "patch",
+    "route": "/workspace",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/workspace.ts",
+    "line": 18
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/workspace/members",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/workspace.ts",
+    "line": 23
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/workspace/invitations",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/workspace.ts",
+    "line": 54
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/zernio-api-key",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 102
+  },
+  {
+    "app": "DMFlow",
+    "method": "put",
+    "route": "/zernio-api-key",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 111
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/zernio-api-key/test",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 128
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/zernio-connection",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 140
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/zernio-connection/test",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 148
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/zernio-connection/reconnect",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 155
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/zernio-accounts",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 163
+  },
+  {
+    "app": "DMFlow",
+    "method": "post",
+    "route": "/zernio-accounts/select",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 175
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/oauth/zernio/start",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 182
+  },
+  {
+    "app": "DMFlow",
+    "method": "get",
+    "route": "/oauth/zernio/callback",
+    "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts",
+    "line": 207
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/health",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 563
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/admin/overview",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/admin.py",
+    "line": 37
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/admin/access-log",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/admin.py",
+    "line": 87
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/admin/audit",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/admin.py",
+    "line": 94
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/settings",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 64
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/assignments/settings",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 70
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/attendants",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 76
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/assignments/attendants/{email}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 84
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/reorder",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 103
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/generate-queue",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 112
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/shuffle-queue",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 121
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/start",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 130
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/stop",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 136
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/queue",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 142
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/next",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 148
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/unassigned-count",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 154
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/distribute-unassigned",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 162
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/assignments/rules",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 199
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/rules",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 205
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/assignments/rules/{rule_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 212
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/retroactive-assign",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 220
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/assignments/assign-conversation",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/assignments.py",
+    "line": 266
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/login",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 138
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/auth/plans-public",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 171
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/register",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 180
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/forgot-password",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 195
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/logout",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 203
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/magic-link",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 214
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/magic-login",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 226
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/2fa/verify",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 245
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/2fa/setup",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 257
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/2fa/confirm",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 268
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/2fa/disable",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 286
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/auth/me",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 302
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/last-instance",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 324
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/auth/profile",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 336
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/auth/verify-email",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 348
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/send-verification",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 364
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/change-password",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 377
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/auth/users",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 407
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/users/invite",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 413
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/revoke",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 445
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/reactivate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 458
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/activate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 471
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/auth/users/{email}/reset-password",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 481
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/instances",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 495
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/auth/users/{email}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 519
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/max-instances",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 569
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/auth/plans",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 579
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/auth/users/{email}/plan",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py",
+    "line": 586
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/billing/checkout",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/billing.py",
+    "line": 128
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/billing/webhook",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/billing.py",
+    "line": 156
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 76
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}/{phone}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 125
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}/_pg-preview",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 147
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/conversations/{instance_id}/{phone}/takeover",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 177
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/conversations/{instance_id}/{phone}/release",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 201
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/conversations/{instance_id}/{phone}/campanha",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 231
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/conversations/{instance_id}/{phone}/metadata",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 263
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/send",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 301
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/new-lead",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 354
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/send-audio",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 410
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/send-media",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 532
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/conversations/{instance_id}/{phone}/messages/{index}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 611
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/conversations/{instance_id}/{phone}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 638
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}/trash",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 668
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/restore",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 680
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/conversations/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 699
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/instance/{instance_id}/sdr",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 740
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}/{phone}/summary",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 784
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/conversations/{instance_id}/export",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 858
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/inbox-knowledge",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 990
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/inbox-knowledge",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 1005
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/instance/{instance_id}/inbox-knowledge/{filename}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 1039
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/inbox-knowledge/auto-generate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 1226
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/inbox-knowledge/synthesize",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 1349
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/suggest",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 1436
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/confirmation-templates",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 266
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/confirmation-templates",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 276
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/confirmation-templates/{template_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 292
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/crm/confirmation-templates/{template_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 310
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/leads/{lead_id}/confirmations",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 324
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/confirmations",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 335
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/public/confirmations/{public_token}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 428
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/public/confirmations/{public_token}/respond",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 445
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/public/confirmations/{public_token}/schedule",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 472
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/stats",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 494
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/columns",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 529
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/columns",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 547
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/columns/{col_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 556
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/crm/columns/{col_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 568
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/backfill-leadgen",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 578
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/leads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 629
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 642
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/seed-conversation",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 703
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/leads/{lead_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 735
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/meta-capi/audit",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 740
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/leads/{lead_id}/meta-capi/preview",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 753
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/leads/{lead_id}/meta-capi/audit",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 771
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/meta-capi/send",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 785
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/leads/{lead_id}/move",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 819
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/note",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 843
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/leads/{lead_id}/tags",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 852
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/crm/leads/{lead_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 861
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/leads/{lead_id}/fields",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 884
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/contatos",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 940
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/export",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 960
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/listas",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 971
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/config",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 985
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/config/{key}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1010
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/config/{key}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1034
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/listas",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1067
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/crm/listas/{lista_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1073
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/crm/listas/{lista_id}/followup",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1081
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/listas/{lista_id}/leads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1090
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/crm/listas/{lista_id}/contatos",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1101
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/listas/{lista_id}/leads/{lead_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1113
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/crm/listas/{lista_id}/leads/{lead_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1123
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/message",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1132
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/crm/leads/{lead_id}/send-media",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1171
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/conversations/{instance_id}/{phone}/send-to-crm",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1256
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/guide/videos",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/guide.py",
+    "line": 24
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/guide/videos",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/guide.py",
+    "line": 30
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/guide/videos/{video_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/guide.py",
+    "line": 39
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/guide/videos/{video_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/guide.py",
+    "line": 50
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/templates",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 70
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/templates",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 80
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/templates/{template_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 95
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/templates/{template_id}/duplicate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 108
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/templates/{template_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 121
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/{instance_id}/capabilities",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 134
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/{instance_id}/{phone}/send",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 174
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/{instance_id}/{phone}/sends/{send_id}/results",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/inbox_polls.py",
+    "line": 272
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 295
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/create-instance",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 300
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/create-channel",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 357
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/qrcode",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 476
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/qrcode/reconnect",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 499
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/evolution/validate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 548
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/config",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 606
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/instance/{instance_id}/auto-suggest",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 621
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/instance/{instance_id}/credentials",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 635
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/instance/{instance_id}/prompt",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 777
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/instance/{instance_id}/campaign-context",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 791
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/credentials",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 808
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/settings/ai",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 869
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/settings/ai",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 876
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/meta-health",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 907
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/alerts",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 950
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/alerts",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 963
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instances",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 989
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/upload-contacts/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1017
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/contacts/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1056
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/contacts/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1067
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/contacts/{instance_id}/download",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1087
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/contacts/{instance_id}/invalid",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1112
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/contacts/{instance_id}/invalid",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1125
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/start-campaign",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1150
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/stop-campaign/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1204
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/status/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1218
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/logs/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1245
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/sends/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1255
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/test-message",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1270
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/send-direct",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1318
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/preview-prompt/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1345
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/retry-failed/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1395
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/history",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1448
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/instance/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1504
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/generate-queue/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1520
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/queue/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1556
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/queue/{instance_id}/{index}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1572
+  },
+  {
+    "app": "KLEAD",
+    "method": "patch",
+    "route": "/queue/{instance_id}/{index}/skip",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1587
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/stop-queue-generation/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1603
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instances/wa-states",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1621
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/whatsapp-status",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1673
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/reset-instance/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1701
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/preview-contacts-import",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1727
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/import-contacts-text/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1753
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/send-queue/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1786
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/knowledge",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1836
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/knowledge",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1867
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/instance/{instance_id}/knowledge/{filename}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1888
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/whatsapp-settings",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1920
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/instance/{instance_id}/whatsapp-settings",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1931
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/instance/{instance_id}/whatsapp-info",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1956
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/disconnect",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1981
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/reconnect",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 2006
+  },
+  {
+    "app": "KLEAD",
+    "method": "put",
+    "route": "/instance/{instance_id}/webhook-events",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 2047
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/media/temp/{filename}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/media.py",
+    "line": 22
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/connect/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 63
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/callback",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 93
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/status/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 173
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/assets/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 205
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/ads/{instance_id}/accounts",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 310
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/meta/ads/{instance_id}/campaigns",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 353
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/meta/assets/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 414
+  },
+  {
+    "app": "KLEAD",
+    "method": "delete",
+    "route": "/meta/disconnect/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 540
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta-leads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 294
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/meta-leads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 302
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta-forms",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 324
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/meta-forms",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 332
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/meta-ads/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 434
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/meta-ads/{instance_id}/explorer",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 463
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/meta-ads/{instance_id}/history",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 495
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/meta-ads/{instance_id}/comparison",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 506
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/meta-ads/{instance_id}/ads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 517
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/dashboard/{instance_id}/analyze-meta-ads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 607
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/dashboard/{instance_id}/chat-meta-ads",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 659
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta-urls",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 708
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 748
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta-whatsapp",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 749
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 758
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/meta",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 775
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/meta-whatsapp",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 776
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 822
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/webhook/setup/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1170
+  },
+  {
+    "app": "KLEAD",
+    "method": "post",
+    "route": "/instance/{instance_id}/webhook-secret/rotate",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1193
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/url/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1246
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/meta-info/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1273
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/webhook/check/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1292
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/events/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1351
+  },
+  {
+    "app": "KLEAD",
+    "method": "get",
+    "route": "/metrics/{instance_id}",
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1413
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/health",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 201
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/login/check",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 242
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/anthropic-key/changed",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 254
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/model-choice/changed",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 262
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/codex-login",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 274
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/codex-login/check",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 279
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/codex-login/device",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 295
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/codex-login/device",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 297
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/codex-login/device/cancel",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 299
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/zernio-key/changed",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 303
+  },
+  {
+    "app": "Madison",
+    "method": "put",
+    "route": "/company/ad-accounts/:platform",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 320
+  },
+  {
+    "app": "Madison",
+    "method": "delete",
+    "route": "/company/ad-accounts/:platform",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 330
+  },
+  {
+    "app": "Madison",
+    "method": "delete",
+    "route": "/company/ad-accounts/:platform/:customerId",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 337
+  },
+  {
+    "app": "Madison",
+    "method": "put",
+    "route": "/company/workspace",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 351
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/company/brain/export",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 376
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/company/brain/import",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 409
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/catalog",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 436
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/ad-changes",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 440
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/sessions/:id/ad-changes",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 446
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/ad-changes/:changeId",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 459
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/brain",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 472
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/brain/asset",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 475
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/brain/text",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 480
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/titles",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 507
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/rules/draft",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 514
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 521
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/sessions/:id",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 535
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/messages",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 540
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/sessions/:id/images/:messageId/:index",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 594
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/sessions/:id/events",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 602
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/requests/:requestId",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 666
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/rewind",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 683
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/mode",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 690
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/staged",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 698
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/interrupt",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 706
+  },
+  {
+    "app": "Madison",
+    "method": "delete",
+    "route": "/sessions/:id",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 714
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sessions/:id/reopen",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 721
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/jobs",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 729
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/jobs/:id",
+    "path": "madison-main/madison-main/apps/server/src/app.ts",
+    "line": 739
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/health",
+    "path": "madison-main/madison-main/apps/server/src/claude-sign-in-app.ts",
+    "line": 33
+  },
+  {
+    "app": "Madison",
+    "method": "get",
+    "route": "/sign-in",
+    "path": "madison-main/madison-main/apps/server/src/claude-sign-in-app.ts",
+    "line": 40
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sign-in",
+    "path": "madison-main/madison-main/apps/server/src/claude-sign-in-app.ts",
+    "line": 41
+  },
+  {
+    "app": "Madison",
+    "method": "post",
+    "route": "/sign-in/cancel",
+    "path": "madison-main/madison-main/apps/server/src/claude-sign-in-app.ts",
+    "line": 42
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "websocket",
+    "route": "/events-ws",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 292
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "websocket",
+    "route": "/atendimento-atividade-ws",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 321
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/mode",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 363
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/auth/admin/login",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 373
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/auth/admin/me",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 383
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/criar-corretor",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 390
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/atendentes/disponiveis",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 433
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/atendentes/{agent_id}/ativar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 444
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/atendentes/{agent_id}/regenerar-chave",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 456
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/{agent_id}/redefinir-senha",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 468
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/auth/corretor/login",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 482
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/auth/me",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 499
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/auth/logout",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 524
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/agents",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 555
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 562
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "patch",
+    "route": "/agentes/{agent_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 580
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/agentes/{agent_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 609
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/{agent_id}/heartbeat",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 625
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/trunk/test-call",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 633
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/trunk/test-call/channels",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 707
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/trunk/test-call/{channel_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 715
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/me/webrtc-session",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 735
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/agentes/me/chamada-atual",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 764
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/me/chamada-atual/caixa-postal",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 791
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/me/pausar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 803
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/me/retomar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 836
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/agentes/ativos",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 890
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agentes/ativos/{quantidade}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 906
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/agents/{agent_id}/status/{status}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 915
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/lock",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 978
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/unlock",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 994
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/calls/active-count",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1010
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1027
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1052
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "patch",
+    "route": "/campaigns/{campaign_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1084
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/agentes",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1099
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/agentes",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1111
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/start",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1202
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/pause",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1226
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/stop",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1239
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/finish",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1258
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/contacts",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1284
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/metricas",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1298
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/admin/bridge-cleanup",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1307
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/nao-atendidos",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1315
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/descartados",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1329
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/nao-atendidos/nova-lista",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1342
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/contacts/{contact_id}/descartar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1372
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/contacts/{contact_id}/reciclar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1386
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/reciclar",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1396
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/campaigns/{campaign_id}/export",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1426
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/reports/calls",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1480
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/reports/calls/export",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1491
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/reports/calls/filters",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1506
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/agentes/me/relatorio/export",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1513
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/campaigns/{campaign_id}/contacts",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1546
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/campaigns/{campaign_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1565
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/campaigns",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1581
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/campaigns/{campaign_id}/contacts",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1605
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/whatsapp/contacts",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1620
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/whatsapp/contacts",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1636
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "patch",
+    "route": "/whatsapp/contacts/{contact_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1666
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/whatsapp/contacts/{contact_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1699
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/whatsapp/templates",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1713
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/whatsapp/templates",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1722
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "delete",
+    "route": "/whatsapp/templates/{template_id}",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1737
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/ari/webhook",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1749
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/settings",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1942
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "post",
+    "route": "/settings",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 1971
+  },
+  {
+    "app": "Oferta Ativa",
+    "method": "get",
+    "route": "/atendimento",
+    "path": "ofertaativa-main/ofertaativa-main/backend/main.py",
+    "line": 2088
+  }
+]

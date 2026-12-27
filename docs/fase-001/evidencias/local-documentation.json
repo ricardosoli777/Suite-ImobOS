@@ -1,0 +1,806 @@
+[
+  {
+    "path": "DmFlow-main/DmFlow-main/artifacts/qa/2026-11-01-dmflow-producao.md",
+    "bytes": 2193
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/artifacts/qa/2026-11-02-all-nodes-audit.md",
+    "bytes": 1929
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/CONTRIBUTING.md",
+    "bytes": 1158
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/01-visao-geral.md",
+    "bytes": 2336
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/02-arquitetura.md",
+    "bytes": 3423
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/03-motor-de-fluxos.md",
+    "bytes": 6729
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/04-integracao-meta.md",
+    "bytes": 10406
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/05-dashboard.md",
+    "bytes": 1655
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/06-roadmap.md",
+    "bytes": 1970
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/07-plano-waves-spec-driven.md",
+    "bytes": 15657
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/08-reprodutibilidade-docker-github.md",
+    "bytes": 12189
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/09-design-system.md",
+    "bytes": 3908
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/10-verificacao-automacoes.md",
+    "bytes": 3018
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/11-conexoes-zernio.md",
+    "bytes": 2173
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/12-evolucao-motor-crm-spec.md",
+    "bytes": 13534
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/13-melhorias-internas-verificacao.md",
+    "bytes": 10273
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/14-roteador-ia-spec.md",
+    "bytes": 10399
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/15-roteador-ia-plano-waves.md",
+    "bytes": 7716
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/17-construtor-ia-e-temas.md",
+    "bytes": 7195
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/20-instalacao-e-ferramentas.md",
+    "bytes": 8827
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/21-instalacao-local.md",
+    "bytes": 2153
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/22-conexoes-e-primeiro-uso.md",
+    "bytes": 8695
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/23-operacao-backup-e-diagnostico.md",
+    "bytes": 11681
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/24-publicacao-e-automacao-externa.md",
+    "bytes": 2965
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/25-integracao-externa-spec-waves-loops.md",
+    "bytes": 5966
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/26-auditoria-completa-2026-11-02.md",
+    "bytes": 12757
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/27-correcoes-auditoria-e-guia.md",
+    "bytes": 3265
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/28-correcao-escritas-e-construtor-ia.md",
+    "bytes": 2864
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/29-instalador-guiado.md",
+    "bytes": 11492
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/30-conversas-instagram-e-construtor-ia.md",
+    "bytes": 8755
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/31-gatilhos-live-anuncio-story-spec.md",
+    "bytes": 8039
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/docs/32-instagram-completo-spec-waves.md",
+    "bytes": 3889
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/PROJECT-SPEC.md",
+    "bytes": 11037
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/README.md",
+    "bytes": 7693
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/AGENTS.md",
+    "bytes": 7047
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "bytes": 7416
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CLAUDE.md",
+    "bytes": 6785
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/AGENTS.md",
+    "bytes": 327
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/CLAUDE.md",
+    "bytes": 11
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/README.md",
+    "bytes": 1450
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/distribuicao/preparacao.md",
+    "bytes": 5095
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/guia/meta-zapman-crm-advanced-match.md",
+    "bytes": 9877
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/instalacao/local.md",
+    "bytes": 4335
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/instalacao/requisitos.md",
+    "bytes": 4428
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/instalacao/vps.md",
+    "bytes": 4306
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/integracoes/configuracao.md",
+    "bytes": 4525
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/legal/politica-de-privacidade.md",
+    "bytes": 6586
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/legal/termos-de-uso.md",
+    "bytes": 4933
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/meta-fluxo-simples.md",
+    "bytes": 9545
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/operacao/atualizacao.md",
+    "bytes": 8045
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/operacao/backup-restauracao.md",
+    "bytes": 4372
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/operacao/diagnostico.md",
+    "bytes": 3839
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/security/distribution-audit-2026-11-01.md",
+    "bytes": 4338
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/security/installation-audit.md",
+    "bytes": 2575
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/security/main-review-2026-10-08.md",
+    "bytes": 16129
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/uso/primeiro-acesso.md",
+    "bytes": 2199
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/INSTALL.md",
+    "bytes": 17313
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/LICENSE.md",
+    "bytes": 5068
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "bytes": 17791
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/OPERACAO-DEPLOY-GIT.md",
+    "bytes": 3759
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/patches/evolution-go-wa-handshake-version.md",
+    "bytes": 5960
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/PLANO-ENQUETES-INBOX.md",
+    "bytes": 9241
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/README.md",
+    "bytes": 21483
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/ROADMAP-ESCALA-500.md",
+    "bytes": 7016
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/UI-REVIEW.md",
+    "bytes": 14781
+  },
+  {
+    "path": "madison-main/madison-main/.github/fake-model/brain-site.md",
+    "bytes": 1038
+  },
+  {
+    "path": "madison-main/madison-main/.github/pull_request_template.md",
+    "bytes": 488
+  },
+  {
+    "path": "madison-main/madison-main/AGENTS.md",
+    "bytes": 25687
+  },
+  {
+    "path": "madison-main/madison-main/apps/cli/DEVELOPING.md",
+    "bytes": 3458
+  },
+  {
+    "path": "madison-main/madison-main/apps/cli/README.md",
+    "bytes": 4054
+  },
+  {
+    "path": "madison-main/madison-main/apps/landing/AGENTS.md",
+    "bytes": 1028
+  },
+  {
+    "path": "madison-main/madison-main/apps/landing/README.md",
+    "bytes": 3827
+  },
+  {
+    "path": "madison-main/madison-main/apps/scheduler/README.md",
+    "bytes": 30221
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/README.md",
+    "bytes": 2119
+  },
+  {
+    "path": "madison-main/madison-main/apps/web/README.md",
+    "bytes": 59397
+  },
+  {
+    "path": "madison-main/madison-main/CODE_OF_CONDUCT.md",
+    "bytes": 5520
+  },
+  {
+    "path": "madison-main/madison-main/CONTRIBUTING.md",
+    "bytes": 3874
+  },
+  {
+    "path": "madison-main/madison-main/defaults/CLAUDE.md",
+    "bytes": 936
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/capabilities.md",
+    "bytes": 6793
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/commands-and-references.md",
+    "bytes": 1859
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/data-sources/google-ads.md",
+    "bytes": 5150
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/data-sources/INDEX.md",
+    "bytes": 3939
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/data-sources/meta-ads.md",
+    "bytes": 3398
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/data-sources/zernio-mcp.md",
+    "bytes": 20469
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/guidelines.md",
+    "bytes": 12821
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/INDEX.md",
+    "bytes": 5263
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/learnings.md",
+    "bytes": 5733
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/platforms/ad-copy-block.md",
+    "bytes": 4496
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/platforms/google-ads.md",
+    "bytes": 10590
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/platforms/linkedin-ads.md",
+    "bytes": 7696
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/platforms/meta-ads.md",
+    "bytes": 14429
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/platforms/x-ads.md",
+    "bytes": 2387
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/README.md",
+    "bytes": 3918
+  },
+  {
+    "path": "madison-main/madison-main/defaults/knowledge/tools.md",
+    "bytes": 11484
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/account-audit/SKILL.md",
+    "bytes": 4492
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/ad-copy/SKILL.md",
+    "bytes": 11693
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/ad-creatives/SKILL.md",
+    "bytes": 6263
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/budget-pacing/SKILL.md",
+    "bytes": 4043
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/campaign-analysis/SKILL.md",
+    "bytes": 7085
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/charts/SKILL.md",
+    "bytes": 2607
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/company-brain/SKILL.md",
+    "bytes": 14964
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/competitor-research/SKILL.md",
+    "bytes": 5102
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/experiment/SKILL.md",
+    "bytes": 4129
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/finding-triage/SKILL.md",
+    "bytes": 6137
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/google-ads/SKILL.md",
+    "bytes": 9636
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/google-ads-headlines/SKILL.md",
+    "bytes": 6628
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/keyword-audit/SKILL.md",
+    "bytes": 6850
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/keyword-research/SKILL.md",
+    "bytes": 7613
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/landing-audit/SKILL.md",
+    "bytes": 3824
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/meta-ads/SKILL.md",
+    "bytes": 6279
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/meta-ads-copy/SKILL.md",
+    "bytes": 5746
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/monitoring-review/SKILL.md",
+    "bytes": 9798
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/README.md",
+    "bytes": 5160
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/tracking-audit/SKILL.md",
+    "bytes": 3598
+  },
+  {
+    "path": "madison-main/madison-main/defaults/skills/weekly-review/SKILL.md",
+    "bytes": 4858
+  },
+  {
+    "path": "madison-main/madison-main/docs/internals/agent-api.md",
+    "bytes": 127697
+  },
+  {
+    "path": "madison-main/madison-main/docs/internals/brain-store.md",
+    "bytes": 16882
+  },
+  {
+    "path": "madison-main/madison-main/docs/internals/building-on-zernio.md",
+    "bytes": 7480
+  },
+  {
+    "path": "madison-main/madison-main/docs/operations/release.md",
+    "bytes": 9518
+  },
+  {
+    "path": "madison-main/madison-main/docs/README.md",
+    "bytes": 1165
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/template.md",
+    "bytes": 903
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.0.md",
+    "bytes": 3554
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.1.md",
+    "bytes": 3328
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.2.md",
+    "bytes": 2324
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.3.md",
+    "bytes": 5793
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.4.md",
+    "bytes": 1748
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.5.md",
+    "bytes": 7352
+  },
+  {
+    "path": "madison-main/madison-main/docs/releases/v0.1.6.md",
+    "bytes": 6195
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/agent-user.md",
+    "bytes": 14094
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/backup.md",
+    "bytes": 11476
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/check-defaults.md",
+    "bytes": 19328
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/claude-login.md",
+    "bytes": 16180
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/model-providers.md",
+    "bytes": 15123
+  },
+  {
+    "path": "madison-main/madison-main/docs/user/self-hosting.md",
+    "bytes": 66334
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/brand/colors.md",
+    "bytes": 434
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/brand/typography.md",
+    "bytes": 366
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/brand/visual-style.md",
+    "bytes": 525
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/copy/taglines-and-headlines.md",
+    "bytes": 583
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/copy/value-props-and-proof.md",
+    "bytes": 843
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/INDEX.md",
+    "bytes": 2326
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/assets/references/landing-pages.md",
+    "bytes": 657
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/CLAUDE.md",
+    "bytes": 1133
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/ad-account-history.md",
+    "bytes": 774
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/brand-voice.md",
+    "bytes": 778
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/company.md",
+    "bytes": 979
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/competitors.md",
+    "bytes": 1055
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/facts.md",
+    "bytes": 380
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/goals-and-targets.md",
+    "bytes": 1166
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/icp.md",
+    "bytes": 1220
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/keyword-research.md",
+    "bytes": 518
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/positioning-and-messaging.md",
+    "bytes": 1070
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/business/products-and-pricing.md",
+    "bytes": 986
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/products/example-product.md",
+    "bytes": 1386
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/knowledge/products/INDEX.md",
+    "bytes": 920
+  },
+  {
+    "path": "madison-main/madison-main/examples/company/README.md",
+    "bytes": 1970
+  },
+  {
+    "path": "madison-main/madison-main/infra/README.md",
+    "bytes": 14061
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/README.md",
+    "bytes": 26140
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/db/README.md",
+    "bytes": 16794
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/limits/README.md",
+    "bytes": 15903
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/madison/docs/AGENT-CONTRACT.md",
+    "bytes": 27467
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/README.md",
+    "bytes": 5292
+  },
+  {
+    "path": "madison-main/madison-main/README.md",
+    "bytes": 8750
+  },
+  {
+    "path": "madison-main/madison-main/SECURITY.md",
+    "bytes": 778
+  },
+  {
+    "path": "madison-main/madison-main/THIRD_PARTY_NOTICES.md",
+    "bytes": 9525
+  },
+  {
+    "path": "madison-main/madison-main/TRADEMARK.md",
+    "bytes": 2589
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/DEPLOY.md",
+    "bytes": 7356
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/GUIA-ADMIN.md",
+    "bytes": 3746
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/INFRA-CORRECOES.md",
+    "bytes": 9140
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/LICENSE.md",
+    "bytes": 476
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/PLANO.md",
+    "bytes": 18780
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/README.md",
+    "bytes": 8402
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/atualizacao.md",
+    "bytes": 6381
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/bibliotecas.md",
+    "bytes": 8292
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/editor-tela.md",
+    "bytes": 4819
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/gerar-voz.md",
+    "bytes": 3727
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/ias.md",
+    "bytes": 9432
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/instalacao.md",
+    "bytes": 4921
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/interface.md",
+    "bytes": 23459
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/marca.md",
+    "bytes": 1720
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/midia.md",
+    "bytes": 1884
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/perfis.md",
+    "bytes": 8843
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/thumbnail-gravar.md",
+    "bytes": 8999
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/voz.md",
+    "bytes": 1858
+  },
+  {
+    "path": "volktra-editor-main/.claude/docs/youtube.md",
+    "bytes": 11487
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/audio/SKILL.md",
+    "bytes": 11366
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/carrossel/referencia.md",
+    "bytes": 1263
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/carrossel/SKILL.md",
+    "bytes": 3404
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/conferir-video/SKILL.md",
+    "bytes": 2759
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/cortes/referencia.md",
+    "bytes": 14285
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/cortes/SKILL.md",
+    "bytes": 11548
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/editar-video/referencia.md",
+    "bytes": 6424
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/editar-video/SKILL.md",
+    "bytes": 5561
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/escutar-fala/SKILL.md",
+    "bytes": 3609
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/motion-graphics/SKILL.md",
+    "bytes": 4326
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/video-animado/referencia.md",
+    "bytes": 25963
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/video-animado/SKILL.md",
+    "bytes": 41299
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/video-tutorial/referencia.md",
+    "bytes": 2349
+  },
+  {
+    "path": "volktra-editor-main/.claude/skills/video-tutorial/SKILL.md",
+    "bytes": 2780
+  },
+  {
+    "path": "volktra-editor-main/AGENTS.md",
+    "bytes": 4329
+  },
+  {
+    "path": "volktra-editor-main/CLAUDE.md",
+    "bytes": 26140
+  },
+  {
+    "path": "volktra-editor-main/README.md",
+    "bytes": 53648
+  }
+]

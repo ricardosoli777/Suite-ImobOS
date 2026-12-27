@@ -1,94 +1,57 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="ImobOS — Sistema operacional imobiliário" width="100%">
-</p>
+<p align="center"><img src="docs/assets/banner.svg" alt="imobOS" width="100%"></p>
 
-# ImobOS
+# imobOS
 
-**Da primeira prospecção ao fechamento: uma suíte de aquisição e operação comercial para corretores de imóveis.**
+Suíte modular de aquisição, prospecção, atendimento e conversão de clientes para corretores de imóveis. **Idioma principal: português do Brasil (pt-BR).**
 
-ImobOS reúne cinco aplicações independentes em um **único monorepo**, instalado na VPS do cliente, com domínio próprio, autenticação central e identidade visual comum.
+**Estado: auditoria estática concluída e plano MP-1.1-pt-BR submetido à aprovação. Integração dos aplicativos e instalador único ainda não implementados ou homologados.**
 
-> **Estado:** v0.2 — fundação do monorepo e planejamento. Este repositório ainda não fornece um instalador funcional nem uma distribuição homologada.
+Consulte a [revisão visual completa](docs/master-plan/review.html), os [onze capítulos](docs/master-plan/00-master-plan.md) e as [90 tarefas](docs/master-plan/08-execution-backlog.md). Ordem: Conteúdo → Anúncios → Automação → CRM → Prospecção. Execução exige autorização por tarefa. [Ferramentas selecionadas](docs/master-plan/review.html#tools): Gemini principal, OpenAI/Anthropic opcionais, catálogo dinâmico de modelos e Gmail com senha de aplicativo; Resend será retirado do alvo DMFlow.
+
+Repositório oficial e único: [ricardosoli777/Suite-ImobOS](https://github.com/ricardosoli777/Suite-ImobOS). Monorepo modular com arquitetura, dependências, contêineres, serviços, dados e regras de cada aplicativo preservados. Repositórios de origem são referências de procedência.
 
 ## Módulos
 
-| Módulo | Papel | Endereço de exemplo | Estado |
+| Módulo | Fonte local | Host proposto | Estado |
 |---|---|---|---|
-| 1. Conteúdo — Imob Studio | Carrosséis e vídeos curtos | studio.exemplo.com.br | Repositório de origem a confirmar |
-| 2. Anúncios — Madison | Auditoria e gestão de anúncios | ads.exemplo.com.br | Incorporação proposta |
-| 3. Automação — DMFlow | Automação de Instagram | dm.exemplo.com.br | Adaptação pendente |
-| 4. CRM — KLEAD | CRM, SDR, inbox e leads de anúncios | crm.exemplo.com.br | Adaptação KL-001 |
-| 5. Prospecção — Oferta Ativa | Discador e telefonia | oa.exemplo.com.br | Adaptação pendente |
-| ImobOS Core | Dashboard, identidade e administração | exemplo.com.br | A construir |
-| Identidade | Provedor de autenticação | auth.exemplo.com.br | A definir |
+| KLEAD | KLEAD-main/KLEAD-main | crm.<domain> | Remover apenas disparos em massa e adicionar Zernio/Meta em frente separada; demais funções preservadas |
+| Oferta Ativa | ofertaativa-main/ofertaativa-main | oa.<domain> | SQLite e telefonia preservados |
+| DMFlow | DmFlow-main/DmFlow-main | dm.<domain> | Workspace npm existente preservado |
+| Madison / Ads | madison-main/madison-main | ads.<domain> | Autenticação local precisa de adaptação segura para acesso público |
+| Studio | volktra-editor-main, origem confirmada | studio.<domain> | Reutilizar motores em adaptação VPS/Linux/Docker Swarm |
+| imobOS Core | Ausente | <domain> | Construção após autorização |
+| Identidade | Ausente | auth.<domain> | Keycloak/OIDC propostos, sujeitos a aprovação e testes |
 
-O MailLead não integra o escopo.
+MailLead não faz parte do projeto.
 
-## Princípios
+## Entregas da Fase001
 
-- Uma VPS por instalação; serviços de aplicação e dados locais.
-- Domínio do cliente registrado antes da instalação; DNS automatizado quando houver autorização.
-- Um único repositório GitHub; módulos, bancos e credenciais independentes. Não fundir lógica de negócio.
-- Docker, Traefik, PostgreSQL e demais serviços compartilhados somente quando compatíveis.
-- Zernio para as integrações de Instagram e Meta Ads, conforme permissões e plano.
-- Sem reescritas desnecessárias: adapters, branches, versões fixadas e testes de regressão. Design tokens comuns e integrações opcionais por API.
-- Um instalador idempotente; atualizações e rollback por módulo.
-- APIs de terceiros não são hospedagem da aplicação e podem ter custos próprios.
+[Índice da auditoria](docs/fase-001/README.md) e [revisão histórica](docs/fase-001/review.html):
 
-## Organização do monorepo
+1. [Inventário dos aplicativos](docs/fase-001/01-application-inventory.md)
+2. [Matriz de serviços/dependências](docs/fase-001/02-services-and-dependencies.md)
+3. [Proposta de monorepo](docs/fase-001/03-monorepo-proposal.md)
+4. [Riscos/incompatibilidades](docs/fase-001/04-risks-and-incompatibilities.md)
+5. [Componentes ausentes](docs/fase-001/05-missing-components.md)
+6. [Subplano de remoção de disparos KLEAD](docs/fase-001/06-klead-change-plan.md)
+7. [Roadmap](docs/fase-001/07-implementation-roadmap.md)
 
-```text
-Suite-ImobOS/
-  apps/
-    studio/
-    madison/
-    dmflow/
-    klead/
-    oferta-ativa/
-    core/
-  packages/design-system/
-  infrastructure/
-  installer/
-  docs/
-  tests/
-```
+Foram auditados3.505 arquivos originais,24 manifestos, requisitos Python, travamentos, contêineres, scripts e fluxos selecionados. Sem Git local ou dependências instaladas; commits/diferenças e comportamento operacional não estão comprovados. [Evidências e limites](docs/fase-001/evidencias/README.md).
 
-Os diretórios dos módulos contêm inicialmente apenas documentação de entrada, não código importado. A importação dos arquivos locais será realizada no Codex, após auditoria de direitos, segredos, dependências e histórico. O repositório está público; não publicar fontes privadas ou proprietárias sem autorização explícita e decisão sobre visibilidade.
+## Arquitetura e governança
 
-A ordem de navegação é Conteúdo → Anúncios → Automação → CRM → Prospecção. A ordem técnica segue o roadmap (primeira adaptação: KLEAD).
+Um domínio raiz para a suíte completa: dashboard na raiz e módulos em subdomínios dessa mesma raiz. Uma VPS, com APIs externas permitidas e infraestrutura compartilhada somente quando compatível. Bancos/perfis separados; SQLite preservado. Imagens PG14/16/18 atuais diferem; PG18.7 comum é proposta com testes bloqueantes. Manter login/integrações até homologar substituição; aplicar tokens antes de reutilizar componentes incompatíveis.
+
+Esta fase não reconstrói, atualiza dependências, move ou modifica regras dos aplicativos. Importação pública depende de direitos, histórico/origem e revisão de dados sensíveis. Não preparar todas as pastas para Git indiscriminadamente.
 
 ## Documentação
 
-| Documento | Conteúdo |
-|---|---|
-| [Guia de desenvolvimento](AGENTS.md) | Regras para agentes e colaboradores |
-| [Visão e escopo](docs/visao-e-escopo.md) | Produto, requisitos, exclusões |
-| [Arquitetura](docs/arquitetura.md) | Domínios, serviços, contratos e isolamento |
-| [Inventário](docs/inventario.md) | Stack, dependências, lacunas e matriz |
-| [Integrações](docs/integracoes.md) | Zernio, WhatsApp, SIP e IA |
-| [Design system](docs/design-system.md) | Identidade, tokens e navegação |
-| [Identidade e dados](docs/identidade-e-dados.md) | SSO, autorização e bancos |
-| [Instalação](docs/instalacao.md) | Especificação do instalador |
-| [Segurança e operação](docs/seguranca-e-operacao.md) | Segredos, observabilidade, backup |
-| [Roadmap](docs/roadmap.md) | Fases e critérios de liberação |
-| [Homologação](docs/homologacao.md) | Testes e critérios de aceite |
-| [KLEAD](docs/modulos/klead.md) | Primeira ordem de trabalho |
-| [Oferta Ativa](docs/modulos/oferta-ativa.md) | Plano de adaptação |
-| [DMFlow](docs/modulos/dmflow.md) | Plano de adaptação |
-| [Imob Ads](docs/modulos/imob-ads.md) | Plano de avaliação |
-| [Imob Studio](docs/modulos/imob-studio.md) | Plano de descoberta |
-| [Core](docs/modulos/core.md) | Dashboard e controle |
-| [Decisões técnicas](docs/decisoes.md) | ADRs iniciais e pendências |
-| [Distribuição e licenças](docs/distribuicao.md) | Build, versões e direitos |
-| [Monorepo e importação](docs/monorepo.md) | Mapeamento e incorporação sem perda de dados |
-| [Mapa de integrações](docs/mapa-integracoes.md) | APIs, eventos e viabilidade por módulo |
-| [Design System — fundação](packages/design-system/README.md) | Tokens propostos e regras de adoção |
+[Regras](AGENTS.md) · [Visão](docs/visao-e-escopo.md) · [Arquitetura](docs/arquitetura.md) · [Inventário](docs/inventario.md) · [Integrações](docs/integracoes.md) · [Design](docs/design-system.md) · [Identidade/dados](docs/identidade-e-dados.md) · [Instalador](docs/instalacao.md) · [Segurança/operação](docs/seguranca-e-operacao.md) · [Roadmap](docs/roadmap.md) · [Homologação](docs/homologacao.md) · [Decisões](docs/decisoes.md) · [Distribuição](docs/distribuicao.md).
 
-## Próximo passo
+Módulos: [KLEAD](docs/modulos/klead.md), [Oferta Ativa](docs/modulos/oferta-ativa.md), [DMFlow](docs/modulos/dmflow.md), [Madison](docs/modulos/imob-ads.md), [Studio](docs/modulos/imob-studio.md), [Core](docs/modulos/core.md).
 
-Auditar o KLEAD em modo leitura, registrar o mapa de dependências do disparo em massa e o contrato Zernio, e só então implementar em branch isolada após aprovação.
+## Origem e continuidade
 
-Não há comando de instalação publicado nesta fase. Nenhum segredo, dado de cliente ou credencial deve ser armazenado neste repositório.
+Documentos oficiais da revisão inicial f3cfd695372854639c037abea214e86ec0e13ca2 preservados no [snapshot original](docs/fase-001/original-oficial/README.md). O plano também verificou os32 objetos da revisão49ead060c65d8682716732fd8cf2407927d6c9c5, incluindo Design System v0.2. Correções locais substituem a arquitetura anterior de múltiplos repositórios. [Conciliação](docs/fase-001/documentation-reconciliation.md).
 
----
-ImobOS · Documentação inicial · Dezembro de 2026
+Implementação aguarda Rica. Não há comando de instalação da suíte ou distribuição executável publicada. Arquivos históricos/fontes mantêm idioma original; a documentação principal do plano e a revisão estão em pt-BR.

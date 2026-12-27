@@ -1,21 +1,37 @@
-# Segredos e dados locais
+# Áreas locais de auditoria, proveniência e laboratório
+.local-provenance/
+.local-mp004/
+.local-mp006*/
+
+# Pastas originais preservadas intactas no workspace local
+/KLEAD-main/
+/ofertaativa-main/
+/DmFlow-main/
+/madison-main/
+/volktra-editor-main/
+
+# Segredos, bancos e dados locais
 .env
 .env.*
 !.env.example
+!.env.schema
 *.pem
 *.key
 *.p12
-*.sql
+/*.sql
 *.dump
 *.sqlite
 *.sqlite3
 *.db
-secrets/
-backups/
-data/
+/secrets/
+/backups/
+/data/
+
+# Dependências e artefatos gerados
 node_modules/
 .venv/
 __pycache__/
+.pytest_cache/
 dist/
 build/
 .DS_Store

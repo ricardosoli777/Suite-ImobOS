@@ -1,0 +1,267 @@
+{
+  "updatedAt": "2026-12-26T23:34:40.768762+00:00",
+  "version": "MP-1.1-pt-BR",
+  "authorization": "Fechamento documental autorizado por Rica; código/instalação/migrações/publicação não autorizados.",
+  "ownerDecisions": [
+    "Gemini principal",
+    "OpenAI/Anthropic opções",
+    "Catálogo dinâmico completo ao cadastrar chave; sem limite de cinco",
+    "Retirar Resend do DMFlow",
+    "Gmail com senha de aplicativo para links de acesso",
+    "Idioma pt-BR"
+  ],
+  "selections": [
+    {
+      "id": "FT-001",
+      "application": "Todos",
+      "purpose": "Execução",
+      "selection": "Docker Swarm + Traefik",
+      "version": "Docker>=28 a fixar; Traefik3.5.3",
+      "status": "PRESERVAR/ADAPTAR",
+      "tasks": "MP-007/011/012"
+    },
+    {
+      "id": "FT-002",
+      "application": "Todos os serviços PG",
+      "purpose": "Bancos",
+      "selection": "PostgreSQL, mesma imagem/digest; bancos e perfis próprios",
+      "version": "18.7-bookworm proposto",
+      "status": "HOMOLOGAÇÃO PENDENTE",
+      "tasks": "MP-007–010"
+    },
+    {
+      "id": "FT-003",
+      "application": "Identidade",
+      "purpose": "SSO",
+      "selection": "Keycloak; sessões e autorização locais",
+      "version": "26.8.4 proposto",
+      "status": "PROPOSTA TÉCNICA",
+      "tasks": "MP-019–026"
+    },
+    {
+      "id": "FT-004",
+      "application": "KLEAD/Oferta Ativa",
+      "purpose": "Cliente OIDC",
+      "selection": "Authlib/HTTPX assíncrono com sessões atuais",
+      "version": "Authlib1.7.0 proposto",
+      "status": "DEPENDÊNCIA NOVA A HOMOLOGAR",
+      "tasks": "MP-019/021/023"
+    },
+    {
+      "id": "FT-005",
+      "application": "DMFlow/Studio",
+      "purpose": "Cliente OIDC",
+      "selection": "openid-client; adaptar sessão atual",
+      "version": "6.9.1 proposto",
+      "status": "DEPENDÊNCIA NOVA A HOMOLOGAR",
+      "tasks": "MP-019/022/025"
+    },
+    {
+      "id": "FT-006",
+      "application": "Madison/Core",
+      "purpose": "Cliente OIDC",
+      "selection": "Better Auth e Generic OAuth, preservando mecanismo do Madison",
+      "version": "1.7.30 existente no Madison; Core a homologar",
+      "status": "REUTILIZAR/ADAPTAR",
+      "tasks": "MP-019/024/062"
+    },
+    {
+      "id": "FT-007",
+      "application": "DMFlow",
+      "purpose": "Filas e mídia",
+      "selection": "Redis/BullMQ/ioredis + MinIO já existentes",
+      "version": "Redis7.4; BullMQ5.81.4; ioredis5.11.1; MinIO fonte fixada",
+      "status": "PRESERVAR/ADAPTAR",
+      "tasks": "MP-014/015/038"
+    },
+    {
+      "id": "FT-008",
+      "application": "KLEAD",
+      "purpose": "WhatsApp",
+      "selection": "Evolution Go e Meta Cloud API existentes",
+      "version": "Evolution0.7.3-klead1 e correções originais",
+      "status": "PRESERVAR",
+      "tasks": "MP-008/027–035"
+    },
+    {
+      "id": "FT-009",
+      "application": "Oferta Ativa",
+      "purpose": "Telefonia",
+      "selection": "Asterisk + SIP.js + operador SIP configurável",
+      "version": "Imagem Asterisk por digest existente; verificar SIP.js fornecido",
+      "status": "PRESERVAR",
+      "tasks": "MP-040–043"
+    },
+    {
+      "id": "FT-010",
+      "application": "Studio",
+      "purpose": "Renderização",
+      "selection": "FFmpeg/Playwright/three.js; CPU inicial, sem serviço pago obrigatório de geração de mídia",
+      "version": "ffmpeg-static5.2.0/Playwright1.48.2/three0.170.0",
+      "status": "PRESERVAR/ADAPTAR LINUX",
+      "tasks": "MP-044–050"
+    },
+    {
+      "id": "FT-011",
+      "application": "Studio",
+      "purpose": "Transcrição e voz",
+      "selection": "Whisper local/Transformers/ONNX e Supertonic3 existentes",
+      "version": "Transformers3.8.1; revisão Supertonic original",
+      "status": "PRESERVAR; LICENÇAS E LINUX PENDENTES",
+      "tasks": "MP-002/045/050"
+    },
+    {
+      "id": "FT-012",
+      "application": "IA da suíte",
+      "purpose": "Provedores",
+      "selection": "Gemini por chave Google AI Studio como principal; OpenAI e Anthropic opcionais; configurações anteriores preservadas",
+      "version": "Modelos descobertos pela API de cada chave, sem lista fixa",
+      "status": "DECISÃO EXPLÍCITA DE RICA",
+      "tasks": "MP-085/087–090"
+    },
+    {
+      "id": "FT-013",
+      "application": "Madison",
+      "purpose": "Agentes",
+      "selection": "Gemini CLI principal em novas configurações; Codex e Claude Agent SDK preservados",
+      "version": "Gemini CLI0.74.1; Codex0.179.0; Claude Agent SDK0.3.296 do lock",
+      "status": "ADAPTAR SELEÇÃO/CATÁLOGO",
+      "tasks": "MP-088"
+    },
+    {
+      "id": "FT-014",
+      "application": "DMFlow/identidade",
+      "purpose": "E-mail de acesso",
+      "selection": "Gmail SMTP com senha de aplicativo; retirar Resend do alvo DMFlow",
+      "version": "Nodemailer existente; smtp.gmail.com465 TLS ou587 STARTTLS",
+      "status": "DECISÃO EXPLÍCITA DE RICA: OPÇÃO2",
+      "tasks": "MP-086/087"
+    },
+    {
+      "id": "FT-015",
+      "application": "Identidade",
+      "purpose": "Link de acesso central",
+      "selection": "Fluxo de link de uso único no IdP, integrado a OIDC; SMTP é apenas transporte",
+      "version": "Candidato sky-cloak/keycloak-magic-link0.3.0; fonte Apache2 declarada",
+      "status": "CANDIDATO; REVISÃO/HOMOLOGAÇÃO OBRIGATÓRIAS",
+      "tasks": "MP-002/019/086"
+    },
+    {
+      "id": "FT-016",
+      "application": "KLEAD/DMFlow/Madison",
+      "purpose": "Meta e redes",
+      "selection": "Zernio; preservar conectores atuais até homologar",
+      "version": "v2 para contratos novos, migração existente isolada",
+      "status": "SELECIONADO; ACESSO REAL PENDENTE",
+      "tasks": "MP-030–037/055"
+    },
+    {
+      "id": "FT-017",
+      "application": "Todos",
+      "purpose": "E-mail e IA: credenciais",
+      "selection": "Credenciais próprias por instalação/workspace, separadas por finalidade; Core mantém referências",
+      "version": "Swarm secrets/cofre local compatível",
+      "status": "SEM CHAVE UNIVERSAL NA DISTRIBUIÇÃO",
+      "tasks": "MP-013/064/085/086"
+    },
+    {
+      "id": "FT-018",
+      "application": "Infraestrutura",
+      "purpose": "Backup",
+      "selection": "Restic com destino externo S3 compatível fornecido na instalação; SQLite/bancos/arquivos coordenados",
+      "version": "Restic0.20.0 proposto",
+      "status": "FERRAMENTA ESCOLHIDA; DESTINO PENDENTE",
+      "tasks": "MP-016/078"
+    },
+    {
+      "id": "FT-019",
+      "application": "Infraestrutura",
+      "purpose": "Monitoramento",
+      "selection": "Prometheus + node-exporter + rotação de logs",
+      "version": "3.17.0/1.13.1 propostos",
+      "status": "SELECIONADO PARA HOMOLOGAÇÃO",
+      "tasks": "MP-017/077"
+    },
+    {
+      "id": "FT-020",
+      "application": "Instalador",
+      "purpose": "DNS/SSL",
+      "selection": "Cloudflare DNS automatizado ou modo manual; Traefik ACME",
+      "version": "Adaptadores e digests fixados na implementação",
+      "status": "SELECIONADO; DOMÍNIO/VPS PENDENTES",
+      "tasks": "MP-069–074"
+    },
+    {
+      "id": "FT-021",
+      "application": "Core/Oferta Ativa",
+      "purpose": "IA obrigatória",
+      "selection": "Nenhuma chamada LLM obrigatória para dashboard, login ou telefonia",
+      "version": "Não se aplica",
+      "status": "PRESERVAR INDEPENDÊNCIA",
+      "tasks": "MP-043/062–065"
+    }
+  ],
+  "pendingInputs": [
+    "Domínio e VPS reais",
+    "Conta Gmail remetente e senha de aplicativo por canal protegido na ativação",
+    "Chaves de IA por instalação, modelo escolhido e política de cota/custo",
+    "Contas/escopos Zernio",
+    "Operador/tronco SIP",
+    "Destino externo de backup"
+  ],
+  "sources": [
+    {
+      "url": "https://aistudio.google.com/api-reference/models/list-models",
+      "finding": "Gemini lista modelos com paginação e métodos suportados."
+    },
+    {
+      "url": "https://developers.openai.com/api/reference/resources/models/methods/list",
+      "finding": "OpenAI lista modelos visíveis à organização, com metadados e paginação documentados."
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/api/models/list",
+      "finding": "Anthropic lista modelos e capacidades; cursores after_id e has_more."
+    },
+    {
+      "url": "https://aistudio.google.com/docs/pricing",
+      "finding": "Gemini possui níveis gratuito e pago; listar modelo não comprova gratuidade."
+    },
+    {
+      "url": "https://support.google.com/accounts/answer/185833?hl=pt-BR",
+      "finding": "Senha de aplicativo Gmail depende de verificação em duas etapas e disponibilidade na conta."
+    },
+    {
+      "url": "https://docs.authlib.org/en/v1.7.0/oauth2/client/web/starlette.html",
+      "finding": "Cliente OIDC assíncrono Starlette; compatibilidade com cada app ainda não testada."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/authlib/authlib/v1.7.0/LICENSE",
+      "finding": "Licença BSD3 declarada para Authlib1.7.0."
+    },
+    {
+      "url": "https://github.com/panva/openid-client/releases/tag/v6.9.1",
+      "finding": "Versão candidata openid-client6.9.1; ESM e Node>=20 documentados no projeto."
+    },
+    {
+      "url": "https://better-auth.com/docs/plugins/generic-oauth",
+      "finding": "Generic OAuth permite clientes OIDC como Keycloak; validar versão1.7.30 existente."
+    },
+    {
+      "url": "https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html",
+      "finding": "Backend S3 compatível; conta/bucket/retomada/restauração dependem de validação."
+    },
+    {
+      "url": "https://github.com/sky-cloak/keycloak-magic-link",
+      "finding": "Candidato de link central; não é recurso presumido na imagem padrão Keycloak."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/sky-cloak/keycloak-magic-link/main/pom.xml",
+      "finding": "Fonte declara0.3.0, Apache2 e base Keycloak26.0.7; compatibilidade26.8.4 não demonstrada."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/p2-inc/keycloak-magic-link/main/COPYING",
+      "finding": "Alternativa PhaseTwo declara Elastic License2; não selecionar automaticamente para distribuição pública."
+    }
+  ],
+  "qualification": "NÃO EXECUTADA; somente leitura e documentação."
+}

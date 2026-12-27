@@ -1,18 +1,20 @@
-# Roadmap de desenvolvimento
+# Roadmap
 
-Status em 26/12/2026: documentação inicial; nenhuma implementação ou homologação nesta suíte.
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
 
-| Fase | Entrega | Gate |
-|---|---|---|
-| F00 | Fundação: inventário, importação planejada, contratos, mapa de APIs, Design System inicial | escopo revisado |
-| F01 | KLEAD: auditoria e remoção de disparos em massa, Zernio Meta Ads | CRM/SDR intactos, lead real em staging, deduplicação |
-| F02 | Oferta Ativa: empacotamento, PostgreSQL avaliado/migrado com segurança | chamadas e dados preservados |
-| F03 | DMFlow: integração e isolamento | fluxos e eventos preservados |
-| F04 | Madison: análise de licença, runtime e conexão | auditoria/alertas, alterações somente aprovadas |
-| F05 | Studio: confirmar repo, stack e render | criação/exportação comprovada |
-| F06 | Aplicação do Design System nos módulos | acessibilidade e regressão |
-| F07 | Core/dashboard e SSO | login, papéis, navegação e métricas |
-| F08 | Instalador DNS/infra | instalação limpa e idempotência |
-| F09 | Hardening, backup, release | homologação de cenário completo |
+[Phase 001 implementation roadmap](fase-001/07-implementation-roadmap.md) contains dependencies and release gates.
 
-F00 deve definir contratos mínimos antes de modificar módulos. F01 é o próximo trabalho autorizado apenas para planejamento. Importação de código no monorepo e implementação de módulos requerem autorização explícita, revisão de licença/segredos e proteção do histórico local. F04/F05 são módulos condicionados à descoberta; não atrasam homologação inicial do trio, mas são necessários para chamar a distribuição de completa. Não fixar prazos ou preços sem dados de esforço.
+1. Phase 001: static inventory and local documentation reconciliation — delivered; sources untouched.
+2. Provenance/history and lawful distribution review.
+3. Approved modular monorepo import, preserving complete application internals.
+4. KLEAD bulk messaging removal only; preserve SDR/AI/automatic responses/roleta and all other existing behavior.
+5. One-VPS infrastructure with independent databases and one ingress.
+6. App-specific OA/DMFlow/Madison/Studio adapters, public auth and portability.
+7. Shared tokens and incremental design adaptation.
+8. Core/dashboard and identity integration.
+9. Unified installer, adoption/resume/update/rollback.
+10. Capacity, recovery, distribution review and authorized release.
+
+All implementation phases require Rica's authorization; the current request covers diagnosis and documentation only. Module changes take place inside the one monorepo after an approved import. Upstream repositories serve provenance/update purposes only.
+
+Madison/Studio are required targets, but their unresolved authentication/portability/rights gates are not represented as completed integrations. No deadlines, VPS sizing or prices are asserted without evidence.

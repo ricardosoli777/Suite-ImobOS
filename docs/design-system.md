@@ -1,5 +1,7 @@
 # Design System — proposta inicial
 
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
+
 Objetivo: uma identidade visual sem reescrever os componentes nem a lógica de negócio. Usar tokens CSS e configuração de tema; adaptar cada frontend incrementalmente. O banner em docs/assets/banner.svg define a direção visual inicial, não uma marca registrada ou manual final.
 
 | Token | Escuro | Claro |
@@ -24,12 +26,14 @@ Tipografia proposta: Inter, com fallback de sistema. Ícones Lucide (validar lic
 
 Acentos são identificação secundária, não substituem cores semânticas e devem ser ajustados por contraste.
 
-## Organização no monorepo
-A fundação proposta está em [packages/design-system](../packages/design-system/README.md). A ordem visual e de navegação é Studio, Ads, DMFlow, KLEAD e Oferta Ativa. O pacote não deve ser aplicado aos aplicativos antes da auditoria, revisão e aceite.
-
 ## Contratos
 - Menu lateral, cabeçalho, breadcrumbs, estados de carregamento, vazios e erros comuns.
 - Tokens de espaçamento, borda, radius, tipografia, foco, status e dark/light.
 - Compartilhar configuração e assets versionados; evitar importar bibliotecas incompatíveis no Oferta Ativa.
 - Sem copiar interfaces proprietárias. Migrar telas aos poucos, comparar screenshots e testar comportamento.
 - Implementação e escolha de componentes aguardam auditoria e aprovação estética.
+
+
+## Phase 001 implementation boundary
+
+The official repository already contains packages/design-system/README.md and tokens.json v0.2 at revision49ead060c65d8682716732fd8cf2407927d6c9c5. Reuse that foundation; do not recreate it. This local workspace has not imported its implementation. See [per-screen adoption plan](master-plan/04-design-system-plan.md) and the pinned source snapshot. Share versioned CSS token semantics/assets first. DMFlow uses React18/Tailwind3, KLEAD React19/Tailwind4, Madison different React19/Next16/TS7 releases, and OA/Studio use custom static UIs. No universal component-package import or dependency upgrade is approved. Existing module tokens/components stay in their own applications.

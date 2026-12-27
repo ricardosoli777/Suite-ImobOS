@@ -1,0 +1,682 @@
+[
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/contacts/page.tsx",
+    "localPath": "frontend/app/(dashboard)/contacts/page.tsx",
+    "route": "/contacts",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/documentation/page.tsx",
+    "localPath": "frontend/app/(dashboard)/documentation/page.tsx",
+    "route": "/documentation",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/flows/page.tsx",
+    "localPath": "frontend/app/(dashboard)/flows/page.tsx",
+    "route": "/flows",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/flows/[id]/page.tsx",
+    "localPath": "frontend/app/(dashboard)/flows/[id]/page.tsx",
+    "route": "/flows/[id]",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/inbox/page.tsx",
+    "localPath": "frontend/app/(dashboard)/inbox/page.tsx",
+    "route": "/inbox",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/integrations/page.tsx",
+    "localPath": "frontend/app/(dashboard)/integrations/page.tsx",
+    "route": "/integrations",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/links/page.tsx",
+    "localPath": "frontend/app/(dashboard)/links/page.tsx",
+    "route": "/links",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/page.tsx",
+    "localPath": "frontend/app/(dashboard)/page.tsx",
+    "route": "/",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/settings/page.tsx",
+    "localPath": "frontend/app/(dashboard)/settings/page.tsx",
+    "route": "/settings",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/settings/team/page.tsx",
+    "localPath": "frontend/app/(dashboard)/settings/team/page.tsx",
+    "route": "/settings/team",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/(dashboard)/triggers/page.tsx",
+    "localPath": "frontend/app/(dashboard)/triggers/page.tsx",
+    "route": "/triggers",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/login/page.tsx",
+    "localPath": "frontend/app/login/page.tsx",
+    "route": "/login",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/login/verify/page.tsx",
+    "localPath": "frontend/app/login/verify/page.tsx",
+    "route": "/login/verify",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/app/register/page.tsx",
+    "localPath": "frontend/app/register/page.tsx",
+    "route": "/register",
+    "task": "UI-DMFLOW",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/admin/auditoria/page.tsx",
+    "localPath": "dashboard/frontend/app/admin/auditoria/page.tsx",
+    "route": "/admin/auditoria",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/admin/page.tsx",
+    "localPath": "dashboard/frontend/app/admin/page.tsx",
+    "route": "/admin",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "localPath": "dashboard/frontend/app/assignments/page.tsx",
+    "route": "/assignments",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/c/[token]/page.tsx",
+    "localPath": "dashboard/frontend/app/c/[token]/page.tsx",
+    "route": "/c/[token]",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/change-password/page.tsx",
+    "localPath": "dashboard/frontend/app/change-password/page.tsx",
+    "route": "/change-password",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "localPath": "dashboard/frontend/app/crm/page.tsx",
+    "route": "/crm",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "localPath": "dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "route": "/dashboard/[id]",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/excluirdados/page.tsx",
+    "localPath": "dashboard/frontend/app/excluirdados/page.tsx",
+    "route": "/excluirdados",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/guide/page.tsx",
+    "localPath": "dashboard/frontend/app/guide/page.tsx",
+    "route": "/guide",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/guide/videos/page.tsx",
+    "localPath": "dashboard/frontend/app/guide/videos/page.tsx",
+    "route": "/guide/videos",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/new/page.tsx",
+    "localPath": "dashboard/frontend/app/instances/new/page.tsx",
+    "route": "/instances/new",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/crm/page.tsx",
+    "localPath": "dashboard/frontend/app/instances/[id]/crm/page.tsx",
+    "route": "/instances/[id]/crm",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "localPath": "dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "route": "/instances/[id]/inbox",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "localPath": "dashboard/frontend/app/instances/[id]/page.tsx",
+    "route": "/instances/[id]",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/login/page.tsx",
+    "localPath": "dashboard/frontend/app/login/page.tsx",
+    "route": "/login",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/page.tsx",
+    "localPath": "dashboard/frontend/app/page.tsx",
+    "route": "/",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/planos/[slug]/page.tsx",
+    "localPath": "dashboard/frontend/app/planos/[slug]/page.tsx",
+    "route": "/planos/[slug]",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/plans/page.tsx",
+    "localPath": "dashboard/frontend/app/plans/page.tsx",
+    "route": "/plans",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/privacidade/page.tsx",
+    "localPath": "dashboard/frontend/app/privacidade/page.tsx",
+    "route": "/privacidade",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/profile/page.tsx",
+    "localPath": "dashboard/frontend/app/profile/page.tsx",
+    "route": "/profile",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/roleta/page.tsx",
+    "localPath": "dashboard/frontend/app/roleta/page.tsx",
+    "route": "/roleta",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/ai/page.tsx",
+    "localPath": "dashboard/frontend/app/settings/ai/page.tsx",
+    "route": "/settings/ai",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/meta/page.tsx",
+    "localPath": "dashboard/frontend/app/settings/meta/page.tsx",
+    "route": "/settings/meta",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/sobre/page.tsx",
+    "localPath": "dashboard/frontend/app/sobre/page.tsx",
+    "route": "/sobre",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "localPath": "dashboard/frontend/app/supervisao/page.tsx",
+    "route": "/supervisao",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/termos/page.tsx",
+    "localPath": "dashboard/frontend/app/termos/page.tsx",
+    "route": "/termos",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/users/page.tsx",
+    "localPath": "dashboard/frontend/app/users/page.tsx",
+    "route": "/users",
+    "task": "UI-KLEAD",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/ad-accounts/page.tsx",
+    "localPath": "apps/web/app/(app)/ad-accounts/page.tsx",
+    "route": "/ad-accounts",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/brain/page.tsx",
+    "localPath": "apps/web/app/(app)/brain/page.tsx",
+    "route": "/brain",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/chat/page.tsx",
+    "localPath": "apps/web/app/(app)/chat/page.tsx",
+    "route": "/chat",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/page.tsx",
+    "localPath": "apps/web/app/(app)/page.tsx",
+    "route": "/",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/reports/page.tsx",
+    "localPath": "apps/web/app/(app)/reports/page.tsx",
+    "route": "/reports",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/reports/[id]/page.tsx",
+    "localPath": "apps/web/app/(app)/reports/[id]/page.tsx",
+    "route": "/reports/[id]",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/rules/page.tsx",
+    "localPath": "apps/web/app/(app)/rules/page.tsx",
+    "route": "/rules",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/settings/page.tsx",
+    "localPath": "apps/web/app/(app)/settings/page.tsx",
+    "route": "/settings",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/setup/page.tsx",
+    "localPath": "apps/web/app/(app)/setup/page.tsx",
+    "route": "/setup",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/(app)/setup/your-data/page.tsx",
+    "localPath": "apps/web/app/(app)/setup/your-data/page.tsx",
+    "route": "/setup/your-data",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/admin/page.tsx",
+    "localPath": "apps/web/app/admin/page.tsx",
+    "route": "/admin",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/delete-workspace/page.tsx",
+    "localPath": "apps/web/app/delete-workspace/page.tsx",
+    "route": "/delete-workspace",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/join/page.tsx",
+    "localPath": "apps/web/app/join/page.tsx",
+    "route": "/join",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/login/page.tsx",
+    "localPath": "apps/web/app/login/page.tsx",
+    "route": "/login",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/waitlist/page.tsx",
+    "localPath": "apps/web/app/waitlist/page.tsx",
+    "route": "/waitlist",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/app/workspace-deleted/page.tsx",
+    "localPath": "apps/web/app/workspace-deleted/page.tsx",
+    "route": "/workspace-deleted",
+    "task": "UI-ADS",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "OfertaAtiva",
+    "path": "ofertaativa-main/ofertaativa-main/frontend/atendimento.html",
+    "localPath": "frontend/atendimento.html",
+    "route": "/atendimento.html",
+    "task": "UI-OA",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "OfertaAtiva",
+    "path": "ofertaativa-main/ofertaativa-main/frontend/index.html",
+    "localPath": "frontend/index.html",
+    "route": "/index.html",
+    "task": "UI-OA",
+    "treatment": "Preservar fluxo; adaptar tokens e estrutura após aprovação; manter framework"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:inicio",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:novo",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:animado",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:cortes",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:cortesanim",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:tutorial",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:carrossel",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:thumb",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:roteiro",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:lista",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:voz",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:gravar",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:gerarvoz",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:sons",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:estilos",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:transicoes",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:fontes",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:cenasusuario",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:midia",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:biblioteca",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:perfis",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:marca",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:youtube",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:ias",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:saude",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/index.html",
+    "localPath": "interface/publico/index.html",
+    "route": "view:atualizacao",
+    "task": "UI-STUDIO",
+    "treatment": "Reutilizar visão/motor; nome Studio e adaptador de tokens; mapear ações desktop para fluxos servidor explícitos"
+  }
+]

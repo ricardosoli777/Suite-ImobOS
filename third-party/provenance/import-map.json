@@ -1,0 +1,477 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-005",
+  "masterPlanVersion": "MP-1.1-pt-BR",
+  "createdAt": "2026-12-26",
+  "status": "FIXADO_AGUARDA_MP-006",
+  "targetRepository": "https://github.com/ricardosoli777/Suite-ImobOS",
+  "targetVisibilityNote": "Repositório público na inspeção da Fase 001; revisar visibilidade e seleção antes de qualquer publicação na MP-079.",
+  "officialRefBaseline": "49ead060c65d8682716732fd8cf2407927d6c9c5",
+  "baselineFileCount": 3505,
+  "excludedOutOfScope": [
+    "MailLead"
+  ],
+  "globalExclusions": [
+    ".local-provenance/",
+    ".local-mp004/",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    "!.env.schema",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.sqlite",
+    "*.sqlite3",
+    "*.db",
+    "*.dump",
+    "backups/",
+    "/secrets/",
+    "node_modules/",
+    ".venv/",
+    "__pycache__/"
+  ],
+  "historyPolicy": {
+    "importMethod": "snapshot-with-provenance-trailers",
+    "branchPattern": "feat/mp-006-import-<module>",
+    "commitTrailers": [
+      "Source-Repo",
+      "Source-Commit",
+      "Source-Tree",
+      "Source-License",
+      "Provenance-Bundle",
+      "Import-Scope"
+    ],
+    "localArchiveDirectory": ".local-provenance",
+    "preserveLocalGitAndBundles": true,
+    "mergeRawPrivateHistory": false,
+    "justification": [
+      "O histórico antigo privado do KLEAD contém banco SQLite legado descontinuado, comprovando risco real de vazamento caso o histórico bruto privado seja mesclado em repositório público.",
+      "As cópias locais parciais de Madison (16 objetos históricos não textuais retidos em madison-withheld.json) e Studio (43 objetos históricos não textuais retidos em studio-withheld.json) não garantem checkouts históricos offline.",
+      "Os bundles completos dos três repositórios privados (*-complete.bundle) e os bundles de árvores dos cinco módulos (*.trees.bundle) permanecem preservados localmente fora do Git público para auditoria e rastreabilidade integral."
+    ],
+    "bundles": [
+      {
+        "module": "klead",
+        "scope": "completo-privado",
+        "file": "klead-complete.bundle",
+        "commits": 672,
+        "sha256": "6be63ca1a79aae998bd23ed97f8d06cf2d3f990b8aa3914cbb1921bb5f115f7f",
+        "bytes": 7207919,
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "klead",
+        "scope": "arvores-commits-referencias",
+        "file": "klead.trees.bundle",
+        "commits": 672,
+        "sha256": "135bd1ea23af5c29f421646e6a178d6e46455662687d9eb0f7365eeddd983820",
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "oferta-ativa",
+        "scope": "completo-privado",
+        "file": "oferta-ativa-complete.bundle",
+        "commits": 289,
+        "sha256": "41e5b2e82b63a9d9061fbf86fb8ab5dfa9f1bcc6d3002e27e90dc80b7607abec",
+        "bytes": 13101461,
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "oferta-ativa",
+        "scope": "arvores-commits-referencias",
+        "file": "oferta-ativa.trees.bundle",
+        "commits": 289,
+        "sha256": "566acd366f809bec0eba169d4ae12013e6f881a00ed62984e12e8bb1d068f1a5",
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "dmflow",
+        "scope": "completo-privado",
+        "file": "dmflow-complete.bundle",
+        "commits": 140,
+        "sha256": "765de89625a3197f81dfcdc39033e439bf18b6f2e3d87ce63cb8946abe1bee2c",
+        "bytes": 3666721,
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "dmflow",
+        "scope": "arvores-commits-referencias",
+        "file": "dmflow.trees.bundle",
+        "commits": 140,
+        "sha256": "a7d9186de5cb073c3840cf8b54630e42d8c5f48b9e8239c2f2ef7fddec6cdc90",
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "madison",
+        "scope": "arvores-commits-referencias-parcial",
+        "file": "madison.trees.bundle",
+        "commits": 10,
+        "sha256": "020482c7b273694f5d5062bf067a7315cc78ba39a4b54e22d98f479d4277bfba",
+        "withheldObjectsFile": "madison-withheld.json",
+        "withheldObjectsCount": 16,
+        "keepOutOfPublicGit": true
+      },
+      {
+        "module": "studio",
+        "scope": "arvores-commits-referencias-parcial",
+        "file": "studio.trees.bundle",
+        "commits": 48,
+        "sha256": "d9c132f3cfe88068dee95952182026a376c4b45c28f95846e824cdeda3a5de94",
+        "withheldObjectsFile": "studio-withheld.json",
+        "withheldObjectsCount": 43,
+        "keepOutOfPublicGit": true
+      }
+    ]
+  },
+  "readmeCollisionPolicy": {
+    "description": "Nos 5 módulos importados, o README.md original do aplicativo prevalece e é preservado intacto em apps/<modulo>/README.md. Os guias de entrada da suíte oficiais nunca sobrescrevem o README.md original.",
+    "importedModuleRule": "preserve-source-readme-keep-suite-guide-in-docs-modulos",
+    "optionalSidecarGuide": "apps/<modulo>/IMOBOS.md",
+    "coreRule": "preserve-official-placeholder-readme",
+    "officialPlaceholders": [
+      {
+        "path": "apps/studio/README.md",
+        "officialSha": "ec2d37a82da3f0eff17660fd0167434545596a4c",
+        "resolution": "Preservar README.md original de volktra-editor-main; manter guia da suíte em docs/modulos/imob-studio.md (ou IMOBOS.md)."
+      },
+      {
+        "path": "apps/madison/README.md",
+        "officialSha": "6e64bcdf8ed35eee741e341b05d6d7c5783cc97c",
+        "resolution": "Preservar README.md original de madison-main/madison-main; manter guia da suíte em docs/modulos/imob-ads.md (ou IMOBOS.md)."
+      },
+      {
+        "path": "apps/dmflow/README.md",
+        "officialSha": "c41374ece0c944f1d1a9c601f6b69662c47056dc",
+        "resolution": "Preservar README.md original de DmFlow-main/DmFlow-main; manter guia da suíte em docs/modulos/dmflow.md (ou IMOBOS.md)."
+      },
+      {
+        "path": "apps/klead/README.md",
+        "officialSha": "51bf987e019ac88764c497086b82a7aaa9e81c6a",
+        "resolution": "Preservar README.md original de KLEAD-main/KLEAD-main; manter guia da suíte em docs/modulos/klead.md (ou IMOBOS.md)."
+      },
+      {
+        "path": "apps/oferta-ativa/README.md",
+        "officialSha": "0dbbef4686a9191405dbb9838924cd8ad6058409",
+        "resolution": "Preservar README.md original de ofertaativa-main/ofertaativa-main; manter guia da suíte em docs/modulos/oferta-ativa.md (ou IMOBOS.md)."
+      },
+      {
+        "path": "apps/core/README.md",
+        "officialSha": "8d4753b2ced2801c22ac3c15fc8c1e9abf0de86f",
+        "resolution": "Preservar README.md oficial da suíte (módulo novo, sem código-fonte importado)."
+      }
+    ]
+  },
+  "sensitiveTriage": {
+    "sourceEvidence": "docs/fase-001/evidencias/sensitive-candidate-locations.json",
+    "totalCandidates": 32,
+    "byModule": {
+      "dmflow": 1,
+      "madison": 31,
+      "klead": 0,
+      "oferta-ativa": 0,
+      "studio": 0
+    },
+    "realSecretsFound": 0,
+    "classificationSummary": {
+      "unitTestFixtures": 30,
+      "codeCommentExample": 1,
+      "ciTestFixture": 1
+    },
+    "notes": [
+      "As 32 ocorrências estáticas da Fase 001 foram inspecionadas e confirmadas como falsos positivos sintéticos (30 em testes unitários, 1 comentário em apps/server/src/codebase.ts:180 e 1 URL fictícia de teste em .github/workflows/backup.yml:96).",
+      "Os 7 arquivos em madison/packages/core/madison/secrets/*.ts (anthropic-key.ts, provider-key.ts, rotate-keys.ts, seal.ts, workspace-key.ts, workspace-model-choice.ts, zernio-key.ts) são código-fonte TypeScript de gestão/criptografia de chaves e não diretórios de segredos em disco; por isso a regra global de diretório foi ancorada como /secrets/ (raiz).",
+      "Nenhum segredo real foi identificado nos 3.505 arquivos locais. Uma nova varredura automática permanece obrigatória durante a MP-006 e na MP-076/MP-079."
+    ]
+  },
+  "targets": [
+    {
+      "id": "studio",
+      "navigationOrder": 1,
+      "category": "Conteúdo",
+      "destination": "apps/studio",
+      "kind": "imported-module",
+      "sourcePath": "volktra-editor-main",
+      "originRepo": "https://github.com/o-dev-oculto/volktra-editor",
+      "sourceCommit": "e302613ca9a0a57d27e7be08d52794006a4ac6bc",
+      "sourceTree": "b0b92d299f5151e6aa0330926be8a0e84271bf2f",
+      "expectedFileCount": 291,
+      "packageManagerBoundary": "npm (package-lock.json preservado)",
+      "license": "AGPL-3.0",
+      "officialPlaceholderReadme": "apps/studio/README.md",
+      "officialPlaceholderReadmeSha": "ec2d37a82da3f0eff17660fd0167434545596a4c",
+      "preserveFiles": [
+        "README.md",
+        "LICENSE",
+        "licencas/TERCEIROS.txt",
+        "package.json",
+        "package-lock.json",
+        "fontes/fontes.json",
+        "licencas/fontes/instrument-serif-400i.txt",
+        "licencas/fontes/montserrat-900.txt",
+        "licencas/fontes/poppins-500.txt"
+      ],
+      "excludeFromPublicSelection": [],
+      "preventiveExclusionNotes": [
+        "Fontes comerciais copiadas do Windows (ex.: Arial Black, Impact) e Kit Premium não constam no snapshot local de 291 arquivos; manter exclusão preventiva obrigatória em futuras atualizações/builds."
+      ],
+      "reviewBeforePublicRelease": [
+        "interface/publico/vozes-ia/*.mp3",
+        ".github/readme/videos/*.mp4",
+        ".github/readme/**",
+        "interface/icone.ico",
+        "interface/icone.png",
+        "interface/logo.jpg",
+        "motor/modelos/rosto-rfb640.onnx"
+      ],
+      "reviewReasons": {
+        "interface/publico/vozes-ia/*.mp3": "12 amostras de voz de demonstração — revisar direitos individuais antes da distribuição pública (MP-002).",
+        ".github/readme/videos/*.mp4": "Vídeos promocionais originais — revisar direitos e marca antes da publicação (MP-002).",
+        ".github/readme/**": "Capturas e imagens promocionais Volktra — revisar direitos e marca (MP-002/MP-049).",
+        "interface/icone.ico": "Identidade visual original Volktra — revisar/substituir na MP-049.",
+        "interface/icone.png": "Identidade visual original Volktra — revisar/substituir na MP-049.",
+        "interface/logo.jpg": "Identidade visual original Volktra — revisar/substituir na MP-049.",
+        "motor/modelos/rosto-rfb640.onnx": "Modelo UltraFace — confirmar correspondência binária e aviso MIT completo (MP-002)."
+      }
+    },
+    {
+      "id": "madison",
+      "navigationOrder": 2,
+      "category": "Anúncios",
+      "destination": "apps/madison",
+      "kind": "imported-module",
+      "sourcePath": "madison-main/madison-main",
+      "originRepo": "https://github.com/zernio-dev/madison",
+      "sourceCommit": "12a4c389f0564110c7577801f8dfa3b903dbbb5e",
+      "sourceTree": "a6038b107a0cc34251bca055a0ae8568914ea8d3",
+      "sourceTag": "v0.1.6",
+      "expectedFileCount": 2581,
+      "packageManagerBoundary": "pnpm 12.29 (pnpm-lock.yaml + pnpm-workspace.yaml preservados)",
+      "license": "Apache-2.0",
+      "officialPlaceholderReadme": "apps/madison/README.md",
+      "officialPlaceholderReadmeSha": "6e64bcdf8ed35eee741e341b05d6d7c5783cc97c",
+      "preserveFiles": [
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "THIRD_PARTY_NOTICES.md",
+        "TRADEMARK.md",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        ".env.example",
+        "packages/config/.env.schema",
+        ".github/fake-model/package.json",
+        "apps/cli/package.json",
+        "apps/landing/package.json",
+        "apps/scheduler/package.json",
+        "apps/server/package.json",
+        "apps/web/package.json",
+        "e2e/package.json",
+        "infra/worker/package.json",
+        "packages/chat-tools/package.json",
+        "packages/config/package.json",
+        "packages/core/package.json",
+        "packages/errors/package.json",
+        "packages/jobs/package.json"
+      ],
+      "preserveGlobs": [
+        "packages/core/drizzle/*.sql"
+      ],
+      "excludeFromPublicSelection": [
+        "infra/sandbox/Dockerfile"
+      ],
+      "excludeReasons": {
+        "infra/sandbox/Dockerfile": "Conforme MP-002: receita incorpora binário Claude; manter fora da seleção pública de imagens/receitas até comprovar direitos de empacotamento. Original local permanece preservado."
+      },
+      "reviewBeforePublicRelease": [
+        "apps/landing/public/brand/**",
+        "apps/web/public/brand/**",
+        "apps/landing/public/madison-showcase.mp4",
+        "apps/*/app/opengraph-image.png",
+        "apps/*/app/twitter-image.png",
+        "apps/web/public/platform-logos/**",
+        "apps/web/public/agent-logos/**",
+        "apps/landing/public/landing/**"
+      ],
+      "reviewReasons": {
+        "apps/landing/public/brand/**": "Conformidade TRADEMARK.md — aplicar marca própria (Anúncios imobOS) na MP-054.",
+        "apps/web/public/brand/**": "Conformidade TRADEMARK.md — aplicar marca própria (Anúncios imobOS) na MP-054.",
+        "apps/landing/public/madison-showcase.mp4": "Mídia promocional Madison/Zernio — revisar marca/direitos (MP-002/MP-054).",
+        "apps/*/app/opengraph-image.png": "Imagem OpenGraph com marca Madison — substituir na MP-054.",
+        "apps/*/app/twitter-image.png": "Imagem Twitter/X com marca Madison — substituir na MP-054.",
+        "apps/web/public/platform-logos/**": "Logotipos de plataformas de terceiros — verificar termos de exibição (MP-002).",
+        "apps/web/public/agent-logos/**": "Logotipos de agentes de terceiros — verificar termos de exibição (MP-002).",
+        "apps/landing/public/landing/**": "Ativos visuais de landing com marcas de terceiros — revisar (MP-002/MP-054)."
+      }
+    },
+    {
+      "id": "dmflow",
+      "navigationOrder": 3,
+      "category": "Automação",
+      "destination": "apps/dmflow",
+      "kind": "imported-module",
+      "sourcePath": "DmFlow-main/DmFlow-main",
+      "originRepo": "https://github.com/ricardosoli777/DmFlow",
+      "sourceCommit": "dce510acea30b932269e6773f9ad8b1bb708b564",
+      "sourceTree": "85d0c739b55a3457a05f496245127955a854d9e4",
+      "expectedFileCount": 320,
+      "packageManagerBoundary": "npm workspace (package-lock.json preservado)",
+      "license": "MIT (receita separada infra/minio/Dockerfile declara MinIO AGPL-3.0-only)",
+      "officialPlaceholderReadme": "apps/dmflow/README.md",
+      "officialPlaceholderReadmeSha": "c41374ece0c944f1d1a9c601f6b69662c47056dc",
+      "preserveFiles": [
+        "README.md",
+        "LICENSE",
+        ".env.example",
+        "package.json",
+        "package-lock.json",
+        "backend/package.json",
+        "frontend/package.json",
+        "worker/package.json",
+        "packages/db/package.json",
+        "packages/flow-core/package.json",
+        "packages/media/package.json",
+        "infra/minio/Dockerfile"
+      ],
+      "preserveGlobs": [
+        "packages/db/prisma/migrations/*/migration.sql"
+      ],
+      "excludeFromPublicSelection": [],
+      "reviewBeforePublicRelease": [
+        "artifacts/qa/dmflow-fluxo-diagnostico.png",
+        "docs/assets/readme-banner.png",
+        "docs/assets/readme-banner.svg",
+        "frontend/public/logo-wordmark.svg",
+        "frontend/public/logo.svg"
+      ],
+      "reviewReasons": {
+        "artifacts/qa/dmflow-fluxo-diagnostico.png": "Captura de tela de diagnóstico — revisar ausência de dados operacionais reais (MP-002).",
+        "docs/assets/readme-banner.png": "Ativo visual/marca DMFlow — revisar antes de distribuição pública (MP-002).",
+        "docs/assets/readme-banner.svg": "Ativo visual/marca DMFlow — revisar antes de distribuição pública (MP-002).",
+        "frontend/public/logo-wordmark.svg": "Logotipo DMFlow — revisar/conciliar identidade visual (MP-059).",
+        "frontend/public/logo.svg": "Logotipo DMFlow — revisar/conciliar identidade visual (MP-059)."
+      }
+    },
+    {
+      "id": "klead",
+      "navigationOrder": 4,
+      "category": "CRM",
+      "destination": "apps/klead",
+      "kind": "imported-module",
+      "sourcePath": "KLEAD-main/KLEAD-main",
+      "originRepo": "https://github.com/ricardosoli777/KLEAD",
+      "sourceCommit": "f62c7ddd4461df2aec660b8447053a5e0321dd4c",
+      "sourceTree": "5ad9045905e8165bcb09d15adeff4e9dd3683e8e",
+      "expectedFileCount": 223,
+      "packageManagerBoundary": "Python 3.12 (requirements.txt) + npm (dashboard/frontend/package-lock.json)",
+      "license": "Proprietário (autorização expressa do titular Ricardo Soares registrada na MP-002 para código próprio no Suite-ImobOS, sem dados ou credenciais de clientes)",
+      "officialPlaceholderReadme": "apps/klead/README.md",
+      "officialPlaceholderReadmeSha": "51bf987e019ac88764c497086b82a7aaa9e81c6a",
+      "preserveFiles": [
+        "README.md",
+        "LICENSE.md",
+        ".env.example",
+        "dashboard/backend/requirements.txt",
+        "dashboard/frontend/package.json",
+        "dashboard/frontend/package-lock.json",
+        "scripts/build-evolution-go-redacted.sh"
+      ],
+      "excludeFromPublicSelection": [],
+      "preventiveExclusionNotes": [
+        "O histórico privado antigo do KLEAD contém artefatos legados descontinuados e permanece fora do Git público pela política snapshot-with-provenance-trailers."
+      ],
+      "reviewBeforePublicRelease": [
+        "docs/assets/klead-banner.png",
+        "dashboard/frontend/public/icon-192.png",
+        "dashboard/frontend/public/icon-512.png",
+        "dashboard/frontend/public/icon-512-maskable.png",
+        "dashboard/frontend/public/apple-icon.png"
+      ],
+      "reviewReasons": {
+        "docs/assets/klead-banner.png": "Banner/marca KLEAD — revisar antes da publicação (MP-002).",
+        "dashboard/frontend/public/icon-192.png": "Ícone/marca KLEAD — revisar antes da publicação (MP-002/MP-060).",
+        "dashboard/frontend/public/icon-512.png": "Ícone/marca KLEAD — revisar antes da publicação (MP-002/MP-060).",
+        "dashboard/frontend/public/icon-512-maskable.png": "Ícone/marca KLEAD — revisar antes da publicação (MP-002/MP-060).",
+        "dashboard/frontend/public/apple-icon.png": "Ícone/marca KLEAD — revisar antes da publicação (MP-002/MP-060)."
+      }
+    },
+    {
+      "id": "oferta-ativa",
+      "navigationOrder": 5,
+      "category": "Prospecção",
+      "destination": "apps/oferta-ativa",
+      "kind": "imported-module",
+      "sourcePath": "ofertaativa-main/ofertaativa-main",
+      "originRepo": "https://github.com/ricardosoli777/ofertaativa",
+      "sourceCommit": "25b59a28d485ea99810a55cfc925f0c01f613894",
+      "sourceTree": "91ebd91946a7d7aa6255a5a86746197c7a55a48b",
+      "expectedFileCount": 90,
+      "packageManagerBoundary": "Python 3.11 (backend/requirements.txt) + npm (frontend/package-lock.json)",
+      "license": "Proprietário (autorização expressa do titular Ricardo Soares registrada na MP-002 para código próprio no Suite-ImobOS, sem dados ou credenciais de clientes)",
+      "officialPlaceholderReadme": "apps/oferta-ativa/README.md",
+      "officialPlaceholderReadmeSha": "0dbbef4686a9191405dbb9838924cd8ad6058409",
+      "preserveFiles": [
+        "README.md",
+        "LICENSE.md",
+        ".env.example",
+        "backend/requirements.txt",
+        "frontend/package.json",
+        "frontend/package-lock.json"
+      ],
+      "excludeFromPublicSelection": [
+        "frontend/assets/silvio-santos-avatar-states.png",
+        "frontend/assets/silvio-santos-face-welcome.png",
+        "frontend/assets/silvio-santos-welcome.png"
+      ],
+      "excludeReasons": {
+        "frontend/assets/silvio-santos-avatar-states.png": "Imagem/personalidade de terceiro sem licença — excluir da seleção pública padrão e substituir por ativo próprio antes da liberação.",
+        "frontend/assets/silvio-santos-face-welcome.png": "Imagem/personalidade de terceiro sem licença — excluir da seleção pública padrão e substituir por ativo próprio antes da liberação.",
+        "frontend/assets/silvio-santos-welcome.png": "Imagem/personalidade de terceiro sem licença — excluir da seleção pública padrão e substituir por ativo próprio antes da liberação."
+      },
+      "reviewBeforePublicRelease": [
+        "frontend/assets/ricardo-soares-caricatura.webp",
+        "frontend/assets/shyn.png",
+        "frontend/vendor/sip.js"
+      ],
+      "reviewReasons": {
+        "frontend/assets/ricardo-soares-caricatura.webp": "Imagem pessoal — confirmar autorização explícita para distribuição pública (MP-002).",
+        "frontend/assets/shyn.png": "Ativo gráfico sem origem documentada — confirmar direitos antes da publicação (MP-002).",
+        "frontend/vendor/sip.js": "Biblioteca vendorizada (identificação SIP.js/0.20.0) — validar origem, integridade e aviso de licença correspondente (MP-002)."
+      }
+    },
+    {
+      "id": "core",
+      "navigationOrder": 0,
+      "category": "Visão geral",
+      "destination": "apps/core",
+      "kind": "new-module",
+      "sourcePath": null,
+      "originRepo": "https://github.com/ricardosoli777/Suite-ImobOS",
+      "officialPlaceholderReadme": "apps/core/README.md",
+      "officialPlaceholderReadmeSha": "8d4753b2ced2801c22ac3c15fc8c1e9abf0de86f",
+      "notes": "Módulo novo a construir a partir da MP-062. Nenhum código importado na MP-006; preservar README.md oficial de entrada."
+    },
+    {
+      "id": "design-system",
+      "navigationOrder": null,
+      "category": "Fundação compartilhada",
+      "destination": "packages/design-system",
+      "kind": "official-foundation",
+      "sourcePath": "official:packages/design-system",
+      "originRepo": "https://github.com/ricardosoli777/Suite-ImobOS",
+      "sourceCommit": "49ead060c65d8682716732fd8cf2407927d6c9c5",
+      "officialFiles": [
+        {
+          "path": "packages/design-system/README.md",
+          "sha": "2d02485833c1e9cd41bc2f6762e9cbb4bd67fd02"
+        },
+        {
+          "path": "packages/design-system/tokens.json",
+          "sha": "9c857a1c5921f6c9cc8374c93fc55fd74fa1ebab"
+        }
+      ],
+      "notes": "Reutilizar fundação v0.2 oficial existente; complementação e adoção ocorrem nas MP-056–MP-061."
+    }
+  ]
+}

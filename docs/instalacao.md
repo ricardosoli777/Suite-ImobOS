@@ -1,4 +1,6 @@
-# Instalador ImobOS — especificação v0.1
+# Instalador imobOS — especificação v0.1
+
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
 
 Nenhum instalador foi implementado. O fluxo abaixo é o contrato de entrega.
 
@@ -32,3 +34,12 @@ Instalador executado por administrador com consentimento. Validação de parâme
 
 ## Critérios
 Teste em VPS limpa, reexecução idempotente, atualização, falha simulada e restore, certs e login. Não divulgar comando de instalação antes de uma release real homologada.
+
+
+## Phase 001 integration constraint
+
+The installer will compose modules from one source monorepo and approved build artifacts. Existing per-app installers provision overlapping infrastructure and have startup schema/seed side effects; do not execute them together. The official root ignore reference was retrieved as documentation only. No config, source, migration, dependency or infrastructure was changed by this audit. [Services and ports](fase-001/02-services-and-dependencies.md)
+
+## Single root domain — owner clarification
+
+The product is imobOS. The complete suite has one root registered domain: dashboard at its apex, CRM at crm.<suite-domain>, Studio at studio.<suite-domain>, and other modules on subdomains of that same root. No separate registered domain is purchased per module. Docker Swarm runs the suite on its VPS. A person deploying their own copy from GitHub supplies one suite root domain and the VPS; the installer parametrizes this root and generates the corresponding subdomain routes. No real DNS/domain purchase or hostname provisioning has occurred.

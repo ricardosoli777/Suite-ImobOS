@@ -1,0 +1,1983 @@
+[
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/media",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/flow-core",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@fastify/multipart",
+    "range": "10.1.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/db",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@fastify/cors",
+    "range": "11.4.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "@fastify/jwt",
+    "range": "10.2.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "bullmq",
+    "range": "^5.12.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "fastify",
+    "range": "5.12.8"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "ioredis",
+    "range": "^5.4.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "nodemailer",
+    "range": "10.3.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "4.6.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "^22.0.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/nodemailer",
+    "range": "8.0.2"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "devDependencies",
+    "dependency": "tsx",
+    "range": "^4.16.2"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "^5.5.3"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/backend/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "5.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/flow-core",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "@radix-ui/react-slot",
+    "range": "^1.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "@radix-ui/react-tabs",
+    "range": "^1.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "@tanstack/react-query",
+    "range": "^5.51.23"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "class-variance-authority",
+    "range": "^0.7.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "clsx",
+    "range": "^2.1.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "lucide-react",
+    "range": "^0.427.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "next",
+    "range": "15.5.28"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "react",
+    "range": "^18.3.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "react-dom",
+    "range": "^18.3.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "react-hook-form",
+    "range": "^7.52.2"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "reactflow",
+    "range": "^11.11.4"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "tailwind-merge",
+    "range": "^2.5.2"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "4.6.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "zustand",
+    "range": "^4.5.4"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "^22.0.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react",
+    "range": "^18.3.3"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react-dom",
+    "range": "^18.3.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "autoprefixer",
+    "range": "^10.4.19"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "eslint",
+    "range": "^8.57.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "eslint-config-next",
+    "range": "15.5.28"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "postcss",
+    "range": "^8.4.40"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "tailwindcss",
+    "range": "^3.4.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "^5.5.3"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/package.json",
+    "section": "devDependencies",
+    "dependency": "fake-indexeddb",
+    "range": "^6.2.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/package.json",
+    "section": "devDependencies",
+    "dependency": "jsdom",
+    "range": "^26.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "5.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "^22.0.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/package.json",
+    "section": "devDependencies",
+    "dependency": "vite",
+    "range": "8.3.5"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/db/package.json",
+    "section": "dependencies",
+    "dependency": "@prisma/client",
+    "range": "^5.20.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/db/package.json",
+    "section": "dependencies",
+    "dependency": "prisma",
+    "range": "^5.20.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/db/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "^5.5.3"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/db/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "5.1.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/media/package.json",
+    "section": "dependencies",
+    "dependency": "@aws-sdk/client-s3",
+    "range": "^3.1161.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/media/package.json",
+    "section": "dependencies",
+    "dependency": "sharp",
+    "range": "^0.35.5"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/packages/media/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/flow-core",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/media",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/flow-core",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@dmflow/db",
+    "range": "*"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "bullmq",
+    "range": "^5.12.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "ioredis",
+    "range": "^5.4.1"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "4.6.7"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "^22.0.0"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "tsx",
+    "range": "^4.16.2"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "^5.5.3"
+  },
+  {
+    "app": "DMFlow",
+    "manifest": "DmFlow-main/DmFlow-main/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "5.1.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "next",
+    "range": "16.2.10"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "react",
+    "range": "19.2.4"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "dependencies",
+    "dependency": "react-dom",
+    "range": "19.2.4"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@tailwindcss/postcss",
+    "range": "^4"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "^20"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react",
+    "range": "^19"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react-dom",
+    "range": "^19"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "babel-plugin-react-compiler",
+    "range": "1.0.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "eslint",
+    "range": "^9"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "eslint-config-next",
+    "range": "16.2.10"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "tailwindcss",
+    "range": "^4"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "^5"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "@phosphor-icons/react",
+    "range": "^2.1.10"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "crisp-sdk-web",
+    "range": "^1.2.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "geist",
+    "range": "^1.7.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "next",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "react",
+    "range": "^19.2.8"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "dependencies",
+    "dependency": "react-dom",
+    "range": "^19.2.8"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react",
+    "range": "^19.2.17"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react-dom",
+    "range": "^19.2.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/landing/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/config",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/core",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/errors",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/jobs",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "croner",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "drizzle-orm",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "tsx",
+    "range": "^4.23.16"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "@electric-sql/pglite",
+    "range": "^0.6.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/scheduler/package.json",
+    "section": "devDependencies",
+    "dependency": "wrangler",
+    "range": "4.175.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@anthropic-ai/claude-agent-sdk",
+    "range": "^0.3.296"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@hono/node-server",
+    "range": "^2.1.13"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/chat-tools",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/config",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/errors",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/jobs",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "@modelcontextprotocol/sdk",
+    "range": "^1.29.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "ajv",
+    "range": "^8.20.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "hono",
+    "range": "^4.13.27"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "yaml",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/server/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/config",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/core",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/errors",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@phosphor-icons/react",
+    "range": "^2.1.10"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@streamdown/code",
+    "range": "^2.0.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@tanstack/react-query",
+    "range": "^5.100.14"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@tanstack/react-virtual",
+    "range": "^3.15.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "@xyflow/react",
+    "range": "^12.10.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "ai",
+    "range": "^6.0.198"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "better-auth",
+    "range": "1.7.30"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "class-variance-authority",
+    "range": "^0.7.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "clsx",
+    "range": "^2.1.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "crisp-sdk-web",
+    "range": "^1.2.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "dagre",
+    "range": "^0.8.5"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "drizzle-orm",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "framer-motion",
+    "range": "^12.35.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "geist",
+    "range": "^1.7.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "lucide-react",
+    "range": "^0.577.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "motion",
+    "range": "^14.2.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "nanoid",
+    "range": "^6.0.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "next",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "next-themes",
+    "range": "^0.4.6"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "radix-ui",
+    "range": "^1.8.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "react",
+    "range": "^19.2.8"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "react-dom",
+    "range": "^19.2.8"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "react-icons",
+    "range": "~5.5.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "recharts",
+    "range": "^3.7.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "shiki",
+    "range": "^4.5.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "sonner",
+    "range": "^2.0.8"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "streamdown",
+    "range": "^2.7.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "tailwind-merge",
+    "range": "^3.5.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "use-stick-to-bottom",
+    "range": "^1.1.6"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@cloudflare/vite-plugin",
+    "range": "1.72.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@electric-sql/pglite",
+    "range": "^0.6.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@tailwindcss/postcss",
+    "range": "^4.3.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@tailwindcss/typography",
+    "range": "^0.5.19"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@testing-library/dom",
+    "range": "^10.4.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@testing-library/react",
+    "range": "^16.3.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@testing-library/user-event",
+    "range": "^14.6.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/dagre",
+    "range": "^0.7.54"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react",
+    "range": "^19.2.17"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/react-dom",
+    "range": "^19.2.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@vitejs/plugin-react",
+    "range": "^6.0.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "@vitejs/plugin-rsc",
+    "range": "0.5.41"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "jsdom",
+    "range": "^29.1.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "postcss",
+    "range": "^8.4.38"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "react-server-dom-webpack",
+    "range": "19.3.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "tailwindcss",
+    "range": "^4.3.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "tw-animate-css",
+    "range": "^1.4.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "vinext",
+    "range": "1.4.9"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "vite",
+    "range": "^8.4.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/apps/web/package.json",
+    "section": "devDependencies",
+    "dependency": "wrangler",
+    "range": "4.175.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/e2e/package.json",
+    "section": "devDependencies",
+    "dependency": "@playwright/test",
+    "range": "1.57.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@cloudflare/sandbox",
+    "range": "1.0.3"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/chat-tools",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/errors",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "@cloudflare/workers-types",
+    "range": "5.20261210.1"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/infra/worker/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/package.json",
+    "section": "devDependencies",
+    "dependency": "@madison/config",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/package.json",
+    "section": "devDependencies",
+    "dependency": "knip",
+    "range": "6.56.2"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/package.json",
+    "section": "devDependencies",
+    "dependency": "oxfmt",
+    "range": "0.83.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/package.json",
+    "section": "devDependencies",
+    "dependency": "oxlint",
+    "range": "1.98.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/chat-tools/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/chat-tools/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/chat-tools/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/config/package.json",
+    "section": "dependencies",
+    "dependency": "varlock",
+    "range": "1.26.0"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/config/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/config/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/chat-tools",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "@madison/errors",
+    "range": "workspace:*"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "croner",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "drizzle-orm",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "yaml",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "dependencies",
+    "dependency": "zod",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/pg",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "drizzle-kit",
+    "range": "^0.31.10"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "next",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/core/package.json",
+    "section": "peerDependencies",
+    "dependency": "next",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/errors/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/errors/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/errors/package.json",
+    "section": "devDependencies",
+    "dependency": "vitest",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/jobs/package.json",
+    "section": "devDependencies",
+    "dependency": "@types/node",
+    "range": "catalog:"
+  },
+  {
+    "app": "Madison",
+    "manifest": "madison-main/madison-main/packages/jobs/package.json",
+    "section": "devDependencies",
+    "dependency": "typescript",
+    "range": "catalog:"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/frontend/package.json",
+    "section": "devDependencies",
+    "dependency": "purgecss",
+    "range": "^8.0.0"
+  },
+  {
+    "app": "Studio candidate",
+    "manifest": "volktra-editor-main/package.json",
+    "section": "dependencies",
+    "dependency": "@huggingface/transformers",
+    "range": "3.8.1"
+  },
+  {
+    "app": "Studio candidate",
+    "manifest": "volktra-editor-main/package.json",
+    "section": "dependencies",
+    "dependency": "ffmpeg-static",
+    "range": "5.2.0"
+  },
+  {
+    "app": "Studio candidate",
+    "manifest": "volktra-editor-main/package.json",
+    "section": "dependencies",
+    "dependency": "playwright",
+    "range": "1.48.2"
+  },
+  {
+    "app": "Studio candidate",
+    "manifest": "volktra-editor-main/package.json",
+    "section": "dependencies",
+    "dependency": "three",
+    "range": "0.170.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "fastapi",
+    "range": "==0.139.2"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "slowapi",
+    "range": "==0.1.10"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "uvicorn",
+    "range": "==0.51.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "openai",
+    "range": "==2.45.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "groq",
+    "range": "==1.5.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "anthropic",
+    "range": "==0.117.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "requests",
+    "range": "==2.34.2"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "python-dotenv",
+    "range": "==1.2.2"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "python-multipart",
+    "range": "==0.0.32"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "openpyxl",
+    "range": "==3.1.5"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "xlrd",
+    "range": "==2.0.2"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pymupdf",
+    "range": "==1.28.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "python-docx",
+    "range": "==1.2.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pytest",
+    "range": "==9.1.1"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pytest-mock",
+    "range": "==3.15.1"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "cryptography",
+    "range": "==49.0.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "psycopg2-binary",
+    "range": "==2.9.12"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "numpy",
+    "range": "==2.5.1"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "bcrypt",
+    "range": "==5.0.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "PyJWT",
+    "range": "==2.13.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pyotp",
+    "range": "==2.10.0"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "segno",
+    "range": "==1.6.6"
+  },
+  {
+    "app": "KLEAD",
+    "manifest": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "sentry-sdk",
+    "range": "==2.66.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "aiohttp",
+    "range": "==3.9.5"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "aiosignal",
+    "range": "==1.4.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "aiosqlite",
+    "range": "==0.20.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "annotated-doc",
+    "range": "==0.0.5"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "annotated-types",
+    "range": "==0.8.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "anyio",
+    "range": "==4.14.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "attrs",
+    "range": "==26.1.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "bcrypt",
+    "range": "==4.2.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "certifi",
+    "range": "==2026.7.22"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "click",
+    "range": "==8.4.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "dnspython",
+    "range": "==2.8.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "email-validator",
+    "range": "==2.3.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "et-xmlfile",
+    "range": "==2.0.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "fastapi",
+    "range": "==0.111.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "fastapi-cli",
+    "range": "==0.0.32"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "frozenlist",
+    "range": "==1.8.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "h11",
+    "range": "==0.16.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "httpcore",
+    "range": "==1.0.9"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "httptools",
+    "range": "==0.8.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "httpx",
+    "range": "==0.28.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "idna",
+    "range": "==3.18"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "jinja2",
+    "range": "==3.1.6"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "markdown-it-py",
+    "range": "==4.2.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "markupsafe",
+    "range": "==3.0.3"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "mdurl",
+    "range": "==0.1.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "multidict",
+    "range": "==6.7.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "openpyxl",
+    "range": "==3.1.5"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "orjson",
+    "range": "==3.11.9"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "propcache",
+    "range": "==0.5.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pydantic",
+    "range": "==2.13.4"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pydantic-core",
+    "range": "==2.46.4"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pygments",
+    "range": "==2.20.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "python-dotenv",
+    "range": "==1.2.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "python-multipart",
+    "range": "==0.0.20"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "pyyaml",
+    "range": "==6.0.3"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "rich",
+    "range": "==15.0.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "rich-toolkit",
+    "range": "==0.20.3"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "shellingham",
+    "range": "==1.5.4"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "starlette",
+    "range": "==0.37.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "typer",
+    "range": "==0.27.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "typing-extensions",
+    "range": "==4.16.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "typing-inspection",
+    "range": "==0.4.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "tzdata",
+    "range": "==2025.2"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "ujson",
+    "range": "==5.13.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "uvicorn",
+    "range": "==0.30.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "uvloop",
+    "range": "==0.22.1"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "watchfiles",
+    "range": "==1.2.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "websockets",
+    "range": "==12.0"
+  },
+  {
+    "app": "Oferta Ativa",
+    "manifest": "ofertaativa-main/ofertaativa-main/backend/requirements.txt",
+    "section": "python-locked",
+    "dependency": "yarl",
+    "range": "==1.24.5"
+  }
+]

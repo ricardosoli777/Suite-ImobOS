@@ -1,0 +1,22 @@
+{
+  "updatedAt": "2026-12-26T20:31:05.000676+00:00",
+  "primaryLanguage": "pt-BR",
+  "source": "Instrução explícita de Rica: idioma principal portugues.br",
+  "scope": [
+    "interface",
+    "navegação",
+    "mensagens",
+    "documentação",
+    "planejamento",
+    "entregas"
+  ],
+  "preserved": [
+    "identificadores",
+    "caminhos",
+    "variáveis",
+    "nomes de APIs",
+    "fontes e citações originais"
+  ],
+  "applicationImplementation": "NÃO INICIADA; somente documentação autorizada",
+  "otherLanguages": "OPCIONAIS FUTUROS"
+}

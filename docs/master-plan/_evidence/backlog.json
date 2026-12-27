@@ -1,0 +1,3032 @@
+[
+  {
+    "id": "MP-001",
+    "application": "Suíte",
+    "description": "Aprovar o plano mestre e fixar autorização por tarefa",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [],
+    "files": [
+      {
+        "state": "planned",
+        "path": "docs/master-plan/00-master-plan.md"
+      }
+    ],
+    "complexity": "S",
+    "risks": "Escopo ambíguo pode autorizar execução indevida",
+    "acceptance": "Registrar hash aprovado, escopo obrigatório/opcional e próxima tarefa específica; sem aplicação em lote",
+    "tests": "Revisar links dos capítulos/backlog e decisões de Rica",
+    "rollback": "Preservar versão anterior do plano; sem efeitos operacionais",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-002",
+    "application": "Suíte",
+    "description": "Verificar direitos de fontes, mídias, dependências e distribuição pública",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-001"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/LICENSE.md"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/LICENSE.md"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/LICENSE"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/TRADEMARK.md"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/LICENSE"
+      },
+      {
+        "state": "planned",
+        "path": "third-party/notices/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Repositório público pode expor material proprietário/clientes ou marcas sem autorização",
+    "acceptance": "Lista permitida por módulo, histórico e mídia, com avisos aceitos antes de importar/publicar",
+    "tests": "Revisar licenças, exclusões pessoais e contextos de imagens/compilação",
+    "rollback": "Preservar arquivos locais e avisos anteriores; sem importação pública",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-003",
+    "application": "Suíte",
+    "description": "Recuperar referências verificadas e preservar históricos/diferenças locais",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-002"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "third-party/provenance/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/master-plan/_evidence/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Fontes ZIP sem Git local; versão remota atual pode diferir",
+    "acceptance": "Referências/bundles/objetos verificados e comparação com3.505 arquivos; diferenças preservadas",
+    "tests": "Verificar bundles, referências e comparação SHA256 independente",
+    "rollback": "Manter arquivos e bundles originais; não remover .git interno",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-004",
+    "application": "Suíte",
+    "description": "Estabelecer referências funcionais independentes e isoladas",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-003"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_webhook_inbound_flow.py"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/package.json"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/package.json"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/tests"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/package.json"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Inicialização pode alterar schema ou chamar provedores",
+    "acceptance": "Registrar dados sintéticos, provedores simulados e testes/compilações relevantes por módulo",
+    "tests": "Executar suítes atuais em ambiente isolado e autorizado, sem efeitos reais externos",
+    "rollback": "Descartar apenas ambiente de teste próprio; preservar originais/dados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-005",
+    "application": "Suíte",
+    "description": "Fixar mapa de importação com preservação de histórico e inclusão revisada",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-003",
+      "MP-004"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "docs/monorepo.md"
+      },
+      {
+        "state": "planned",
+        "path": "third-party/provenance/import-map.json"
+      }
+    ],
+    "complexity": "M",
+    "risks": "README de referência pode sobrescrever fonte real; histórico privado pode vazar",
+    "acceptance": "Mapa apps/{studio,madison,dmflow,klead,oferta-ativa,core} aprovado; preservar travamentos e READMEs",
+    "tests": "Simular inclusões e revisar árvores/hashes",
+    "rollback": "Reverter mapa documental; preservar árvores/históricos originais",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-006",
+    "application": "Suíte",
+    "description": "Importar aplicativos autorizados como unidades independentes",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-005"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/studio/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/madison/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/dmflow/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/oferta-ativa/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Alterações de caminhos/compilação ou achatamento acidental de histórico",
+    "acceptance": "Commits revisáveis por aplicativo; históricos/diferenças/workspaces preservados; sem mover pastas originais",
+    "tests": "Comparar manifestos/hashes e repetir referência independente de compilação/testes",
+    "rollback": "Reverter commits importados; preservar originais/bundles/dados operacionais",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-007",
+    "application": "Infraestrutura",
+    "description": "Resolver versões imutáveis de imagens/ambientes e origem das compilações",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-006"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/releases/manifest.json"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/scripts/build-evolution-go-redacted.sh"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/infra/minio/Dockerfile"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Tags/digests/plataformas podem variar ou não existir",
+    "acceptance": "Registrar digests, plataformas, bases, ambientes, fontes, correções e SBOM; PG idêntico; sem latest",
+    "tests": "Verificar manifestos/origem no registro e compilações qualificadas reproduzíveis",
+    "rollback": "Usar conjunto anterior aceito; bloquear imagem incompatível sem substituir silenciosamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-008",
+    "application": "Infraestrutura",
+    "description": "Homologar aplicativos e schemas Evolution no PostgreSQL18.7",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-004",
+      "MP-007"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/requirements.txt"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/packages/db/prisma/schema.prisma"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/core/db/migrate.ts"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/postgres18/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Mudanças PG14/16 em drivers/DDL/extensões podem quebrar comportamentos",
+    "acceptance": "Testes de módulo/driver/schema/RLS/transação passam na imagem comum ou geram bloqueio explícito",
+    "tests": "Restaurar schemas sintéticos; testar KLEAD/Evolution/Prisma/Drizzle/Keycloak/metadados Studio",
+    "rollback": "Preservar dados e volumes das versões originais; sem troca em produção",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-009",
+    "application": "Infraestrutura",
+    "description": "Ensaiar atualização principal PostgreSQL e restauração de dados",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-008"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/scripts/pg-backup.sh"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/data/postgres-upgrade/"
+      },
+      {
+        "state": "planned",
+        "path": "tests/restore/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Perda de dados, volume incorreto ou suposição de downgrade",
+    "acceptance": "Contagens/IDs/restrições e comportamento equivalentes após restaurar em18.7; backups antigos utilizáveis",
+    "tests": "Backup lógico com escritores pausados, restauração, integridade e reversão isolados",
+    "rollback": "Restaurar cluster/binários originais; conciliar escritas posteriores antes de reverter",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-010",
+    "application": "Infraestrutura",
+    "description": "Provisionar bancos/perfis independentes e registro de migrações",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-009"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/data/databases/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/data/migration-ledger/"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Acesso entre bancos ou seed destrutivo repetido",
+    "acceptance": "Perfis restritos para imobos/identity/klead/Evolution/dmflow/madison/studio; nenhum app superusuário",
+    "tests": "Testar negação de conexão/permissões, criação/seed idempotentes e registro de falhas",
+    "rollback": "Restaurar permissões/configuração anteriores; preservar dados e retirar apenas acesso novo",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-011",
+    "application": "Infraestrutura",
+    "description": "Homologar Swarm, recursos e volumes na VPS única",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-007"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/swarm/platform/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/swarm/resources/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Volumes podem reagendar incorretamente; renderização prejudica chamadas/inbox",
+    "acceptance": "Um gerenciador, identificação de propriedade, recursos/caminhos persistentes/sem root e inventário",
+    "tests": "Testar reinício/reagendamento no mesmo host, limites disco/memória e propriedade",
+    "rollback": "Restaurar configuração própria anterior; nunca remover stacks/volumes alheios",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-012",
+    "application": "Infraestrutura",
+    "description": "Implementar entrada comum, redes e mapa exato de rotas",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-011"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/docker-stack.yml"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/infra/docker-stack.yml"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/docker-stack.yml"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/ingress/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Conflitos de Host/caminho ou administração exposta",
+    "acceptance": "Um Traefik, domínio raiz com subdomínios, portas explícitas/redes privadas; provedor de arquivos padrão",
+    "tests": "Testar prioridade, WebSocket, callback, saúde e negação de portas externas",
+    "rollback": "Restaurar versão de rotas próprias; preservar rotas/certificados alheios",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-013",
+    "application": "Infraestrutura",
+    "description": "Implementar adoção e rotação de configurações/segredos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-010",
+      "MP-011"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/.env.example"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/.env.example"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/config/.env.schema"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/.env.example"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/secrets/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Redefinir chaves pode bloquear usuários ou perder credenciais",
+    "acceptance": "Preservar valores atuais; segredos montados por serviço; *_FILE validado; logs sem valores",
+    "tests": "Testar segredo ausente/inválido/rotacionado e ausência em labels/compilação/logs",
+    "rollback": "Restaurar versão/montagem anterior; preservar material criptográfico",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-014",
+    "application": "Infraestrutura",
+    "description": "Homologar persistência Redis/BullMQ e ACL",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-011",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/lib/queue.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/engine/job-once.ts"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/data/redis/"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Perda de tarefas ou expulsão de dados compromete automações",
+    "acceptance": "Redis DMFlow dedicado família7 com imagem fixa; persistência/fila/autenticação testadas",
+    "tests": "Reiniciar Redis/trabalhador; testar pendências/repetições/atrasos/ACL",
+    "rollback": "Restaurar snapshot/configuração compatíveis; preservar IDs de tarefas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-015",
+    "application": "Infraestrutura",
+    "description": "Empacotar MinIO existente fixado e políticas privadas",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-007",
+      "MP-011",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/infra/minio/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/data/storage/"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Mídia pública, imagem incompatível ou propriedade ausente",
+    "acceptance": "Receita original fixada, bucket/credenciais DMFlow e administração privada; Studio em tarefa separada",
+    "tests": "Testar objeto privado, expiração de URL, upload/download e restauração",
+    "rollback": "Imagem/política compatíveis anteriores; manter objetos/volumes/versões",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-016",
+    "application": "Infraestrutura",
+    "description": "Implementar backups consistentes e primeiro ensaio isolado",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-009",
+      "MP-013",
+      "MP-015"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/scripts/pg-backup.sh"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/models.py"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/armazem.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/backup/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Backup só PG omite arquivos/segredos/SQLite/Evolution",
+    "acceptance": "Backup coordenado de bancos/arquivos/SQLite/empresa/identidade/Evolution, opção externa criptografada e restauração medida",
+    "tests": "Captura SQLite segura com WAL, restauração de perfis/arquivos e recuperação de chaves",
+    "rollback": "Manter repositório de backup anterior verificado e dados-fonte somente leitura",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-017",
+    "application": "Infraestrutura",
+    "description": "Implementar monitoramento, logs limitados e alertas úteis",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-011",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/monitoring/"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/index.ts"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Logs ilimitados ou saúde apenas HTTP induzem erro",
+    "acceptance": "Métricas privadas, recursos/backup/TLS/filas/provedores, retenção e ocultação; destino explícito de alertas",
+    "tests": "Simular falha de serviço/dependência, backup antigo e atraso de fila",
+    "rollback": "Regras anteriores; preservar diagnóstico sem dados pessoais brutos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-018",
+    "application": "Infraestrutura",
+    "description": "Resolver pontualmente achados de segurança que bloqueiam liberação",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-004",
+      "MP-012",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/docs/security/distribution-audit-2026-11-01.md"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py"
+      },
+      {
+        "state": "planned",
+        "path": "tests/security/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "URLs/chaves globais herdadas ou permissões de agente continuam exploráveis",
+    "acceptance": "Revisar achados e corrigir somente pontos autorizados com regressão; sem redesenho global",
+    "tests": "Propriedade, URL, credenciais, SSRF e regressões com simulação",
+    "rollback": "Correção segura anterior ou bloquear exposição afetada; não restaurar rota pública insegura silenciosamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-019",
+    "application": "Identidade",
+    "description": "Fixar contratos OIDC de identidade, perfis, sessões e vínculos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-001",
+      "MP-004"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/auth_service.py"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/auth.ts"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/auth.py"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/libs/auth/madison-auth.ts"
+      },
+      {
+        "state": "planned",
+        "path": "docs/identidade-e-dados.md"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Tomada por e-mail, permissões amplas ou cookie compartilhado",
+    "acceptance": "Emissor+subject, clientes/callbacks exatos, RBAC/sessão/logout/indisponibilidade locais aceitos",
+    "tests": "Modelo de ameaças e casos conhecidos/sem vínculo/desativados/perfis",
+    "rollback": "Reverter contrato proposto; manter autenticação original",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-020",
+    "application": "Identidade",
+    "description": "Provisionar realm/clientes Keycloak e acesso inicial protegido",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-010",
+      "MP-012",
+      "MP-013",
+      "MP-019"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/identity/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/adapters/identity/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Administração pública, modo desenvolvimento ou emissor/proxy incorretos",
+    "acceptance": "Produção26.8.4, banco identity próprio, emissor/callbacks exatos, métricas privadas e recuperação",
+    "tests": "Descoberta/login/código/PKCE/clientes, reinício/backup/restauração realm",
+    "rollback": "Configuração/imagem IdP anterior e backup testado; logins locais preservados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-021",
+    "application": "KLEAD",
+    "description": "Adicionar adaptador OIDC delimitado para usuário/sessão existentes",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-018",
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/auth_service.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/auth.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/auth.ts"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/services/oidc_service.py"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Desvio de propriedade de instância ou permissões SDR alteradas",
+    "acceptance": "SSO cria sessão local no padrão existente com vínculo explícito usuário/instância; autorização preservada",
+    "tests": "Login direto, negação entre instâncias, login original e permissões de respostas/roleta",
+    "rollback": "Desabilitar entrada OIDC; usar login original aprovado e revogar sessões novas com segurança",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-022",
+    "application": "DMFlow",
+    "description": "Adicionar OIDC preservando sessões de workspace",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/auth.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/packages/db/prisma/schema.prisma"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Acesso incorreto ao workspace ou repetição de token/sessão",
+    "acceptance": "Vínculos explícitos subject→usuário/workspace, AuthSession/jti preservados e transição magic link controlada",
+    "tests": "Workspace/usuário incorretos, logout/revogação, e-mail de login e jti",
+    "rollback": "Adaptador/configuração anteriores; manter vínculos e revogar sessões introduzidas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-023",
+    "application": "Oferta Ativa",
+    "description": "Adicionar OIDC aos perfis locais de agente/admin/gerente",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/auth.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/main.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/models.py"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Login central pode virar superadmin telefônico silenciosamente",
+    "acceptance": "Vínculo autorizado de identidade/agente; perfis/sessões SQLite originais intactos",
+    "tests": "Permissões por perfil, negação de configuração de tronco e regressão de chamadas/sessões",
+    "rollback": "Desativar adaptador; preservar política original e backup do banco",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-024",
+    "application": "Madison",
+    "description": "Implementar modo servidor público OIDC explícito",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/libs/auth/local-request.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/libs/auth/local-auth.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/libs/auth/madison-auth.ts"
+      },
+      {
+        "state": "planned",
+        "path": "apps/madison/apps/web/libs/auth/server-auth.ts"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Remover proteção loopback expõe login local de proprietário",
+    "acceptance": "Modo servidor autenticado novo com origem/sessão/propriedade restritos; modo local continua privado",
+    "tests": "Host público, CSRF, workspace sem vínculo, aprovações e escalada do agente",
+    "rollback": "Retornar somente ao modo privado original; não simular loopback em proxy público",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-025",
+    "application": "Studio",
+    "description": "Adicionar sessão servidor e propriedade de projetos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/servidor.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/rotas.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/interface/server-auth.mjs"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Endpoints locais de arquivos/processos expostos sem autorização",
+    "acceptance": "Modo servidor OIDC/sessão local, propriedade por projeto e autorização por rota; modo local preservado",
+    "tests": "Negar projeto/arquivo/processo entre usuários; CSRF/Host e exportação autorizada",
+    "rollback": "Modo privado original, dados/credenciais preservados e sessões servidor revogadas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-026",
+    "application": "Identidade",
+    "description": "Homologar SSO, logout, revogação, rotação e recuperação",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-021",
+      "MP-022",
+      "MP-023",
+      "MP-024",
+      "MP-025"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/integration/identity/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/identity-recovery.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Logout parcial ou IdP fora causa desvio inseguro/bloqueio",
+    "acceptance": "Cada app abre sem Core; sessões expiram/revogam conforme contrato; acesso de emergência restrito/auditado",
+    "tests": "Logout central/local, desativação, rotação JWKS, relógio e falhas Core/IdP",
+    "rollback": "Controles por app/configuração IdP anterior; sem acesso público alternativo inseguro",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-027",
+    "application": "KLEAD",
+    "description": "Fixar referência de comportamento SDR/IA/roleta/CRM preservado",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-004",
+      "MP-006"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_scheduler.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_assignment_roleta.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Remoção de disparos pode afetar funções mantidas",
+    "acceptance": "Efeitos esperados de SDR/respostas/follow-up/roleta/inbox/CRM/funil/histórico registrados",
+    "tests": "Suítes relevantes com provedores simulados e histórico preservado",
+    "rollback": "Somente referências/documentação; manter base original de fonte/dados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-028",
+    "application": "KLEAD",
+    "description": "Bloquear novos disparos e parar tarefas existentes com segurança",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-027"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/plans.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Repetição/admin/API ainda dispara; parada perde histórico",
+    "acceptance": "Nenhum início/geração/envio/repetição em massa por perfil; cancelamento/drenagem/progresso/histórico mantidos",
+    "tests": "Negação de APIs/chamadores/repetições, parada segura e suíte das funções preservadas",
+    "rollback": "Código anterior apenas por decisão explícita; nunca reabilitar disparos automaticamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-029",
+    "application": "KLEAD",
+    "description": "Remover apenas referências de interface/cliente/execução de disparos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-028"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/core/state.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Excluir páginas/auxiliares compartilhados quebra inbox/SDR/Meta Ads",
+    "acceptance": "Retirar apenas abas/ações/chamadores de disparos; preservar roleta/envio individual/campanhas Meta/histórico",
+    "tests": "Ausência de caminho de disparo na interface e regressão SDR/inbox/roleta/CRM/transporte",
+    "rollback": "Par de imagens frontend/backend compatível; bloqueio de disparos permanece ativo",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-030",
+    "application": "KLEAD",
+    "description": "Fixar contrato Zernio v2, escopos e vínculos de formulários",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-001",
+      "MP-027"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/docs/integrations/zernio-contract.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Incompatibilidade v1/v2, permissão de leads ausente ou cliente errado",
+    "acceptance": "Schemas/assinatura/versão/cursores fixados e conta/perfil/página/formulário→instância explícitos; plano/custo autorizados antes do teste",
+    "tests": "Casos válidos/inválidos offline, capacidades/escopos e leitura real só quando autorizada",
+    "rollback": "Preservar Meta direto e vínculos anteriores; não ativar nova autoridade",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-031",
+    "application": "KLEAD",
+    "description": "Adicionar transporte/configuração Zernio isolados e interface de conexão",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-013",
+      "MP-030"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/services/zernio_service.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/routers/zernio.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/meta/page.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Vazamento de segredo ou colisão de rota dinâmica",
+    "acceptance": "Configuração de conexão/estado/vínculos autenticada; webhook assinado separado; integrações atuais mantidas",
+    "tests": "Perfil/instância incorretos, ocultação, timeout/429 e precedência de rotas",
+    "rollback": "Desativar interface/roteador novo; preservar credenciais e Meta/Evolution",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-032",
+    "application": "KLEAD",
+    "description": "Implementar idempotência persistente de entrega e submissão canônica",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-010",
+      "MP-030"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/services/lead_ingestion_service.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/migrations/lead_ingestion/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Registro único não impede efeitos repetidos; duas entradas duplicam contato",
+    "acceptance": "Resultado inserido/duplicado, estado recuperável de tarefa/concessão/efeito; submissão Meta comum por vínculo direto/Zernio; schema aditivo",
+    "tests": "Concorrência/repetição/Meta direto+Zernio/falha antes/depois/reinício e isolamento de clientes",
+    "rollback": "Desativar consumidor novo; manter tabelas/eventos aditivos e app compatível; não excluir dados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-033",
+    "application": "KLEAD",
+    "description": "Alimentar pipeline existente e comparar sem efeitos paralelos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-031",
+      "MP-032"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Nova entrada inicia ou desativa SDR/CRM contra a política atual",
+    "acceptance": "Política de formulário e SDR/respostas globais preservados; comparação sem escrita/mensagem duplicada",
+    "tests": "Campos/origem/consentimento, sem telefone/vínculo ambíguo, submissões distintas mesmo telefone e regressão CRM/inbox/roleta",
+    "rollback": "Retornar vínculo ao Meta direto; manter deduplicação comum e registros de comparação",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-034",
+    "application": "KLEAD",
+    "description": "Adicionar reconciliação limitada e troca controlada por vínculo",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-033"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/services/zernio_reconciliation.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/scheduler.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/docs/operations/zernio-cutover.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Leads perdidos, recuperação duplicada ou custo sem limite",
+    "acceptance": "Cursores/sobreposição/tentativas limitados, revisão de pendentes/falhas; uma autoridade por vínculo; métricas/CAPI separados",
+    "tests": "Paginação/atraso/429/revogação/entrega tardia e retorno seguro",
+    "rollback": "Trocar autoridade mantendo registro comum de identidades; sem desligar Meta globalmente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-035",
+    "application": "KLEAD",
+    "description": "Homologar KLEAD completo e formulário real autorizado",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-008",
+      "MP-021",
+      "MP-029",
+      "MP-034"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/klead/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Sucesso do provedor é confundido com preservação das regras",
+    "acceptance": "Formulário real autorizado, duplicidade segura e SDR/IA/roleta/follow-up/CRM aceitos; sem disparos",
+    "tests": "Conta de teste ponta a ponta e matriz sintética de falha/concorrência/regressão",
+    "rollback": "Voltar sinalizador/imagens mantendo deduplicação; integração direta como contingência testada",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-036",
+    "application": "DMFlow",
+    "description": "Adaptar imagens/workspace existentes ao Swarm e PG comum",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-008",
+      "MP-010",
+      "MP-012",
+      "MP-014",
+      "MP-015"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/infra/docker-stack.yml"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/Dockerfile"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Seed/ordem/URL pública Compose diferem no Swarm",
+    "acceptance": "Workspaces/travamentos/tarefas preservados, PG18, registro de migração/seed protegido e prefixo correto",
+    "tests": "Compilação, repetição de migração, URL Next/callbacks e banco",
+    "rollback": "Imagens/ambiente/rotas anteriores compatíveis; preservar volumes e verificar schema",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-037",
+    "application": "DMFlow",
+    "description": "Verificar contrato/migração Zernio sem redesenhar fluxos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-030",
+      "MP-036"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/zernio.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/webhooks.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/zernio-webhook.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/services/instagram.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Atualização v2 indiscriminada quebra IDs/assinaturas/callbacks",
+    "acceptance": "IDs de conta/workspace e semântica preservados; diferenças v2 fixadas e isoladas antes de perder suporte",
+    "tests": "Payload/versão/assinatura/permissão/429/conexão atuais e novos",
+    "rollback": "Conector anterior suportado e controle por conexão; preservar IDs/histórico",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-038",
+    "application": "DMFlow",
+    "description": "Verificar persistência e recuperação de tarefas/mídia",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-022",
+      "MP-036",
+      "MP-037"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/engine/executor.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/engine/job-once.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/worker/src/engine/contact-lock.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/media.ts"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Fluxo/envio duplicado ou acesso público a mídia privada",
+    "acceptance": "Comportamento pretendido persiste ao reiniciar trabalhador/Redis; mídia/armazenamento autorizados e estado de fila",
+    "tests": "Callbacks repetidos/concorrentes, encerrar trabalhador, recuperar trava, expirar objeto e negar workspace alheio",
+    "rollback": "Trabalhador/configuração anteriores; manter IDs, registro de eventos e objetos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-039",
+    "application": "DMFlow",
+    "description": "Homologar comentários/DM/fluxos/inbox/workspaces preservados",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-038"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/package.json"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/dmflow/"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Teste parcial do conector é informado como entrega completa",
+    "acceptance": "Conta autorizada para comentário/DM e funções editor/fluxo/tag/inbox aceitas",
+    "tests": "Suítes existentes e ida/volta controlada no provedor com reinício",
+    "rollback": "Imagem/conector anteriores após conferir compatibilidade de dados/tarefas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-040",
+    "application": "Oferta Ativa",
+    "description": "Adaptar backend/volumes SQLite sem conversão de dados",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-012",
+      "MP-013",
+      "MP-023"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/docker-stack.yml"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/models.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/migrations.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Caminho/seed/reinício sobrescreve banco/usuários",
+    "acceptance": "Um escritor/backend, volumes explícitos de SQLite/importações/configuração; sem reescrita PG obrigatória",
+    "tests": "Schema/adoção/reinício/contagens/sessão/backup SQLite",
+    "rollback": "Imagem/cópia anterior com conciliação de escritas; preservar arquivo-fonte",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-041",
+    "application": "Oferta Ativa",
+    "description": "Empacotar configuração/segredos Asterisk e rotas SIP/RTP",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-011",
+      "MP-012",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/oferta-ativa/asterisk/pjsip.conf"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/asterisk/rtp.conf"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/asterisk/ari.conf"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/docker-stack.yml"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Publicação no host/NAT/codecs ou administração ampla",
+    "acceptance": "Imagem original fixada, semântica preservada, portas5060/10000–10100 aprovadas e ARI privado; pjsip.conf gerado de configurações privadas validadas",
+    "tests": "Portas/firewall/NAT/registro/faixa RTP/credenciais e regressão de configuração",
+    "rollback": "Configuração/imagem anteriores; manter sessões/CDR/backups",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-042",
+    "application": "Oferta Ativa",
+    "description": "Integrar WSS autenticado e mídia bidirecional no navegador",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-040",
+      "MP-041"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/asterisk/http.conf"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/frontend/atendimento.html"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/frontend/agent.js"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/rtp_monitor.py"
+      }
+    ],
+    "complexity": "L",
+    "risks": "HTTP funciona mas áudio/ICE falha ou WebSocket administrativo vaza",
+    "acceptance": "Somente sinalização necessária autenticada; agente autorizado, áudio nos dois sentidos, transferência/desligamento",
+    "tests": "Chamada real aprovada, ARI indevido bloqueado e falhas WSS/NAT/mídia",
+    "rollback": "Rota/configuração WSS própria anterior; parar novas chamadas antes de reverter mídia",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-043",
+    "application": "Oferta Ativa",
+    "description": "Homologar discador, agentes, relatórios e dados",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-042"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/dialer.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/calls.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/bridge_cleanup.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/call_reports.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Mudanças alteram cadência/perfis/resultados de campanha/contato",
+    "acceptance": "Campanhas/chamadas/agentes/transferência/relatórios/sessões equivalentes; funcionar sem KLEAD/Core",
+    "tests": "Tronco autorizado, contatos sintéticos importados e recuperação de ponte falha",
+    "rollback": "App/Asterisk anteriores e backup; conciliar registros sem apagar",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-044",
+    "application": "Studio",
+    "description": "Fixar adaptação servidor/desktop e persistência delimitada",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-004",
+      "MP-006",
+      "MP-025"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/servidor.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/ias.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/janela.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/docs/server-adapter.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Premissas desktop/processos/arquivos expõem ações inseguras",
+    "acceptance": "Capacidades preservadas, alternativa cliente para gravação local, caminhos/tarefas/credenciais e execução sem root aprovados",
+    "tests": "Matriz de portabilidade por rota/componente e revisão de ameaças",
+    "rollback": "Reverter apenas desenho; preservar fonte local original",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-045",
+    "application": "Studio",
+    "description": "Empacotar motores Linux sem interface, FFmpeg e ONNX",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-007",
+      "MP-044"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/package.json"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/motor/dependencias.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/motor/animado.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/motor/transcrever.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/Dockerfile"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Navegador/pacotes nativos/fontes/modelos falham no Linux",
+    "acceptance": "Pacotes existentes testados Node24/CPU; correção pontual de compatibilidade somente justificada",
+    "tests": "Animação/edição/carrossel/transcrição; comparar codec/quadros/texto/áudio",
+    "rollback": "Imagem de motores anterior homologada; preservar projetos/mídia/fontes desktop",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-046",
+    "application": "Studio",
+    "description": "Adaptar credenciais Windows/assistente com segurança no servidor",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-013",
+      "MP-044"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/cofre.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/oauth.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/ias.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/edicao-claude.mjs"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "DPAPI não decifra em Linux; comandos do assistente cruzam projetos",
+    "acceptance": "Procedimento aprovado de exportação/importação, chaves backend e identidade limitada; sem copiar cofre Windows às cegas",
+    "tests": "Credenciais/permissões/rotação e processos/caminhos/saída controlados",
+    "rollback": "Manter cofre DPAPI/exportação protegida; reverter adaptador sem sobrescrever chaves",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-047",
+    "application": "Studio",
+    "description": "Implementar metadados PG e estados persistentes de trabalho",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-010",
+      "MP-044"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/reserva.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/andamento.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/armazem.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/server/jobs/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/server/db/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Mistura de arquivos/YouTube ou conclusão duplicada",
+    "acceptance": "Banco studio e concessões referenciam arquivos preservados; SQLite YouTube separado; reinício/cancelamento/exportação idempotentes",
+    "tests": "Falha/repetição/concessão/propriedade/conclusão ambígua e consistência arquivo/metadado",
+    "rollback": "Parar tarefas novas; preservar metadados/arquivos; trabalhador/leitura anterior compatível",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-048",
+    "application": "Studio",
+    "description": "Adicionar API/trabalhador servidor autenticados e downloads autorizados",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-025",
+      "MP-045",
+      "MP-046",
+      "MP-047"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/servidor.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/envio.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/limpeza.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/server/worker.mjs"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Exposição de caminho/comando/upload/limpeza arbitrários",
+    "acceptance": "Rotas permitidas por projeto/arquivo, limites de recursos/tempo/temporários, fila e estado recuperável; sem entrada livre de shell",
+    "tests": "Negação de acesso cruzado/caminho/SSRF/comando/upload/limpeza e exportação autorizada",
+    "rollback": "Desativar rotas; imagem/modo privado anterior; manter tarefas e arquivos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-049",
+    "application": "Studio",
+    "description": "Aplicar identidade Studio preservando avisos/mídias/licenças",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-002",
+      "MP-048"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/index.html"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/programa.js"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/README.md"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/LICENSE"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Renomear remove atribuição ou busca Premium/fontes sem licença",
+    "acceptance": "Nome Studio na interface, origem/avisos intactos; nenhum pacote pago baixado; capacidades claras",
+    "tests": "Títulos/links/exportações/avisos e manifesto de ativos licenciados",
+    "rollback": "Camada de marca anterior permitida; avisos/mídia originais intactos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-050",
+    "application": "Studio",
+    "description": "Homologar exportação, persistência, dispositivo e limites",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-049"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/testes"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/testes"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/studio/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Uma renderização oculta fluxos quebrados ou vazamentos",
+    "acceptance": "Edição/animação/carrossel/voz/projetos/YouTube preservados; etapas locais com cliente suportado ou limitação aceita",
+    "tests": "Comparações, reinício, credenciais, isolamento, concorrência e esgotamento de temporários",
+    "rollback": "Imagens anteriores e backup arquivo+metadado; não apagar/renderizar/publicar ao reverter",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-051",
+    "application": "Madison",
+    "description": "Adaptar web/agendador/agente existentes ao Swarm e PG comum",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-008",
+      "MP-010",
+      "MP-012",
+      "MP-013",
+      "MP-024"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/compose.yaml"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/compose.build.yaml"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/core/db/migrate.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Âncoras/dependências/montagens Compose diferem no Swarm",
+    "acceptance": "Adaptador versionado, serviços/volumes/schema separados e inicialização de migração explícita",
+    "tests": "Compilar/iniciar/ordenar/volumes/subdomínio/PG com empresa sintética",
+    "rollback": "Imagens/configuração compatíveis e snapshot empresa/banco; sem downgrade só de imagem",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-052",
+    "application": "Madison",
+    "description": "Preservar isolamento do agente e aprovações humanas",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-018",
+      "MP-051"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/server/src"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/infra/sandbox/Dockerfile"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/compose.yaml"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Agente aprova própria alteração ou lê credenciais compartilhadas",
+    "acceptance": "Usuário/rede/empresa gravável separados; sem banco/segredos de aprovação/socket Docker",
+    "tests": "Negar banco/sessão/aprovação, permitir análise; teste de alteração só com autorização",
+    "rollback": "Perfil restrito anterior; desabilitar capacidade externa afetada",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-053",
+    "application": "Madison",
+    "description": "Verificar recuperação do agendador, Git de empresas e modelos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-016",
+      "MP-051",
+      "MP-052"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/scheduler/src"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/core/madison"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/scripts/setup"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Agendamentos duplicam, histórico some ou login de assinatura é presumido seguro",
+    "acceptance": "Agendas/travas/rotinas/conhecimento recuperáveis, credenciais servidor explícitas e histórico preservado",
+    "tests": "Reinício/falha/backup/restauração/travas e provedores simulados",
+    "rollback": "Agendador/configuração/provedor anteriores; manter Git e histórico de tarefas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-054",
+    "application": "Madison",
+    "description": "Conciliar marca de serviço alterado e expor saúde/versão mínimas",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-002",
+      "MP-051"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/TRADEMARK.md"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/NOTICE"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/app/(app)/page.tsx"
+      },
+      {
+        "state": "planned",
+        "path": "apps/madison/apps/web/app/api/imobos/v1/health/route.ts"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Marcas sem direito ou diagnóstico vaza segredo",
+    "acceptance": "Avisos preservados, marca aprovada e saúde/versão reais e mínimas",
+    "tests": "Avisos/marca/manifesto, autenticação da saúde e minimização de dados",
+    "rollback": "Marca/adaptador anteriores aprovados; manter avisos originais",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-055",
+    "application": "Madison",
+    "description": "Homologar análise/chat/relatórios/regras e login servidor",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-026",
+      "MP-053",
+      "MP-054"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/package.json"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/e2e/package.json"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/madison/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Interface funcional é confundida com escopos/aprovação corretos",
+    "acceptance": "Leitura/análise/relatórios autorizados, configuração e aprovação de regras aceitas; sem mudanças externas automáticas",
+    "tests": "Suítes atuais, leitura em conta de teste, mutação proibida e falha/recuperação",
+    "rollback": "Módulo/adaptador IdP anteriores em modo público seguro; revisar estado externo manualmente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-056",
+    "application": "DS",
+    "description": "Aprovar proposta visual e complementar exportações v0.2 existentes",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-001",
+      "MP-002",
+      "MP-006"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "packages/design-system/tokens.json"
+      },
+      {
+        "state": "planned",
+        "path": "packages/design-system/tokens.css"
+      },
+      {
+        "state": "planned",
+        "path": "packages/design-system/adapters/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/master-plan/review.html"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Design System duplicado ou alteração de tokens sem suporte",
+    "acceptance": "Proposta aprovada; hash canônico mantido; CSS/adaptadores no mesmo pacote; pt-BR principal e sem paleta oculta nova",
+    "tests": "Equivalência dos tokens, contraste, teclado, temas/idioma e hashes",
+    "rollback": "Exportação canônica anterior e controle de tema por aplicativo",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-057",
+    "application": "Studio",
+    "description": "Aplicar tokens/navegação às26 visões existentes",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-050",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/index.html"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/tema.css"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/programa.css"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/editor.css"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Tema altera canvas/exportação ou controles de dispositivo",
+    "acceptance": "Catálogo26 visões/componentes revisado, estrutura consistente e pt-BR, sem mudar saída renderizada",
+    "tests": "Capturas antes/depois, foco/responsividade e regressão de exportação/dispositivo",
+    "rollback": "CSS/estrutura Studio anteriores; projetos/renderizações intactos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-058",
+    "application": "Madison",
+    "description": "Mapear tokens product/legacy e navegação existentes",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-055",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/libs/design-system/product-tokens.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/app/globals.css"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/components/ui"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Editar CSS gerado ou quebrar chat/aprovação de regras",
+    "acceptance": "Gerador atual, semântica preservada,16 páginas/componentes revisados; ordem oficial e pt-BR",
+    "tests": "Capturas/teclado/contraste/idioma e análise/chat/aprovação",
+    "rollback": "Artefato gerado/adaptador anteriores; seletor de versões original preservado",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-059",
+    "application": "DMFlow",
+    "description": "Mapear componentes Tailwind3/React18 e navegação",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-039",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/app/globals.css"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/tailwind.config.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/lib/theme.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/components/ui/button.tsx"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Reuso React19 ou mudanças de classe quebram editor de fluxos",
+    "acceptance": "14 páginas/componentes, aliases HSL/semânticos e pt-BR; propriedades/eventos/ajuda preservados",
+    "tests": "Canvas/inbox/DM/teclado/tema/idioma/responsividade e regressões",
+    "rollback": "Tema/CSS anteriores; sem atualizar React ou dependências",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-060",
+    "application": "KLEAD",
+    "description": "Aplicar tema/navegação separados de disparos e entrada",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-035",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/AppShell.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/AppHeader.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/PageHeaderShell.tsx"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Estrutura/cores quebram SDR/inbox/funil/roleta ou rotas legais/login",
+    "acceptance": "27 páginas/componentes, wz/Tailwind4 e valores fixos adaptados gradualmente; pt-BR e funções preservadas",
+    "tests": "Capturas/temas/teclado/idioma e regressão SDR/roleta/CRM/inbox/respostas",
+    "rollback": "Tokens/estrutura anteriores; sem reverter negócio/schema",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-061",
+    "application": "Oferta Ativa",
+    "description": "Aplicar tokens/navegação leves ao HTML de agente/admin",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-043",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/frontend/index.html"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/frontend/atendimento.html"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/frontend/agent.js"
+      }
+    ],
+    "complexity": "M",
+    "risks": "CSS/DOM alteram chamadas ou visibilidade de permissões",
+    "acceptance": "HTML/JS/eventos SIP preservados;2 telas e estados de perfis/diálogos em pt-BR revisados",
+    "tests": "Áudio/dispositivo/chamada/agente/relatório/teclado/tema/idioma/responsividade",
+    "rollback": "CSS/navegação anteriores; mesmos dados e sessões telefônicas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-062",
+    "application": "Core",
+    "description": "Implementar dashboard na raiz e navegação ordenada",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-020",
+      "MP-056"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/core/package.json"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/app/layout.tsx"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/app/page.tsx"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/lib/module-registry.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Core mostra dados fictícios ou vira passagem obrigatória",
+    "acceptance": "Core independente pt-BR, ordem Conteúdo/Anúncios/Automação/CRM/Prospecção, subdomínios da mesma raiz e acesso por perfil",
+    "tests": "Rotas/ordem/URLs/RBAC/tema/teclado/idioma e entrada direta dos módulos",
+    "rollback": "Imagem anterior ou página de manutenção; módulos acessíveis diretamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-063",
+    "application": "Core",
+    "description": "Implementar adaptadores versionados somente leitura de estado",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-035",
+      "MP-039",
+      "MP-043",
+      "MP-050",
+      "MP-055",
+      "MP-062"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/core/lib/adapters/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/app/api/v1/modules/route.ts"
+      },
+      {
+        "state": "planned",
+        "path": "tests/contracts/modules/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Core consulta tabelas internas ou inventa métricas",
+    "acceptance": "Contratos autenticados de saúde/versão/capacidade para todos; observedAt e motivos; sem banco direto",
+    "tests": "Contrato/autenticação/timeout/indisponibilidade/cache antigo e ausência de indicadores falsos",
+    "rollback": "Desativar adaptador falho; mostrar indisponível com módulo funcionando",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-064",
+    "application": "Core",
+    "description": "Administrar referências de conexões e configurações",
+    "priority": "P1",
+    "classification": "M",
+    "dependencies": [
+      "MP-013",
+      "MP-019",
+      "MP-062",
+      "MP-063"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/core/app/connections/page.tsx"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/app/settings/page.tsx"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/lib/connection-references.ts"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Chave universal concede acesso indevido entre módulos",
+    "acceptance": "Somente referências/estado do módulo responsável, privilégio mínimo e administração protegida; sem exibir segredo global",
+    "tests": "RBAC/revogação/ocultação e provedor indisponível",
+    "rollback": "Registro/configuração anteriores; credenciais dos módulos intactas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-065",
+    "application": "Core",
+    "description": "Homologar dashboard, SSO, independência e indisponibilidade",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-026",
+      "MP-057",
+      "MP-058",
+      "MP-059",
+      "MP-060",
+      "MP-061",
+      "MP-063",
+      "MP-064"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/integration/core/"
+      },
+      {
+        "state": "planned",
+        "path": "tests/visual/"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Aparência unificada oculta acoplamento ou entrada direta quebrada",
+    "acceptance": "Cada módulo abre direto; falha Core/de um módulo não bloqueia outros; proposta visual e pt-BR aceitos",
+    "tests": "Navegação/SSO/negação por perfil/métricas ausentes/responsividade/idioma",
+    "rollback": "Core/adaptadores anteriores; dados/serviços continuam pertencendo aos módulos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-066",
+    "application": "Madison/KLEAD",
+    "description": "Adaptador opcional de agregados comerciais por campanha",
+    "priority": "P2",
+    "classification": "O",
+    "dependencies": [
+      "MP-035",
+      "MP-055",
+      "MP-063"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/routers/imobos_metrics.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/madison/packages/core/integrations/klead.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Atribuição sem fundamento ou exportação de dados pessoais",
+    "acceptance": "Definições campanha/intervalo/fuso/atribuição aprovadas, API agregada, controle opcional e rótulos de completude",
+    "tests": "Contrato com escopo, correlação ausente, sem atribuir venda indevida e falha",
+    "rollback": "Desativar conector/revogar credencial; preservar registros de origem",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-067",
+    "application": "Oferta Ativa/KLEAD",
+    "description": "Encaminhamento opcional explícito de chamada/oportunidade",
+    "priority": "P2",
+    "classification": "O",
+    "dependencies": [
+      "MP-035",
+      "MP-043"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/calls.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/oferta-ativa/backend/integrations/klead.py"
+      }
+    ],
+    "complexity": "M",
+    "risks": "Contato duplicado ou follow-up involuntário",
+    "acceptance": "Operador aprova chamada→instância autorizada, idempotência e telefonia sem CRM",
+    "tests": "Repetição, cliente incorreto, sem consentimento e CRM indisponível",
+    "rollback": "Desativar conector; preservar origem e auditoria no CRM",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-068",
+    "application": "Studio/Zernio",
+    "description": "Integração opcional de exportação com rascunho/publicação",
+    "priority": "P2",
+    "classification": "O",
+    "dependencies": [
+      "MP-030",
+      "MP-050"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "apps/studio/server/integrations/zernio.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/index.html"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Renderização/repetição publica sem consentimento",
+    "acceptance": "Exportação independente, conta/mídia/rascunho validados, publicação explícita e ID persistente",
+    "tests": "Idempotência/timeout/revogação/URL expirada e ausência de postagem automática",
+    "rollback": "Desativar conector; conciliar post externo manualmente e preservar exportação",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-069",
+    "application": "Instalador",
+    "description": "Implementar descoberta/pré-verificação somente leitura e propriedade",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-007",
+      "MP-011",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "installer/preflight/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/discover/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/schemas/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Recursos/configurações alheios adotados ou sobrescritos pelo nome",
+    "acceptance": "Inventário OS/plataforma/recursos/portas/DNS/Docker/Swarm/imagens/propriedade e simulação determinística sem alteração",
+    "tests": "Instalação limpa/alheia, plataforma/disco/porta/permissão incompatíveis",
+    "rollback": "Sem alteração; manter snapshot sem segredos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-070",
+    "application": "Instalador",
+    "description": "Implementar plano aprovado, estado, trava e adoção de configuração",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-069"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "installer/plan/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/state/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/adapters/config/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Plano alterado ignora aprovação ou execução concorrente corrompe estado",
+    "acceptance": "Hash/aprovação/trava/estado privado e mudanças próprias exatas; preservar configurações/segredos",
+    "tests": "Concorrência, imagem/entrada alterada, conflito/retomada e ocultação de segredos",
+    "rollback": "Marco de estado/configuração anterior; sem reversão automática de dados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-071",
+    "application": "Instalador",
+    "description": "Implementar DNS/TLS idempotentes e entrada exata",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-012",
+      "MP-070"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "installer/adapters/dns/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/adapters/tls/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/ingress/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Domínio errado, limite ACME ou exclusão de DNS alheio",
+    "acceptance": "Uma raiz/subdomínios ativos, listar/criar e registrar propriedade; certificado de teste antes do real; conflitos explícitos",
+    "tests": "A/AAAA/CNAME, modo manual, token inválido, repetição, falha ACME e renovação",
+    "rollback": "Restaurar só rotas/registros próprios anteriores; preservar DNS/certificados externos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-072",
+    "application": "Instalador",
+    "description": "Orquestrar dados, identidade e aplicativos por dependência",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-010",
+      "MP-014",
+      "MP-015",
+      "MP-020",
+      "MP-035",
+      "MP-039",
+      "MP-043",
+      "MP-050",
+      "MP-055",
+      "MP-065",
+      "MP-070",
+      "MP-071",
+      "MP-086",
+      "MP-087",
+      "MP-088",
+      "MP-089",
+      "MP-090"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "installer/apply/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/adapters/modules/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/swarm/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Swarm ignora depends_on e migrações competem",
+    "acceptance": "Registro/espera/prontidão explícitos, uma imagem PG, versões dos módulos e início protegido; sem executar todos os instaladores antigos",
+    "tests": "Falha de migração/seed/início por limite e diferença entre saúde/prontidão",
+    "rollback": "Parar dependentes novos; preservar dados e recursos próprios já aceitos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-073",
+    "application": "Instalador",
+    "description": "Implementar retomada, atualização e reversão seguras",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-016",
+      "MP-072"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "installer/recover/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/update/"
+      },
+      {
+        "state": "planned",
+        "path": "installer/rollback/"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Reversão automática de banco ou duplicação externa/DNS",
+    "acceptance": "Comparar estado/hash do plano, retomar idempotentemente e reverter conforme schema; sem exclusão destrutiva",
+    "tests": "Interromper/reiniciar por fase, ambiente alterado, schema incompatível e atualização falha",
+    "rollback": "Últimas imagens/configurações/estado aceitos; perda de dados exige decisão explícita",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-074",
+    "application": "Instalador",
+    "description": "Homologar instalação limpa, repetição, adoção e recuperação",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-069",
+      "MP-070",
+      "MP-071",
+      "MP-072",
+      "MP-073"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/installation/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/install-and-recover.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Um caso feliz vira promessa de instalador completo",
+    "acceptance": "Instalação completa, repetição sem duplicar/resetar senhas, conflitos/adoção/falhas recuperáveis e entrega sem segredos em pt-BR",
+    "tests": "Matriz completa com domínios sintéticos, emissor de teste e VPS descartável autorizada",
+    "rollback": "Restauração verificada/implantação própria anterior; manter serviços alheios/dados originais",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-075",
+    "application": "Qualidade da suíte",
+    "description": "Executar regressão integrada e independente completa",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-065",
+      "MP-074",
+      "MP-085",
+      "MP-086",
+      "MP-087",
+      "MP-088",
+      "MP-089",
+      "MP-090"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/integration/"
+      },
+      {
+        "state": "planned",
+        "path": "tests/contracts/"
+      },
+      {
+        "state": "planned",
+        "path": "tests/visual/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Módulos isolados passam, mas autenticação/rede/recursos compartilhados falham",
+    "acceptance": "Fluxos obrigatórios e falhas Core/IdP/módulo/provedor aceitos; telas/componentes revisados",
+    "tests": "Matriz T01–T19 com versões imutáveis e sem efeito real não autorizado",
+    "rollback": "Reverter apenas módulo/adaptador compatível falho; preservar dados/acesso direto",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-076",
+    "application": "Qualidade da suíte",
+    "description": "Concluir proteção, revisão de dependências/imagens/segredos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-018",
+      "MP-074",
+      "MP-075"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/security/"
+      },
+      {
+        "state": "planned",
+        "path": "third-party/notices/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/releases/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Falhas herdadas/novas ou conteúdo privado no pacote público",
+    "acceptance": "Sem achados críticos pendentes na versão aceita; SBOM/avisos/direitos/segredos/portas/RBAC e riscos residuais assumidos",
+    "tests": "Portas externas/autenticação/perfis/SSRF/agente/segredos/contexto de compilação e regressões",
+    "rollback": "Conter exposição, reverter mudança insegura e rotacionar credenciais afetadas com autorização",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-077",
+    "application": "Qualidade da suíte",
+    "description": "Medir capacidade e concorrência da suíte na VPS única",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-017",
+      "MP-075"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/performance/"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/swarm/resources/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/capacity.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Renderização/agentes perdem tarefas inbox ou quebram RTP",
+    "acceptance": "Carga representativa chamadas/inbox/renderização/Ads/filas, medir CPU/RAM/IO/latência/temporários e aprovar limites",
+    "tests": "Carga referência8vCPU/16GiB, esgotamento e degradação",
+    "rollback": "Reduzir concorrência/limites ou voltar configuração; não ocultar dimensionamento reprovado",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-078",
+    "application": "Qualidade da suíte",
+    "description": "Ensaiar desastre, restauração completa e retorno de versão",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-016",
+      "MP-073",
+      "MP-075"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "tests/restore/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/backup-and-restore.md"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Backup não restaura sessões/chaves/arquivos/escritas recentes",
+    "acceptance": "Dados/arquivos/credenciais/IdP/Evolution/empresa/SQLite consistentes; RPO/RTO medidos e conciliação explícita",
+    "tests": "Destruir apenas destino descartável autorizado, restaurar fluxos e medir tempo",
+    "rollback": "Manter backups verificados e host original; não sobrescrever única cópia íntegra",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-079",
+    "application": "Liberação",
+    "description": "Preparar manifesto público permitido e pacote operacional",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-002",
+      "MP-007",
+      "MP-076",
+      "MP-077",
+      "MP-078"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/releases/manifest.json"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/"
+      },
+      {
+        "state": "planned",
+        "path": "third-party/provenance/"
+      },
+      {
+        "state": "planned",
+        "path": "docs/master-plan/10-release-checklist.md"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Publicar fonte/histórico/mídia privados ou afirmar versão não testada",
+    "acceptance": "Lista autorizada, avisos/ofertas de fonte aplicáveis, imagens fixas, testes/riscos/guias/checksums",
+    "tests": "Simular pacote e revisar segredos/direitos/manifestos/links/evidências; sem publicar",
+    "rollback": "Manter pacote/versão anteriores; retirar pacote local não aprovado da preparação",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-080",
+    "application": "Liberação",
+    "description": "Apresentar versão completa para aprovação explícita de liberação",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-079"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "docs/master-plan/10-release-checklist.md"
+      },
+      {
+        "state": "planned",
+        "path": "docs/operations/release.md"
+      }
+    ],
+    "complexity": "S",
+    "risks": "Aprovação de plano/tarefa é confundida com implantação/publicação",
+    "acceptance": "Rica revisa versão concreta e autoriza ação exata separadamente; todos os critérios obrigatórios completos",
+    "tests": "Checklist/evidências/hashes/destino aprovado",
+    "rollback": "Sem efeito externo sem aprovação; manter versão e restauração aceitas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-081",
+    "application": "Oferta Ativa",
+    "description": "Migração opcional SQLite→PostgreSQL do Oferta Ativa",
+    "priority": "P3",
+    "classification": "O",
+    "dependencies": [
+      "MP-008",
+      "MP-043",
+      "MP-078"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/models.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/migrations.py"
+      },
+      {
+        "state": "existing",
+        "path": "ofertaativa-main/ofertaativa-main/backend/auth.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/oferta-ativa/backend/data_adapter.py"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Perda de equivalência SQL/tipos/travas/sessões/chamadas",
+    "acceptance": "Aprovação explícita, inventário SQL completo, mapeamento sem perda/contagens/restrições/reversão na imagem comum",
+    "tests": "Perfis/sessões/discador/relatórios/reciclagem/importação/chamadas/restauração",
+    "rollback": "Parar escritores, restaurar SQLite/app compatível e conciliar escritas novas",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-082",
+    "application": "Studio",
+    "description": "Migração opcional dos metadados SQLite YouTube preservados",
+    "priority": "P3",
+    "classification": "O",
+    "dependencies": [
+      "MP-050",
+      "MP-078"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/youtube/armazem.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/server/db/youtube-adapter.mjs"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Perda de cotas/cache/upload ou vínculo de credenciais",
+    "acceptance": "Tarefa aprovada separadamente, IDs estáveis e tokens fora do banco comum",
+    "tests": "Conexão/cota/upload/cache/contagens/reinício/recuperação",
+    "rollback": "Snapshot SQLite original e conciliação; preservar cofre",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-083",
+    "application": "Studio",
+    "description": "Homologação opcional GPU para renderização/transcrição",
+    "priority": "P3",
+    "classification": "O",
+    "dependencies": [
+      "MP-050",
+      "MP-077"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/motor/dependencias.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/motor/animado.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/swarm/studio-gpu/"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Dependência de hardware prejudica CPU ou excede recursos",
+    "acceptance": "Hardware/perfil aprovados, saída equivalente e CPU ainda suportada",
+    "tests": "Equivalência GPU/CPU, dispositivo ausente, recursos/driver/permissões",
+    "rollback": "Voltar trabalhador CPU homologado; manter tarefas/arquivos",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-084",
+    "application": "Suíte",
+    "description": "Estudo futuro de múltiplas VPS e SaaS distribuído",
+    "priority": "P4",
+    "classification": "F",
+    "dependencies": [
+      "MP-080"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "docs/decisions/future-multi-vps.md"
+      }
+    ],
+    "complexity": "XL",
+    "risks": "Introdução oculta contradiz a VPS única atual",
+    "acceptance": "Pedido/decisão futura próprios; fora da implementação/dependências desta versão",
+    "tests": "Somente estudo/aprovação; sem dependência operacional inicial",
+    "rollback": "Manter arquitetura atual de uma VPS",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-085",
+    "application": "IA da suíte",
+    "description": "Fixar catálogo dinâmico completo e contrato de credenciais/modelos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-001",
+      "MP-007",
+      "MP-013"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "docs/contracts/ai-catalog-v1.md"
+      },
+      {
+        "state": "planned",
+        "path": "tests/contracts/ai-catalog/"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/flow-ai-provider.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/core/madison/providers/providers.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Lista parcial/fixa ou modelo incompatível; vazamento de chave/custo inesperado",
+    "acceptance": "Gemini principal,3 provedores, paginação completa sem teto5, seleção explícita/capacidades/custo desconhecido; cache por credencial/workspace; sem geração ao cadastrar",
+    "tests": "Mais de5 modelos, páginas repetidas/interrompidas, chave inválida/rotacionada/revogada,429, modelo retirado e nenhuma alternativa paga automática",
+    "rollback": "Reverter contrato/adaptador sem apagar credenciais, escolhas ou histórico",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-086",
+    "application": "Identidade/Gmail",
+    "description": "Homologar cadastro e link central via Gmail com senha de aplicativo",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-002",
+      "MP-019",
+      "MP-020"
+    ],
+    "files": [
+      {
+        "state": "planned",
+        "path": "infrastructure/identity/Dockerfile"
+      },
+      {
+        "state": "planned",
+        "path": "infrastructure/identity/auth-flows/"
+      },
+      {
+        "state": "planned",
+        "path": "apps/core/app/setup/"
+      },
+      {
+        "state": "planned",
+        "path": "tests/integration/auth-magic-link/"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "SMTP isolado não implementa login; extensão incompatível/licença ou consumo repetido do link",
+    "acceptance": "Fonte/extensão/digest aprovados, Gmail por senha de app, primeiro cadastro protegido, link15min/uso único e SSO; sem publicação/contorno de login local",
+    "tests": "Envio autorizado, token expirado/repetido/concorrente, reinício/scanner, SMTP falho, usuário/callback errado, recuperação e sessões",
+    "rollback": "Preservar identidade/logins; desativar fluxo novo com recuperação privada auditada; sem tornar modo local público",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-087",
+    "application": "DMFlow",
+    "description": "Retirar Resend e integrar Gmail/SSO e modelos dinâmicos",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-022",
+      "MP-036",
+      "MP-085",
+      "MP-086"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/email.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/env.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/auth.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/flow-ai-provider.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/packages/flow-core/src/ai-models.ts"
+      },
+      {
+        "state": "planned",
+        "path": "apps/dmflow/tests/contracts/provider-catalog/"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/ai-flow-creator.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/lib/flow-generation.ts"
+      },
+      {
+        "state": "existing",
+        "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Remover Resend quebra cadastro; whitelist estática permanece; fluxos/sessões alterados",
+    "acceptance": "Alvo sem Resend, Gmail/senha de app configurado na ativação, cadastro/AuthSession/jti preservados, catálogo completo e validação estruturada sem teto nominal",
+    "tests": "SMTP ausente/inválido, link único/expirado, cadastro preservado em falha, workspace,3 catálogos/paginação/JSON e fluxos atuais",
+    "rollback": "Imagem/configuração compatíveis anteriores com permissão explícita de transporte; preservar cadastros, tokens e preferências",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-088",
+    "application": "Madison",
+    "description": "Adotar Gemini principal e catálogo dinâmico preservando os três ambientes",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-024",
+      "MP-051",
+      "MP-085"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/core/madison/providers/providers.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/server/src/model-choice.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/server/src/config.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/packages/config/.env.schema"
+      },
+      {
+        "state": "planned",
+        "path": "apps/madison/tests/contracts/dynamic-models/"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/app/(app)/model-provider/ModelProviderPanel.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/web/app/api/setup/model/route.ts"
+      },
+      {
+        "state": "existing",
+        "path": "madison-main/madison-main/apps/server/src/runtime/gemini-config.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Modelo listado não funciona no CLI; troca silenciosa de provedor/chats ou cobrança",
+    "acceptance": "Gemini padrão só em novas configurações; catálogos3 provedores e modelo explícito; SDK/CLIs fixados; chats anteriores/aprovação/brain/agendador preservados",
+    "tests": "Chave/modelo por provedor, troca/reinício, catálogo com novas IDs, CLI incompatível,401/429 e negação de alteração externa não aprovada",
+    "rollback": "Adaptador/imagem anterior preservando escolhas/chats; não ativar outro provedor pago automaticamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-089",
+    "application": "KLEAD",
+    "description": "Adicionar suporte Gemini e catálogo sem alterar regras SDR existentes",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-021",
+      "MP-027",
+      "MP-085"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/services/model_catalog_service.py"
+      },
+      {
+        "state": "planned",
+        "path": "apps/klead/dashboard/backend/tests/test_gemini_catalog.py"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/ai/page.tsx"
+      },
+      {
+        "state": "existing",
+        "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Nova opção interfere em qualificação, distribuição, respostas ou configurações antigas",
+    "acceptance": "Adaptador aditivo Gemini/catálogo; instâncias atuais/modelos/prompts/Groq preservados; principal somente em novas escolhas; sem regra SDR/CRM nova",
+    "tests": "Regressão SDR/IA/resposta/follow-up/roleta/CRM e3 catálogos com simulação, falhas/JSON/sem envio externo",
+    "rollback": "Desativar opção nova, manter instâncias/segredos/histórico e mecanismo anterior; sem perda de dados",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  },
+  {
+    "id": "MP-090",
+    "application": "Studio",
+    "description": "Integrar preferência Gemini e catálogo mantendo motores locais",
+    "priority": "P0",
+    "classification": "M",
+    "dependencies": [
+      "MP-025",
+      "MP-046",
+      "MP-085"
+    ],
+    "files": [
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/ias.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/contas-ia.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/interface/modelos-ia.mjs"
+      },
+      {
+        "state": "planned",
+        "path": "apps/studio/interface/testes/modelos-ia.test.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/servidor.mjs"
+      },
+      {
+        "state": "existing",
+        "path": "volktra-editor-main/interface/publico/programa.js"
+      }
+    ],
+    "complexity": "L",
+    "risks": "Catálogo API não é compatibilidade CLI; credenciais/processos entre projetos ou mudança de mídia",
+    "acceptance": "Gemini preferido em novas configurações, modelos dinâmicos por chave, CLIs/projetos preservados, motores locais e nenhum gerador pago novo de imagem/vídeo",
+    "tests": "IDs novos/indisponíveis, conta/CLI ausente, isolamento de credenciais/projetos, exportações e nenhuma alteração automática de escolha",
+    "rollback": "Preferência/adaptador anterior, credenciais/projetos intactos; tarefas não são apagadas nem refeitas automaticamente",
+    "status": "PLANNED_AWAITING_TASK_AUTHORIZATION"
+  }
+]

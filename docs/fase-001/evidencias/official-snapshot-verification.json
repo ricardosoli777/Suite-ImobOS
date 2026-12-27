@@ -1,0 +1,134 @@
+[
+  {
+    "path": ".gitignore",
+    "expected": "ab13f4e438df2acb6f2c6bee87858db4f3eb1662",
+    "actual": "ab13f4e438df2acb6f2c6bee87858db4f3eb1662",
+    "match": true
+  },
+  {
+    "path": "AGENTS.md",
+    "expected": "1385096ebadd26eb31ca4317bb0a3e888131fab7",
+    "actual": "1385096ebadd26eb31ca4317bb0a3e888131fab7",
+    "match": true
+  },
+  {
+    "path": "README.md",
+    "expected": "c5cee1a8f1120d169f43be16ff0247e75fdb1e0f",
+    "actual": "c5cee1a8f1120d169f43be16ff0247e75fdb1e0f",
+    "match": true
+  },
+  {
+    "path": "docs/arquitetura.md",
+    "expected": "2dd0c1250a703aad827f88ccf42864f7aad0ca15",
+    "actual": "2dd0c1250a703aad827f88ccf42864f7aad0ca15",
+    "match": true
+  },
+  {
+    "path": "docs/assets/banner.svg",
+    "expected": "3b2ee79173405f5f4a07d4eb2db537f6a4acae63",
+    "actual": "3b2ee79173405f5f4a07d4eb2db537f6a4acae63",
+    "match": true
+  },
+  {
+    "path": "docs/decisoes.md",
+    "expected": "2794fd065bef8b5f3166e5e9606ab19e6774a374",
+    "actual": "2794fd065bef8b5f3166e5e9606ab19e6774a374",
+    "match": true
+  },
+  {
+    "path": "docs/design-system.md",
+    "expected": "fde8034c1e27f1eb4eea40e887148ec5c368f9f2",
+    "actual": "fde8034c1e27f1eb4eea40e887148ec5c368f9f2",
+    "match": true
+  },
+  {
+    "path": "docs/distribuicao.md",
+    "expected": "cbd9414ea619e879e1bbb6f85354fb5a9aa372a3",
+    "actual": "cbd9414ea619e879e1bbb6f85354fb5a9aa372a3",
+    "match": true
+  },
+  {
+    "path": "docs/homologacao.md",
+    "expected": "fe32a4cdf3071c8ddb1b0b5cba2b9c0e5ac78a47",
+    "actual": "fe32a4cdf3071c8ddb1b0b5cba2b9c0e5ac78a47",
+    "match": true
+  },
+  {
+    "path": "docs/identidade-e-dados.md",
+    "expected": "ed8a07ce80cfed82e60e272903855b553c866bd8",
+    "actual": "ed8a07ce80cfed82e60e272903855b553c866bd8",
+    "match": true
+  },
+  {
+    "path": "docs/instalacao.md",
+    "expected": "931fc5f0364bdb81233a133e3874202ea7d27c02",
+    "actual": "931fc5f0364bdb81233a133e3874202ea7d27c02",
+    "match": true
+  },
+  {
+    "path": "docs/integracoes.md",
+    "expected": "bab59232c180ba14c3ba4c7d1d505397337291b7",
+    "actual": "bab59232c180ba14c3ba4c7d1d505397337291b7",
+    "match": true
+  },
+  {
+    "path": "docs/inventario.md",
+    "expected": "28f7a2c8674b37505b510021b7f8fb46f1f52119",
+    "actual": "28f7a2c8674b37505b510021b7f8fb46f1f52119",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/core.md",
+    "expected": "7f35132198078adf69008e9ac2462db200bb750c",
+    "actual": "7f35132198078adf69008e9ac2462db200bb750c",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/dmflow.md",
+    "expected": "ee667493a0aadd321be617b632463ec458e4a79a",
+    "actual": "ee667493a0aadd321be617b632463ec458e4a79a",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/imob-ads.md",
+    "expected": "76c257f71bcac43a0455ccac30746d61f8f29fe4",
+    "actual": "76c257f71bcac43a0455ccac30746d61f8f29fe4",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/imob-studio.md",
+    "expected": "cd2da583ad77461dfab7729b3f2120b7fed82872",
+    "actual": "cd2da583ad77461dfab7729b3f2120b7fed82872",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/klead.md",
+    "expected": "581a4a7364f4e9b30daf9737e341f01814c203a9",
+    "actual": "581a4a7364f4e9b30daf9737e341f01814c203a9",
+    "match": true
+  },
+  {
+    "path": "docs/modulos/oferta-ativa.md",
+    "expected": "b5dbd8765726b4514a4d42377b58d25c68aaebe6",
+    "actual": "b5dbd8765726b4514a4d42377b58d25c68aaebe6",
+    "match": true
+  },
+  {
+    "path": "docs/roadmap.md",
+    "expected": "0955f0a3a9ec751427e1e3fc023de18c63ef754b",
+    "actual": "0955f0a3a9ec751427e1e3fc023de18c63ef754b",
+    "match": true
+  },
+  {
+    "path": "docs/seguranca-e-operacao.md",
+    "expected": "d78dc6951720c12ccd92ef12131079038b561c89",
+    "actual": "d78dc6951720c12ccd92ef12131079038b561c89",
+    "match": true
+  },
+  {
+    "path": "docs/visao-e-escopo.md",
+    "expected": "1e6365c9f1b3a111e1a32d5edcefa0b13fb1a1c8",
+    "actual": "1e6365c9f1b3a111e1a32d5edcefa0b13fb1a1c8",
+    "match": true
+  }
+]

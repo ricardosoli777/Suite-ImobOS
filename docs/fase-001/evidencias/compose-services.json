@@ -1,0 +1,1417 @@
+[
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "postgres",
+    "line": 4,
+    "images": [
+      "postgres:16-alpine"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "dmflow_postgres_data:/var/lib/postgresql/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "POSTGRES_USER",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_DB"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "redis",
+    "line": 19,
+    "images": [
+      "redis:7-alpine"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "dmflow_redis_data:/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "minio",
+    "line": 30,
+    "images": [],
+    "build": [
+      "",
+      "context: .",
+      "dockerfile: infra/minio/Dockerfile"
+    ],
+    "ports": [
+      "\"${DMFLOW_BIND_HOST:-127.0.0.1}:${DMFLOW_MINIO_PORT:-9001}:9001\""
+    ],
+    "networks": [],
+    "volumes": [
+      "dmflow_minio_data:/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "MINIO_ROOT_USER",
+      "MINIO_ROOT_PASSWORD"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "migrate",
+    "line": 49,
+    "images": [],
+    "build": [
+      "",
+      "context: .",
+      "dockerfile: backend/Dockerfile"
+    ],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "postgres"
+    ],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "backend",
+    "line": 59,
+    "images": [],
+    "build": [
+      "",
+      "context: .",
+      "dockerfile: backend/Dockerfile"
+    ],
+    "ports": [
+      "\"${DMFLOW_BIND_HOST:-127.0.0.1}:${DMFLOW_API_PORT:-4000}:4000\""
+    ],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "postgres",
+      "redis",
+      "migrate"
+    ],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "worker",
+    "line": 80,
+    "images": [],
+    "build": [
+      "",
+      "context: .",
+      "dockerfile: worker/Dockerfile"
+    ],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "postgres",
+      "redis",
+      "migrate"
+    ],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/docker-compose.yml",
+    "name": "frontend",
+    "line": 94,
+    "images": [],
+    "build": [
+      "",
+      "context: .",
+      "dockerfile: frontend/Dockerfile"
+    ],
+    "ports": [
+      "\"${DMFLOW_BIND_HOST:-127.0.0.1}:${DMFLOW_APP_PORT:-3000}:3000\""
+    ],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "backend"
+    ],
+    "environmentNames": [
+      "PORT",
+      "HOSTNAME"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/compose.installer-https.yml",
+    "name": "caddy",
+    "line": 3,
+    "images": [
+      "caddy:2-alpine"
+    ],
+    "build": [],
+    "ports": [
+      "\"80:80\"",
+      "\"443:443\""
+    ],
+    "networks": [],
+    "volumes": [
+      "./infra/Caddyfile.installer:/etc/caddy/Caddyfile:ro",
+      "dmflow_caddy_data:/data",
+      "dmflow_caddy_config:/config"
+    ],
+    "dependsOn": [
+      "backend",
+      "frontend"
+    ],
+    "environmentNames": [
+      "DMFLOW_APP_DOMAIN",
+      "DMFLOW_API_DOMAIN",
+      "DMFLOW_ACME_EMAIL"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "dmflow-postgres",
+    "line": 21,
+    "images": [
+      "postgres:16-alpine"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "dmflow_postgres_data:/var/lib/postgresql/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "POSTGRES_USER",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_DB"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "dmflow-redis",
+    "line": 37,
+    "images": [
+      "redis:7-alpine"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "dmflow_redis_data:/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "dmflow-minio",
+    "line": 49,
+    "images": [
+      "minio/minio:latest"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "dmflow_minio_data:/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "MINIO_ROOT_USER",
+      "MINIO_ROOT_PASSWORD"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "migrate",
+    "line": 65,
+    "images": [
+      "${DMFLOW_IMAGE_REPOSITORY:?DMFLOW_IMAGE_REPOSITORY is required}/dmflow-backend:${DMFLOW_IMAGE_TAG:?DMFLOW_IMAGE_TAG is required}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "dmflow_internal"
+    ],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "DATABASE_URL",
+      "DASHBOARD_ADMIN_EMAIL"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "backend",
+    "line": 78,
+    "images": [
+      "${DMFLOW_IMAGE_REPOSITORY:?DMFLOW_IMAGE_REPOSITORY is required}/dmflow-backend:${DMFLOW_IMAGE_TAG:?DMFLOW_IMAGE_TAG is required}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "dmflow_internal",
+      "proxy_public"
+    ],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "PORT",
+      "MEDIA_STORAGE_ENDPOINT",
+      "MEDIA_STORAGE_BUCKET",
+      "MINIO_ROOT_USER",
+      "MINIO_ROOT_PASSWORD",
+      "DATABASE_URL",
+      "REDIS_URL",
+      "JWT_SECRET",
+      "META_CREDENTIALS_ENCRYPTION_KEY",
+      "ZERNIO_API_KEY",
+      "PUBLIC_API_URL",
+      "PUBLIC_APP_URL",
+      "RESEND_API_KEY",
+      "GMAIL_USER",
+      "GMAIL_APP_PASSWORD",
+      "EMAIL_FROM"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "worker",
+    "line": 113,
+    "images": [
+      "${DMFLOW_IMAGE_REPOSITORY:?DMFLOW_IMAGE_REPOSITORY is required}/dmflow-worker:${DMFLOW_IMAGE_TAG:?DMFLOW_IMAGE_TAG is required}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "dmflow_internal"
+    ],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "MEDIA_STORAGE_ENDPOINT",
+      "MEDIA_STORAGE_BUCKET",
+      "MINIO_ROOT_USER",
+      "MINIO_ROOT_PASSWORD",
+      "DATABASE_URL",
+      "REDIS_URL",
+      "META_CREDENTIALS_ENCRYPTION_KEY",
+      "PUBLIC_API_URL",
+      "ZERNIO_API_KEY"
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+    "name": "frontend",
+    "line": 131,
+    "images": [
+      "${DMFLOW_IMAGE_REPOSITORY:?DMFLOW_IMAGE_REPOSITORY is required}/dmflow-frontend:${DMFLOW_IMAGE_TAG:?DMFLOW_IMAGE_TAG is required}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "proxy_public"
+    ],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/traefik-stack.yml",
+    "name": "traefik",
+    "line": 6,
+    "images": [
+      "traefik:v3.5"
+    ],
+    "build": [],
+    "ports": [
+      "target: 80",
+      "target: 443"
+    ],
+    "networks": [
+      "proxy_public"
+    ],
+    "volumes": [
+      "/var/run/docker.sock:/var/run/docker.sock:ro",
+      "traefik_acme:/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/docker-compose.yml",
+    "name": "backend",
+    "line": 4,
+    "images": [],
+    "build": [
+      "",
+      "context: ./dashboard/backend",
+      "dockerfile: Dockerfile"
+    ],
+    "ports": [],
+    "networks": [
+      "default",
+      "evolution_network"
+    ],
+    "volumes": [
+      "klead_data:/app/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "DASHBOARD_SECRET",
+      "WEBHOOK_SECRET",
+      "COOKIE_SECURE",
+      "PUBLIC_WEBHOOK_BASE",
+      "ALLOWED_ORIGINS",
+      "EVO_PG_HOST",
+      "EVO_PG_PORT",
+      "EVO_PG_USER",
+      "EVO_PG_PASSWORD",
+      "EVO_PG_DB",
+      "EMBEDDING_OPENAI_KEY",
+      "AUTO_PATTERNS_INTERVAL_HOURS",
+      "AUTO_PATTERNS_MIN_CONVS"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/docker-compose.yml",
+    "name": "frontend",
+    "line": 34,
+    "images": [],
+    "build": [
+      "",
+      "context: ./dashboard/frontend",
+      "dockerfile: Dockerfile"
+    ],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "backend"
+    ],
+    "environmentNames": [
+      "API_KEY",
+      "BACKEND_URL"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/docker-compose.yml",
+    "name": "cloudflared",
+    "line": 51,
+    "images": [
+      "cloudflare/cloudflared:latest"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "backend"
+    ],
+    "environmentNames": [
+      "TUNNEL_TOKEN"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "name": "backend",
+    "line": 23,
+    "images": [
+      "${KLEAD_BACKEND_IMAGE:-klead_backend:latest}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [
+      "klead_data:/app/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "DASHBOARD_SECRET",
+      "WEBHOOK_SECRET",
+      "COOKIE_SECURE",
+      "PUBLIC_WEBHOOK_BASE",
+      "WEBHOOK_BASE_URL",
+      "EVO_MEDIA_BASE",
+      "KLEAD_APP_URL",
+      "ALLOWED_ORIGINS",
+      "EVO_PG_HOST",
+      "EVO_PG_PORT",
+      "EVO_PG_USER",
+      "EVO_PG_PASSWORD",
+      "EVO_PG_DB",
+      "INST_PG_DB",
+      "CRM_PG_DB",
+      "SENTRY_DSN",
+      "SENTRY_ENVIRONMENT",
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "META_APP_SECRET",
+      "META_OAUTH_APP_ID",
+      "META_OAUTH_APP_SECRET",
+      "META_OAUTH_REDIRECT_URI",
+      "EVO_GLOBAL_API_KEY",
+      "EVO_API_URL",
+      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "GROQ_API_KEY",
+      "KLEAD_LLM_PROVIDER",
+      "KLEAD_LLM_MODEL",
+      "EMBEDDING_OPENAI_KEY",
+      "AUTO_PATTERNS_INTERVAL_HOURS",
+      "AUTO_PATTERNS_MIN_CONVS",
+      "QUEUE_MAX_SIZE",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+      "STRIPE_PRICE_LITE",
+      "STRIPE_PRICE_USER",
+      "STRIPE_PRICE_PRO",
+      "STRIPE_PRICE_ENTERPRISE",
+      "STRIPE_PRICE_LITE_MENSAL_AVULSO",
+      "STRIPE_PRICE_LITE_SEMESTRAL",
+      "STRIPE_PRICE_LITE_ANUAL",
+      "SUPERADMIN_EMAIL",
+      "SUPERADMIN_PASSWORD"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "name": "frontend",
+    "line": 96,
+    "images": [
+      "${KLEAD_FRONTEND_IMAGE:-klead_frontend:latest}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "API_KEY",
+      "BACKEND_URL",
+      "EVO_API_URL"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/compose.yaml",
+    "name": "fake-zernio",
+    "line": 9,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "HOST",
+      "KEY"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/compose.yaml",
+    "name": "fake-model",
+    "line": 27,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "PORT"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/compose.yaml",
+    "name": "scheduler",
+    "line": 34,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "fake-zernio"
+    ],
+    "environmentNames": [
+      "ZERNIO_URL"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/compose.yaml",
+    "name": "web",
+    "line": 41,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "ZERNIO_URL",
+      "MADISON_ANTHROPIC_URL"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/compose.yaml",
+    "name": "agent",
+    "line": 47,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "./.github/fake-model:/opt/fake-model:ro",
+      "./infra/docker/codex.json:/opt/fake-model-pins/codex.json:ro"
+    ],
+    "dependsOn": [
+      "fake-model",
+      "fake-zernio"
+    ],
+    "environmentNames": [
+      "ANTHROPIC_BASE_URL",
+      "MCP_ZERNIO_URL",
+      "CODEX_BIN"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/images.yaml",
+    "name": "scheduler",
+    "line": 3,
+    "images": [
+      "${CHECK_WEB_IMAGE:?}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/images.yaml",
+    "name": "web",
+    "line": 5,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/images.yaml",
+    "name": "claude-code",
+    "line": 6,
+    "images": [
+      "${CHECK_AGENT_IMAGE:?}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/images.yaml",
+    "name": "agent",
+    "line": 8,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/.github/compose-check/images.yaml",
+    "name": "claude-login",
+    "line": 9,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.build.yaml",
+    "name": "scheduler",
+    "line": 27,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.build.yaml",
+    "name": "web",
+    "line": 28,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.build.yaml",
+    "name": "claude-code",
+    "line": 29,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.build.yaml",
+    "name": "agent",
+    "line": 30,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.build.yaml",
+    "name": "claude-login",
+    "line": 31,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "postgres",
+    "line": 51,
+    "images": [
+      "mirror.gcr.io/library/postgres:18"
+    ],
+    "build": [],
+    "ports": [
+      "\"127.0.0.1:${MADISON_POSTGRES_PORT:-5432}:5432\""
+    ],
+    "networks": [
+      "[database]"
+    ],
+    "volumes": [
+      "postgres:/var/lib/postgresql"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "POSTGRES_USER",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_DB"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "scheduler",
+    "line": 76,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "postgres"
+    ],
+    "environmentNames": [
+      "MADISON_MIGRATE_ON_START",
+      "MADISON_SCHEDULER_HOST",
+      "CRON_SECRET",
+      "CLASSIFIER_API_KEY",
+      "ZERNIO_RULES_API_KEY"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "web",
+    "line": 102,
+    "images": [],
+    "build": [],
+    "ports": [
+      "\"127.0.0.1:${MADISON_PORT:-3000}:${MADISON_PORT:-3000}\""
+    ],
+    "networks": [
+      "[app, database, claude-login]"
+    ],
+    "volumes": [],
+    "dependsOn": [
+      "scheduler"
+    ],
+    "environmentNames": [
+      "PORT",
+      "MADISON_COMPANY_HOST_DIR",
+      "MADISON_LOGIN_COMMAND",
+      "MADISON_UPDATE_COMMAND",
+      "MADISON_CLAUDE_LOGIN_URL",
+      "MADISON_LOCAL_PUBLISHED",
+      "BETTER_AUTH_SECRET",
+      "MADISON_AGENT_CALLBACK_TOKEN",
+      "MADISON_SCHEDULER_URL",
+      "CRON_SECRET",
+      "MADISON_SETUP_TOKEN",
+      "ZERNIO_RULES_API_KEY"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "claude-code",
+    "line": 150,
+    "images": [
+      "*agent-image"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "[app]"
+    ],
+    "volumes": [
+      "claude-code:/opt/claude-code",
+      "claude-agent-sdk:/app/node_modules/@anthropic-ai/claude-agent-sdk"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "agent",
+    "line": 167,
+    "images": [
+      "*agent-image"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "[app]"
+    ],
+    "volumes": [
+      "<<: *company",
+      "data:/data",
+      "claude-code:/opt/claude-code:ro",
+      "claude-agent-sdk:/app/node_modules/@anthropic-ai/claude-agent-sdk:ro"
+    ],
+    "dependsOn": [
+      "claude-code"
+    ],
+    "environmentNames": [
+      "MADISON_AGENT_TOKEN",
+      "MADISON_APP_CALLBACK_URL",
+      "MADISON_APP_CALLBACK_TOKEN",
+      "DEFAULT_CALLBACK_APP",
+      "MADISON_AUTH",
+      "MADISON_UID",
+      "MCP_ZERNIO_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "CLAUDE_CODE_OAUTH_TOKEN",
+      "MADISON_PROVIDER",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+      "CODEX_MODEL",
+      "GEMINI_API_KEY",
+      "GEMINI_MODEL",
+      "GOOGLE_GEMINI_BASE_URL",
+      "MADISON_SHELL_IN_ROUTINES"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/compose.yaml",
+    "name": "claude-login",
+    "line": 226,
+    "images": [
+      "*agent-image"
+    ],
+    "build": [],
+    "ports": [
+      "\"127.0.0.1:${MADISON_LOGIN_PORT_FIRST:-28470}-${MADISON_LOGIN_PORT_LAST:-28477}:8790-8797\""
+    ],
+    "networks": [
+      "[claude-login]"
+    ],
+    "volumes": [
+      "type: volume",
+      "claude-code:/opt/claude-code:ro"
+    ],
+    "dependsOn": [
+      "claude-code",
+      "agent"
+    ],
+    "environmentNames": [
+      "MADISON_AUTH",
+      "MADISON_AGENT_TOKEN",
+      "MADISON_LOGIN_PORT_FIRST",
+      "MADISON_LOGIN_PORT_LAST",
+      "PORT"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "fake-zernio",
+    "line": 4,
+    "images": [],
+    "build": [],
+    "ports": [
+      "\"127.0.0.1:4010:4010\""
+    ],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "web",
+    "line": 9,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "MADISON_RULES_RETRY_MINUTES",
+      "MADISON_OPENAI_URL",
+      "MADISON_GEMINI_URL"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "scheduler",
+    "line": 17,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [],
+    "environmentNames": [
+      "MADISON_RULES_RETRY_MINUTES"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "agent",
+    "line": 24,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "./.github/fake-model:/opt/fake-model:ro",
+      "./infra/docker/codex.json:/opt/fake-model-pins/codex.json:ro",
+      "./infra/docker/gemini-cli.json:/opt/fake-model-pins/gemini-cli.json:ro"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CODEX_BIN",
+      "GEMINI_BIN"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "claude-login",
+    "line": 38,
+    "images": [],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "./.github/fake-model:/opt/claude-code:ro"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "fake-google",
+    "line": 46,
+    "images": [
+      "mirror.gcr.io/library/node:24-trixie-slim"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "./.github/fake-google:/fake:ro",
+      "./e2e/.cloud-certs:/certs:ro"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "CERT",
+      "KEY",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "TURNSTILE_SECRET_KEY"
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/e2e/compose.yaml",
+    "name": "web-cloud",
+    "line": 68,
+    "images": [
+      "madison-web"
+    ],
+    "build": [],
+    "ports": [
+      "\"127.0.0.1:3100:3100\""
+    ],
+    "networks": [
+      "[cloud, database, app]"
+    ],
+    "volumes": [
+      "type: bind",
+      "./e2e/.cloud-certs:/certs:ro"
+    ],
+    "dependsOn": [
+      "postgres",
+      "fake-google"
+    ],
+    "environmentNames": [
+      "DATABASE_URL",
+      "MADISON_MIGRATIONS_URL",
+      "MADISON_MIGRATE_ON_START",
+      "MADISON_COMPANY_DIR",
+      "MADISON_MODE",
+      "PORT",
+      "BETTER_AUTH_URL",
+      "BETTER_AUTH_SECRET",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "TURNSTILE_SITE_KEY",
+      "TURNSTILE_SECRET_KEY",
+      "MADISON_CAP_SIGNUPS_PER_DAY",
+      "MADISON_SIGN_IN",
+      "ZERNIO_LOGIN_CLIENT_ID",
+      "ZERNIO_LOGIN_CLIENT_SECRET",
+      "MADISON_STAFF_DATABASE_URL",
+      "NODE_EXTRA_CA_CERTS",
+      "ZERNIO_URL",
+      "MADISON_SECRET_KEY",
+      "MADISON_ANTHROPIC_URL",
+      "MADISON_OPENAI_URL",
+      "MADISON_GEMINI_URL"
+    ]
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/docker-compose.yml",
+    "name": "asterisk",
+    "line": 2,
+    "images": [
+      "${ASTERISK_IMAGE:-andrius/asterisk@sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92}"
+    ],
+    "build": [],
+    "ports": [
+      "\"5060:5060/udp\"",
+      "\"5060:5060/tcp\"",
+      "\"8088:8088\"",
+      "\"10000-10100:10000-10100/udp\""
+    ],
+    "networks": [],
+    "volumes": [
+      "./asterisk/extensions.conf:/etc/asterisk/extensions.conf",
+      "./asterisk/pjsip.conf:/etc/asterisk/pjsip.conf",
+      "./asterisk/pjsip_agents.conf:/etc/asterisk/pjsip_agents.conf",
+      "./asterisk/ari.conf:/etc/asterisk/ari.conf",
+      "./asterisk/manager.conf:/etc/asterisk/manager.conf",
+      "./asterisk/http.conf:/etc/asterisk/http.conf",
+      "./asterisk/rtp.conf:/etc/asterisk/rtp.conf",
+      "./asterisk/amd.conf:/etc/asterisk/amd.conf",
+      "./asterisk/modules.conf:/etc/asterisk/modules.conf",
+      "./asterisk/queues.conf:/etc/asterisk/queues.conf",
+      "./asterisk/certs:/etc/asterisk/certs",
+      "./asterisk/cdr-csv:/var/log/asterisk/cdr-csv",
+      "./backend/agi:/var/lib/asterisk/agi-bin"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/docker-compose.yml",
+    "name": "backend",
+    "line": 27,
+    "images": [
+      "ofertaativa-backend:${IMAGE_VERSION:-1.0.3}"
+    ],
+    "build": [
+      "./backend"
+    ],
+    "ports": [],
+    "networks": [],
+    "volumes": [
+      "./backend:/app",
+      "./contacts:/app/contacts",
+      "./frontend:/app/frontend",
+      "./asterisk:/app/asterisk_conf"
+    ],
+    "dependsOn": [
+      "asterisk"
+    ],
+    "environmentNames": [
+      "ASTERISK_HOST",
+      "ASTERISK_ARI_USER",
+      "ASTERISK_ARI_PASS",
+      "DIAL_INTERVAL_MIN",
+      "DIAL_INTERVAL_MAX",
+      "DIAL_TIMEOUT",
+      "AGENT_RING_TIMEOUT",
+      "ASTERISK_PUBLIC_IP",
+      "SIP_WS_PUBLIC_URL",
+      "ADMIN_NOME",
+      "ADMIN_PASSWORD",
+      "ADMIN_EMAIL",
+      "RETENTION_DAYS_CHAMADAS",
+      "RETENTION_DAYS_CAMPANHAS",
+      "CLEANUP_INTERVAL_HOURS",
+      "APP_TIMEZONE"
+    ]
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/docker-compose.yml",
+    "name": "cloudflared",
+    "line": 60,
+    "images": [
+      "${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.7.3}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [],
+    "volumes": [],
+    "dependsOn": [
+      "backend"
+    ],
+    "environmentNames": []
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/docker-stack.yml",
+    "name": "asterisk",
+    "line": 13,
+    "images": [
+      "${ASTERISK_IMAGE:-andrius/asterisk@sha256:4cfb208f877b45e88115b35140b1edba06e1374e9bce4b6f5e55a84e60254b92}"
+    ],
+    "build": [],
+    "ports": [
+      "target: 5060",
+      "target: 5060",
+      "target: 10000",
+      "target: 10001",
+      "target: 10002",
+      "target: 10003",
+      "target: 10004",
+      "target: 10005",
+      "target: 10006",
+      "target: 10007",
+      "target: 10008",
+      "target: 10009",
+      "target: 10010",
+      "target: 10011",
+      "target: 10012",
+      "target: 10013",
+      "target: 10014",
+      "target: 10015",
+      "target: 10016",
+      "target: 10017",
+      "target: 10018",
+      "target: 10019",
+      "target: 10020",
+      "target: 10021",
+      "target: 10022",
+      "target: 10023",
+      "target: 10024",
+      "target: 10025",
+      "target: 10026",
+      "target: 10027",
+      "target: 10028",
+      "target: 10029",
+      "target: 10030",
+      "target: 10031",
+      "target: 10032",
+      "target: 10033",
+      "target: 10034",
+      "target: 10035",
+      "target: 10036",
+      "target: 10037",
+      "target: 10038",
+      "target: 10039",
+      "target: 10040",
+      "target: 10041",
+      "target: 10042",
+      "target: 10043",
+      "target: 10044",
+      "target: 10045",
+      "target: 10046",
+      "target: 10047",
+      "target: 10048",
+      "target: 10049",
+      "target: 10050",
+      "target: 10051",
+      "target: 10052",
+      "target: 10053",
+      "target: 10054",
+      "target: 10055",
+      "target: 10056",
+      "target: 10057",
+      "target: 10058",
+      "target: 10059",
+      "target: 10060",
+      "target: 10061",
+      "target: 10062",
+      "target: 10063",
+      "target: 10064",
+      "target: 10065",
+      "target: 10066",
+      "target: 10067",
+      "target: 10068",
+      "target: 10069",
+      "target: 10070",
+      "target: 10071",
+      "target: 10072",
+      "target: 10073",
+      "target: 10074",
+      "target: 10075",
+      "target: 10076",
+      "target: 10077",
+      "target: 10078",
+      "target: 10079",
+      "target: 10080",
+      "target: 10081",
+      "target: 10082",
+      "target: 10083",
+      "target: 10084",
+      "target: 10085",
+      "target: 10086",
+      "target: 10087",
+      "target: 10088",
+      "target: 10089",
+      "target: 10090",
+      "target: 10091",
+      "target: 10092",
+      "target: 10093",
+      "target: 10094",
+      "target: 10095",
+      "target: 10096",
+      "target: 10097",
+      "target: 10098",
+      "target: 10099",
+      "target: 10100"
+    ],
+    "networks": [
+      "Arkitekt"
+    ],
+    "volumes": [
+      "/root/ofertaativa/asterisk/extensions.conf:/etc/asterisk/extensions.conf",
+      "/root/ofertaativa/asterisk/pjsip.conf:/etc/asterisk/pjsip.conf",
+      "/root/ofertaativa/asterisk/pjsip_agents.conf:/etc/asterisk/pjsip_agents.conf",
+      "/root/ofertaativa/asterisk/ari.conf:/etc/asterisk/ari.conf",
+      "/root/ofertaativa/asterisk/manager.conf:/etc/asterisk/manager.conf",
+      "/root/ofertaativa/asterisk/http.conf:/etc/asterisk/http.conf",
+      "/root/ofertaativa/asterisk/rtp.conf:/etc/asterisk/rtp.conf",
+      "/root/ofertaativa/asterisk/amd.conf:/etc/asterisk/amd.conf",
+      "/root/ofertaativa/asterisk/modules.conf:/etc/asterisk/modules.conf",
+      "/root/ofertaativa/asterisk/queues.conf:/etc/asterisk/queues.conf",
+      "/root/ofertaativa/asterisk/certs:/etc/asterisk/certs",
+      "/root/ofertaativa/asterisk/cdr-csv:/var/log/asterisk/cdr-csv",
+      "/root/ofertaativa/backend/agi:/var/lib/asterisk/agi-bin"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "ARI_PASS"
+    ]
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/docker-stack.yml",
+    "name": "backend",
+    "line": 462,
+    "images": [
+      "ofertaativa-backend:${IMAGE_VERSION:-1.0.3}"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "Arkitekt"
+    ],
+    "volumes": [
+      "/root/ofertaativa/contacts:/app/contacts",
+      "/root/ofertaativa/frontend:/app/frontend",
+      "/root/ofertaativa/asterisk:/app/asterisk_conf"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "ASTERISK_HOST",
+      "ASTERISK_ARI_USER",
+      "ASTERISK_ARI_PASS",
+      "DIAL_MODE",
+      "DIAL_INTERVAL_MIN",
+      "DIAL_INTERVAL_MAX",
+      "DIAL_TIMEOUT",
+      "AGENT_RING_TIMEOUT",
+      "ASTERISK_PUBLIC_IP",
+      "SIP_WS_PUBLIC_URL",
+      "ADMIN_NOME",
+      "ADMIN_EMAIL",
+      "ADMIN_PASSWORD",
+      "ARI_WEBHOOK_SECRET",
+      "RETENTION_DAYS_CHAMADAS",
+      "RETENTION_DAYS_CAMPANHAS",
+      "CLEANUP_INTERVAL_HOURS",
+      "APP_TIMEZONE"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/stacks/evolution-go.yml",
+    "name": "evolution_go",
+    "line": 16,
+    "images": [
+      "klead-evolution-go:0.7.3-klead1"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [
+      "evolution_go_data:/app/dbdata",
+      "evolution_go_logs:/app/logs"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "SERVER_PORT",
+      "GLOBAL_API_KEY",
+      "POSTGRES_USERS_DB",
+      "POSTGRES_AUTH_DB",
+      "DATABASE_SAVE_MESSAGES",
+      "CONNECT_ON_STARTUP",
+      "CLIENT_NAME",
+      "LOGTYPE",
+      "LOG_DIRECTORY",
+      "LOG_MAX_SIZE",
+      "LOG_MAX_BACKUPS",
+      "LOG_MAX_AGE",
+      "LOG_COMPRESS",
+      "WEBHOOK_FILES",
+      "WADEBUG",
+      "OS_NAME"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/stacks/pgadmin.yml",
+    "name": "pgadmin",
+    "line": 22,
+    "images": [
+      "dpage/pgadmin4:latest"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "RicaNet"
+    ],
+    "volumes": [
+      "pgadmin_data:/var/lib/pgadmin"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "PGADMIN_DEFAULT_EMAIL",
+      "PGADMIN_DEFAULT_PASSWORD",
+      "PGADMIN_CONFIG_WTF_CSRF_SSL_STRICT",
+      "PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION",
+      "PGADMIN_CONFIG_SESSION_COOKIE_SECURE",
+      "PGADMIN_CONFIG_SESSION_COOKIE_SAMESITE"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/stacks/portainer.yml",
+    "name": "portainer",
+    "line": 14,
+    "images": [
+      "portainer/portainer-ce:latest"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [
+      "/var/run/docker.sock:/var/run/docker.sock:ro",
+      "portainer_data:/data",
+      "${PORTAINER_SECRET_PATH:-/etc/klead/secrets/portainer_admin_password}:/run/secrets/portainer_admin_password:ro"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/stacks/postgres.yml",
+    "name": "postgres",
+    "line": 10,
+    "images": [
+      "postgres:14"
+    ],
+    "build": [],
+    "ports": [],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [
+      "postgres_data:/var/lib/postgresql/data"
+    ],
+    "dependsOn": [],
+    "environmentNames": [
+      "POSTGRES_USER",
+      "POSTGRES_PASSWORD",
+      "TZ"
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/stacks/traefik.yml",
+    "name": "traefik",
+    "line": 12,
+    "images": [
+      "traefik:v3.5.3"
+    ],
+    "build": [],
+    "ports": [
+      "target: 80",
+      "published: 80",
+      "mode: host",
+      "target: 443",
+      "published: 443",
+      "mode: host"
+    ],
+    "networks": [
+      "traefik_net"
+    ],
+    "volumes": [
+      "/var/run/docker.sock:/var/run/docker.sock:ro",
+      "volume_swarm_certificates:/etc/traefik/letsencrypt"
+    ],
+    "dependsOn": [],
+    "environmentNames": []
+  }
+]

@@ -14,3 +14,8 @@ Automação de comentário e DM, fluxos existentes, tags, inbox, arquivos, jobs,
 
 ## Gate
 Conta de teste autorizada recebe comentário/DM, executa fluxo previsto sem duplicidade, registra histórico; mídia acessível somente por quem tem permissão. Reinício e restore validados. Logs sem PII desnecessária.
+
+
+## Phase 001 findings
+
+Keep the complete current npm workspace nested inside proposed apps/dmflow. Node22 containers, Next15.5.28/React18, PG16/Prisma5.22, Redis7/BullMQ and MinIO are present in declarations. Compose migrate also seeds; Caddy and Swarm/Traefik are alternative deployment paths, not simultaneous suite ingress. Existing connections/data/jobs remain independent from KLEAD. [Inventory](../fase-001/01-application-inventory.md)

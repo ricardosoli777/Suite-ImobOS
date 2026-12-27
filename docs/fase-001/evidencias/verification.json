@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-12-26T19:06:32.048Z",
+  "initialFiles": 3505,
+  "initialDirectories": 616,
+  "filesRehashed": 3505,
+  "changedOriginalFiles": [],
+  "missingOriginalFiles": [],
+  "initialGitEntries": [],
+  "rootGitCheck": "git rev-parse: not a git repository (including parents)",
+  "newDocumentationFiles": 82,
+  "unexpectedNewFiles": [],
+  "officialSnapshotBlobsVerified": 22,
+  "markdownLocalLinksChecked": 151,
+  "brokenLocalLinks": [],
+  "htmlSections": 7,
+  "htmlTables": 18,
+  "applicationTestsRun": false,
+  "dependenciesInstalled": false,
+  "applicationsStarted": false,
+  "migrationsRun": false,
+  "publicationPerformed": false,
+  "limitations": [
+    "Static extraction and targeted source review only.",
+    "No browser screenshot or runtime application validation is implied.",
+    "App commit/history/dirty status unavailable without source Git metadata."
+  ],
+  "htmlFile": "D:/Suite ImobOS/docs/fase-001/review.html",
+  "allStaticChecksPassed": true,
+  "documentationRevision": "r2",
+  "ownerClarifications": [
+    "Product: imobOS",
+    "One suite root registered domain; apex dashboard and module subdomains",
+    "One selected common PostgreSQL image/tag/digest; separate databases",
+    "Studio confirmed; adapt for suite VPS/Docker Swarm/persistence",
+    "KLEAD: bulk removal only; all other behavior preserved"
+  ]
+}

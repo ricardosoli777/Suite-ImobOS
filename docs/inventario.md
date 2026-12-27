@@ -1,50 +1,22 @@
-# Inventário técnico inicial
+# Technical inventory
 
-Legenda: **D** = descrito na documentação consultada, **P** = proposto, **?** = verificar código/versões. Nenhum item foi homologado nesta fundação.
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
 
-| Componente | KLEAD | Oferta Ativa | DMFlow | Madison | Studio | Core |
-|---|---|---|---|---|---|---|
-| Frontend | Next.js/React D | HTML/CSS/JS + SIP.js D | Next.js/React Flow D | Next.js D | ? | Next.js P |
-| Backend | Python/FastAPI D | Python/FastAPI D | Node/Fastify D | Node/TS D | ? | ? |
-| DB atual | PostgreSQL D | SQLite D | PostgreSQL/Prisma D | PostgreSQL D | ? | PostgreSQL P |
-| Redis | ? | — | D | ? | ? | ? |
-| BullMQ | — | — | D | ? | ? | — |
-| MinIO/S3 | ? | — | D | ? | ? | — |
-| FFmpeg | ? | — | D | — | ? | — |
-| WhatsApp | Evolution Go D | Futuro P | — | — | — | — |
-| Telefonia | — | Asterisk/SIP/WebRTC D | — | — | — | — |
-| Zernio | P | — | D | D | ? | Central de conexão P |
-| IA | D | — | D | D | ? | — |
-| SMTP | D | — | D | ? | — | ? |
-| Deploy | Swarm/Traefik D | Swarm D | Compose/Swarm D | Compose D | ? | Swarm P |
+The Phase 001 audit replaces the previous documentation-only assumptions with a static local inventory dated 2026-12-26.
 
-## Serviços alvo (uma instância lógica por VPS quando compatível)
-| Serviço | Uso | Validação |
+| Application | Verified source stack | Database / runtime constraints |
 |---|---|---|
-| Docker Engine/Swarm | Orquestração | inventário de imagens, volumes, portas |
-| Traefik | HTTP/HTTPS | TLS, WebSocket, callback, rotas |
-| PostgreSQL | Bases separadas | KLEAD 14 e DMFlow 16 documentados: escolher versão após compatibilidade/restore |
-| Redis | Fila DMFlow | separar prefixos e ACLs; não expor publicamente |
-| MinIO | Mídia DMFlow | buckets, políticas, retenção |
-| Evolution Go | WhatsApp do KLEAD | persistência, sessão, versão, locks |
-| Asterisk | Oferta Ativa | SIP/RTP, NAT, WebRTC, disponibilidade |
-| FFmpeg | Mídia | binário dentro do container que precisa |
-| IdP | SSO | OIDC, RBAC, logout |
-| Backup/monitoramento | Operação | restore, alertas, capacidade |
+| KLEAD | Next16.2.10/React19.2.4; Python3.12/FastAPI0.139.2 | PG14, Evolution Go, single backend replica |
+| Oferta Ativa | HTML/CSS/JS/SIP.js; Python3.11/FastAPI0.111.0 | SQLite, Asterisk, SIP/RTP/WSS |
+| DMFlow | Next15.5.28/React18.3.1; Node22/Fastify5.12.8 | PG16/Prisma5.22, Redis7/BullMQ, MinIO/FFmpeg |
+| Madison | Node24/pnpm12.29; locked Next16.5.1/React19.3.1 | PG18/Drizzle0.45.4, agent and scheduler; local-only auth |
+| Studio | Studio3.0; Node/HTML/Playwright/FFmpeg/three/ONNX | Files/YouTube SQLite, Windows DPAPI; not server-packaged |
+| Core | No code found | Proposed module |
+| Shared DS | Official packages/design-system foundation v0.2 confirmed in latest remote revision; no local application adoption | Reuse existing tokens and module primitives |
+| Installer | No unified implementation found | Existing per-app installers only |
 
-## Auditoria por módulo (preencher antes de build)
-| Campo | Evidência exigida |
-|---|---|
-| Origem | repositório, branch, commit e versão |
-| Runtime | package/lockfile, Python/Node, sistema base |
-| Build | comandos testados, imagem e digest |
-| Rede | porta interna, ingress, websocket, callbacks, egress |
-| Dados | schemas, migrações, volumes, ownership |
-| Secrets | somente nomes, origem e rotação |
-| Jobs | workers, cron, retry, shutdown |
-| APIs | escopos, quotas e contratos |
-| Licenças | código, bibliotecas, assets e distribuição |
-| Recursos | CPU/RAM/disco em carga representativa |
-| Testes | baseline, erros conhecidos, restore e rollback |
+Versions are declarations/lockfile values, not installed or tested software.
 
-Portas, versões finais e sizing de VPS não são fixados até o inventário real. Não publicar credenciais ou referências de infra privada.
+Complete evidence and detail: [applications](fase-001/01-application-inventory.md), [services/dependencies](fase-001/02-services-and-dependencies.md), [environment names](fase-001/environment-catalog.md), [missing components](fase-001/05-missing-components.md), [source/test manifests](fase-001/evidencias/README.md).
+
+All 3,505 initial files were hashed. No local Git metadata exists; exact source commits, branches and local differences cannot be established yet. No dependency installation, runtime test or migration was executed.

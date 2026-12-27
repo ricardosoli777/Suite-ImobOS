@@ -1,0 +1,1836 @@
+[
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/automation-check-result.tsx",
+    "localPath": "frontend/components/automation-check-result.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/automation-diagnostics.tsx",
+    "localPath": "frontend/components/automation-diagnostics.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/contact-filters.tsx",
+    "localPath": "frontend/components/contact-filters.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/contact-search.tsx",
+    "localPath": "frontend/components/contact-search.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/ai-flow-creator.tsx",
+    "localPath": "frontend/components/flow-editor/ai-flow-creator.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/deletable-edge.tsx",
+    "localPath": "frontend/components/flow-editor/deletable-edge.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-canvas.tsx",
+    "localPath": "frontend/components/flow-editor/flow-canvas.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-node.tsx",
+    "localPath": "frontend/components/flow-editor/flow-node.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-results.tsx",
+    "localPath": "frontend/components/flow-editor/flow-results.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-review-panel.tsx",
+    "localPath": "frontend/components/flow-editor/flow-review-panel.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-review.tsx",
+    "localPath": "frontend/components/flow-editor/flow-review.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/flow-simulator.tsx",
+    "localPath": "frontend/components/flow-editor/flow-simulator.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/media-picker.tsx",
+    "localPath": "frontend/components/flow-editor/media-picker.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/node-inspector.tsx",
+    "localPath": "frontend/components/flow-editor/node-inspector.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/node-palette.tsx",
+    "localPath": "frontend/components/flow-editor/node-palette.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/router-inspector.tsx",
+    "localPath": "frontend/components/flow-editor/router-inspector.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/template-preview.tsx",
+    "localPath": "frontend/components/flow-editor/template-preview.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/webhook-settings.tsx",
+    "localPath": "frontend/components/flow-editor/webhook-settings.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/integration-keys.tsx",
+    "localPath": "frontend/components/integration-keys.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/layout/app-footer.tsx",
+    "localPath": "frontend/components/layout/app-footer.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/layout/sidebar-nav.tsx",
+    "localPath": "frontend/components/layout/sidebar-nav.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/link-attribution.tsx",
+    "localPath": "frontend/components/link-attribution.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/theme-picker.tsx",
+    "localPath": "frontend/components/theme-picker.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/badge.tsx",
+    "localPath": "frontend/components/ui/badge.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/button.tsx",
+    "localPath": "frontend/components/ui/button.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/card.tsx",
+    "localPath": "frontend/components/ui/card.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/info-tooltip.tsx",
+    "localPath": "frontend/components/ui/info-tooltip.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/stat-card.tsx",
+    "localPath": "frontend/components/ui/stat-card.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/usage-guide.tsx",
+    "localPath": "frontend/components/ui/usage-guide.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/ui/variable-picker.tsx",
+    "localPath": "frontend/components/ui/variable-picker.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/components/zernio-connection-card.tsx",
+    "localPath": "frontend/components/zernio-connection-card.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/AppHeader.tsx",
+    "localPath": "dashboard/frontend/components/AppHeader.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/AppShell.tsx",
+    "localPath": "dashboard/frontend/components/AppShell.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/ErrorBoundary.tsx",
+    "localPath": "dashboard/frontend/components/ErrorBoundary.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/components/PageHeaderShell.tsx",
+    "localPath": "dashboard/frontend/components/PageHeaderShell.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/BrandMarks.tsx",
+    "localPath": "apps/landing/components/BrandMarks.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/BuiltOnZernio.tsx",
+    "localPath": "apps/landing/components/BuiltOnZernio.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/CatWordmark.tsx",
+    "localPath": "apps/landing/components/CatWordmark.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/ChatLink.tsx",
+    "localPath": "apps/landing/components/ChatLink.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/Features.tsx",
+    "localPath": "apps/landing/components/Features.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/FinalCta.tsx",
+    "localPath": "apps/landing/components/FinalCta.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/FitScene.tsx",
+    "localPath": "apps/landing/components/FitScene.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/Footer.tsx",
+    "localPath": "apps/landing/components/Footer.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/Hero.tsx",
+    "localPath": "apps/landing/components/Hero.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/HeroCat.tsx",
+    "localPath": "apps/landing/components/HeroCat.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/HeroStage.tsx",
+    "localPath": "apps/landing/components/HeroStage.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/InstallCommand.tsx",
+    "localPath": "apps/landing/components/InstallCommand.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/mocks/BrainMock.tsx",
+    "localPath": "apps/landing/components/mocks/BrainMock.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/mocks/ChatMock.tsx",
+    "localPath": "apps/landing/components/mocks/ChatMock.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/mocks/parts.tsx",
+    "localPath": "apps/landing/components/mocks/parts.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/mocks/TrackMock.tsx",
+    "localPath": "apps/landing/components/mocks/TrackMock.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/PixelIcon.tsx",
+    "localPath": "apps/landing/components/PixelIcon.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/ProductShot.tsx",
+    "localPath": "apps/landing/components/ProductShot.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/RunIt.tsx",
+    "localPath": "apps/landing/components/RunIt.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/ScrollTheme.tsx",
+    "localPath": "apps/landing/components/ScrollTheme.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/StarLink.tsx",
+    "localPath": "apps/landing/components/StarLink.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/SupportChat.tsx",
+    "localPath": "apps/landing/components/SupportChat.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/ui.tsx",
+    "localPath": "apps/landing/components/ui.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/useLiveCat.ts",
+    "localPath": "apps/landing/components/useLiveCat.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/components/useSlides.ts",
+    "localPath": "apps/landing/components/useSlides.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/admin-ui/chart-style.ts",
+    "localPath": "apps/web/components/admin-ui/chart-style.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/admin-ui/ChartCard.tsx",
+    "localPath": "apps/web/components/admin-ui/ChartCard.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/admin-ui/InfoTip.tsx",
+    "localPath": "apps/web/components/admin-ui/InfoTip.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/changes/change-fields.ts",
+    "localPath": "apps/web/components/ads/changes/change-fields.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/changes/change-labels.ts",
+    "localPath": "apps/web/components/ads/changes/change-labels.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/changes/change-values.ts",
+    "localPath": "apps/web/components/ads/changes/change-values.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/changes/ChangeFieldList.tsx",
+    "localPath": "apps/web/components/ads/changes/ChangeFieldList.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/changes/types.ts",
+    "localPath": "apps/web/components/ads/changes/types.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/copy/ad-copy-block.ts",
+    "localPath": "apps/web/components/ads/copy/ad-copy-block.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/copy/ad-copy.ts",
+    "localPath": "apps/web/components/ads/copy/ad-copy.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/copy/AdCopy.tsx",
+    "localPath": "apps/web/components/ads/copy/AdCopy.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ads/copy/AdCopyBlock.tsx",
+    "localPath": "apps/web/components/ads/copy/AdCopyBlock.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/attachments.tsx",
+    "localPath": "apps/web/components/ai-elements/attachments.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/code-block.tsx",
+    "localPath": "apps/web/components/ai-elements/code-block.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/conversation.tsx",
+    "localPath": "apps/web/components/ai-elements/conversation.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/message.tsx",
+    "localPath": "apps/web/components/ai-elements/message.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/prompt-input.tsx",
+    "localPath": "apps/web/components/ai-elements/prompt-input.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/reasoning.tsx",
+    "localPath": "apps/web/components/ai-elements/reasoning.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ai-elements/shimmer.tsx",
+    "localPath": "apps/web/components/ai-elements/shimmer.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/dashboard/PageHeader.tsx",
+    "localPath": "apps/web/components/dashboard/PageHeader.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/dashboard/signed-out/signed-out.ts",
+    "localPath": "apps/web/components/dashboard/signed-out/signed-out.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/dashboard/use-is-new-look.ts",
+    "localPath": "apps/web/components/dashboard/use-is-new-look.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/rule-diagram/MatchBar.tsx",
+    "localPath": "apps/web/components/rule-diagram/MatchBar.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/rule-diagram/rule-condition-words.ts",
+    "localPath": "apps/web/components/rule-diagram/rule-condition-words.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/rule-diagram/rule-diagram-model.ts",
+    "localPath": "apps/web/components/rule-diagram/rule-diagram-model.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/rule-diagram/RuleConditions.tsx",
+    "localPath": "apps/web/components/rule-diagram/RuleConditions.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/rule-diagram/RuleDiagram.tsx",
+    "localPath": "apps/web/components/rule-diagram/RuleDiagram.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/AgentLogo.tsx",
+    "localPath": "apps/web/components/shell/AgentLogo.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/AppProviders.tsx",
+    "localPath": "apps/web/components/shell/AppProviders.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/AppShell.tsx",
+    "localPath": "apps/web/components/shell/AppShell.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/CatIcon.tsx",
+    "localPath": "apps/web/components/shell/CatIcon.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/CloudSignIn.tsx",
+    "localPath": "apps/web/components/shell/CloudSignIn.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/CornerBadge.tsx",
+    "localPath": "apps/web/components/shell/CornerBadge.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/LiveCat.tsx",
+    "localPath": "apps/web/components/shell/LiveCat.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/LocalSignIn.tsx",
+    "localPath": "apps/web/components/shell/LocalSignIn.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/LocalSignInForm.tsx",
+    "localPath": "apps/web/components/shell/LocalSignInForm.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/madison-icons.ts",
+    "localPath": "apps/web/components/shell/madison-icons.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/MadisonMark.tsx",
+    "localPath": "apps/web/components/shell/MadisonMark.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/nav.ts",
+    "localPath": "apps/web/components/shell/nav.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/NoticeBar.tsx",
+    "localPath": "apps/web/components/shell/NoticeBar.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/PageOpened.tsx",
+    "localPath": "apps/web/components/shell/PageOpened.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/ProblemPage.tsx",
+    "localPath": "apps/web/components/shell/ProblemPage.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/SetupFrame.tsx",
+    "localPath": "apps/web/components/shell/SetupFrame.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/SignInButton.tsx",
+    "localPath": "apps/web/components/shell/SignInButton.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/SignInFrame.tsx",
+    "localPath": "apps/web/components/shell/SignInFrame.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/SupportChat.tsx",
+    "localPath": "apps/web/components/shell/SupportChat.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/ThemeMenuRow.tsx",
+    "localPath": "apps/web/components/shell/ThemeMenuRow.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/ThemeProvider.tsx",
+    "localPath": "apps/web/components/shell/ThemeProvider.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/TopBar.tsx",
+    "localPath": "apps/web/components/shell/TopBar.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/UserMenu.tsx",
+    "localPath": "apps/web/components/shell/UserMenu.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/ZernioButton.tsx",
+    "localPath": "apps/web/components/shell/ZernioButton.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/shell/ZernioLogo.tsx",
+    "localPath": "apps/web/components/shell/ZernioLogo.tsx",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/badge.tsx",
+    "localPath": "apps/web/components/ui/badge.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/button.tsx",
+    "localPath": "apps/web/components/ui/button.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/callout.tsx",
+    "localPath": "apps/web/components/ui/callout.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/card.tsx",
+    "localPath": "apps/web/components/ui/card.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/checkbox.tsx",
+    "localPath": "apps/web/components/ui/checkbox.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/choice-tile.ts",
+    "localPath": "apps/web/components/ui/choice-tile.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/close-button.tsx",
+    "localPath": "apps/web/components/ui/close-button.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/close-success-notices.ts",
+    "localPath": "apps/web/components/ui/close-success-notices.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/collapsible.tsx",
+    "localPath": "apps/web/components/ui/collapsible.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/confirm-context.tsx",
+    "localPath": "apps/web/components/ui/confirm-context.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/confirm-dialog.tsx",
+    "localPath": "apps/web/components/ui/confirm-dialog.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/CopyIdChip.tsx",
+    "localPath": "apps/web/components/ui/CopyIdChip.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/count.tsx",
+    "localPath": "apps/web/components/ui/count.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/custom-icons/SquaresThreeCircle.tsx",
+    "localPath": "apps/web/components/ui/custom-icons/SquaresThreeCircle.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/DataTable.tsx",
+    "localPath": "apps/web/components/ui/DataTable.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/date-picker.tsx",
+    "localPath": "apps/web/components/ui/date-picker.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/date-range-picker.tsx",
+    "localPath": "apps/web/components/ui/date-range-picker.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/date-time-picker.tsx",
+    "localPath": "apps/web/components/ui/date-time-picker.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/detail-view-parts.tsx",
+    "localPath": "apps/web/components/ui/detail-view-parts.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/detail-view-types.ts",
+    "localPath": "apps/web/components/ui/detail-view-types.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/detail-view.tsx",
+    "localPath": "apps/web/components/ui/detail-view.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/dialog.tsx",
+    "localPath": "apps/web/components/ui/dialog.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/disabled-reason.tsx",
+    "localPath": "apps/web/components/ui/disabled-reason.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/dismiss-lock.tsx",
+    "localPath": "apps/web/components/ui/dismiss-lock.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drawer-header.tsx",
+    "localPath": "apps/web/components/ui/drawer-header.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drawer-shell.tsx",
+    "localPath": "apps/web/components/ui/drawer-shell.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drawer-step-host.tsx",
+    "localPath": "apps/web/components/ui/drawer-step-host.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drawer-step.tsx",
+    "localPath": "apps/web/components/ui/drawer-step.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drawer-swap.tsx",
+    "localPath": "apps/web/components/ui/drawer-swap.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/drop-stray-clicks-of-outside-tap.ts",
+    "localPath": "apps/web/components/ui/drop-stray-clicks-of-outside-tap.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/dropdown-menu.tsx",
+    "localPath": "apps/web/components/ui/dropdown-menu.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/early-click-script.ts",
+    "localPath": "apps/web/components/ui/early-click-script.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/early-click.ts",
+    "localPath": "apps/web/components/ui/early-click.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/empty-illustration/drawings.tsx",
+    "localPath": "apps/web/components/ui/empty-illustration/drawings.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/empty-illustration/empty-illustration.tsx",
+    "localPath": "apps/web/components/ui/empty-illustration/empty-illustration.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/empty-illustration/motion.ts",
+    "localPath": "apps/web/components/ui/empty-illustration/motion.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/empty-illustration/pages.ts",
+    "localPath": "apps/web/components/ui/empty-illustration/pages.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/empty-state.tsx",
+    "localPath": "apps/web/components/ui/empty-state.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/entity-icons.tsx",
+    "localPath": "apps/web/components/ui/entity-icons.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/field-row.tsx",
+    "localPath": "apps/web/components/ui/field-row.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/filter-dropdown.tsx",
+    "localPath": "apps/web/components/ui/filter-dropdown.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/filter-panel.tsx",
+    "localPath": "apps/web/components/ui/filter-panel.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/fit-chips.tsx",
+    "localPath": "apps/web/components/ui/fit-chips.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/flag-tile.tsx",
+    "localPath": "apps/web/components/ui/flag-tile.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/focus-on-open.ts",
+    "localPath": "apps/web/components/ui/focus-on-open.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/form-view-fields.tsx",
+    "localPath": "apps/web/components/ui/form-view-fields.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/form-view-types.ts",
+    "localPath": "apps/web/components/ui/form-view-types.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/form-view.tsx",
+    "localPath": "apps/web/components/ui/form-view.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/icons.tsx",
+    "localPath": "apps/web/components/ui/icons.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/input.tsx",
+    "localPath": "apps/web/components/ui/input.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/label.tsx",
+    "localPath": "apps/web/components/ui/label.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/list-search.tsx",
+    "localPath": "apps/web/components/ui/list-search.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/list-view-grid.tsx",
+    "localPath": "apps/web/components/ui/list-view-grid.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/list-view-parts.tsx",
+    "localPath": "apps/web/components/ui/list-view-parts.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/list-view-types.ts",
+    "localPath": "apps/web/components/ui/list-view-types.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/look-icon.tsx",
+    "localPath": "apps/web/components/ui/look-icon.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/marks.tsx",
+    "localPath": "apps/web/components/ui/marks.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/month-grid.tsx",
+    "localPath": "apps/web/components/ui/month-grid.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/motion.ts",
+    "localPath": "apps/web/components/ui/motion.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/option-with-description.tsx",
+    "localPath": "apps/web/components/ui/option-with-description.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/pagination.tsx",
+    "localPath": "apps/web/components/ui/pagination.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/phosphor-icon.tsx",
+    "localPath": "apps/web/components/ui/phosphor-icon.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/popover.tsx",
+    "localPath": "apps/web/components/ui/popover.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/portal-container.tsx",
+    "localPath": "apps/web/components/ui/portal-container.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/quiet-boundary.tsx",
+    "localPath": "apps/web/components/ui/quiet-boundary.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/range-calendar.tsx",
+    "localPath": "apps/web/components/ui/range-calendar.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/recipe-overrides.tsx",
+    "localPath": "apps/web/components/ui/recipe-overrides.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/resize-handle.tsx",
+    "localPath": "apps/web/components/ui/resize-handle.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/responsive-label.tsx",
+    "localPath": "apps/web/components/ui/responsive-label.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/return-focus-on-close.ts",
+    "localPath": "apps/web/components/ui/return-focus-on-close.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/run-instead-of-link.ts",
+    "localPath": "apps/web/components/ui/run-instead-of-link.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/saved-mark.tsx",
+    "localPath": "apps/web/components/ui/saved-mark.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/search-input.tsx",
+    "localPath": "apps/web/components/ui/search-input.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/section-header.tsx",
+    "localPath": "apps/web/components/ui/section-header.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/section.tsx",
+    "localPath": "apps/web/components/ui/section.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/select.tsx",
+    "localPath": "apps/web/components/ui/select.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/sheet-back-button.tsx",
+    "localPath": "apps/web/components/ui/sheet-back-button.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/sheet.tsx",
+    "localPath": "apps/web/components/ui/sheet.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/sidebar.tsx",
+    "localPath": "apps/web/components/ui/sidebar.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/skeleton.tsx",
+    "localPath": "apps/web/components/ui/skeleton.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/sonner.tsx",
+    "localPath": "apps/web/components/ui/sonner.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/spinner.tsx",
+    "localPath": "apps/web/components/ui/spinner.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/stat-tile.tsx",
+    "localPath": "apps/web/components/ui/stat-tile.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/status-dot.tsx",
+    "localPath": "apps/web/components/ui/status-dot.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/status-pill.tsx",
+    "localPath": "apps/web/components/ui/status-pill.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/sub-nav.tsx",
+    "localPath": "apps/web/components/ui/sub-nav.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/switch.tsx",
+    "localPath": "apps/web/components/ui/switch.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/textarea.tsx",
+    "localPath": "apps/web/components/ui/textarea.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/time-picker.tsx",
+    "localPath": "apps/web/components/ui/time-picker.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/tooltip.tsx",
+    "localPath": "apps/web/components/ui/tooltip.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/use-has-more.ts",
+    "localPath": "apps/web/components/ui/use-has-more.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/use-whole-rows-at-rest.ts",
+    "localPath": "apps/web/components/ui/use-whole-rows-at-rest.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/use-windowed-rows.ts",
+    "localPath": "apps/web/components/ui/use-windowed-rows.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/validate-form-view.ts",
+    "localPath": "apps/web/components/ui/validate-form-view.ts",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/virtual-list.tsx",
+    "localPath": "apps/web/components/ui/virtual-list.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/ui/wait-status.tsx",
+    "localPath": "apps/web/components/ui/wait-status.tsx",
+    "treatment": "Reutilizar primitiva; mapear tokens CSS semânticos; preservar propriedades/eventos",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/components/website/v2/flags.ts",
+    "localPath": "apps/web/components/website/v2/flags.ts",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "OfertaAtiva",
+    "path": "ofertaativa-main/ofertaativa-main/frontend/agent.js",
+    "localPath": "frontend/agent.js",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "OfertaAtiva",
+    "path": "ofertaativa-main/ofertaativa-main/frontend/app.js",
+    "localPath": "frontend/app.js",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/andamento.mjs",
+    "localPath": "interface/andamento.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/animado-rotas.mjs",
+    "localPath": "interface/animado-rotas.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/aovivo.mjs",
+    "localPath": "interface/aovivo.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/atualizacoes.mjs",
+    "localPath": "interface/atualizacoes.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/avisos-windows.mjs",
+    "localPath": "interface/avisos-windows.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/biblioteca.mjs",
+    "localPath": "interface/biblioteca.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/cenas-usuario.mjs",
+    "localPath": "interface/cenas-usuario.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/contas-ia.mjs",
+    "localPath": "interface/contas-ia.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/duracoes.mjs",
+    "localPath": "interface/duracoes.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/edicao-claude.mjs",
+    "localPath": "interface/edicao-claude.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/editor-cenas.mjs",
+    "localPath": "interface/editor-cenas.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/editor-tela.mjs",
+    "localPath": "interface/editor-tela.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Fluxo sensível: verificar regressão funcional"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/envio.mjs",
+    "localPath": "interface/envio.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/gerar-voz.mjs",
+    "localPath": "interface/gerar-voz.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/ias.mjs",
+    "localPath": "interface/ias.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/imagem-ia.mjs",
+    "localPath": "interface/imagem-ia.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/janela.mjs",
+    "localPath": "interface/janela.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/limpeza.mjs",
+    "localPath": "interface/limpeza.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/marcas.mjs",
+    "localPath": "interface/marcas.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/midia.mjs",
+    "localPath": "interface/midia.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/miniaturas.mjs",
+    "localPath": "interface/miniaturas.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/perfis.mjs",
+    "localPath": "interface/perfis.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/recorte.mjs",
+    "localPath": "interface/recorte.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/reserva.mjs",
+    "localPath": "interface/reserva.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/revisao.mjs",
+    "localPath": "interface/revisao.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/roteiro-claude.mjs",
+    "localPath": "interface/roteiro-claude.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/saude.mjs",
+    "localPath": "interface/saude.mjs",
+    "treatment": "Preservar componente/módulo; aplicar adaptador local de tokens e estrutura",
+    "review": "Verificar regressão visual e de interação"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/avisos.js",
+    "localPath": "interface/publico/avisos.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/cenas-usuario.js",
+    "localPath": "interface/publico/cenas-usuario.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/cenas.js",
+    "localPath": "interface/publico/cenas.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/editor.css",
+    "localPath": "interface/publico/editor.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/editor.js",
+    "localPath": "interface/publico/editor.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/envio.js",
+    "localPath": "interface/publico/envio.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/ferramentas.css",
+    "localPath": "interface/publico/ferramentas.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/ferramentas.js",
+    "localPath": "interface/publico/ferramentas.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/gerar-voz.js",
+    "localPath": "interface/publico/gerar-voz.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/inicio.css",
+    "localPath": "interface/publico/inicio.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/inicio.js",
+    "localPath": "interface/publico/inicio.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/midia.css",
+    "localPath": "interface/publico/midia.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/midia.js",
+    "localPath": "interface/publico/midia.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/oficina.js",
+    "localPath": "interface/publico/oficina.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/perfis.js",
+    "localPath": "interface/publico/perfis.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/programa.css",
+    "localPath": "interface/publico/programa.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/programa.js",
+    "localPath": "interface/publico/programa.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/rascunho.js",
+    "localPath": "interface/publico/rascunho.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/tema.css",
+    "localPath": "interface/publico/tema.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/tema.js",
+    "localPath": "interface/publico/tema.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/thumb-ia.js",
+    "localPath": "interface/publico/thumb-ia.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/thumb-opcoes.js",
+    "localPath": "interface/publico/thumb-opcoes.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/youtube.css",
+    "localPath": "interface/publico/youtube.css",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  },
+  {
+    "app": "Studio",
+    "path": "volktra-editor-main/interface/publico/youtube.js",
+    "localPath": "interface/publico/youtube.js",
+    "treatment": "Reutilizar módulo/estilos; associar tokens localmente; preservar eventos/motor de renderização",
+    "review": "Verificar premissas de dispositivo local, credenciais e controle de processos antes de expor no servidor"
+  }
+]

@@ -1,0 +1,255 @@
+[
+  {
+    "file": "DmFlow-main/DmFlow-main/backend/Dockerfile",
+    "directives": [
+      {
+        "line": 3,
+        "value": "FROM node:22-alpine AS build"
+      },
+      {
+        "line": 26,
+        "value": "FROM node:22-alpine AS runtime"
+      },
+      {
+        "line": 37,
+        "value": "USER node"
+      },
+      {
+        "line": 38,
+        "value": "HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1:4000/health || exit 1"
+      },
+      {
+        "line": 39,
+        "value": "CMD [\"node\", \"dist/index.js\"]"
+      }
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/frontend/Dockerfile",
+    "directives": [
+      {
+        "line": 2,
+        "value": "FROM node:22-alpine AS build"
+      },
+      {
+        "line": 24,
+        "value": "FROM node:22-alpine AS runtime"
+      },
+      {
+        "line": 34,
+        "value": "USER node"
+      },
+      {
+        "line": 35,
+        "value": "HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1:3000 || exit 1"
+      },
+      {
+        "line": 36,
+        "value": "EXPOSE 3000"
+      },
+      {
+        "line": 37,
+        "value": "CMD [\"node\", \"frontend/server.js\"]"
+      }
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/infra/minio/Dockerfile",
+    "directives": [
+      {
+        "line": 4,
+        "value": "FROM golang:1.26-alpine AS build"
+      },
+      {
+        "line": 12,
+        "value": "FROM alpine:3.23"
+      },
+      {
+        "line": 19,
+        "value": "EXPOSE 9000 9001"
+      },
+      {
+        "line": 20,
+        "value": "ENTRYPOINT [\"minio\"]"
+      },
+      {
+        "line": 21,
+        "value": "CMD [\"server\", \"/data\", \"--console-address\", \":9001\"]"
+      }
+    ]
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/worker/Dockerfile",
+    "directives": [
+      {
+        "line": 2,
+        "value": "FROM node:22-alpine AS build"
+      },
+      {
+        "line": 25,
+        "value": "FROM node:22-alpine AS runtime"
+      },
+      {
+        "line": 36,
+        "value": "USER node"
+      },
+      {
+        "line": 37,
+        "value": "CMD [\"node\", \"dist/index.js\"]"
+      }
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/backend/Dockerfile",
+    "directives": [
+      {
+        "line": 1,
+        "value": "FROM python:3.12-slim"
+      },
+      {
+        "line": 14,
+        "value": "USER appuser"
+      },
+      {
+        "line": 16,
+        "value": "EXPOSE 8000"
+      },
+      {
+        "line": 18,
+        "value": "CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+      }
+    ]
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/Dockerfile",
+    "directives": [
+      {
+        "line": 1,
+        "value": "FROM node:20-alpine"
+      },
+      {
+        "line": 12,
+        "value": "EXPOSE 3000"
+      },
+      {
+        "line": 17,
+        "value": "CMD [\"npm\", \"start\"]"
+      }
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/Dockerfile",
+    "directives": [
+      {
+        "line": 8,
+        "value": "FROM mirror.gcr.io/library/node:24-trixie-slim AS base"
+      },
+      {
+        "line": 15,
+        "value": "FROM base AS web-build"
+      },
+      {
+        "line": 54,
+        "value": "FROM base AS web"
+      },
+      {
+        "line": 67,
+        "value": "USER node"
+      },
+      {
+        "line": 68,
+        "value": "EXPOSE 3000"
+      },
+      {
+        "line": 71,
+        "value": "CMD [\"sh\", \"-c\", \"node packages/config/src/cli.ts web && exec node apps/web/node_modules/next/dist/bin/next start apps/web -H 0.0.0.0\"]"
+      },
+      {
+        "line": 79,
+        "value": "FROM base AS agent-deps"
+      },
+      {
+        "line": 95,
+        "value": "FROM base AS codex"
+      },
+      {
+        "line": 101,
+        "value": "FROM base AS gemini-cli"
+      },
+      {
+        "line": 107,
+        "value": "FROM base AS agent-files"
+      },
+      {
+        "line": 124,
+        "value": "FROM base AS agent"
+      },
+      {
+        "line": 201,
+        "value": "USER node"
+      },
+      {
+        "line": 203,
+        "value": "EXPOSE 8787"
+      },
+      {
+        "line": 204,
+        "value": "ENTRYPOINT [\"/usr/bin/tini\", \"--\"]"
+      },
+      {
+        "line": 205,
+        "value": "CMD [\"/app/agent-start\"]"
+      },
+      {
+        "line": 206,
+        "value": "HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=6 \\"
+      }
+    ]
+  },
+  {
+    "file": "madison-main/madison-main/infra/sandbox/Dockerfile",
+    "directives": [
+      {
+        "line": 16,
+        "value": "FROM --platform=linux/amd64 mirror.gcr.io/library/node:24-trixie-slim AS base"
+      },
+      {
+        "line": 19,
+        "value": "FROM base AS codex"
+      },
+      {
+        "line": 23,
+        "value": "FROM base AS gemini-cli"
+      },
+      {
+        "line": 28,
+        "value": "FROM base AS claude-code"
+      },
+      {
+        "line": 32,
+        "value": "FROM base"
+      },
+      {
+        "line": 63,
+        "value": "ENTRYPOINT [\"/usr/bin/tini\", \"--\"]"
+      },
+      {
+        "line": 65,
+        "value": "CMD [\"sleep\", \"infinity\"]"
+      }
+    ]
+  },
+  {
+    "file": "ofertaativa-main/ofertaativa-main/backend/Dockerfile",
+    "directives": [
+      {
+        "line": 1,
+        "value": "FROM python:3.11-slim@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93"
+      },
+      {
+        "line": 10,
+        "value": "CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+      }
+    ]
+  }
+]

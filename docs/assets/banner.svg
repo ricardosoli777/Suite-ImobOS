@@ -26,9 +26,9 @@
 <text x="76" y="240" font-size="29" font-weight="500" letter-spacing="-.6" fill="#e5ddd7">Sistema operacional imobiliário</text>
 <text x="76" y="278" font-size="18" fill="#a8a29e">Da primeira prospecção ao fechamento.</text>
 <path d="M76 310H786" stroke="#ffffff" stroke-opacity=".13"/>
-<text x="76" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">CONTEÚDO</text><circle cx="191" cy="343" r="3" fill="#ff9a63"/>
-<text x="210" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">ANÚNCIOS</text><circle cx="321" cy="343" r="3" fill="#ff9a63"/>
-<text x="340" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">AUTOMAÇÃO</text><circle cx="477" cy="343" r="3" fill="#ff9a63"/>
-<text x="496" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">CRM</text><circle cx="550" cy="343" r="3" fill="#ff9a63"/>
-<text x="569" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">PROSPECÇÃO</text>
+<text x="76" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">CRM</text><circle cx="144" cy="343" r="3" fill="#ff9a63"/>
+<text x="162" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">PROSPECÇÃO</text><circle cx="310" cy="343" r="3" fill="#ff9a63"/>
+<text x="329" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">AUTOMAÇÃO</text><circle cx="464" cy="343" r="3" fill="#ff9a63"/>
+<text x="483" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">ANÚNCIOS</text><circle cx="600" cy="343" r="3" fill="#ff9a63"/>
+<text x="619" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">CONTEÚDO</text>
 </g></svg>

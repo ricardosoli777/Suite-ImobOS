@@ -1,0 +1,197 @@
+{
+  "scope": "Static heuristic scan of bounded text files, excludes lockfiles/vendor; not a comprehensive secret or history scan.",
+  "candidates": [
+    {
+      "path": "DmFlow-main/DmFlow-main/worker/src/services/__tests__/safe-webhook.test.ts",
+      "line": 6,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/.github/workflows/backup.yml",
+      "line": 96,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/cli/test/main.test.mjs",
+      "line": 959,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/src/codebase.ts",
+      "line": 180,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 147,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 172,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 174,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 184,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 227,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 332,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codebase.test.ts",
+      "line": 478,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/codex-device-sign-in.test.ts",
+      "line": 97,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/company-accounts.test.ts",
+      "line": 506,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/guard.test.ts",
+      "line": 2155,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/shell-folders.test.ts",
+      "line": 76,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/web-fetch.test.ts",
+      "line": 104,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/server/test/web-fetch.test.ts",
+      "line": 185,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/web/app/(app)/chat/transcript.test.ts",
+      "line": 318,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/apps/web/app/api/setup/__tests__/brain.test.ts",
+      "line": 77,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/chat-tools/test/routine-sites.test.ts",
+      "line": 59,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/core/madison/__tests__/claude-sign-in-client.test.ts",
+      "line": 66,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/core/madison/__tests__/codex-device-sign-in.test.ts",
+      "line": 25,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/core/madison/__tests__/owner-name.test.ts",
+      "line": 118,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/core/madison/__tests__/provider-key.test.ts",
+      "line": 136,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 132,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 293,
+      "kind": "private-key",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 318,
+      "kind": "private-key",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 468,
+      "kind": "private-key",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 469,
+      "kind": "private-key",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/packages/errors/test/redact-url-secrets.test.ts",
+      "line": 473,
+      "kind": "private-key",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/scripts/backup_files_test.py",
+      "line": 122,
+      "kind": "credential-in-url",
+      "classification": "Candidate only; no value copied; requires manual review."
+    },
+    {
+      "path": "madison-main/madison-main/scripts/setup.test.mjs",
+      "line": 572,
+      "kind": "provider-key-candidate",
+      "classification": "Candidate only; no value copied; requires manual review."
+    }
+  ]
+}

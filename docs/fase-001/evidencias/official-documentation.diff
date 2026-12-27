@@ -1,0 +1,808 @@
+diff --git a/docs/fase-001/original-oficial/AGENTS.md b/AGENTS.md
+index 1385096..1e5bd94 100644
+--- a/docs/fase-001/original-oficial/AGENTS.md
++++ b/AGENTS.md
+@@ -1,27 +1,37 @@
+-# AGENTS.md — Protocolo de desenvolvimento ImobOS
+-
+-## Missão
+-Transformar aplicativos existentes em uma suíte instalável, sem reconstruir o que funciona. Este repositório mestre contém contratos, dashboard, distribuição e documentação; não é um monorepo de cópias dos produtos.
+-
+-## Regras
+-1. Ler README, docs/decisoes.md, docs/roadmap.md, docs/inventario.md e a especificação do módulo antes de planejar.
+-2. Auditar antes de alterar: código, manifestos, migrações, rede, segredos (nomes, jamais valores), tarefas e pontos de acoplamento. Registrar evidências com caminhos e commit.
+-3. Não modificar outros repositórios, infraestrutura real ou produção sem autorização explícita. Não executar instalações ou usar credenciais reais em testes sem aprovação.
+-4. Implementar por branches (ex.: feature/imobos-integration), PRs pequenos, releases e imagens versionadas. Preservar main. Nunca forçar push ou apagar dados.
+-5. Preservar lógica de negócio, APIs, histórico, dados e comportamento; adapters antes de reescrita. Não excluir recursos compartilhados. Não atualizar dependências em massa.
+-6. Separar mudanças de negócio, visual, autenticação e banco. Uma alteração deve ter critérios, testes e rollback.
+-7. Não declarar funcionalidade pronta sem evidência de teste. Marcar hipótese, pendência e limitação.
+-8. Manter versões fixadas; não usar latest em distribuição. Não incluir chaves, payloads reais, dados pessoais, dumps ou endpoints internos confidenciais no Git.
+-9. Não habilitar ações externas destrutivas, campanhas de disparo ou alterações automáticas de anúncios por padrão.
+-10. Respeitar licenças e autorizações de redistribuição. MailLead está fora do escopo.
+-
+-## Fluxo obrigatório
+-- Diagnóstico somente leitura e baseline (commit, build, testes, comportamento).
+-- Plano incremental, arquivos afetados e riscos, critérios de aceite.
+-- Aprovação antes de implementar mudanças de módulo.
+-- Branch isolada, mudanças mínimas e testes unitários, de integração e regressão.
+-- Revisão do diff e de segurança, evidências de homologação, documentação e procedimento de retorno.
+-- Integração no release somente com aprovação.
+-
+-## Definition of done
+-Testes relevantes aprovados, instalação limpa testada, dados preservados, configuração documentada, nenhuma credencial versionada, rollback validado e riscos residuais registrados.
++# imobOS — development protocol
++
++Session/user and global workspace instructions take precedence. Communicate with Rica in Brazilian Portuguese; write newly authored technical artifacts in English unless otherwise requested. The primary agent owns work end to end; no independent subagents unless Rica explicitly requests or authorizes them.
++
++## Mission
++
++Integrate existing applications into one modular source monorepo at https://github.com/ricardosoli777/Suite-ImobOS. Keep each application's architecture, business logic, files, lockfiles, runtime, containers, services and databases independent. Upstream repositories are provenance references, not additional official imobOS repositories. MailLead is out of scope.
++
++## Current authorization
++
++Phase 001 authorizes diagnosis and local documentation only. Do not edit application source/configuration, move folders, install dependencies, execute migrations, initialize/import Git, build/deploy, access production or publish code. Retrieve missing material only from confirmed origins without overwriting current files; respect distribution rights.
++
++Read [README](README.md), [decisions](docs/decisoes.md), [roadmap](docs/roadmap.md), [inventory](docs/inventario.md), [Phase 001](docs/fase-001/README.md) and relevant module instructions before proposing implementation.
++
++## Nonnegotiable constraints
++
++1. Audit source, manifests, schema initialization/migrations, services, ports, API/webhooks, authentication, background tasks, license/asset notices and Git history before changes. Record paths and verified source identities.
++2. Preserve local edits, data and histories. No deletion, forced push, configuration overwrite or removal of internal .git before history preservation and verification.
++3. Do not reconstruct working applications, change business rules without approval, update dependencies indiscriminately or merge databases.
++4. Reuse infrastructure only when technically compatible. PostgreSQL 14/16/18 currently differ; target one selected common image/tag/digest for all PostgreSQL services, preserving independent databases/roles. Plan compatibility and lossless data adaptation; execute no migrations in Phase 001.
++5. One root domain for the complete suite (apex dashboard plus module subdomains), one VPS with Docker Swarm, and one automated installer. Module subdomains are never separate registered-domain purchases. External APIs may use authorized accounts.
++6. Preserve current authentication and integrations until replacements pass acceptance and rollback checks.
++7. Never publish credentials, real .env, customer data, private source, unapproved third-party code or confidential operational details. Visibility of a public master does not establish distribution rights.
++8. Separate business, visual, auth and data changes. Use minimal adapters, scoped changes, relevant regression tests and explicit rollback.
++9. Keep original dependency boundaries and lockfiles. Version/digest-pin approved distribution artifacts; do not distribute mutable latest defaults.
++10. KLEAD changes are limited to removing bulk messaging/campaign controls. Preserve SDR, AI, automatic responses, roleta and every other non-bulk behavior. New integrations, ingestion/schema/auth/billing redesign are separate work, never prerequisites to broadcast removal. Preserve human approval in Madison.
++11. Report hypotheses, pending evidence and limitations. A static audit does not establish passing tests or installation readiness.
++
++## Implementation after authorization
++
++Preserve verified upstream histories and local differences before monorepo import. Use an approved history-preserving method, isolated branch, small reviewable changes and module-specific build/test commands. Root integration checks supplement existing tests. Recheck scoped AGENTS/CLAUDE instructions without treating earlier upstream repository layout as the imobOS architecture.
++
++Approval to change one module is not publication, deployment, secret use or spending approval. Complete reversible authorized preparation before asking for a remaining material decision.
++
++## Definition of done for a future release
++
++Relevant tests and installation/restore/rollback pass with evidence; original data and module behavior are preserved; module/asset rights are cleared; no credentials are staged; versions, compatibility, operations and residual risks are documented. Phase 001 fulfills the documentation diagnosis only.
+diff --git a/docs/fase-001/original-oficial/README.md b/README.md
+index c5cee1a..79be50a 100644
+--- a/docs/fase-001/original-oficial/README.md
++++ b/README.md
+@@ -1,69 +1,55 @@
+-<p align="center">
+-  <img src="docs/assets/banner.svg" alt="ImobOS — Sistema operacional imobiliário" width="100%">
+-</p>
++<p align="center"><img src="docs/assets/banner.svg" alt="imobOS" width="100%"></p>
+ 
+-# ImobOS
++# imobOS
+ 
+-**Da primeira prospecção ao fechamento: uma suíte de aquisição e operação comercial para corretores de imóveis.**
++A modular suite for real-estate acquisition, prospecting, customer service and conversion.
+ 
+-ImobOS reúne ferramentas independentes em uma experiência unificada, instalada na VPS do cliente, com domínio próprio, autenticação central e identidade visual comum.
++**Status: Phase 001 static foundation audit completed locally. Application integration and the unified installer are not implemented or homologated.**
+ 
+-> **Estado:** v0.1 — fundação e planejamento. Este repositório ainda não fornece um instalador funcional nem uma distribuição homologada.
++Official and only source repository: [ricardosoli777/Suite-ImobOS](https://github.com/ricardosoli777/Suite-ImobOS). The target is one modular source monorepo. Each app retains its architecture, dependencies, containers, services, data and business rules. Upstream repositories are provenance references.
+ 
+-## Módulos
++## Modules
+ 
+-| Módulo | Papel | Endereço de exemplo | Estado |
++| Module | Existing local source | Target host | State |
+ |---|---|---|---|
+-| ImobOS Core | Dashboard, identidade e administração | exemplo.com.br | A construir |
+-| KLEAD | CRM, SDR, inbox e leads de anúncios | crm.exemplo.com.br | Existente; adaptação KL-001 |
+-| Oferta Ativa | Discador e telefonia | oa.exemplo.com.br | Existente; adaptação pendente |
+-| DMFlow | Automação de Instagram | dm.exemplo.com.br | Existente; adaptação pendente |
+-| Imob Ads (Madison) | Auditoria e gestão de anúncios | ads.exemplo.com.br | Incorporação proposta |
+-| Imob Studio | Carrosséis e vídeos curtos | studio.exemplo.com.br | Repositório a confirmar |
+-| Identidade | Provedor de autenticação | auth.exemplo.com.br | A definir |
+-
+-O MailLead não integra o escopo.
+-
+-## Princípios
+-
+-- Uma VPS por instalação; serviços de aplicação e dados locais.
+-- Domínio do cliente registrado antes da instalação; DNS automatizado quando houver autorização.
+-- Aplicativos independentes, bancos e credenciais isolados, sem fusão de código.
+-- Docker, Traefik, PostgreSQL e demais serviços compartilhados somente quando compatíveis.
+-- Zernio para as integrações de Instagram e Meta Ads, conforme permissões e plano.
+-- Sem reescritas desnecessárias: adapters, branches, versões fixadas e testes de regressão.
+-- Um instalador idempotente; atualizações e rollback por módulo.
+-- APIs de terceiros não são hospedagem da aplicação e podem ter custos próprios.
+-
+-## Documentação
+-
+-| Documento | Conteúdo |
+-|---|---|
+-| [Guia de desenvolvimento](AGENTS.md) | Regras para agentes e colaboradores |
+-| [Visão e escopo](docs/visao-e-escopo.md) | Produto, requisitos, exclusões |
+-| [Arquitetura](docs/arquitetura.md) | Domínios, serviços, contratos e isolamento |
+-| [Inventário](docs/inventario.md) | Stack, dependências, lacunas e matriz |
+-| [Integrações](docs/integracoes.md) | Zernio, WhatsApp, SIP e IA |
+-| [Design system](docs/design-system.md) | Identidade, tokens e navegação |
+-| [Identidade e dados](docs/identidade-e-dados.md) | SSO, autorização e bancos |
+-| [Instalação](docs/instalacao.md) | Especificação do instalador |
+-| [Segurança e operação](docs/seguranca-e-operacao.md) | Segredos, observabilidade, backup |
+-| [Roadmap](docs/roadmap.md) | Fases e critérios de liberação |
+-| [Homologação](docs/homologacao.md) | Testes e critérios de aceite |
+-| [KLEAD](docs/modulos/klead.md) | Primeira ordem de trabalho |
+-| [Oferta Ativa](docs/modulos/oferta-ativa.md) | Plano de adaptação |
+-| [DMFlow](docs/modulos/dmflow.md) | Plano de adaptação |
+-| [Imob Ads](docs/modulos/imob-ads.md) | Plano de avaliação |
+-| [Imob Studio](docs/modulos/imob-studio.md) | Plano de descoberta |
+-| [Core](docs/modulos/core.md) | Dashboard e controle |
+-| [Decisões técnicas](docs/decisoes.md) | ADRs iniciais e pendências |
+-| [Distribuição e licenças](docs/distribuicao.md) | Build, versões e direitos |
+-
+-## Próximo passo
+-
+-Auditar o KLEAD em modo leitura, registrar o mapa de dependências do disparo em massa e o contrato Zernio, e só então implementar em branch isolada após aprovação.
+-
+-Não há comando de instalação publicado nesta fase. Nenhum segredo, dado de cliente ou credencial deve ser armazenado neste repositório.
+-
+----
+-ImobOS · Documentação inicial · Dezembro de 2026
++| KLEAD | KLEAD-main/KLEAD-main | crm.<domain> | Audited; bulk removal only; SDR/AI/automatic responses and all other capabilities preserved |
++| Oferta Ativa | ofertaativa-main/ofertaativa-main | oa.<domain> | Audited; SQLite and telephony retained |
++| DMFlow | DmFlow-main/DmFlow-main | dm.<domain> | Audited; existing npm workspace retained |
++| Madison / Ads | madison-main/madison-main | ads.<domain> | Audited; local-only auth blocks unchanged public deployment |
++| Studio | volktra-editor-main (confirmed Studio source) | studio.<domain> | Confirmed; adapt existing engines for VPS/Linux/Docker Swarm |
++| imobOS Core | Absent | <domain> | To build after approval |
++| Identity | Absent | auth.<domain> | Provider/adapters to select |
++
++MailLead is excluded.
++
++## Phase 001 deliverables
++
++Start with the [audit index](docs/fase-001/README.md) or [review document](docs/fase-001/review.html):
++
++1. [Application inventory](docs/fase-001/01-application-inventory.md)
++2. [Service/dependency matrix](docs/fase-001/02-services-and-dependencies.md)
++3. [Monorepo proposal](docs/fase-001/03-monorepo-proposal.md)
++4. [Risks/incompatibilities](docs/fase-001/04-risks-and-incompatibilities.md)
++5. [Missing components](docs/fase-001/05-missing-components.md)
++6. [KLEAD change plan](docs/fase-001/06-klead-change-plan.md)
++7. [Roadmap](docs/fase-001/07-implementation-roadmap.md)
++
++The audit covers all 3,505 initial files, 24 package manifests, Python requirements, lockfiles, containers, scripts and targeted application flows. No local Git metadata or installed dependencies were present. Source commits/dirty status and runtime behavior are unverified. See [evidence and limits](docs/fase-001/evidencias/README.md).
++
++## Architecture and governance
++
++One root domain for the complete suite: dashboard at the apex, modules on subdomains of that same root. No separate registered domain per app. One VPS hosts the suite; external APIs are permitted. Infrastructure is shared only when compatible. Keep independent PostgreSQL databases/roles and retain SQLite. Current PostgreSQL images differ (14/16/18); a common cluster is conditional. Preserve existing auth/integrations until replacement homologation. Use CSS tokens before cross-framework UI reuse.
++
++No app is reconstructed, dependency-upgraded, moved or business-modified by this phase. Public source import requires verified rights, history/provenance and sensitive-data review. Do not stage all current folders blindly.
++
++## Documentation
++
++[Development rules](AGENTS.md) · [Vision](docs/visao-e-escopo.md) · [Architecture](docs/arquitetura.md) · [Inventory](docs/inventario.md) · [Integrations](docs/integracoes.md) · [Design](docs/design-system.md) · [Identity/data](docs/identidade-e-dados.md) · [Installer](docs/instalacao.md) · [Security/operations](docs/seguranca-e-operacao.md) · [Roadmap](docs/roadmap.md) · [Acceptance](docs/homologacao.md) · [Decisions](docs/decisoes.md) · [Distribution](docs/distribuicao.md)
++
++Module plans: [KLEAD](docs/modulos/klead.md), [Oferta Ativa](docs/modulos/oferta-ativa.md), [DMFlow](docs/modulos/dmflow.md), [Madison/Ads](docs/modulos/imob-ads.md), [Studio](docs/modulos/imob-studio.md), [Core](docs/modulos/core.md).
++
++## Provenance and next step
++
++The complete official documentation at commit `f3cfd695372854639c037abea214e86ec0e13ca2` is preserved in [the original snapshot](docs/fase-001/original-oficial/README.md). Local corrections supersede its former multiple-repository architecture. [Reconciliation log](docs/fase-001/documentation-reconciliation.md).
++
++Implementation awaits Rica's authorization. There is no suite installation command or published executable distribution.
+diff --git a/docs/fase-001/original-oficial/docs/arquitetura.md b/docs/arquitetura.md
+index 2dd0c12..dc74773 100644
+--- a/docs/fase-001/original-oficial/docs/arquitetura.md
++++ b/docs/arquitetura.md
+@@ -1,56 +1,49 @@
+-# Arquitetura
++# Architecture — modular monorepo
+ 
+-## Modelo alvo
+-Suites self-hosted: um deployment por cliente, um domínio, serviços isolados e orquestrador comum. Cada aplicativo conserva seu repositório e seus releases. O Core não incorpora os códigos dos demais.
++The user-approved direction is one modular source monorepo: Suite-ImobOS. Application modules retain their own files, dependency boundaries, business rules, containers, services and data. The old statement that each application keeps a separate official repository is superseded; the original is preserved in the Phase 001 snapshot.
++
++See [complete folder and import proposal](fase-001/03-monorepo-proposal.md) and [runtime matrix](fase-001/02-services-and-dependencies.md).
+ 
+ ```mermaid
+ flowchart TD
+-  U[Corretor] --> T[Traefik HTTPS]
+-  T --> C[ImobOS Core]
+-  T --> S[Identidade SSO]
+-  T --> K[KLEAD]
+-  T --> O[Oferta Ativa]
+-  T --> D[DMFlow]
+-  T --> A[Imob Ads]
+-  T --> V[Studio]
+-  C --> S
+-  K --> P[(PostgreSQL)]
+-  O --> P
+-  D --> P
+-  A --> P
+-  C --> P
+-  D --> R[Redis e filas]
+-  D --> M[MinIO]
++  User[User] --> Ingress[One shared HTTPS ingress]
++  Ingress --> Core[imobOS Core - absent]
++  Ingress --> IdP[Identity adapter - proposed]
++  Ingress --> K[KLEAD]
++  Ingress --> O[Oferta Ativa]
++  Ingress --> D[DMFlow]
++  Ingress --> A[Madison - public auth adaptation required]
++  Ingress --> S[Studio - Linux/server adaptation required]
++  K --> PK[(KLEAD PG14 and separate Evolution databases)]
++  O --> SQ[(Oferta Ativa SQLite)]
++  D --> PD[(DMFlow PG16)]
++  D --> R[DMFlow Redis]
++  D --> M[DMFlow MinIO]
++  A --> PA[(Madison PG18)]
+   K --> E[Evolution Go]
+-  O --> PB[Asterisk]
+-  PB --> SIP[Operadora SIP]
+-  K --> Z[Zernio]
++  O --> P[Asterisk]
++  P --> SIP[External SIP operator]
++  K -.planned.-> Z[Zernio API]
+   D --> Z
+   A --> Z
+ ```
+ 
+-Setas representam dependências alvo, não topologia homologada. Studio depende de auditoria. A migração de SQLite para PostgreSQL no Oferta Ativa é uma proposta, não pré-condição para o primeiro teste.
+-
+-## Roteamento
+-| Host | Serviço |
+-|---|---|
+-| exemplo.com.br | Core |
+-| auth.exemplo.com.br | IdP |
+-| crm.exemplo.com.br | KLEAD |
+-| oa.exemplo.com.br | Oferta Ativa |
+-| dm.exemplo.com.br | DMFlow |
+-| ads.exemplo.com.br | Madison |
+-| studio.exemplo.com.br | Studio |
+-
+-Traefik é o único ingress HTTP/HTTPS. Evitar duplicação de proxies e não expor PostgreSQL, Redis, MinIO admin ou Docker na Internet. Asterisk exige rota SIP/RTP específica, não proxy HTTP. DNS/proxy Cloudflare conforme protocolo; apenas DNS para serviços incompatíveis com proxy HTTP.
+-
+-## Contratos
+-- Cada módulo oferece health/readiness (especificação futura; não supor endpoints existentes), versão, escopo de permissões e métricas agregadas autorizadas.
+-- Core consome APIs, não consulta tabelas internas dos módulos.
+-- Webhooks possuem autenticação, validação de esquema, deduplicação, retries e observabilidade.
+-- Navegação usa URLs de subdomínios; sem iframe permanente. Menu compartilhado via tokens/configuração/implementação local.
+-- Redes privadas por módulo, rede ingress e integração explicitamente autorizada. Usuários e volumes independentes.
+-- Se Core ficar indisponível, módulos já autenticados devem manter suas funções quando seguro; falhas de módulo não paralisam outros módulos.
+-
+-## Ambientes
+-Desenvolvimento local, staging isolado e produção cliente. Docker Swarm/Traefik é a direção inicial por proximidade com os projetos; validar recursos antes de consolidar. Não adotar novo orquestrador sem ADR.
++The diagram is a target composition annotated with current constraints, not a tested deployment. All PostgreSQL services must target the same selected image/tag/digest. Select it through per-app compatibility and upgrade/restore tests; process count does not change database isolation. Never fuse logical databases. Retain SQLite without a mandatory migration.
++
++## Routing and contracts
++
++Core uses the root domain; crm, oa, dm, ads, studio and auth are proposed app/identity subdomains. KLEAD and DMFlow API/callback host requirements must be preserved or adapted explicitly. SIP/RTP uses dedicated protocol routing. One selected ingress should own 80/443; current Caddy, Traefik and tunnel setups cannot be started blindly together.
++
++Core consumes authorized APIs and real module status/metrics, never another module's tables. Proposed module manifests describe version, capabilities, URL, health/readiness and contract version. Missing capabilities are shown as unavailable. Browser navigation uses subdomain URLs, not permanent iframe embedding.
++
++Private networks, credentials, roles and volumes remain module-owned. Webhooks need documented authentication, routing, durable receipt, deduplication, retry and minimized logs. Existing auth/integrations remain until replacement acceptance. Madison/Studio local-only guards must not be disabled to force public exposure.
++
++## Orchestration and capacity
++
++Existing sources include Compose and Swarm definitions. Docker Swarm on the suite VPS is the confirmed direction. Finalize ingress/image/network settings through documented, tested adapters; no runtime deployment has occurred. Develop locally, homologate in isolation and deploy only after authorization.
++
++One VPS must accommodate telephony, agent jobs, inboxes, queues and rendering; capacity/concurrency are unmeasured. No sizing promise, service startup or infrastructure consolidation occurred in Phase 001.
++
++## Single root domain — owner clarification
++
++The product is imobOS. The complete suite has one root registered domain: dashboard at its apex, CRM at crm.<suite-domain>, Studio at studio.<suite-domain>, and other modules on subdomains of that same root. No separate registered domain is purchased per module. Docker Swarm runs the suite on its VPS. A person deploying their own copy from GitHub supplies one suite root domain and the VPS; the installer parametrizes this root and generates the corresponding subdomain routes. No real DNS/domain purchase or hostname provisioning has occurred.
+diff --git a/docs/fase-001/original-oficial/docs/assets/banner.svg b/docs/assets/banner.svg
+index 3b2ee79..d5dcc14 100644
+--- a/docs/fase-001/original-oficial/docs/assets/banner.svg
++++ b/docs/assets/banner.svg
+@@ -31,4 +31,4 @@
+ <text x="329" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">AUTOMAÇÃO</text><circle cx="464" cy="343" r="3" fill="#ff9a63"/>
+ <text x="483" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">ANÚNCIOS</text><circle cx="600" cy="343" r="3" fill="#ff9a63"/>
+ <text x="619" y="348" font-size="15" font-weight="600" letter-spacing="2" fill="#c8c0ba">CONTEÚDO</text>
+-</g></svg>
+\ No newline at end of file
++</g></svg>
+diff --git a/docs/fase-001/original-oficial/docs/decisoes.md b/docs/decisoes.md
+index 2794fd0..b093ded 100644
+--- a/docs/fase-001/original-oficial/docs/decisoes.md
++++ b/docs/decisoes.md
+@@ -1,21 +1,41 @@
+-# Registro de decisões (ADRs)
++# imobOS — decision register
+ 
+-| ADR | Decisão | Estado |
++Current revision: Phase 001 / r2 / 2026-12-26. User clarifications supersede earlier recommendations. The previous active documents are preserved in [documentation revisions](fase-001/evidencias/documentation-revisions.json); original official documents remain in the [source snapshot](fase-001/original-oficial/docs/decisoes.md).
++
++| ADR | Decision | Status |
+ |---|---|---|
+-| 001 | Uma VPS e domínio por cliente; sem arquitetura de aplicação híbrida | Acordado |
+-| 002 | Repositório mestre e módulos independentes; mudanças mínimas | Acordado |
+-| 003 | Subdomínios crm, oa, dm, ads, studio, auth | Proposto; nomes confirmáveis |
+-| 004 | PostgreSQL compartilhado com bases e roles separados; migração OA condicionada | Direção acordada, detalhes pendentes |
+-| 005 | Traefik + Docker Swarm como alvo inicial | Proposto |
+-| 006 | Remover disparos em massa KLEAD; adicionar Zernio Meta Ads e preservar SDR | Acordado para planejamento |
+-| 007 | MailLead fora do escopo | Acordado |
+-| 008 | SSO via OIDC e theme tokens | Proposto |
+-| 009 | DNS Cloudflare API com token restrito; manual como alternativa | Proposto |
+-| 010 | Madison e Studio incluídos somente após avaliação | Proposto |
+-| 011 | Um instalador idempotente, versões fixadas, upgrade/rollback | Direção acordada |
+-
+-## Questões abertas
+-IdP e versão PostgreSQL comuns; mapping completo das páginas/contas Zernio e limites/custos atuais; repo Studio; recursos e tamanho mínimo de VPS; licença da distribuição; modelo de registro privado; política de suporte/backup offsite; versões dos módulos; portas de telefonia e estratégia de migração SQLite. Nenhuma decisão aberta deve ser tratada como implementação concluída.
+-
+-## Modelo de ADR futuro
+-Contexto, opções, decisão, justificativa, riscos, impacto em compatibilidade/dados, validação, reversão, estado e data.
++| 001 | One root domain for the complete suite; dashboard at its apex and all modules on subdomains of that same domain. One VPS hosts the local suite services. | User requirement, explicitly clarified |
++| 002 | One modular source monorepo; independent complete applications within it | User-approved direction |
++| 003 | crm, oa, dm, ads, studio and auth are subdomains under the suite root, never separately purchased module domains | Naming examples; final root hostname not provisioned |
++| 004 | All PostgreSQL services target the same selected container image, version/tag and immutable digest; logical databases and roles remain separate | User-approved target; exact version and compatibility plan pending |
++| 005 | Docker Swarm on the suite VPS; shared ingress through application-specific adapters | User-confirmed direction; Traefik configuration and packaging remain implementation work |
++| 006 | KLEAD application change is limited to removing bulk messaging and its bulk-campaign controls. Preserve SDR, AI, automatic responses, WhatsApp, inbox, CRM, funnel, roleta, individual follow-up and every other existing behavior. | User-explicit scope correction |
++| 007 | MailLead excluded | User requirement |
++| 008 | Core, shared tokens and identity remain suite-level integration work; no KLEAD business/auth redesign is bundled with bulk removal | Proposed adapters require their own approved implementation scope |
++| 009 | DNS/TLS for one suite root and its module subdomains; scoped authorization; manual DNS alternative | No DNS changes performed |
++| 010 | Studio is confirmed: reuse the existing source at volktra-editor-main and name the product Studio. Adapt it for Linux/VPS, Docker Swarm, persistence/database, jobs and authenticated subdomain access. | User-confirmed product and adaptation direction |
++| 011 | One automated installer for the whole suite, fixed compatible versions, module update/rollback | User requirement; no suite installer exists yet |
++| 012 | Preserve original files, histories, existing configuration and independent data/business boundaries; never fuse databases | User requirement |
++| 013 | Public source distribution requires provenance, rights/notices and sensitive-data clearance | User requirement; no publication authorized |
++| 014 | Continue Phase 001 documentation/planning; source implementation, dependency installation, migration and deployment have not started | Current execution boundary |
++| 015 | Product spelling is imobOS; repository identifiers and source provenance retain their exact names | User correction |
++
++## Root domain contract
++
++The complete suite has one root DNS domain. The dashboard uses the apex; CRM uses crm.<suite-domain>, Studio uses studio.<suite-domain>, and the other modules use subdomains of that same root. No module requires purchasing a separate registered domain.
++
++The earlier example imobioss.win is illustrative, not a DNS record, hostname selection or registration performed by this work. A person obtaining the suite from GitHub supplies a root domain and VPS for their own copy of the complete suite. This does not create one registered domain per app.
++
++## PostgreSQL contract
++
++Different current PG14/16/18 declarations are audit facts, not the deployment target. The implementation plan must establish one compatible image/tag/digest through per-app schema, driver, upgrade/restore and regression checks. Image standardization does not by itself select one server process or merge databases. Existing SQLite stores require a separately planned, lossless data adaptation if moved to PostgreSQL; no blanket schema conversion or migration is authorized now.
++
++## KLEAD scope and prior proposals
++
++The current KLEAD removal plan excludes Zernio addition, ingestion redesign, dedupe-schema changes, Meta-provider cutover, automatic-CRM changes, AI/SDR changes, authentication redesign and billing changes. Earlier Zernio/idempotence research is preserved in document history as a separate future integration proposal; it is not a prerequisite or current work item for removing broadcasts.
++
++Source-level observations about form intake do not authorize changing the application's SDR or automatic-response behavior. Preserve all existing non-bulk paths exactly.
++
++## Remaining technical decisions
++
++Exact PostgreSQL image/version/digest and upgrade procedure; verified source refs/history and lawful distribution scope; Studio Linux/headless/credential/job/database adapter design; public-auth adapters; capacity and backup objectives; final DNS/ingress settings. Studio identity, the Swarm direction, one root domain and bulk-only KLEAD scope are settled and must not be asked again.
+diff --git a/docs/fase-001/original-oficial/docs/design-system.md b/docs/design-system.md
+index fde8034..d5fdae6 100644
+--- a/docs/fase-001/original-oficial/docs/design-system.md
++++ b/docs/design-system.md
+@@ -30,3 +30,8 @@ Acentos são identificação secundária, não substituem cores semânticas e de
+ - Compartilhar configuração e assets versionados; evitar importar bibliotecas incompatíveis no Oferta Ativa.
+ - Sem copiar interfaces proprietárias. Migrar telas aos poucos, comparar screenshots e testar comportamento.
+ - Implementação e escolha de componentes aguardam auditoria e aprovação estética.
++
++
++## Phase 001 implementation boundary
++
++Proposed package: packages/design-system inside the source monorepo. Share versioned CSS token semantics/assets first. DMFlow uses React18/Tailwind3, KLEAD React19/Tailwind4, Madison different React19/Next16/TS7 releases, and OA/Studio use custom static UIs. No universal component-package import or dependency upgrade is approved. Existing module tokens/components stay in their own applications.
+diff --git a/docs/fase-001/original-oficial/docs/distribuicao.md b/docs/distribuicao.md
+index cbd9414..0a4ca6e 100644
+--- a/docs/fase-001/original-oficial/docs/distribuicao.md
++++ b/docs/distribuicao.md
+@@ -1,10 +1,19 @@
+-# Distribuição, versões e licenças
++# Distribution, versioning and licenses
+ 
+-## Entrega
+-O cliente instala na própria VPS; não entregar acesso aos repositórios privados por necessidade de runtime. Proposta: imagens de cada módulo em registro autorizado, versão/digest fixados no manifesto da suíte; credencial de registro com escopo de leitura e proteção. Instalação independente de git clone dos códigos privados no servidor. Nenhuma imagem/release existe ainda neste repositório.
++The only official source repository is the modular Suite-ImobOS monorepo. Modules retain independent code/dependencies/releases inside it. Authorized container registries are artifact distribution channels, not alternative official source repositories.
+ 
+-## Versionamento
+-SemVer para Core e release da suíte; manter tabela de compatibilidade dos módulos. Cada módulo tem ciclo próprio; release da suíte documenta versões exatas, pré-requisitos, migrations, contratos, changelog e rollback. Não atualizar tudo automaticamente quando um módulo muda. Build reproduzível, lockfiles, revisão e testes de integração.
++## Current public-source gate
+ 
+-## Licenças
+-A visibilidade pública do repositório não concede automaticamente permissão de redistribuição ou sublicença. Não incluir licença de código sem decisão do proprietário. Validar direitos dos módulos próprios, componentes de terceiros e respectivas licenças/avisos, assets e marcas. Madison: verificar licença/NOTICE no commit selecionado e manter atribuições exigidas antes de distribuição. Verificar termos Zernio, Evolution Go, Meta, provedores IA e telefonia; não prometer gratuidade nem acesso irrestrito. Modelo comercial e contrato de suporte são decisões futuras.
++Suite-ImobOS is public. The local KLEAD and Oferta Ativa root licenses reserve rights; DMFlow declares MIT; Madison declares Apache-2.0 plus NOTICE/third-party and trademark conditions; the Studio declares AGPLv3 and has separate assets/model/font/Premium considerations. This inventory does not grant blanket redistribution permission or settle legal compatibility.
++
++Before import/publication, verify source refs, owner authorization, notices, copied code/assets/model licenses and confidential/customer material. Preserve every original source/history; do not silently relicense or change repository visibility. [Risk report](fase-001/04-risks-and-incompatibilities.md)
++
++For Madison-derived changed/client-service distribution, consult TRADEMARK.md and keep original required notices. Branding approval for the suite does not automatically permit using an upstream service mark.
++
++## Artifact model
++
++Proposed: independently built images by module, immutable versions/digests in a suite compatibility manifest, authorized registry access and verified releases. Runtime should not require customer access to confidential development material. Do not publish proprietary binaries without clearing rights either.
++
++Keep module lockfiles and nested workspaces. A suite release records exact app/image identities, runtime requirements, schema changes, tests, known risks, upgrade/rollback and notices. Do not upgrade all dependencies when one app changes.
++
++No app image or executable release was created by Phase 001. No public license was added to the master. The existing docs and [original snapshot](fase-001/original-oficial/README.md) establish provenance for local changes; they are not an instruction to publish audit evidence blindly.
+diff --git a/docs/fase-001/original-oficial/docs/homologacao.md b/docs/homologacao.md
+index fe32a4c..0879843 100644
+--- a/docs/fase-001/original-oficial/docs/homologacao.md
++++ b/docs/homologacao.md
+@@ -24,3 +24,8 @@ Para cada teste registrar: ambiente, commit/digest, dados de teste, execução,
+ | H17 | Dependência externa indisponível | degradação, retries, aviso, recuperação |
+ 
+ Gate de release: evidências de testes críticos aprovados, nenhuma falha crítica conhecida, riscos residuais aceitos, inventário/licenças/backup completos. Não testar com dados e contas produtivas sem aprovação.
++
++
++## Phase 001 status
++
++All runtime acceptance scenarios above remain pending. This audit verified file preservation and documentation consistency only; existing tests were inventoried, not executed. Preserve module-specific test suites under each imported app and add suite contracts/integration/install/restore tests. [Evidence index](fase-001/evidencias/README.md)
+diff --git a/docs/fase-001/original-oficial/docs/identidade-e-dados.md b/docs/identidade-e-dados.md
+index ed8a07c..2643716 100644
+--- a/docs/fase-001/original-oficial/docs/identidade-e-dados.md
++++ b/docs/identidade-e-dados.md
+@@ -6,7 +6,7 @@ Proposta: IdP central compatível com OpenID Connect, cliente próprio por módu
+ Cada módulo mapeia o usuário autenticado ao seu registro local e aplica autorização no backend. Acesso negado por padrão; papéis mínimos (administrador, corretor e equipe se suportado). Validar logout, revogação, expiração, reset de credencial e acesso de emergência. Login original permanece até migração homologada; não desabilitar sem recuperação segura.
+ 
+ ## Bancos
+-Um cluster PostgreSQL alvo, com roles e databases independentes. Compatibilidade de versão e migração a validar.
++Independent databases and roles remain mandatory. Phase 001 found PostgreSQL14/16/18 declarations; the user now requires one common PostgreSQL image/tag/digest, selected through compatibility and upgrade/restore tests; no migration is executed in Phase 001.
+ 
+ | Banco | Responsabilidade |
+ |---|---|
+@@ -15,8 +15,13 @@ Um cluster PostgreSQL alvo, com roles e databases independentes. Compatibilidade
+ | dmflow | contatos e automações Instagram |
+ | ofertaativa | campanhas e ligações (migração proposta do SQLite) |
+ | madison | auditorias, regras e anúncios |
+-| studio | projetos e ativos (a definir) |
++| studio | Confirmed Studio source currently uses files/YouTube SQLite; VPS persistence/database adaptation is planned |
+ | evolution_go_users | dados Evolution Go, nomes atuais a confirmar |
+ | evolution_go_auth | sessões Evolution Go, nomes atuais a confirmar |
+ 
+ O IdP poderá precisar de banco independente. Nenhum módulo acessa o banco de outro com seus próprios privilégios. Integrações futuras por interfaces explícitas. Um lead pode existir no DMFlow e no KLEAD; não deduplicar transversalmente sem requisito aprovado. Minimizar dados, proteger backups, definir retenção, exportação e exclusão conforme obrigações aplicáveis. Migrações testadas em cópia anonimizada, nunca em produção como primeiro teste.
++
++
++## Phase 001 compatibility note
++
++Madison and the Studio currently enforce local-only request/login boundaries. Their public subdomains require explicit auth/credential adapters; do not remove current guards or share unrestricted cross-subdomain cookies. Oferta Ativa remains on SQLite; a migration is not required for initial composition. Source files are to coexist inside one modular monorepo. [Evidence](fase-001/04-risks-and-incompatibilities.md)
+diff --git a/docs/fase-001/original-oficial/docs/instalacao.md b/docs/instalacao.md
+index 931fc5f..e31b6a4 100644
+--- a/docs/fase-001/original-oficial/docs/instalacao.md
++++ b/docs/instalacao.md
+@@ -1,4 +1,4 @@
+-# Instalador ImobOS — especificação v0.1
++# Instalador imobOS — especificação v0.1
+ 
+ Nenhum instalador foi implementado. O fluxo abaixo é o contrato de entrega.
+ 
+@@ -32,3 +32,12 @@ Instalador executado por administrador com consentimento. Validação de parâme
+ 
+ ## Critérios
+ Teste em VPS limpa, reexecução idempotente, atualização, falha simulada e restore, certs e login. Não divulgar comando de instalação antes de uma release real homologada.
++
++
++## Phase 001 integration constraint
++
++The installer will compose modules from one source monorepo and approved build artifacts. Existing per-app installers provision overlapping infrastructure and have startup schema/seed side effects; do not execute them together. The official root ignore reference was retrieved as documentation only. No config, source, migration, dependency or infrastructure was changed by this audit. [Services and ports](fase-001/02-services-and-dependencies.md)
++
++## Single root domain — owner clarification
++
++The product is imobOS. The complete suite has one root registered domain: dashboard at its apex, CRM at crm.<suite-domain>, Studio at studio.<suite-domain>, and other modules on subdomains of that same root. No separate registered domain is purchased per module. Docker Swarm runs the suite on its VPS. A person deploying their own copy from GitHub supplies one suite root domain and the VPS; the installer parametrizes this root and generates the corresponding subdomain routes. No real DNS/domain purchase or hostname provisioning has occurred.
+diff --git a/docs/fase-001/original-oficial/docs/integracoes.md b/docs/integracoes.md
+index bab5923..82608a7 100644
+--- a/docs/fase-001/original-oficial/docs/integracoes.md
++++ b/docs/integracoes.md
+@@ -26,3 +26,8 @@ Provedores externos conforme configuração e custo. Segredos por instalação;
+ 
+ ## SMTP
+ Usar provedor de e-mail transacional para autenticação/avisos quando necessário. Não incorporar MailLead ou campanha de e-mail.
++
++
++## Phase 001 verified-source boundary
++
++The existing DMFlow/Madison Zernio clients are reuse references, not installed KLEAD integrations. The [KLEAD plan](fase-001/06-klead-change-plan.md) covers bulk removal only; prior Zernio/idempotence research is preserved in document history outside that change. Lead Ads consent/coverage must be checked independently of Instagram messaging. No account connection, subscription, ad mutation or billable request occurred.
+diff --git a/docs/fase-001/original-oficial/docs/inventario.md b/docs/inventario.md
+index 28f7a2c..8c916f4 100644
+--- a/docs/fase-001/original-oficial/docs/inventario.md
++++ b/docs/inventario.md
+@@ -1,50 +1,19 @@
+-# Inventário técnico inicial
++# Technical inventory
+ 
+-Legenda: **D** = descrito na documentação consultada, **P** = proposto, **?** = verificar código/versões. Nenhum item foi homologado nesta fundação.
++The Phase 001 audit replaces the previous documentation-only assumptions with a static local inventory dated 2026-12-26.
+ 
+-| Componente | KLEAD | Oferta Ativa | DMFlow | Madison | Studio | Core |
+-|---|---|---|---|---|---|---|
+-| Frontend | Next.js/React D | HTML/CSS/JS + SIP.js D | Next.js/React Flow D | Next.js D | ? | Next.js P |
+-| Backend | Python/FastAPI D | Python/FastAPI D | Node/Fastify D | Node/TS D | ? | ? |
+-| DB atual | PostgreSQL D | SQLite D | PostgreSQL/Prisma D | PostgreSQL D | ? | PostgreSQL P |
+-| Redis | ? | — | D | ? | ? | ? |
+-| BullMQ | — | — | D | ? | ? | — |
+-| MinIO/S3 | ? | — | D | ? | ? | — |
+-| FFmpeg | ? | — | D | — | ? | — |
+-| WhatsApp | Evolution Go D | Futuro P | — | — | — | — |
+-| Telefonia | — | Asterisk/SIP/WebRTC D | — | — | — | — |
+-| Zernio | P | — | D | D | ? | Central de conexão P |
+-| IA | D | — | D | D | ? | — |
+-| SMTP | D | — | D | ? | — | ? |
+-| Deploy | Swarm/Traefik D | Swarm D | Compose/Swarm D | Compose D | ? | Swarm P |
+-
+-## Serviços alvo (uma instância lógica por VPS quando compatível)
+-| Serviço | Uso | Validação |
++| Application | Verified source stack | Database / runtime constraints |
+ |---|---|---|
+-| Docker Engine/Swarm | Orquestração | inventário de imagens, volumes, portas |
+-| Traefik | HTTP/HTTPS | TLS, WebSocket, callback, rotas |
+-| PostgreSQL | Bases separadas | KLEAD 14 e DMFlow 16 documentados: escolher versão após compatibilidade/restore |
+-| Redis | Fila DMFlow | separar prefixos e ACLs; não expor publicamente |
+-| MinIO | Mídia DMFlow | buckets, políticas, retenção |
+-| Evolution Go | WhatsApp do KLEAD | persistência, sessão, versão, locks |
+-| Asterisk | Oferta Ativa | SIP/RTP, NAT, WebRTC, disponibilidade |
+-| FFmpeg | Mídia | binário dentro do container que precisa |
+-| IdP | SSO | OIDC, RBAC, logout |
+-| Backup/monitoramento | Operação | restore, alertas, capacidade |
++| KLEAD | Next16.2.10/React19.2.4; Python3.12/FastAPI0.139.2 | PG14, Evolution Go, single backend replica |
++| Oferta Ativa | HTML/CSS/JS/SIP.js; Python3.11/FastAPI0.111.0 | SQLite, Asterisk, SIP/RTP/WSS |
++| DMFlow | Next15.5.28/React18.3.1; Node22/Fastify5.12.8 | PG16/Prisma5.22, Redis7/BullMQ, MinIO/FFmpeg |
++| Madison | Node24/pnpm12.29; locked Next16.5.1/React19.3.1 | PG18/Drizzle0.45.4, agent and scheduler; local-only auth |
++| Studio | Studio3.0; Node/HTML/Playwright/FFmpeg/three/ONNX | Files/YouTube SQLite, Windows DPAPI; not server-packaged |
++| Core | No code found | Proposed module |
++| Shared DS/installer | No suite implementation found | Existing per-app components/installers only |
++
++Versions are declarations/lockfile values, not installed or tested software.
+ 
+-## Auditoria por módulo (preencher antes de build)
+-| Campo | Evidência exigida |
+-|---|---|
+-| Origem | repositório, branch, commit e versão |
+-| Runtime | package/lockfile, Python/Node, sistema base |
+-| Build | comandos testados, imagem e digest |
+-| Rede | porta interna, ingress, websocket, callbacks, egress |
+-| Dados | schemas, migrações, volumes, ownership |
+-| Secrets | somente nomes, origem e rotação |
+-| Jobs | workers, cron, retry, shutdown |
+-| APIs | escopos, quotas e contratos |
+-| Licenças | código, bibliotecas, assets e distribuição |
+-| Recursos | CPU/RAM/disco em carga representativa |
+-| Testes | baseline, erros conhecidos, restore e rollback |
++Complete evidence and detail: [applications](fase-001/01-application-inventory.md), [services/dependencies](fase-001/02-services-and-dependencies.md), [environment names](fase-001/environment-catalog.md), [missing components](fase-001/05-missing-components.md), [source/test manifests](fase-001/evidencias/README.md).
+ 
+-Portas, versões finais e sizing de VPS não são fixados até o inventário real. Não publicar credenciais ou referências de infra privada.
++All 3,505 initial files were hashed. No local Git metadata exists; exact source commits, branches and local differences cannot be established yet. No dependency installation, runtime test or migration was executed.
+diff --git a/docs/fase-001/original-oficial/docs/modulos/core.md b/docs/modulos/core.md
+index 7f35132..6c9e5d4 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/core.md
++++ b/docs/modulos/core.md
+@@ -1,4 +1,4 @@
+-# ImobOS Core — dashboard
++# imobOS Core — dashboard
+ 
+ Componente novo. Não contém lógica de CRM, telefonia, automação ou renderização.
+ 
+@@ -15,3 +15,8 @@ Manifesto de módulo (proposto): id, nome, versão, subdomínio, URL, health/rea
+ 
+ ## Aceite
+ Login único sem sessão compartilhada insegura, acesso por permissão, rotas corretas, métricas verificáveis, menu/tema consistente, status de módulo offline e navegação funcional. Implementação só após contrato mínimo, testes e aprovação.
++
++
++## Phase 001 status
++
++No Core source exists locally or in the enumerated official repository revision. Proposed location is apps/imobos-core in the modular monorepo. Metrics/adapters, IdP and a module manifest remain future approved implementation; do not invent operational health or business metrics in previews.
+diff --git a/docs/fase-001/original-oficial/docs/modulos/dmflow.md b/docs/modulos/dmflow.md
+index ee66749..2caca04 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/dmflow.md
++++ b/docs/modulos/dmflow.md
+@@ -14,3 +14,8 @@ Automação de comentário e DM, fluxos existentes, tags, inbox, arquivos, jobs,
+ 
+ ## Gate
+ Conta de teste autorizada recebe comentário/DM, executa fluxo previsto sem duplicidade, registra histórico; mídia acessível somente por quem tem permissão. Reinício e restore validados. Logs sem PII desnecessária.
++
++
++## Phase 001 findings
++
++Keep the complete current npm workspace nested inside proposed apps/dmflow. Node22 containers, Next15.5.28/React18, PG16/Prisma5.22, Redis7/BullMQ and MinIO are present in declarations. Compose migrate also seeds; Caddy and Swarm/Traefik are alternative deployment paths, not simultaneous suite ingress. Existing connections/data/jobs remain independent from KLEAD. [Inventory](../fase-001/01-application-inventory.md)
+diff --git a/docs/fase-001/original-oficial/docs/modulos/imob-ads.md b/docs/modulos/imob-ads.md
+index 76c257f..e78cdd4 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/imob-ads.md
++++ b/docs/modulos/imob-ads.md
+@@ -1,15 +1,17 @@
+-# Imob Ads — avaliação de Madison
++# Madison / Imob Ads — audited adaptation scope
+ 
+-Origem proposta: https://github.com/zernio-dev/madison. Upstream documenta aplicação web, agente, scheduler e PostgreSQL; runtimes e licença da revisão selecionada precisam ser confirmados. Não assumir direito de marca ou redistribuição sem revisão.
++Local source: madison-main/madison-main. README identifies [zernio-dev/madison](https://github.com/zernio-dev/madison); release 0.1.6 is declared, exact source commit unverified without history.
+ 
+-## Plano
+-- Fixar revisão upstream, verificar licença e avisos, runtime, instalação, volume de trabalho, agendamento, APIs e custos.
+-- Preservar motor de auditoria, relatórios, alertas, regras e propostas.
+-- Validar conexão Meta Ads via Zernio autorizada; Google Ads opcional e condicionado a custos/permissões.
+-- Representar contas, orçamento, indicadores e sugestões no Core via interfaces autorizadas.
+-- Isolar agente, limitar filesystem, execução e rede, sem acesso Docker/credenciais globais.
+-- Manter alterações de anúncio como rascunhos sujeitos à aprovação humana; não ativar ações automáticas por padrão.
+-- Adaptar ads.<domínio> e SSO/tema após homologação.
++The existing pnpm12.29 workspace includes Node24 web, agent, scheduler, CLI, landing, core/config/jobs and cloud alternatives. Locked versions include Next16.5.1, React19.3.1 and Drizzle0.45.4; current Compose uses PostgreSQL18. Keep its nested structure inside the proposed apps/madison.
+ 
+-## Gate
+-Leitura de métricas e auditoria em conta de teste; sugestões verificáveis; nenhuma alteração real sem autorização; isolamento, custos, atribuições e licença verificados.
++## Required gates
++
++- Recover verified source ref/history, retain notices and review Apache-2.0/NOTICE/THIRD_PARTY_NOTICES/TRADEMARK requirements.
++- Preserve analyses, alert/rule suggestions, reports, schedules and human approval before any ad mutation.
++- Current self-hosted login is local-only. apps/web/libs/auth/local-request.ts validates loopback Host/origin/source; docs explicitly prohibit placing a public tunnel/proxy before this mode. ads.<domain> requires an approved server-auth adapter, not disabled guards.
++- Keep agent shell user/network/filesystem isolated; do not grant it app-database approval credentials or Docker socket.
++- Validate Zernio account/scopes/costs and model provider permissions with authorized test accounts.
++- Adapt to the selected suite-wide PostgreSQL image using compatibility/restore tests; never merge application databases.
++- Apply tokens/SSO only after functional/security baselines and approved adapter design.
++
++See [inventory](../fase-001/01-application-inventory.md), [risks](../fase-001/04-risks-and-incompatibilities.md) and [roadmap](../fase-001/07-implementation-roadmap.md). No source or runtime was changed in Phase 001.
+diff --git a/docs/fase-001/original-oficial/docs/modulos/imob-studio.md b/docs/modulos/imob-studio.md
+index cd2da58..ae4bb30 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/imob-studio.md
++++ b/docs/modulos/imob-studio.md
+@@ -1,17 +1,27 @@
+-# Imob Studio — descoberta
++# Studio — confirmed application and adaptation direction
+ 
+-Objetivo: criar carrosséis de imagem, posts e vídeos curtos para corretores. Nome provisório. Repositório de origem e stack ainda não confirmados; não confundir automaticamente com projetos de agendamento ou player de vídeo.
++Rica confirmed that the existing source at volktra-editor-main is the basis of Studio. The user-facing product name is Studio. Original source paths, upstream identifiers, authorship and required license notices remain provenance; they are not the suite product branding.
+ 
+-## Perguntas obrigatórias
+-- Qual repositório e revisão correspondem ao Studio?
+-- Quais funções já existem (templates, editor, imagem, vídeo, render, exportação)?
+-- Render local (FFmpeg/Remotion/outro) ou API externa? CPU/RAM/GPU, runtime e limites.
+-- Onde ficam assets, projetos, mídia, credenciais e trabalhos assíncronos?
+-- Há publicação via Zernio? Quais permissões e quotas?
+-- Licenças de fontes, templates, mídia e modelos; regras de uso comercial.
++## Existing engines to reuse
+ 
+-## Plano condicionado
+-Auditar sem alterar; criar matriz de dependências e sizing; adaptar ao Docker e storage privado quando compatível; preservar pipeline de renderização; integrar studio.<domínio>, SSO e tokens; testar exportação de carrossel e vídeo. Não inventar banco ou dependência antes de evidência.
++Video editing/rendering, carousels, thumbnails, transcription/voice, asset libraries and YouTube workflows already exist. Preserve these engines rather than reconstructing them. The audited source version is 3.0.0; exact commit is still unverified without Git metadata.
+ 
+-## Gate
+-Criação/edição/exportação reproduzíveis, isolamento, consumo medido e licenças verificadas. Publicação externa somente com confirmação do usuário.
++## Approved target
++
++Studio is a module of the imobOS monorepo. Its application services run on the suite's Linux VPS under Docker Swarm, with persistent projects/assets, planned database/persistence adapters, bounded render/transcription jobs and authenticated access at studio.<suite-domain>. It shares the complete suite's root domain and VPS; no separate registered domain is required.
++
++Its current local/Windows architecture is an adaptation task, not a reason to exclude Studio. All PostgreSQL services used by the suite must use the selected common image/tag/digest, with separate Studio databases/roles where needed. Existing SQLite/project data must not be silently converted or merged.
++
++## Implementation work to plan
++
++- Package browser/FFmpeg/ONNX engines for tested headless Linux execution, preserving pinned dependencies until a justified compatibility change is approved.
++- Replace Windows-specific credential/desktop integration through a reviewed server adapter; retain authentication, origin checks and least privilege rather than exposing the current local API unchanged.
++- Separate authenticated requests from constrained render/assistant workers and persist job/project state with recovery.
++- Design project/asset storage and any SQLite-to-PostgreSQL adaptation with ownership, backup, integrity and rollback checks.
++- Configure studio.<suite-domain> through the suite ingress and unified installer.
++- Verify fonts/model/voice/media licenses and existing AGPL/notice obligations; the absent Premium pack is not automatically acquired.
++- Homologate create/edit/export and concurrent resource consumption on the suite VPS.
++
++No source rename, folder movement, container creation, dependency installation or migration was performed in this documentation revision. Implementation awaits its bounded execution phase.
++
++See [inventory](../fase-001/01-application-inventory.md), [monorepo proposal](../fase-001/03-monorepo-proposal.md) and [current decisions](../decisoes.md).
+diff --git a/docs/fase-001/original-oficial/docs/modulos/klead.md b/docs/modulos/klead.md
+index 581a4a7..097ae07 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/klead.md
++++ b/docs/modulos/klead.md
+@@ -1,43 +1,11 @@
+-# KLEAD — ordem de trabalho KL-001
++# KLEAD — bulk-removal scope
+ 
+-**Status:** planejamento; nenhuma mudança no repositório original. Escopo: eliminar disparos em massa e adicionar Zernio para Meta Ads, sem prejudicar CRM e atendimento.
++Rica's latest instruction limits application changes to removing bulk messaging and bulk-campaign management. Preserve everything else: SDR, AI, automatic responses, WhatsApp, inbox, CRM, funnel, individual follow-up, roleta, existing integrations, authentication, billing and all history.
+ 
+-## Baseline documentado
+-Next.js/React, FastAPI/Python, PostgreSQL, Evolution Go, integração Meta Lead Ads direta e SDR/Inbox. Versões e dependências exatas devem ser capturadas a partir da branch e commit auditados.
++The current source at KLEAD-main/KLEAD-main is unchanged. Its bulk controls share files/helpers with preserved features, so removal must be narrow and regression-tested.
+ 
+-## Fase A — auditoria somente leitura
+-- Mapear menus, páginas, API, jobs, filas, modelos, migrações, testes e dependências do disparo em massa. Identificar componentes compartilhados com SDR, WhatsApp, follow-up e inbox.
+-- Registrar como o Meta webhook atual valida, processa e persiste leads, atualiza métricas e aciona atendimento. Inspecionar API de conversões separadamente.
+-- Levantar variáveis de ambiente por nome, não valor; caminhos relevantes e baseline de testes.
+-- Entregar matriz remover/preservar/adaptar e proposta de PRs. Aguardar autorização para alteração.
++See the [current file/endpoint/dependency plan](../fase-001/06-klead-change-plan.md). Earlier Zernio/intake/deduplication research is preserved in [document history](../fase-001/evidencias/documentation-revisions.json), outside the present KLEAD change. No first-contact/CRM/SDR policy change is implied.
+ 
+-## Fase B — alterações após aprovação
+-| ID | Trabalho |
+-|---|---|
+-| KL-001 | auditar e estabelecer baseline |
+-| KL-002 | desativar disparo em massa de forma reversível; bloquear acesso ao backend |
+-| KL-003 | retirar menus e código exclusivamente de campanhas de disparo após regressão; preservar histórico |
+-| KL-004 | adicionar adapter Zernio com configuração segura e estado da conexão |
+-| KL-005 | conexão Meta Ads autorizada e seleção de contas/páginas/formulários |
+-| KL-006 | endpoint webhook isolado, validar assinatura e formato vigente |
+-| KL-007 | normalizar evento lead.received e encaminhar ao pipeline existente |
+-| KL-008 | idempotência persistente, reconciliação e retry |
+-| KL-009 | homologação em staging e plano de cutover |
+-| KL-010 | desativar recebimento direto somente se equivalência comprovada |
++PostgreSQL-image standardization belongs to suite infrastructure planning, with database independence and compatibility validation. It does not authorize altering KLEAD business rules.
+ 
+-### Preservar
+-Inbox, CRM, funil, SDR com IA, conversas e históricos, transcrição, usuários, tags, qualificação, integração WhatsApp/Evolution Go, atendimento e follow-up individual. Não confundir campanhas de marketing em massa com automações operacionais individuais. Não apagar tabelas antigas sem decisão explícita. Métricas e conversões Meta são fluxos independentes: auditar antes de desativar.
+-
+-### Contrato de ingestão
+-Receber evento Zernio, verificar autenticidade, identificar conta/página/formulário/anúncio e timestamp quando disponíveis, normalizar dados conforme contrato existente, deduplicar por identificador estável do lead, persistir e chamar processamento atual. Retentativas não acionam mensagens repetidas. Campos ausentes não geram dados fictícios; registrar fonte/erro com minimização de PII. Consulta periódica como contingência se necessária e permitida; medir quotas e cobertura real.
+-
+-### Aceite
+-- Nenhum acesso a disparos em massa; nenhum outro fluxo quebrado.
+-- Conexão Meta Ads e seleção de contas autorizadas validadas.
+-- Formulário de teste chega ao CRM/inbox com origem correta.
+-- Webhook repetido e concorrente não duplica cadastro nem SDR.
+-- Falha de API e assinatura inválida tratadas; segredos protegidos.
+-- Histórico preservado, regressão e rollback demonstrados.
+-- Branch feature/imobos-integration após autorização; mudanças pequenas e revisadas.
+-
+-Não mudar design system, SSO ou esquema global nesta etapa. Após aceite, registrar versão para futura composição ImobOS.
++Implementation awaits the separately authorized execution phase.
+diff --git a/docs/fase-001/original-oficial/docs/modulos/oferta-ativa.md b/docs/modulos/oferta-ativa.md
+index b5dbd87..f3b158e 100644
+--- a/docs/fase-001/original-oficial/docs/modulos/oferta-ativa.md
++++ b/docs/modulos/oferta-ativa.md
+@@ -14,3 +14,8 @@ Motor de chamadas, configuração de tronco, fluxo de bridge, controle de concor
+ 
+ ## Gate
+ Importação/exportação sem perdas, autenticação, chamada consentida em ambiente de teste, áudio bidirecional, ponte, encerramento e persistência. Validar limites do tronco e políticas de contato, consentimento e descadastramento aplicáveis antes de uso real.
++
++
++## Phase 001 findings
++
++Local source is ofertaativa-main/ofertaativa-main; destination apps/oferta-ativa is proposed only. Preserve SQLite and Asterisk now; PostgreSQL conversion is optional and separately approved. Python3.11, FastAPI0.111.0 and SIP/RTP ports were inventoried. Root proprietary rights and frontend ISC metadata differ and need review before public import. [Inventory](../fase-001/01-application-inventory.md)
+diff --git a/docs/fase-001/original-oficial/docs/roadmap.md b/docs/roadmap.md
+index 0955f0a..681a965 100644
+--- a/docs/fase-001/original-oficial/docs/roadmap.md
++++ b/docs/roadmap.md
+@@ -1,18 +1,18 @@
+-# Roadmap de desenvolvimento
++# Roadmap
+ 
+-Status em 26/12/2026: documentação inicial; nenhuma implementação ou homologação nesta suíte.
++[Phase 001 implementation roadmap](fase-001/07-implementation-roadmap.md) contains dependencies and release gates.
+ 
+-| Fase | Entrega | Gate |
+-|---|---|---|
+-| F00 | Fundação: inventário, contratos, decisões | escopo revisado |
+-| F01 | KLEAD: auditoria e remoção de disparos em massa, Zernio Meta Ads | CRM/SDR intactos, lead real em staging, deduplicação |
+-| F02 | Oferta Ativa: empacotamento, PostgreSQL avaliado/migrado com segurança | chamadas e dados preservados |
+-| F03 | DMFlow: integração e isolamento | fluxos e eventos preservados |
+-| F04 | Madison: análise de licença, runtime e conexão | auditoria/alertas, alterações somente aprovadas |
+-| F05 | Studio: confirmar repo, stack e render | criação/exportação comprovada |
+-| F06 | Design tokens e integração visual | acessibilidade e regressão |
+-| F07 | Core/dashboard e SSO | login, papéis, navegação e métricas |
+-| F08 | Instalador DNS/infra | instalação limpa e idempotência |
+-| F09 | Hardening, backup, release | homologação de cenário completo |
++1. Phase 001: static inventory and local documentation reconciliation — delivered; sources untouched.
++2. Provenance/history and lawful distribution review.
++3. Approved modular monorepo import, preserving complete application internals.
++4. KLEAD bulk messaging removal only; preserve SDR/AI/automatic responses/roleta and all other existing behavior.
++5. One-VPS infrastructure with independent databases and one ingress.
++6. App-specific OA/DMFlow/Madison/Studio adapters, public auth and portability.
++7. Shared tokens and incremental design adaptation.
++8. Core/dashboard and identity integration.
++9. Unified installer, adoption/resume/update/rollback.
++10. Capacity, recovery, distribution review and authorized release.
+ 
+-F00 deve definir contratos mínimos antes de modificar módulos. F01 é o próximo trabalho autorizado apenas para planejamento. Implementação em outros repositórios requer autorização explícita. F04/F05 são módulos condicionados à descoberta; não atrasam homologação inicial do trio, mas são necessários para chamar a distribuição de completa. Não fixar prazos ou preços sem dados de esforço.
++All implementation phases require Rica's authorization; the current request covers diagnosis and documentation only. Module changes take place inside the one monorepo after an approved import. Upstream repositories serve provenance/update purposes only.
++
++Madison/Studio are required targets, but their unresolved authentication/portability/rights gates are not represented as completed integrations. No deadlines, VPS sizing or prices are asserted without evidence.
+diff --git a/docs/fase-001/original-oficial/docs/seguranca-e-operacao.md b/docs/seguranca-e-operacao.md
+index d78dc69..44fc9f6 100644
+--- a/docs/fase-001/original-oficial/docs/seguranca-e-operacao.md
++++ b/docs/seguranca-e-operacao.md
+@@ -20,3 +20,8 @@ Artefatos versionados, changelog, migrações reversíveis quando viável, snaps
+ 
+ ## Suporte
+ Guia por módulo com diagnóstico, versão, status e coleta de logs redigidos. Não enviar dados privados ao suporte sem autorização. Responsabilidades e disponibilidade de suporte a definir.
++
++
++## Phase 001 limits
++
++No production access, application startup, migration or penetration test occurred. The local source archive has no Git history; earlier app security reports are historical evidence, not rerun results. A heuristic text scan records candidate locations only. Public source import must await provenance, distribution-rights and sensitive-data review. [Current risks](fase-001/04-risks-and-incompatibilities.md)
+diff --git a/docs/fase-001/original-oficial/docs/visao-e-escopo.md b/docs/visao-e-escopo.md
+index 1e6365c..f875cf2 100644
+--- a/docs/fase-001/original-oficial/docs/visao-e-escopo.md
++++ b/docs/visao-e-escopo.md
+@@ -1,6 +1,6 @@
+ # Visão e escopo
+ 
+-ImobOS é uma suíte self-hosted de aquisição e operação comercial para corretores e pequenas equipes imobiliárias.
++imobOS é uma suíte self-hosted de aquisição e operação comercial para corretores e pequenas equipes imobiliárias.
+ 
+ ## Jornada
+ 1. Prospectar por telefone (Oferta Ativa).
+@@ -20,3 +20,8 @@ MailLead, hospedagem distribuída/híbrida, SaaS multi-tenant compartilhado, dis
+ 
+ ## Entrega
+ A documentação é proposta de fundação v0.1, não garantia de produto pronto. MVP: Core, KLEAD, Oferta Ativa e DMFlow homologados. Madison e Studio passam por gates próprios antes de serem incluídos no instalador completo. O escopo comercial definitivo e assistência pós-venda serão definidos pelo proprietário.
++
++
++## Architecture reconciliation — Phase 001
++
++All named applications belong to one modular source monorepo, retaining their existing architectures and business/data boundaries. MailLead remains excluded. Initial source integration, the Core, shared tokens, public authentication adapters and unified installer await implementation authorization. The Studio mapping is confirmed; a partial rollout is not the complete target suite.

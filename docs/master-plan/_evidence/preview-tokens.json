@@ -1,0 +1,56 @@
+{
+  "status": "proposta-nao-aplicada",
+  "version": "0.2",
+  "typography": {
+    "fontFamily": "Inter, system-ui, sans-serif"
+  },
+  "theme": {
+    "dark": {
+      "background": "#17120f",
+      "surface": "#211c19",
+      "border": "#3d342f",
+      "text": "#faf7f5",
+      "muted": "#b8afa8",
+      "primary": "#ff9a63",
+      "onPrimary": "#17120f"
+    },
+    "light": {
+      "background": "#faf8f6",
+      "surface": "#ffffff",
+      "border": "#ded8d3",
+      "text": "#17120f",
+      "muted": "#59524d",
+      "primary": "#b7440b",
+      "onPrimary": "#ffffff"
+    }
+  },
+  "moduleAccent": {
+    "studio": "#ec4899",
+    "ads": "#f97316",
+    "dmflow": "#a855f7",
+    "klead": "#3b82f6",
+    "ofertaAtiva": "#22c55e"
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 32
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12
+  },
+  "navigation": [
+    "overview",
+    "studio",
+    "ads",
+    "dmflow",
+    "klead",
+    "oferta-ativa",
+    "connections",
+    "settings"
+  ]
+}

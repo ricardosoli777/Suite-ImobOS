@@ -1,0 +1,73 @@
+{
+  "checkedAt": "2026-12-26T23:37:57.086631+00:00",
+  "scope": "Fechamento documental MP-1.1: Gmail/Resend/Gemini/cat\u00e1logos e ferramentas; sem testes/compila\u00e7\u00e3o/migra\u00e7\u00e3o/instala\u00e7\u00e3o/implanta\u00e7\u00e3o dos aplicativos.",
+  "requiredDeliverables": 12,
+  "originalSourceFilesChecked": 3505,
+  "originalFilesChanged": [],
+  "officialRef": "49ead060c65d8682716732fd8cf2407927d6c9c5",
+  "officialBlobsVerified": 32,
+  "officialMismatches": [],
+  "backlogTasks": 90,
+  "classification": {
+    "M": 83,
+    "O": 6,
+    "F": 1
+  },
+  "dependencyDAG": "PASS",
+  "contractFields": [
+    "id",
+    "application",
+    "description",
+    "priority",
+    "classification",
+    "dependencies",
+    "files",
+    "complexity",
+    "risks",
+    "acceptance",
+    "tests",
+    "rollback",
+    "status"
+  ],
+  "localLinksBroken": [],
+  "selectedTextContrastRatios": {
+    "dark": {
+      "text/background": 17.42,
+      "muted/surface": 7.82,
+      "primary/surface": 8.08,
+      "onPrimary/primary": 8.9
+    },
+    "light": {
+      "text/background": 17.54,
+      "muted/surface": 7.67,
+      "primary/surface": 5.46,
+      "onPrimary/primary": 5.46
+    }
+  },
+  "staticChecks": "PASS",
+  "errors": [],
+  "browserChecks": {
+    "status": "NOT_COMPLETED",
+    "reason": "Navegador integrado n\u00e3o alcan\u00e7ou o visualizador local e bloqueou protocolo file. Sem nova tentativa ou contorno. Revis\u00e3o visual de Rica pelo arquivo entregue permanece pendente."
+  },
+  "runtimeQualification": "NOT_RUN_NOT_AUTHORIZED",
+  "planVersion": "MP-1.1-pt-BR",
+  "releaseMandatoryCoverage": "PASS",
+  "topologicalExecutionOrder": "PASS",
+  "historicalTaskChanges": {
+    "MP-072": "Acrescentar MP-086\u2013090 antes de instalar a su\u00edte completa",
+    "MP-075": "Acrescentar MP-085\u2013090 antes da regress\u00e3o completa"
+  },
+  "primaryLanguage": "pt-BR",
+  "localeContractFieldsPreserved": [
+    "id",
+    "priority",
+    "classification",
+    "dependencies",
+    "files",
+    "complexity",
+    "status"
+  ],
+  "localeChecks": "PASS",
+  "approval": "PENDENTE; implementa\u00e7\u00e3o depende de autoriza\u00e7\u00e3o por tarefa."
+}

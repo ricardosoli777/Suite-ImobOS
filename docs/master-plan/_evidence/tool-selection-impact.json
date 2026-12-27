@@ -1,0 +1,629 @@
+{
+  "version": "MP-1.1-pt-BR",
+  "scope": "Referências estáticas candidatas para MP-085–090; não é lista de arquivos efetivamente alterados.",
+  "files": [
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/PROJECT-SPEC.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/README.md",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/docs/08-reprodutibilidade-docker-github.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/docs/20-instalacao-e-ferramentas.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/docs/21-instalacao-local.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/docs/22-conexoes-e-primeiro-uso.md",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/docs/29-instalador-guiado.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/infra/docker-stack.yml",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/installer/install.py",
+      "references": 22,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/Manual de Instalação/DMFlow_Guia_Rapido.html",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/scripts/qa_flow_generation.py",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/packages/flow-core/src/ai-models.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/installer/tests/test_install.py",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/frontend/components/flow-editor/ai-flow-creator.tsx",
+      "references": 8,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/env.ts",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/email.ts",
+      "references": 7,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/flow-ai-provider.ts",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/flow-generation.ts",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/routes/flow-generation.ts",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/__tests__/email.test.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/__tests__/flow-ai-provider.test.ts",
+      "references": 9,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "DMFlow",
+      "path": "DmFlow-main/DmFlow-main/backend/src/lib/__tests__/flow-generation.test.ts",
+      "references": 22,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/AGENTS.md",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/compose.yaml",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/scripts/install.test.mjs",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/scripts/setup.test.mjs",
+      "references": 13,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/agent-login.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/index.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/providers/agent-provider.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/providers/providers.ts",
+      "references": 7,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/secrets/provider-key.ts",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/services/agent-client.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/setup/change-provider.ts",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/setup/cloud-keys.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/packages/core/madison/__tests__/provider-key.test.ts",
+      "references": 7,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/infra/worker/src/cli.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/infra/worker/src/workspace.ts",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/docs/internals/agent-api.md",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/docs/user/claude-login.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/docs/user/model-providers.md",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/docs/user/self-hosting.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/web/libs/setup/model-status.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/web/app/api/setup/model/route.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/web/app/api/internal/madison/model-choice/route.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/web/app/(app)/model-provider/ModelProviderPanel.tsx",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/app.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/guard.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/model-choice.ts",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/shell-secrets.ts",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/test/gemini-cli.test.ts",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/test/model-choice.test.ts",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/test/runtime-gemini.test.ts",
+      "references": 17,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/test/shell-secrets.test.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/runtime/gemini-base.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/runtime/gemini-config.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/runtime/gemini-env.ts",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/runtime/gemini.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/server/src/runtime/switch.ts",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/src/agent.mjs",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/src/args.mjs",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/src/main.mjs",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/test/agent.test.mjs",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/test/args.test.mjs",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Madison",
+      "path": "madison-main/madison-main/apps/cli/test/main.test.mjs",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/AGENTS.md",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/CLAUDE.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/install.py",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/docs/security/main-review-2026-10-08.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+      "references": 47,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/ai/page.tsx",
+      "references": 4,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+      "references": 68,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/settings_pg_service.py",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_bsuid.py",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_prompt_injection_guardrails.py",
+      "references": 7,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+      "references": 10,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "KLEAD",
+      "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_webhook_inbound_flow.py",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/contas-ia.mjs",
+      "references": 6,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/ias.mjs",
+      "references": 9,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/servidor.mjs",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/motor/entrar-ia.mjs",
+      "references": 3,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/publico/index.html",
+      "references": 2,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/publico/programa.js",
+      "references": 9,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/interface/testes/aparencia.test.mjs",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "teste"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/.claude/docs/ias.md",
+      "references": 5,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    },
+    {
+      "app": "Studio",
+      "path": "volktra-editor-main/.claude/docs/interface.md",
+      "references": 1,
+      "treatment": "Revisar referência; não implica modificar regra existente",
+      "category": "fonte/documentação"
+    }
+  ]
+}

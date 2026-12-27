@@ -1,5 +1,7 @@
 # Segurança, operação e continuidade
 
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
+
 ## Controles
 - TLS, firewall deny-by-default, SSH por chave, administração restrita. Expor somente HTTP/HTTPS e portas SIP/RTP indispensáveis e homologadas.
 - Redes privadas e least privilege; não expor consoles administrativos nem docker.sock. Containers não privilegiados quando compatível; capability e mounts mínimos.
@@ -20,3 +22,8 @@ Artefatos versionados, changelog, migrações reversíveis quando viável, snaps
 
 ## Suporte
 Guia por módulo com diagnóstico, versão, status e coleta de logs redigidos. Não enviar dados privados ao suporte sem autorização. Responsabilidades e disponibilidade de suporte a definir.
+
+
+## Phase 001 limits
+
+No production access, application startup, migration or penetration test occurred. The local source archive has no Git history; earlier app security reports are historical evidence, not rerun results. A heuristic text scan records candidate locations only. Public source import must await provenance, distribution-rights and sensitive-data review. [Current risks](fase-001/04-risks-and-incompatibilities.md)

@@ -1,0 +1,21 @@
+# Segredos e dados locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+secrets/
+backups/
+data/
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+.DS_Store

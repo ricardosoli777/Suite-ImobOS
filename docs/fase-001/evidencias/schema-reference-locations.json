@@ -1,0 +1,2228 @@
+[
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 2,
+    "operation": "CREATE TABLE",
+    "object": "users"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 12,
+    "operation": "CREATE TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 26,
+    "operation": "CREATE TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 38,
+    "operation": "CREATE TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 51,
+    "operation": "CREATE TABLE",
+    "object": "flow_runs"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 65,
+    "operation": "CREATE TABLE",
+    "object": "messages_log"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 76,
+    "operation": "CREATE TABLE",
+    "object": "events_raw"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 86,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "users_email_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 89,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "contacts_igsid_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 92,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 95,
+    "operation": "ALTER TABLE",
+    "object": "flow_runs"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 98,
+    "operation": "ALTER TABLE",
+    "object": "flow_runs"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908210706_init/migration.sql",
+    "line": 101,
+    "operation": "ALTER TABLE",
+    "object": "messages_log"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260908222017_add_settings/migration.sql",
+    "line": 2,
+    "operation": "CREATE TABLE",
+    "object": "settings"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913150000_trigger_types_and_contact_username/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913150000_trigger_types_and_contact_username/migration.sql",
+    "line": 6,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913150000_trigger_types_and_contact_username/migration.sql",
+    "line": 7,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913150000_trigger_types_and_contact_username/migration.sql",
+    "line": 11,
+    "operation": "ALTER TABLE",
+    "object": "flow_runs"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913150000_trigger_types_and_contact_username/migration.sql",
+    "line": 14,
+    "operation": "ALTER TABLE",
+    "object": "flow_runs"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260913223000_trigger_public_reply/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120100_add_message_status_reason/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "messages_log"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120200_add_tracked_links/migration.sql",
+    "line": 2,
+    "operation": "CREATE TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120200_add_tracked_links/migration.sql",
+    "line": 13,
+    "operation": "CREATE TABLE",
+    "object": "link_clicks"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120200_add_tracked_links/migration.sql",
+    "line": 22,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "tracked_links_code_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120200_add_tracked_links/migration.sql",
+    "line": 25,
+    "operation": "ALTER TABLE",
+    "object": "link_clicks"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 8,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 12,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 15,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 18,
+    "operation": "ALTER TABLE",
+    "object": "events_raw"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 21,
+    "operation": "ALTER TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 24,
+    "operation": "CREATE TABLE",
+    "object": "workspaces"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 33,
+    "operation": "CREATE TABLE",
+    "object": "workspace_members"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 44,
+    "operation": "CREATE TABLE",
+    "object": "workspace_invitations"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 58,
+    "operation": "CREATE TABLE",
+    "object": "magic_link_tokens"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 70,
+    "operation": "CREATE TABLE",
+    "object": "instagram_accounts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 87,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "workspace_members_workspaceId_userId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 90,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "workspace_invitations_token_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 93,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "magic_link_tokens_token_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 96,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "instagram_accounts_igUserId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 99,
+    "operation": "ALTER TABLE",
+    "object": "workspace_members"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 102,
+    "operation": "ALTER TABLE",
+    "object": "workspace_members"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 105,
+    "operation": "ALTER TABLE",
+    "object": "workspace_invitations"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 108,
+    "operation": "ALTER TABLE",
+    "object": "instagram_accounts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 111,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 114,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 117,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 120,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 123,
+    "operation": "ALTER TABLE",
+    "object": "events_raw"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120300_workspaces_additive/migration.sql",
+    "line": 126,
+    "operation": "ALTER TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 5,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 8,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 11,
+    "operation": "ALTER TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 17,
+    "operation": "ALTER TABLE",
+    "object": "users"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 20,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 23,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 26,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 29,
+    "operation": "ALTER TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 35,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "contacts_workspaceId_igsid_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 38,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 41,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 44,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915120302_workspaces_required/migration.sql",
+    "line": 47,
+    "operation": "ALTER TABLE",
+    "object": "tracked_links"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915150000_webhook_idempotency/migration.sql",
+    "line": 3,
+    "operation": "ALTER TABLE",
+    "object": "events_raw"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915150000_webhook_idempotency/migration.sql",
+    "line": 4,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "events_raw_dedupeKey_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915223000_add_flow_templates/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "flow_templates"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260915223000_add_flow_templates/migration.sql",
+    "line": 13,
+    "operation": "ALTER TABLE",
+    "object": "flow_templates"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260924010000_zernio_connections/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260924010000_zernio_connections/migration.sql",
+    "line": 12,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "zernio_connections_workspaceId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260924010000_zernio_connections/migration.sql",
+    "line": 13,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "zernio_connections_accountId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260924010000_zernio_connections/migration.sql",
+    "line": 14,
+    "operation": "ALTER TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260924020000_zernio_account_link/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926020000_zernio_api_keys/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "zernio_api_keys"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926020000_zernio_api_keys/migration.sql",
+    "line": 9,
+    "operation": "ALTER TABLE",
+    "object": "zernio_api_keys"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926030000_zernio_second_key/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "zernio_api_keys"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926030000_zernio_second_key/migration.sql",
+    "line": 3,
+    "operation": "ALTER TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926030000_zernio_second_key/migration.sql",
+    "line": 5,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "zernio_connections_workspaceId_keySlot_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926040000_zernio_messaging/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926040000_zernio_messaging/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "zernio_connections"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926040000_zernio_messaging/migration.sql",
+    "line": 3,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926040000_zernio_messaging/migration.sql",
+    "line": 5,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "contacts_instagramAccountId_igsid_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926040000_zernio_messaging/migration.sql",
+    "line": 6,
+    "operation": "ALTER TABLE",
+    "object": "posts_triggers"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20260926050000_magic_link_purpose/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "magic_link_tokens"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101210000_private_window_human_pause/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101210000_private_window_human_pause/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "contacts"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101211000_flow_steps/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "flow_steps"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101211000_flow_steps/migration.sql",
+    "line": 12,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "flow_steps_flowRunId_nodeId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101212000_webhook_credentials/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "webhook_credentials"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101213000_event_dispatch_state/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "events_raw"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101214000_link_attribution/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "link_clicks"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101220000_media_assets/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "media_assets"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261101220000_media_assets/migration.sql",
+    "line": 12,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "media_assets_storageKey_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102010000_flow_generation_drafts/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102010000_flow_generation_drafts/migration.sql",
+    "line": 2,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102010000_flow_generation_drafts/migration.sql",
+    "line": 3,
+    "operation": "ALTER TABLE",
+    "object": "flows"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102010000_flow_generation_drafts/migration.sql",
+    "line": 4,
+    "operation": "CREATE TABLE",
+    "object": "flow_generations"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102010000_flow_generation_drafts/migration.sql",
+    "line": 21,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "flow_generations_workspaceId_userId_requestKey_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102190000_external_automations/migration.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "IntegrationKey"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102190000_external_automations/migration.sql",
+    "line": 3,
+    "operation": "CREATE TABLE",
+    "object": "ExternalAutomation"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102190000_external_automations/migration.sql",
+    "line": 4,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "ExternalAutomation_workspaceId_externalId_key"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102230000_secure_sessions_registration/migration.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "users"
+  },
+  {
+    "path": "DmFlow-main/DmFlow-main/packages/db/prisma/migrations/20261102230000_secure_sessions_registration/migration.sql",
+    "line": 4,
+    "operation": "CREATE TABLE",
+    "object": "AuthSession"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/billing.py",
+    "line": 37,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "stripe_events"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/audit_log_service.py",
+    "line": 32,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "admin_access_log"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/audit_log_service.py",
+    "line": 43,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "audit_events"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 24,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_confirmation_templates"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 37,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "crm_confirmation_templates_owner_key_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 43,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 79,
+    "operation": "ALTER TABLE",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 80,
+    "operation": "ALTER TABLE",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 81,
+    "operation": "ALTER TABLE",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 82,
+    "operation": "ALTER TABLE",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 83,
+    "operation": "ALTER TABLE",
+    "object": "crm_confirmations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/confirmation_pg_service.py",
+    "line": 84,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "crm_confirmations_owner_schedule_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 44,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 73,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 78,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 84,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 85,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 86,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 87,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 88,
+    "operation": "ALTER TABLE",
+    "object": "conversations"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 90,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "conversation_messages"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 22,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_columns"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 31,
+    "operation": "ALTER TABLE",
+    "object": "crm_columns"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 32,
+    "operation": "ALTER TABLE",
+    "object": "crm_columns"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 35,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 72,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 73,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 74,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 75,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 76,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 77,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 78,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 79,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 80,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 81,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 82,
+    "operation": "ALTER TABLE",
+    "object": "crm_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 84,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_lead_notes"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 91,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_lead_contact_logs"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 99,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_lead_tags"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 105,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_lead_timeline"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 113,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_lists"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 121,
+    "operation": "ALTER TABLE",
+    "object": "crm_lists"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 122,
+    "operation": "ALTER TABLE",
+    "object": "crm_lists"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 124,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "crm_list_leads"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 130,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "crm_leads_bsuid_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 134,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "crm_leads_phone_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/identity_alias_pg_service.py",
+    "line": 18,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "conversation_identity_aliases"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 14,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "inbox_poll_templates"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 28,
+    "operation": "ALTER TABLE",
+    "object": "inbox_poll_templates"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 32,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "inbox_poll_templates_one_default_idx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 35,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "inbox_poll_sends"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 56,
+    "operation": "ALTER TABLE",
+    "object": "inbox_poll_sends"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 57,
+    "operation": "ALTER TABLE",
+    "object": "inbox_poll_sends"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 58,
+    "operation": "ALTER TABLE",
+    "object": "inbox_poll_sends"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 59,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "inbox_poll_sends_request_idx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 67,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "inbox_poll_batches"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 80,
+    "operation": "ALTER TABLE",
+    "object": "inbox_poll_batches"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/inbox_poll_pg_service.py",
+    "line": 85,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "inbox_poll_votes"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 10,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "instances"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 55,
+    "operation": "ALTER TABLE",
+    "object": "instances"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 56,
+    "operation": "ALTER TABLE",
+    "object": "instances"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 57,
+    "operation": "ALTER TABLE",
+    "object": "instances"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 58,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "instances_instance_id_lower_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/kb_embedding_service.py",
+    "line": 34,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "inbox_kb_chunks"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 19,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_ads_snapshots"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 39,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "meta_ads_snapshots_unique_idx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 39,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_capi_audit"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 55,
+    "operation": "ALTER TABLE",
+    "object": "meta_capi_audit"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 19,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_connections"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 32,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "instance_meta_assets"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 54,
+    "operation": "ALTER TABLE",
+    "object": "instance_meta_assets"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 55,
+    "operation": "ALTER TABLE",
+    "object": "instance_meta_assets"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 56,
+    "operation": "ALTER TABLE",
+    "object": "instance_meta_assets"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 57,
+    "operation": "ALTER TABLE",
+    "object": "instance_meta_assets"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 58,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "idx_instance_meta_assets_instance"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 60,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_lead_page_routes"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 65,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_lead_form_routes"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 17,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta_form_submissions"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 29,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "webhook_events"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 40,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "webhook_events_dedupe_uidx"
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/settings_pg_service.py",
+    "line": 17,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "klead_settings"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 5,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "sessions"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 19,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "events"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 27,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "messages"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 33,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "conversations"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 38,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "requests"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 46,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "jobs"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 125,
+    "operation": "CREATE TABLE",
+    "object": "IF"
+  },
+  {
+    "path": "madison-main/madison-main/apps/server/src/store.ts",
+    "line": 132,
+    "operation": "ALTER TABLE",
+    "object": "${table}"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/index.ts",
+    "line": 550,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "${DELETED_MARK}"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 10,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "meta"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 11,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "kv"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 12,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "chats"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 15,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "events"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 16,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "runs"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 18,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "cards"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 24,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "carry"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 27,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "approvals"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 30,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "jobs"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 35,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "homes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 40,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "home_deletes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 42,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "shared_homes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 44,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "chat_image_bytes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 46,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "plan_chats"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 49,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "line"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 53,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "ad_changes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 55,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "ad_change_sources"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/store.ts",
+    "line": 57,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "decided_ad_changes"
+  },
+  {
+    "path": "madison-main/madison-main/infra/worker/src/sweeps.ts",
+    "line": 42,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "madison_sweep_marks"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/db/cloud-setup.ts",
+    "line": 448,
+    "operation": "create table if not exists",
+    "object": "public.${SETUP_TABLE}"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_agent_jobs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 22,
+    "operation": "CREATE TABLE",
+    "object": "madison_campaign_notes"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 39,
+    "operation": "CREATE TABLE",
+    "object": "madison_campaign_scorecards"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 57,
+    "operation": "CREATE TABLE",
+    "object": "madison_chat_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 68,
+    "operation": "CREATE TABLE",
+    "object": "madison_chat_reports"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 82,
+    "operation": "CREATE TABLE",
+    "object": "madison_chat_routines"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 103,
+    "operation": "CREATE TABLE",
+    "object": "madison_chat_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 121,
+    "operation": "CREATE TABLE",
+    "object": "madison_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 139,
+    "operation": "CREATE TABLE",
+    "object": "madison_feed_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 168,
+    "operation": "CREATE TABLE",
+    "object": "madison_finding_reviews"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 187,
+    "operation": "CREATE TABLE",
+    "object": "madison_findings"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 213,
+    "operation": "CREATE TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 251,
+    "operation": "CREATE TABLE",
+    "object": "madison_keyword_audits"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 269,
+    "operation": "CREATE TABLE",
+    "object": "madison_proposal_inputs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 288,
+    "operation": "CREATE TABLE",
+    "object": "madison_proposals"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 311,
+    "operation": "CREATE TABLE",
+    "object": "madison_search_intents"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 323,
+    "operation": "CREATE TABLE",
+    "object": "madison_state"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 333,
+    "operation": "CREATE TABLE",
+    "object": "madison_sweeps"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 352,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_reports"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 353,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 355,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_campaign_scorecards_campaign_date_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 357,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_chat_events_session_seq_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 362,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_feed_items_dedupe_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 366,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_finding_reviews_job_finding_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 367,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_findings_live_key_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 372,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_keyword_audits_week_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 374,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_proposal_inputs_external_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0000_baseline.sql",
+    "line": 379,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_search_intents_text_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 28,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_notes"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 29,
+    "operation": "ALTER TABLE",
+    "object": "madison_agent_jobs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 30,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_notes"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 31,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_scorecards"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 32,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 33,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_reports"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 34,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_routines"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 35,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 36,
+    "operation": "ALTER TABLE",
+    "object": "madison_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 37,
+    "operation": "ALTER TABLE",
+    "object": "madison_feed_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 38,
+    "operation": "ALTER TABLE",
+    "object": "madison_finding_reviews"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 39,
+    "operation": "ALTER TABLE",
+    "object": "madison_findings"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 40,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 41,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audits"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 42,
+    "operation": "ALTER TABLE",
+    "object": "madison_proposal_inputs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 43,
+    "operation": "ALTER TABLE",
+    "object": "madison_proposals"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 44,
+    "operation": "ALTER TABLE",
+    "object": "madison_search_intents"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 45,
+    "operation": "ALTER TABLE",
+    "object": "madison_state"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 46,
+    "operation": "ALTER TABLE",
+    "object": "madison_state"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 47,
+    "operation": "ALTER TABLE",
+    "object": "madison_sweeps"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 48,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_notes"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 49,
+    "operation": "ALTER TABLE",
+    "object": "madison_state"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 51,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_campaign_scorecards_campaign_date_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 53,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_chat_events_session_seq_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 58,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_feed_items_dedupe_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 62,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_finding_reviews_job_finding_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 63,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_findings_live_key_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 68,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_keyword_audits_week_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 70,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_proposal_inputs_external_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0001_workspace-keys.sql",
+    "line": 75,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_search_intents_text_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0003_agent-approvals.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_agent_approvals"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0003_agent-approvals.sql",
+    "line": 15,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_agent_approvals_tool_use_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0004_routines-deleted-at.sql",
+    "line": 1,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_routines"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_auth_accounts"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 17,
+    "operation": "CREATE TABLE",
+    "object": "madison_auth_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 28,
+    "operation": "CREATE TABLE",
+    "object": "madison_auth_users"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 38,
+    "operation": "CREATE TABLE",
+    "object": "madison_auth_verifications"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 47,
+    "operation": "ALTER TABLE",
+    "object": "madison_auth_accounts"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 48,
+    "operation": "ALTER TABLE",
+    "object": "madison_auth_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 50,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_sessions_token_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0005_auth-tables.sql",
+    "line": 52,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_users_email_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0006_own-rules.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_own_rules"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0007_secrets.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_secrets"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0009_classifier-verdict-source.sql",
+    "line": 4,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0009_classifier-verdict-source.sql",
+    "line": 6,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0010_rules-setup.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_rules_setup"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0011_rule-suggestion-denials.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_rule_suggestion_denials"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_audit"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 11,
+    "operation": "CREATE TABLE",
+    "object": "madison_invites"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 25,
+    "operation": "CREATE TABLE",
+    "object": "madison_members"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 35,
+    "operation": "CREATE TABLE",
+    "object": "madison_usage"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 46,
+    "operation": "CREATE TABLE",
+    "object": "madison_workspaces"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 61,
+    "operation": "ALTER TABLE",
+    "object": "madison_auth_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 62,
+    "operation": "ALTER TABLE",
+    "object": "madison_invites"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 63,
+    "operation": "ALTER TABLE",
+    "object": "madison_invites"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 64,
+    "operation": "ALTER TABLE",
+    "object": "madison_members"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 65,
+    "operation": "ALTER TABLE",
+    "object": "madison_members"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 69,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_members_workspace_user_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0012_tenancy-tables.sql",
+    "line": 71,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_workspaces_slug_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0013_rule-follows.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_rule_follows"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0014_sweep-running-lock.sql",
+    "line": 7,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_sweeps_running_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 6,
+    "operation": "CREATE TABLE",
+    "object": "madison_workspace_settings"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 14,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspace_settings"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 15,
+    "operation": "ALTER TABLE",
+    "object": "madison_agent_approvals"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 16,
+    "operation": "ALTER TABLE",
+    "object": "madison_agent_jobs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 17,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_notes"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 18,
+    "operation": "ALTER TABLE",
+    "object": "madison_campaign_scorecards"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 19,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 20,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_reports"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 21,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_routines"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 22,
+    "operation": "ALTER TABLE",
+    "object": "madison_chat_sessions"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 23,
+    "operation": "ALTER TABLE",
+    "object": "madison_events"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 24,
+    "operation": "ALTER TABLE",
+    "object": "madison_feed_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 25,
+    "operation": "ALTER TABLE",
+    "object": "madison_finding_reviews"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 26,
+    "operation": "ALTER TABLE",
+    "object": "madison_findings"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 27,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audit_items"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 28,
+    "operation": "ALTER TABLE",
+    "object": "madison_keyword_audits"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 29,
+    "operation": "ALTER TABLE",
+    "object": "madison_own_rules"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 30,
+    "operation": "ALTER TABLE",
+    "object": "madison_proposal_inputs"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 31,
+    "operation": "ALTER TABLE",
+    "object": "madison_proposals"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 32,
+    "operation": "ALTER TABLE",
+    "object": "madison_rule_follows"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 33,
+    "operation": "ALTER TABLE",
+    "object": "madison_rule_suggestion_denials"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 34,
+    "operation": "ALTER TABLE",
+    "object": "madison_rules_setup"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 35,
+    "operation": "ALTER TABLE",
+    "object": "madison_search_intents"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 36,
+    "operation": "ALTER TABLE",
+    "object": "madison_secrets"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 37,
+    "operation": "ALTER TABLE",
+    "object": "madison_state"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 38,
+    "operation": "ALTER TABLE",
+    "object": "madison_sweeps"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 39,
+    "operation": "ALTER TABLE",
+    "object": "madison_audit"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 40,
+    "operation": "ALTER TABLE",
+    "object": "madison_usage"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0015_workspace-row-security.sql",
+    "line": 41,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspaces"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0016_workspace-limits.sql",
+    "line": 1,
+    "operation": "CREATE TABLE",
+    "object": "madison_workspace_limits"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0016_workspace-limits.sql",
+    "line": 11,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspace_limits"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0018_cloud-signups.sql",
+    "line": 5,
+    "operation": "CREATE TABLE",
+    "object": "madison_signups"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0018_cloud-signups.sql",
+    "line": 15,
+    "operation": "ALTER TABLE",
+    "object": "madison_signups"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0018_cloud-signups.sql",
+    "line": 16,
+    "operation": "ALTER TABLE",
+    "object": "madison_signups"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0019_workspace-plan-free.sql",
+    "line": 6,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspaces"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0019_workspace-plan-free.sql",
+    "line": 7,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspaces"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0020_members-row-security.sql",
+    "line": 8,
+    "operation": "ALTER TABLE",
+    "object": "madison_invites"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0020_members-row-security.sql",
+    "line": 9,
+    "operation": "ALTER TABLE",
+    "object": "madison_members"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0021_adopted-users.sql",
+    "line": 6,
+    "operation": "CREATE TABLE",
+    "object": "madison_adopted_users"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0021_adopted-users.sql",
+    "line": 14,
+    "operation": "ALTER TABLE",
+    "object": "madison_adopted_users"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0021_adopted-users.sql",
+    "line": 15,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_accounts_google_user_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0021_adopted-users.sql",
+    "line": 16,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_accounts_google_account_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0023_zernio-sign-in.sql",
+    "line": 7,
+    "operation": "ALTER TABLE",
+    "object": "madison_workspaces"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0023_zernio-sign-in.sql",
+    "line": 8,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_accounts_zernio_user_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/drizzle/0023_zernio-sign-in.sql",
+    "line": 9,
+    "operation": "CREATE UNIQUE INDEX",
+    "object": "madison_auth_accounts_zernio_account_idx"
+  },
+  {
+    "path": "madison-main/madison-main/packages/core/limits/counters.ts",
+    "line": 95,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "madison_limit_counters"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/migrations.py",
+    "line": 29,
+    "operation": "ALTER TABLE",
+    "object": "{table}"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/migrations.py",
+    "line": 118,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "campaign_agents"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 35,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "campaigns"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 46,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "contacts"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 60,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "whatsapp_contacts"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 72,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "whatsapp_templates"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 87,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "settings"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 93,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "agentes"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 120,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "admins"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 133,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "chamadas"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 158,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "sessions"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 169,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "bridge_cleanup_runs"
+  },
+  {
+    "path": "ofertaativa-main/ofertaativa-main/backend/models.py",
+    "line": 184,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "campaign_agents"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 17,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "connections"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 21,
+    "operation": "CREATE UNIQUE INDEX IF NOT EXISTS",
+    "object": "connections_canal"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 22,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "quota_ledger"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 27,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "search_cache"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 28,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "videos"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 29,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "channels"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 30,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "saved_ideas"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 31,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "analytics_daily"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 35,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "upload_queue"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 39,
+    "operation": "CREATE TABLE IF NOT EXISTS",
+    "object": "settings"
+  },
+  {
+    "path": "volktra-editor-main/interface/youtube/armazem.mjs",
+    "line": 56,
+    "operation": "ALTER TABLE",
+    "object": "upload_queue"
+  }
+]

@@ -14,3 +14,8 @@ Motor de chamadas, configuração de tronco, fluxo de bridge, controle de concor
 
 ## Gate
 Importação/exportação sem perdas, autenticação, chamada consentida em ambiente de teste, áudio bidirecional, ponte, encerramento e persistência. Validar limites do tronco e políticas de contato, consentimento e descadastramento aplicáveis antes de uso real.
+
+
+## Phase 001 findings
+
+Local source is ofertaativa-main/ofertaativa-main; destination apps/oferta-ativa is proposed only. Preserve SQLite and Asterisk now; PostgreSQL conversion is optional and separately approved. Python3.11, FastAPI0.111.0 and SIP/RTP ports were inventoried. Root proprietary rights and frontend ISC metadata differ and need review before public import. [Inventory](../fase-001/01-application-inventory.md)

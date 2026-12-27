@@ -1,0 +1,359 @@
+[
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/backend/package.json",
+    "name": "@dmflow/backend",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+      "node": ">=20"
+    },
+    "scripts": {
+      "dev": "tsx watch src/index.ts",
+      "build": "tsc -p tsconfig.json",
+      "start": "node dist/index.js",
+      "lint": "tsc -p tsconfig.json --noEmit",
+      "test": "vitest run src --passWithNoTests",
+      "seed": "tsx src/seed.ts"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/frontend/package.json",
+    "name": "@dmflow/frontend",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+      "node": ">=20"
+    },
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "next start -p 3000",
+      "lint": "next lint"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/package.json",
+    "name": "dmflow",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+      "node": ">=20"
+    },
+    "workspaces": [
+      "packages/db",
+      "packages/flow-core",
+      "packages/media",
+      "backend",
+      "worker",
+      "frontend"
+    ],
+    "scripts": {
+      "pretest": "npm run build --workspace=@dmflow/flow-core && npm run build --workspace=@dmflow/media",
+      "db:generate": "npm run generate --workspace=@dmflow/db",
+      "db:migrate": "npm run migrate:dev --workspace=@dmflow/db",
+      "db:migrate:deploy": "npm run migrate:deploy --workspace=@dmflow/db",
+      "seed": "npm run seed --workspace=@dmflow/backend",
+      "dev:backend": "npm run dev --workspace=@dmflow/backend",
+      "dev:worker": "npm run dev --workspace=@dmflow/worker",
+      "dev:frontend": "npm run dev --workspace=@dmflow/frontend",
+      "build": "npm run build --workspaces --if-present",
+      "test": "npm run test --workspaces --if-present && npm run test:integration",
+      "test:integration": "vitest run --config vitest.integration.config.ts",
+      "lint": "npm run lint --workspaces --if-present"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/packages/db/package.json",
+    "name": "@dmflow/db",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+      "build": "tsc -p tsconfig.json",
+      "test": "vitest run src --passWithNoTests",
+      "generate": "prisma generate",
+      "migrate:dev": "prisma migrate dev",
+      "migrate:deploy": "prisma migrate deploy"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/packages/flow-core/package.json",
+    "name": "@dmflow/flow-core",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+      "build": "tsc -p tsconfig.json",
+      "lint": "tsc -p tsconfig.json --noEmit"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/packages/media/package.json",
+    "name": "@dmflow/media",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+      "build": "tsc -p tsconfig.json",
+      "lint": "tsc -p tsconfig.json --noEmit",
+      "test": "vitest run src"
+    }
+  },
+  {
+    "app": "DMFlow",
+    "path": "DmFlow-main/DmFlow-main/worker/package.json",
+    "name": "@dmflow/worker",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+      "node": ">=20"
+    },
+    "scripts": {
+      "dev": "tsx watch src/index.ts",
+      "build": "tsc -p tsconfig.json",
+      "start": "node dist/index.js",
+      "lint": "tsc -p tsconfig.json --noEmit",
+      "test": "vitest run src"
+    }
+  },
+  {
+    "app": "KLEAD",
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/package.json",
+    "name": "frontend",
+    "version": "0.11.9",
+    "private": true,
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "next start",
+      "lint": "eslint"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/.github/fake-model/package.json",
+    "private": true
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/cli/package.json",
+    "name": "@zernio/madison",
+    "version": "0.0.0",
+    "engines": {
+      "node": ">=20"
+    },
+    "scripts": {
+      "test": "node --test test/*.test.mjs",
+      "prepack": "node release-files.mjs",
+      "prepublishOnly": "node -e \"if (process.env.MADISON_PUBLISH !== '1') { console.error('Publish with the workflow publish-cli (docs/operations/release.md).'); process.exit(1) }\""
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/landing/package.json",
+    "name": "@madison/landing",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+      "dev": "next dev -p 3100",
+      "build": "next build",
+      "test": "node --test 'test/*.test.mjs'",
+      "typecheck": "next typegen && tsc --noEmit"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/scheduler/package.json",
+    "name": "@madison/scheduler",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+      "cloud:bundle": "wrangler deploy --dry-run --outdir .wrangler/bundle",
+      "start": "exec node --import tsx src/node.ts",
+      "cloud-adopt": "node --import tsx src/cloud-adopt.ts",
+      "rotate-keys": "node --import tsx src/rotate-keys.ts",
+      "sync-rules": "node --import tsx src/sync-rules.ts",
+      "test": "vitest run",
+      "typecheck": "tsc --noEmit"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/server/package.json",
+    "name": "@madison/server",
+    "version": "0.1.6",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "start": "node src/main.ts",
+      "test": "node --test 'test/*.test.ts'",
+      "typecheck": "tsc --noEmit",
+      "mcp-status": "node scripts/mcp-status.ts"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/apps/web/package.json",
+    "name": "@madison/web",
+    "version": "0.0.0",
+    "private": true,
+    "engines": {
+      "node": "24.x"
+    },
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "node ../../packages/config/src/cli.ts web && next start -H 127.0.0.1",
+      "cloud:build": "vite build",
+      "test": "vitest run",
+      "typecheck": "next typegen && tsc --noEmit"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/e2e/package.json",
+    "name": "@madison/e2e",
+    "private": true,
+    "scripts": {
+      "test": "playwright test"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/infra/worker/package.json",
+    "name": "@madison/cloud-worker",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "test": "node --experimental-transform-types --import ./test/resolve-ts.mjs --test 'test/*.test.ts'",
+      "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/package.json",
+    "name": "madison",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "packageManager": "pnpm@12.29.0",
+    "scripts": {
+      "start": "MADISON_MIGRATE_ON_START=1 pnpm migrate && exec pnpm --filter @madison/scheduler start",
+      "rotate-keys": "pnpm --filter @madison/scheduler rotate-keys",
+      "sync-rules": "pnpm --filter @madison/scheduler sync-rules",
+      "migrate": "node packages/core/db/migrate.ts",
+      "test": "pnpm --recursive --filter '!@madison/e2e' --if-present test",
+      "typecheck": "pnpm --recursive --if-present typecheck",
+      "lint": "oxlint --deny-warnings .",
+      "lint:fix": "oxlint --fix .",
+      "knip": "knip",
+      "fmt": "oxfmt",
+      "fmt:check": "oxfmt --check"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/packages/chat-tools/package.json",
+    "name": "@madison/chat-tools",
+    "version": "0.0.0",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "test": "node --test 'test/*.test.ts'",
+      "typecheck": "tsc --noEmit"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/packages/config/package.json",
+    "name": "@madison/config",
+    "version": "0.0.0",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "test": "node --test 'test/*.test.ts'",
+      "typecheck": "tsc --noEmit",
+      "check": "node src/cli.ts",
+      "env-example": "node scripts/env-example.ts"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/packages/core/package.json",
+    "name": "@madison/core",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+      "test": "vitest run",
+      "typecheck": "tsc --noEmit",
+      "db:generate": "drizzle-kit generate",
+      "db:check": "drizzle-kit check",
+      "db:migrate": "drizzle-kit migrate"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/packages/errors/package.json",
+    "name": "@madison/errors",
+    "version": "0.0.0",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "test": "vitest run",
+      "typecheck": "tsc --noEmit"
+    }
+  },
+  {
+    "app": "Madison",
+    "path": "madison-main/madison-main/packages/jobs/package.json",
+    "name": "@madison/jobs",
+    "version": "0.0.0",
+    "private": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "scripts": {
+      "test": "node --test 'test/*.test.ts'",
+      "typecheck": "tsc --noEmit"
+    }
+  },
+  {
+    "app": "Oferta Ativa",
+    "path": "ofertaativa-main/ofertaativa-main/frontend/package.json",
+    "name": "frontend",
+    "version": "1.0.0",
+    "scripts": {
+      "test": "echo \"Error: no test specified\" && exit 1"
+    }
+  },
+  {
+    "app": "Studio candidate",
+    "path": "volktra-editor-main/package.json",
+    "name": "volktra-editor",
+    "version": "3.0.0",
+    "private": true,
+    "engines": {
+      "node": ">=20"
+    },
+    "scripts": {
+      "interface": "node interface/servidor.mjs",
+      "verificar": "node motor/instalar.mjs",
+      "test": "node --test interface/testes interface/youtube/testes"
+    }
+  }
+]

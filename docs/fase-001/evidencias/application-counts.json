@@ -1,0 +1,32 @@
+{
+  "DMFlow": {
+    "files": 320,
+    "bytes": 4746092,
+    "tests": 68,
+    "migrations": 28
+  },
+  "KLEAD": {
+    "files": 223,
+    "bytes": 4750486,
+    "tests": 36,
+    "migrations": 0
+  },
+  "Madison": {
+    "files": 2581,
+    "bytes": 35094437,
+    "tests": 813,
+    "migrations": 25
+  },
+  "Oferta Ativa": {
+    "files": 90,
+    "bytes": 9212685,
+    "tests": 15,
+    "migrations": 0
+  },
+  "Studio candidate": {
+    "files": 291,
+    "bytes": 44817332,
+    "tests": 21,
+    "migrations": 0
+  }
+}

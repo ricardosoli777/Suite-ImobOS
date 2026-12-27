@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-12-26T19:37:09.947299+00:00",
+  "planVersion": "MP-1.0",
+  "approvalStatus": "PENDING",
+  "artifacts": [
+    {
+      "path": "00-master-plan.md",
+      "sha256": "76781a3d38dc684611eb4ae9e13ac6df2b1b366eead5374bca031c0da388ecf0",
+      "bytes": 9236
+    },
+    {
+      "path": "01-scope-matrix.md",
+      "sha256": "0640c7e9782e169ef48d97e161d748008c8ce5812dfc691399e7ceaec947d654",
+      "bytes": 14842
+    },
+    {
+      "path": "02-architecture.md",
+      "sha256": "8f6ad6b68f9737661f121886af226ad70793056adf8338112ba51aa4f2b34be4",
+      "bytes": 6431
+    },
+    {
+      "path": "03-infrastructure-matrix.md",
+      "sha256": "a2c8fcf917be35fc92b75cb9bb782563cf0765fc5b20308236e1e1ce799b0b3f",
+      "bytes": 12979
+    },
+    {
+      "path": "04-design-system-plan.md",
+      "sha256": "2a29d481374c158e5433baa6dee2864a421e882492b37f21f3861c9d886de929",
+      "bytes": 167587
+    },
+    {
+      "path": "05-authentication.md",
+      "sha256": "e682192da31930d475cc0b327a68820ce680cf07acb2bd6ed4ffa87e54019a73",
+      "bytes": 6955
+    },
+    {
+      "path": "06-api-integrations.md",
+      "sha256": "573438639c81810ea2f1ad6d7223dfe4414df04444e54dbf56e06d0a7774369d",
+      "bytes": 9176
+    },
+    {
+      "path": "07-installer-spec.md",
+      "sha256": "2341c260182ab011cef7de91b298a05592c5233f0e9dca54544658faca4eef09",
+      "bytes": 7663
+    },
+    {
+      "path": "08-execution-backlog.md",
+      "sha256": "6b3460550495340426f627d0f4a0c558fc0fcc3b199e252226b5a6ed77a340bb",
+      "bytes": 82851
+    },
+    {
+      "path": "09-testing-and-rollback.md",
+      "sha256": "127144a6c2765030204126cfd808999910ed937c00d18c2ce8e4f9b89fc2fae8",
+      "bytes": 8063
+    },
+    {
+      "path": "10-release-checklist.md",
+      "sha256": "4ae8563c47586d5b07eb28d1852c9a1be17408aa9daa1909c3e6b743aadcde76",
+      "bytes": 4518
+    },
+    {
+      "path": "review.html",
+      "sha256": "dfbdce27479c9b899f4483e7ece30dbe9868c9b01a1724ebd569da31d2c1fc2f",
+      "bytes": 558343
+    }
+  ]
+}

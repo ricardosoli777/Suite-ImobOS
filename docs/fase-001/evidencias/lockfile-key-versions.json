@@ -1,0 +1,102 @@
+[
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "@prisma/client",
+    "version": "5.22.0"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "bullmq",
+    "version": "5.81.4"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "fastify",
+    "version": "5.12.8"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "ioredis",
+    "version": "5.11.1"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "next",
+    "version": "15.5.28"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "prisma",
+    "version": "5.22.0"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "react",
+    "version": "18.3.1"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "react-dom",
+    "version": "18.3.1"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "reactflow",
+    "version": "11.11.4"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "tailwindcss",
+    "version": "3.4.19"
+  },
+  {
+    "file": "DmFlow-main/DmFlow-main/package-lock.json",
+    "package": "typescript",
+    "version": "5.9.3"
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/package-lock.json",
+    "package": "next",
+    "version": "16.2.10"
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/package-lock.json",
+    "package": "react",
+    "version": "19.2.4"
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/package-lock.json",
+    "package": "react-dom",
+    "version": "19.2.4"
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/package-lock.json",
+    "package": "tailwindcss",
+    "version": "4.2.2"
+  },
+  {
+    "file": "KLEAD-main/KLEAD-main/dashboard/frontend/package-lock.json",
+    "package": "typescript",
+    "version": "5.9.3"
+  },
+  {
+    "file": "volktra-editor-main/package-lock.json",
+    "package": "@huggingface/transformers",
+    "version": "3.8.1"
+  },
+  {
+    "file": "volktra-editor-main/package-lock.json",
+    "package": "ffmpeg-static",
+    "version": "5.2.0"
+  },
+  {
+    "file": "volktra-editor-main/package-lock.json",
+    "package": "playwright",
+    "version": "1.48.2"
+  },
+  {
+    "file": "volktra-editor-main/package-lock.json",
+    "package": "three",
+    "version": "0.170.0"
+  }
+]

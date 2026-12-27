@@ -1,0 +1,6538 @@
+[
+  {
+    "path": "KLEAD-main/KLEAD-main/.env.example",
+    "line": 58,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/.env.example",
+    "line": 59,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/.env.example",
+    "line": 60,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/AGENTS.md",
+    "line": 103,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 34,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 101,
+    "categories": [
+      "campaign",
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 102,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 128,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 130,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "line": 134,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 48,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 49,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 66,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 67,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 68,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 486,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 553,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 554,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 592,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 729,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 730,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 731,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 938,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 939,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 940,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 949,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 950,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1082,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1083,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1087,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1093,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1096,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1106,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1114,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1115,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1120,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1132,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1140,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1257,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1382,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1383,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1384,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1420,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1421,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1422,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1477,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1478,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 1479,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2001,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2002,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2325,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2327,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2328,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2329,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2337,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2349,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2350,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2353,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2355,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2358,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2359,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2361,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2363,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2364,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2367,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2369,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2370,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2373,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2374,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2379,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2381,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2385,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2386,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2389,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2395,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2418,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2419,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2421,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2423,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2429,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2494,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2497,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2498,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2499,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2500,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2505,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2506,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2508,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2510,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2622,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2666,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2667,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2678,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2698,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2709,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2710,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2714,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2720,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2725,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2735,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2736,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2742,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2858,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2861,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2932,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2944,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2973,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2977,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2978,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2982,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2986,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2988,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2989,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 2997,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3000,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3005,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3006,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3010,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3026,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3029,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3082,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3188,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3216,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3217,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3218,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3219,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3224,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3225,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3235,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3238,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3270,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3274,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3276,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3277,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3287,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3291,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3307,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3308,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3499,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "line": 3627,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 50,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 66,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 67,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 68,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 256,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 265,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 277,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 278,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 292,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 385,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 387,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 388,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 774,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 775,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "line": 776,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 76,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 154,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 161,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 176,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 177,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 359,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 485,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 578,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 579,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 581,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 582,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 584,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 590,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 594,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 595,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 601,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 605,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 606,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 608,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 610,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 611,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 612,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 615,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 623,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 680,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 904,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 911,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 920,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 927,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1004,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1081,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1082,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "line": 1084,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 30,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 32,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 40,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 41,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 140,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 141,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 142,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 166,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 167,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 168,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 171,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 645,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 648,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 649,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 702,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 749,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 752,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 754,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 791,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 792,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 801,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 802,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 803,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 818,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 857,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 858,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 859,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 864,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 865,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1115,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1128,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1150,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1152,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1192,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1195,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1204,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1205,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1206,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1214,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1436,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "line": 1823,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 2,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 33,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 34,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 40,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 41,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 42,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 50,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 55,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 58,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 59,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 86,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 135,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 136,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 143,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 147,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 157,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 163,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 178,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 186,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 187,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 189,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 215,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 223,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 227,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 228,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 232,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 248,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 253,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 255,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 257,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 259,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 269,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 280,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 286,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 329,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 337,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 353,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 354,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 395,
+    "categories": [
+      "campaign",
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 399,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 402,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 411,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 443,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 448,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 456,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 462,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 463,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 466,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 474,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 475,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 481,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 482,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 485,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 493,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 499,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 504,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 534,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 535,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 544,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "line": 547,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 38,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 195,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 247,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 269,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 287,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 307,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 312,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 337,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 340,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 354,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 357,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 359,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 366,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 383,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 385,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 386,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 395,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 396,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 397,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 398,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 400,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 403,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 404,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 405,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 420,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 421,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 422,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 423,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 425,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 447,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 468,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 487,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 532,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 535,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 571,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 609,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 612,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 631,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 632,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 633,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 634,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 646,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 647,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 681,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 734,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 740,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 787,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 852,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "line": 1056,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/ads_analyzer_service.py",
+    "line": 145,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/ads_analyzer_service.py",
+    "line": 151,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/ads_analyzer_service.py",
+    "line": 388,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/ads_analyzer_service.py",
+    "line": 409,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 11,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 47,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 73,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 76,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 87,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 250,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 270,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 284,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 361,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 407,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 430,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 431,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "line": 439,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 56,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 57,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 177,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 178,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 190,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 215,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 216,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 790,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 816,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "line": 817,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 55,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 63,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 72,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 117,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 121,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 259,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 261,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 294,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 305,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 351,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 356,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 447,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 449,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 478,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 486,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 540,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 543,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "line": 549,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 326,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 338,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 426,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 549,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 556,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 590,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 591,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 592,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 593,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 596,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 597,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 598,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 617,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 623,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 695,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 704,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 708,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 805,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "line": 821,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 43,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 44,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 45,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 71,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "line": 89,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 23,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 86,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 96,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 101,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 109,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "line": 110,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 36,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 275,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 276,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 328,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 329,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 330,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 365,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 367,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 384,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 392,
+    "categories": [
+      "campaign",
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 608,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 614,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "line": 631,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 49,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 57,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 80,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 81,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 82,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 83,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 84,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 463,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 465,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 502,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 517,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 522,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "line": 524,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_service.py",
+    "line": 31,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_service.py",
+    "line": 171,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_service.py",
+    "line": 181,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_service.py",
+    "line": 187,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 24,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 44,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 45,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 138,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 152,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 162,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 175,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 176,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 178,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 190,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 191,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 206,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 211,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "line": 213,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/outbound_routing.py",
+    "line": 4,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/outbound_routing.py",
+    "line": 21,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/outbound_routing.py",
+    "line": 23,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/outbound_routing.py",
+    "line": 86,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "line": 333,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "line": 335,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "line": 351,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "line": 356,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "line": 364,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_campaign_disparador.py",
+    "line": 3,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_crm_source_meta.py",
+    "line": 27,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_crm_source_meta.py",
+    "line": 33,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_crm_source_meta.py",
+    "line": 36,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "line": 42,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "line": 49,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "line": 56,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "line": 65,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "line": 75,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 39,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 155,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 168,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 209,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 225,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "line": 241,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_graph_v27.py",
+    "line": 12,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_graph_v27.py",
+    "line": 108,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_graph_v27.py",
+    "line": 120,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_graph_v27.py",
+    "line": 123,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 23,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 43,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 61,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 79,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 98,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 116,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 135,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 150,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 167,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 174,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 184,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 186,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 192,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 213,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 214,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 217,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 218,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 219,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 222,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 232,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 234,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 240,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 247,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 263,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 264,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 265,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 266,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 267,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 271,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 284,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 294,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 302,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 303,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 304,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 305,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 306,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "line": 309,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 30,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 49,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 66,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 81,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 101,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 102,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 103,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 105,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 107,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 110,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 123,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 124,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 125,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 126,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 127,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 129,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 134,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 139,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 140,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 141,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 150,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 151,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 152,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 154,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 158,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 160,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 171,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 172,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 173,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 175,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 177,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 179,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "line": 183,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 25,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 31,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 33,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 137,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 146,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 147,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 159,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 241,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 267,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 280,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 372,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 374,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 422,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 452,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 456,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 462,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 482,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 487,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 509,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 529,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 531,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 555,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 571,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 665,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "line": 690,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 39,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 63,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 75,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 85,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 102,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 122,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "line": 123,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 3,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 76,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 77,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 81,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 82,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 83,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 85,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 88,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "line": 89,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 20,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 194,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 197,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 199,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 205,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "line": 211,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_scheduler.py",
+    "line": 3,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 136,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 142,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 154,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 164,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 177,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 224,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 696,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 718,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 939,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 941,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 957,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 974,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1111,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1122,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1123,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1130,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1131,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1176,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1177,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1178,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1179,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1196,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1197,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1198,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1199,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1201,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1219,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "line": 1220,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 57,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 58,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 68,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 101,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 106,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 107,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 111,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 112,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 297,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 440,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 442,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 444,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 480,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "line": 483,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 8,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 12,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 161,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 173,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 174,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 183,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 185,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 191,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 229,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 266,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 267,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 268,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 277,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 333,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 334,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 335,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 344,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 347,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 350,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 410,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 450,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 456,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 493,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 496,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 659,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 675,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 682,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 785,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 797,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 824,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 827,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 830,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1058,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1059,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1084,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1087,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1088,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 1488,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2164,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2166,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2169,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2337,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2358,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2367,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2540,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2549,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2575,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2578,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2581,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2583,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2584,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2586,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2631,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2637,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2646,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2661,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2664,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2667,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2705,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2708,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2709,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2713,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2714,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2715,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2716,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2732,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2737,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2738,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2739,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "line": 2747,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 7,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 65,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 92,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 152,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 153,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 154,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 155,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 165,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 166,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 167,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 168,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 170,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 171,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 193,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 194,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 200,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 213,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 217,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 219,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 238,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 376,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 378,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 379,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 384,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 390,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 513,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 534,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 558,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 678,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 679,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "line": 873,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css",
+    "line": 76,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css",
+    "line": 77,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css",
+    "line": 81,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css",
+    "line": 82,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/guide/page.tsx",
+    "line": 53,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/guide/page.tsx",
+    "line": 231,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 21,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 116,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 121,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 122,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 126,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 346,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 347,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 349,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 350,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 352,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 354,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 361,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 364,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 366,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 367,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 370,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 377,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 390,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 392,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 403,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 414,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 423,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 442,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1096,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1596,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1600,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1607,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1618,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1662,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1665,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1672,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1675,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1738,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "line": 1739,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 10,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 32,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 199,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 211,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 212,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 221,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 270,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 271,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 422,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 423,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 447,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 450,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 534,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 585,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 617,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 735,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1045,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1046,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1165,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1361,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1362,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1363,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1387,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1440,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1521,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1530,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1566,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1567,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1568,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1572,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1573,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1574,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1793,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1800,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1805,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1808,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1825,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1942,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1943,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 1944,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 2046,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 2047,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 2051,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3321,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3355,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3475,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3479,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3483,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3485,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3488,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3491,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3495,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3500,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3501,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3504,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3507,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3511,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3513,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3517,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3523,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3524,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3530,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3533,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "line": 3534,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/planos/planos-config.ts",
+    "line": 34,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/planos/planos-config.ts",
+    "line": 43,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/planos/planos-config.ts",
+    "line": 140,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/plans/page.tsx",
+    "line": 15,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/plans/page.tsx",
+    "line": 245,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/plans/page.tsx",
+    "line": 411,
+    "categories": [
+      "disparo"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/meta/page.tsx",
+    "line": 105,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 37,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 58,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 132,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 172,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 184,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 302,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 348,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "line": 433,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 210,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 211,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 212,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 223,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 224,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 303,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 312,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 348,
+    "categories": [
+      "lead_ads"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 398,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 399,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 402,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 463,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 464,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 472,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 473,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 658,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 659,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 660,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 974,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1001,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1002,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1018,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1030,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1081,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1090,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1092,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1097,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1099,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1137,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1153,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1154,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1157,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1158,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1175,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1183,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1348,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1352,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1371,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1443,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1461,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1603,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1604,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1644,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1730,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1737,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1774,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1796,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1797,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "line": 1800,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/README.md",
+    "line": 34,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "line": 48,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "line": 49,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "line": 50,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/legal/politica-de-privacidade.md",
+    "line": 27,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/operacao/atualizacao.md",
+    "line": 124,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.py",
+    "line": 56,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "line": 460,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "line": 461,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "line": 462,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "line": 500,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "line": 501,
+    "categories": [
+      "meta_oauth"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 18,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 58,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 75,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 99,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 125,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 211,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 260,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 288,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 334,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "line": 392,
+    "categories": [
+      "leadgen"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/ROADMAP-ESCALA-500.md",
+    "line": 68,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/ROADMAP-ESCALA-500.md",
+    "line": 70,
+    "categories": [
+      "followup"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/ROADMAP-ESCALA-500.md",
+    "line": 95,
+    "categories": []
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/UI-REVIEW.md",
+    "line": 62,
+    "categories": [
+      "campaign"
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/UI-REVIEW.md",
+    "line": 119,
+    "categories": [
+      "campaign"
+    ]
+  }
+]

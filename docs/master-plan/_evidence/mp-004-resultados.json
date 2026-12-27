@@ -1,0 +1,578 @@
+{
+  "task": "MP-004",
+  "originalFilesVerified": 3505,
+  "pythonJUnit": {
+    "klead.xml": {
+      "tests": 499,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 499
+    },
+    "oferta-async.xml": {
+      "tests": 114,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 113
+    }
+  },
+  "platform": "Windows",
+  "node": "24.13.0",
+  "rawLogsDirectory": ".local-mp004",
+  "logs": [
+    {
+      "log": "dmflow-build-db.log",
+      "bytes": 50,
+      "sha256": "16b6d4878e1d6560f61368595db822557bafd53c9832a7a4d9888149d25a0287",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-build-fonts.log",
+      "bytes": 1052,
+      "sha256": "18ee884643bed8a041f1fabe1cce15c32067de48b421459648acebc6249e09e1",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": true,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-build.log",
+      "bytes": 1340,
+      "sha256": "45c4e515f5bd85b1940002875d3732141f26fe9f29ce1348fcfed5e7952a6584",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-install-generate.log",
+      "bytes": 410,
+      "sha256": "4dd83843c1497046f66f9aa5086f5d7c14765f478c1371086366eb123aab85e3",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-install.log",
+      "bytes": 1151,
+      "sha256": "40266dfaf27f94c8b94d2c1c53796112914ea74f6f69c267e527db55dfc04e0e",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-suite.log",
+      "bytes": 19241,
+      "sha256": "29099ad0010ef6c8ab964c7d37f34fa67113dd51f9ef26a4cd8d53e5ed2aaa0c",
+      "nodeTotals": {},
+      "vitestTotals": [
+        {
+          "passed": 4
+        },
+        {
+          "passed": 8
+        },
+        {
+          "passed": 181
+        },
+        {
+          "passed": 136
+        },
+        {
+          "failed": 3,
+          "passed": 102
+        }
+      ],
+      "vitestFiles": [
+        "2 passed (2)",
+        "1 passed (1)",
+        "26 passed (26)",
+        "9 passed (9)",
+        "1 failed | 26 passed (27)"
+      ],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "dmflow-test.log",
+      "bytes": 16990,
+      "sha256": "22a036494f33a5514a73cbd2be9d73a55063bc04b6fa2cc87b2df3339a229ebd",
+      "nodeTotals": {},
+      "vitestTotals": [
+        {
+          "passed": 4
+        },
+        {
+          "passed": 8
+        },
+        {
+          "passed": 137
+        },
+        {
+          "passed": 122
+        }
+      ],
+      "vitestFiles": [
+        "2 passed (2)",
+        "1 passed (1)",
+        "6 failed | 20 passed (26)",
+        "1 failed | 8 passed (9)"
+      ],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "klead-install.log",
+      "bytes": 1780,
+      "sha256": "4b1d4dc11e7c1e3397d1c98b98349b8da72172e79adacd05e73d781a2e513eaf",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "klead-test.log",
+      "bytes": 1098,
+      "sha256": "00ce22a327b8a9ce071d6b98bb2f78c730c28fb91df03c8ea57d22216ad9d636",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "klead-ui-build.log",
+      "bytes": 1740,
+      "sha256": "ab6be9cfe64c716876fbdc2b1383bfff52559acce6bf73009a3919b773870516",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": true,
+      "nextBuildReportedRoutes": true
+    },
+    {
+      "log": "klead-ui-install.log",
+      "bytes": 27,
+      "sha256": "f37611016bdcc7e1ece81c0132272edcb113b0de9ddbde7b6783eb2b686edbd9",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "klead-ui-lint.log",
+      "bytes": 34,
+      "sha256": "e95fc66df580f50c67bd8889a02d9e5219283814cb2611a58b5f586d4937573d",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-chat-tools-test.log",
+      "bytes": 2565,
+      "sha256": "cddb751cb74c82f97fa3ecaf406cedbd5b993f76268329d0926e26ff39008019",
+      "nodeTotals": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-cli-test.log",
+      "bytes": 57309,
+      "sha256": "1781c62e40c980950d114beeecd094862934bf63ccfb1fb1e08399ee11864517",
+      "nodeTotals": {
+        "tests": 92,
+        "pass": 40,
+        "fail": 52,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-config-test.log",
+      "bytes": 4482,
+      "sha256": "44b007112d649edbbbed2f00999c4e3e81653b26d8db77a9e5a29acdf18638d6",
+      "nodeTotals": {
+        "tests": 25,
+        "pass": 23,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-core-test.log",
+      "bytes": 1808883,
+      "sha256": "da1e7309fd656661b66ed70080f51e623b4eba5a27d7f0a070660dccc2a2287e",
+      "nodeTotals": {},
+      "vitestTotals": [
+        {
+          "failed": 15,
+          "passed": 2645
+        }
+      ],
+      "vitestFiles": [
+        "7 failed | 179 passed (186)"
+      ],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-errors-test.log",
+      "bytes": 1198,
+      "sha256": "829d941f78f91a911d27ba74d378093dfbc41590ea78f2fe01025b1616cc3ac6",
+      "nodeTotals": {},
+      "vitestTotals": [
+        {
+          "passed": 293
+        }
+      ],
+      "vitestFiles": [
+        "7 passed (7)"
+      ],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-install-locked.log",
+      "bytes": 784,
+      "sha256": "1868b483ffd71687f9af187dcd80040b8311b51f2f03edff30272046e2c41b24",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-install-locked2.log",
+      "bytes": 5003,
+      "sha256": "2c2b5f10aa3163c40c30caac264aadb3b769b223cc3ac9ab4accadec2bb955a0",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-install-pnpm.log",
+      "bytes": 106,
+      "sha256": "e0f4d7b2e4fe95966348e40b489ce2dfd349f0e5f9e1d88fd07f88863a5b1502",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-install-pnpm2.log",
+      "bytes": 24,
+      "sha256": "a82244c62fc2ee0103197ab983f7a61ac83af366b09a05cd674a08eaf044e5c2",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-install.log",
+      "bytes": 157,
+      "sha256": "51a56d0e5c46ecdfcaff2e43dfdc549e8238cb992bd54280918b2f86677fb947",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-jobs-test.log",
+      "bytes": 563,
+      "sha256": "9d991eb3fbbbf5bc5f2b7149608de421e0ac8500da8d160af221dbbf1ff9e2c6",
+      "nodeTotals": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-landing-test.log",
+      "bytes": 1177,
+      "sha256": "9ba0e4768f5c724b012382c149f27a706be3b36fe0fa445986b288de2d04d8fb",
+      "nodeTotals": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-scheduler-test.log",
+      "bytes": 1564434,
+      "sha256": "3040543d91ee01508924e4bdb5b8909c992e88823cca8969b2859089795d3dff",
+      "nodeTotals": {},
+      "vitestTotals": [
+        {
+          "failed": 1,
+          "passed": 1169,
+          "skipped": 86
+        }
+      ],
+      "vitestFiles": [
+        "14 failed | 46 passed (60)"
+      ],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-server-model.log",
+      "bytes": 4598,
+      "sha256": "a7edd2b2fbac91b94f8094503efc269a6bb6dff5e34f46b0c5e942f6a28ae67d",
+      "nodeTotals": {
+        "tests": 22,
+        "pass": 20,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-server-test.log",
+      "bytes": 11604,
+      "sha256": "2ba520989468fafb732ff868b8bfe7877355764a799618337a5c2e5aa409a0d9",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-suite.log",
+      "bytes": 170,
+      "sha256": "e3dfc6b8ddd474951e7d22128d26dcb3cc8710908c2543f53395bd2be6663846",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-web-test.log",
+      "bytes": 552535,
+      "sha256": "43826ba379c5e17217460d42840186f9d7c34838e18629ec0c6bb17aac5ea3cb",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "madison-worker-test.log",
+      "bytes": 104302,
+      "sha256": "cde9f4a5ec84303406498664017f9c95e55b3937fc2ae0594987c308bf699ba1",
+      "nodeTotals": {
+        "tests": 695,
+        "pass": 658,
+        "fail": 16,
+        "cancelled": 0,
+        "skipped": 21
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-install-test-versions.log",
+      "bytes": 283,
+      "sha256": "315b40d2d724d48a528eb7c54bf71a102e3df3e23e3f04a47862a23d2e1d7ca4",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-install-tools.log",
+      "bytes": 233,
+      "sha256": "614963fafb6d96eee6989412d2cd17a5d7d29d71c82a64d38832a3d730882377",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-install.log",
+      "bytes": 1129,
+      "sha256": "cd46b5bdc0daf82ec4b45e14d099a745a55d715f4d89ed89fcc15e1c044f95d3",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-suite-async.log",
+      "bytes": 5926,
+      "sha256": "055830cd148b203bb6ba6cec56683f4370da49479addc951d6785cb16375be1c",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-suite-compat.log",
+      "bytes": 1475,
+      "sha256": "ec293dc90eb7fd919000cb4fababc10e55ddf72e318a01b2b54b4019f543d8ef",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-suite.log",
+      "bytes": 290205,
+      "sha256": "4db25b8c230ca5c3973f8d8f8f0d74374bb134a5b05ca546e13b25759d45c9e4",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "oferta-test.log",
+      "bytes": 289908,
+      "sha256": "d047bf55af4db49a4b7258fdd3a33a347bb83525cb0c0e431baafae47f1c23c2",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-install.log",
+      "bytes": 34,
+      "sha256": "5fea06889844726ffbf8e27f38feb7a12898a3d5a295ed2d1284ad720672f18e",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-suite-junction-bounded.log",
+      "bytes": 6156,
+      "sha256": "9bc7e6b2c2ba7bf25c043b170600e4cf27b183a338b0e8a9994b54836a3fe85d",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-suite-junction.log",
+      "bytes": 376,
+      "sha256": "8fcf5a5c559deb3df4b2d44d3d8506425367ecacd8026cc5c44266282b724fd6",
+      "nodeTotals": {},
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-suite.log",
+      "bytes": 95033,
+      "sha256": "5ac0d0af31c3dfbc5ced948f586e61c44609f6b4b1b06221142e50b07eb27738",
+      "nodeTotals": {
+        "tests": 127,
+        "pass": 63,
+        "fail": 62,
+        "cancelled": 0,
+        "skipped": 2
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-test.log",
+      "bytes": 1976,
+      "sha256": "3653e0a74cd4c77f8100d0370c055def4fcc4699dfc06045cfb5ceec5d1ba2fd",
+      "nodeTotals": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    },
+    {
+      "log": "studio-youtube.log",
+      "bytes": 6410,
+      "sha256": "2d401037d6a00c1e882136af293f8f0b06ec42e54ecb1fa3c9106ffaf9d5ee82",
+      "nodeTotals": {
+        "tests": 57,
+        "pass": 57,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "vitestTotals": [],
+      "vitestFiles": [],
+      "nextCompileReported": false,
+      "nextBuildReportedRoutes": false
+    }
+  ],
+  "note": "Sem totais de execução no log significa que não há conclusão contabilizável para essa tentativa."
+}

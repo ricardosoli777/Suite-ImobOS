@@ -1,0 +1,1433 @@
+[
+  {
+    "path": "KLEAD-main/KLEAD-main/.env.example",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      58,
+      59,
+      60
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/AGENTS.md",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      103
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/CHANGELOG.md",
+    "categories": [
+      "campaign",
+      "disparo"
+    ],
+    "lines": [
+      34,
+      101,
+      102,
+      128,
+      130,
+      134
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/main.py",
+    "categories": [
+      "meta_oauth",
+      "campaign",
+      "followup",
+      "disparo",
+      "leadgen"
+    ],
+    "lines": [
+      48,
+      49,
+      66,
+      67,
+      68,
+      486,
+      553,
+      554,
+      592,
+      729,
+      730,
+      731,
+      938,
+      939,
+      940,
+      949,
+      950,
+      1082,
+      1083,
+      1087,
+      1093,
+      1096,
+      1106,
+      1114,
+      1115,
+      1120,
+      1132,
+      1140,
+      1257,
+      1382,
+      1383,
+      1384,
+      1420,
+      1421,
+      1422,
+      1477,
+      1478,
+      1479,
+      2001,
+      2002,
+      2325,
+      2327,
+      2328,
+      2329,
+      2337,
+      2349,
+      2350,
+      2353,
+      2355,
+      2358,
+      2359,
+      2361,
+      2363,
+      2364,
+      2367,
+      2369,
+      2370,
+      2373,
+      2374,
+      2379,
+      2381,
+      2385,
+      2386,
+      2389,
+      2395,
+      2418,
+      2419,
+      2421,
+      2423,
+      2429,
+      2494,
+      2497,
+      2498,
+      2499,
+      2500,
+      2505,
+      2506,
+      2508,
+      2510,
+      2622,
+      2666,
+      2667,
+      2678,
+      2698,
+      2709,
+      2710,
+      2714,
+      2720,
+      2725,
+      2735,
+      2736,
+      2742,
+      2858,
+      2861,
+      2932,
+      2944,
+      2973,
+      2977,
+      2978,
+      2982,
+      2986,
+      2988,
+      2989,
+      2997,
+      3000,
+      3005,
+      3006,
+      3010,
+      3026,
+      3029,
+      3082,
+      3188,
+      3216,
+      3217,
+      3218,
+      3219,
+      3224,
+      3225,
+      3235,
+      3238,
+      3270,
+      3274,
+      3276,
+      3277,
+      3287,
+      3291,
+      3307,
+      3308,
+      3499,
+      3627
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/conversations.py",
+    "categories": [
+      "leadgen",
+      "followup"
+    ],
+    "lines": [
+      50,
+      66,
+      67,
+      68,
+      256,
+      265,
+      277,
+      278,
+      292,
+      385,
+      387,
+      388,
+      774,
+      775,
+      776
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/crm.py",
+    "categories": [
+      "followup",
+      "leadgen",
+      "meta_oauth"
+    ],
+    "lines": [
+      76,
+      154,
+      161,
+      176,
+      177,
+      359,
+      485,
+      578,
+      579,
+      581,
+      582,
+      584,
+      590,
+      594,
+      595,
+      601,
+      605,
+      606,
+      608,
+      610,
+      611,
+      612,
+      615,
+      623,
+      680,
+      904,
+      911,
+      920,
+      927,
+      1004,
+      1081,
+      1082,
+      1084
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/instances.py",
+    "categories": [
+      "meta_oauth",
+      "campaign",
+      "followup",
+      "leadgen"
+    ],
+    "lines": [
+      30,
+      32,
+      40,
+      41,
+      140,
+      141,
+      142,
+      166,
+      167,
+      168,
+      171,
+      645,
+      648,
+      649,
+      702,
+      749,
+      752,
+      754,
+      791,
+      792,
+      801,
+      802,
+      803,
+      818,
+      857,
+      858,
+      859,
+      864,
+      865,
+      1115,
+      1128,
+      1150,
+      1152,
+      1192,
+      1195,
+      1204,
+      1205,
+      1206,
+      1214,
+      1436,
+      1823
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/meta_oauth.py",
+    "categories": [
+      "meta_oauth",
+      "lead_ads",
+      "leadgen",
+      "campaign"
+    ],
+    "lines": [
+      2,
+      33,
+      34,
+      40,
+      41,
+      42,
+      50,
+      55,
+      58,
+      59,
+      86,
+      135,
+      136,
+      143,
+      147,
+      157,
+      163,
+      178,
+      186,
+      187,
+      189,
+      215,
+      223,
+      227,
+      228,
+      232,
+      248,
+      253,
+      255,
+      257,
+      259,
+      269,
+      280,
+      286,
+      329,
+      337,
+      353,
+      354,
+      395,
+      399,
+      402,
+      411,
+      443,
+      448,
+      456,
+      462,
+      463,
+      466,
+      474,
+      475,
+      481,
+      482,
+      485,
+      493,
+      499,
+      504,
+      534,
+      535,
+      544,
+      547
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/routers/webhook.py",
+    "categories": [
+      "meta_oauth",
+      "leadgen",
+      "campaign"
+    ],
+    "lines": [
+      38,
+      195,
+      247,
+      269,
+      287,
+      307,
+      312,
+      337,
+      340,
+      354,
+      357,
+      359,
+      366,
+      383,
+      385,
+      386,
+      395,
+      396,
+      397,
+      398,
+      400,
+      403,
+      404,
+      405,
+      420,
+      421,
+      422,
+      423,
+      425,
+      447,
+      468,
+      487,
+      532,
+      535,
+      571,
+      609,
+      612,
+      631,
+      632,
+      633,
+      634,
+      646,
+      647,
+      681,
+      734,
+      740,
+      787,
+      852,
+      1056
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/ads_analyzer_service.py",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      145,
+      151,
+      388,
+      409
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/campaign_service.py",
+    "categories": [
+      "campaign",
+      "followup"
+    ],
+    "lines": [
+      11,
+      47,
+      73,
+      76,
+      87,
+      250,
+      270,
+      284,
+      361,
+      407,
+      430,
+      431,
+      439
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/conversation_pg_service.py",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      56,
+      57,
+      177,
+      178,
+      190,
+      215,
+      216,
+      790,
+      816,
+      817
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_pg_service.py",
+    "categories": [
+      "followup",
+      "leadgen"
+    ],
+    "lines": [
+      55,
+      63,
+      72,
+      117,
+      121,
+      259,
+      261,
+      294,
+      305,
+      351,
+      356,
+      447,
+      449,
+      478,
+      486,
+      540,
+      543,
+      549
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/crm_service.py",
+    "categories": [
+      "leadgen",
+      "followup"
+    ],
+    "lines": [
+      326,
+      338,
+      426,
+      549,
+      556,
+      590,
+      591,
+      592,
+      593,
+      596,
+      597,
+      598,
+      617,
+      623,
+      695,
+      704,
+      708,
+      805,
+      821
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/instances_pg_service.py",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      43,
+      44,
+      45,
+      71,
+      89
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_ads_history_service.py",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      23,
+      86,
+      96,
+      101,
+      109,
+      110
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_capi_service.py",
+    "categories": [
+      "meta_oauth",
+      "leadgen",
+      "followup",
+      "campaign",
+      "disparo"
+    ],
+    "lines": [
+      36,
+      275,
+      276,
+      328,
+      329,
+      330,
+      365,
+      367,
+      384,
+      392,
+      608,
+      614,
+      631
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_pg_service.py",
+    "categories": [
+      "lead_ads",
+      "meta_oauth"
+    ],
+    "lines": [
+      49,
+      57,
+      80,
+      81,
+      82,
+      83,
+      84,
+      463,
+      465,
+      502,
+      517,
+      522,
+      524
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_oauth_service.py",
+    "categories": [
+      "leadgen",
+      "campaign"
+    ],
+    "lines": [
+      31,
+      171,
+      181,
+      187
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/meta_pg_service.py",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      24,
+      44,
+      45,
+      138,
+      152,
+      162,
+      175,
+      176,
+      178,
+      190,
+      191,
+      206,
+      211,
+      213
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/outbound_routing.py",
+    "categories": [
+      "meta_oauth",
+      "campaign"
+    ],
+    "lines": [
+      4,
+      21,
+      23,
+      86
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/services/responder_service.py",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      333,
+      335,
+      351,
+      356,
+      364
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_campaign_disparador.py",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      3
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_crm_source_meta.py",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      27,
+      33,
+      36
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_ads_explorer.py",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      42,
+      49,
+      56,
+      65,
+      75
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_capi_transport_independence.py",
+    "categories": [
+      "leadgen",
+      "meta_oauth"
+    ],
+    "lines": [
+      39,
+      155,
+      168,
+      209,
+      225,
+      241
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_graph_v27.py",
+    "categories": [
+      "meta_oauth",
+      "leadgen"
+    ],
+    "lines": [
+      12,
+      108,
+      120,
+      123
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_instance_scope.py",
+    "categories": [
+      "meta_oauth",
+      "leadgen",
+      "lead_ads"
+    ],
+    "lines": [
+      23,
+      43,
+      61,
+      79,
+      98,
+      116,
+      135,
+      150,
+      167,
+      174,
+      184,
+      186,
+      192,
+      213,
+      214,
+      217,
+      218,
+      219,
+      222,
+      232,
+      234,
+      240,
+      247,
+      263,
+      264,
+      265,
+      266,
+      267,
+      271,
+      284,
+      294,
+      302,
+      303,
+      304,
+      305,
+      306,
+      309
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_oauth_refresh.py",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      30,
+      49,
+      66,
+      81,
+      101,
+      102,
+      103,
+      105,
+      107,
+      110,
+      123,
+      124,
+      125,
+      126,
+      127,
+      129,
+      134,
+      139,
+      140,
+      141,
+      150,
+      151,
+      152,
+      154,
+      158,
+      160,
+      171,
+      172,
+      173,
+      175,
+      177,
+      179,
+      183
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_meta_webhooks.py",
+    "categories": [
+      "leadgen",
+      "meta_oauth"
+    ],
+    "lines": [
+      25,
+      31,
+      33,
+      137,
+      146,
+      147,
+      159,
+      241,
+      267,
+      280,
+      372,
+      374,
+      422,
+      452,
+      456,
+      462,
+      482,
+      487,
+      509,
+      529,
+      531,
+      555,
+      571,
+      665,
+      690
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_outbound_routing.py",
+    "categories": [
+      "meta_oauth",
+      "lead_ads"
+    ],
+    "lines": [
+      39,
+      63,
+      75,
+      85,
+      102,
+      122,
+      123
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_perf_hot_paths.py",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      3,
+      76,
+      77,
+      81,
+      82,
+      83,
+      85,
+      88,
+      89
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_responder_service.py",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      20,
+      194,
+      197,
+      199,
+      205,
+      211
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_scheduler.py",
+    "categories": [
+      "disparo"
+    ],
+    "lines": [
+      3
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/backend/tests/test_security_fixes.py",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      136,
+      142,
+      154,
+      164,
+      177,
+      224,
+      696,
+      718,
+      939,
+      941,
+      957,
+      974,
+      1111,
+      1122,
+      1123,
+      1130,
+      1131,
+      1176,
+      1177,
+      1178,
+      1179,
+      1196,
+      1197,
+      1198,
+      1199,
+      1201,
+      1219,
+      1220
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/assignments/page.tsx",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      57,
+      58,
+      68,
+      101,
+      106,
+      107,
+      111,
+      112,
+      297,
+      440,
+      442,
+      444,
+      480,
+      483
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/crm/page.tsx",
+    "categories": [
+      "leadgen",
+      "followup",
+      "disparo"
+    ],
+    "lines": [
+      8,
+      12,
+      161,
+      173,
+      174,
+      183,
+      185,
+      191,
+      229,
+      266,
+      267,
+      268,
+      277,
+      333,
+      334,
+      335,
+      344,
+      347,
+      350,
+      410,
+      450,
+      456,
+      493,
+      496,
+      659,
+      675,
+      682,
+      785,
+      797,
+      824,
+      827,
+      830,
+      1058,
+      1059,
+      1084,
+      1087,
+      1088,
+      1488,
+      2164,
+      2166,
+      2169,
+      2337,
+      2358,
+      2367,
+      2540,
+      2549,
+      2575,
+      2578,
+      2581,
+      2583,
+      2584,
+      2586,
+      2631,
+      2637,
+      2646,
+      2661,
+      2664,
+      2667,
+      2705,
+      2708,
+      2709,
+      2713,
+      2714,
+      2715,
+      2716,
+      2732,
+      2737,
+      2738,
+      2739,
+      2747
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/dashboard/[id]/page.tsx",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      7,
+      65,
+      92,
+      152,
+      153,
+      154,
+      155,
+      165,
+      166,
+      167,
+      168,
+      170,
+      171,
+      193,
+      194,
+      200,
+      213,
+      217,
+      219,
+      238,
+      376,
+      378,
+      379,
+      384,
+      390,
+      513,
+      534,
+      558,
+      678,
+      679,
+      873
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/globals.css",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      76,
+      77,
+      81,
+      82
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/guide/page.tsx",
+    "categories": [
+      "leadgen",
+      "disparo"
+    ],
+    "lines": [
+      53,
+      231
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/inbox/page.tsx",
+    "categories": [
+      "campaign",
+      "leadgen"
+    ],
+    "lines": [
+      21,
+      116,
+      121,
+      122,
+      126,
+      346,
+      347,
+      349,
+      350,
+      352,
+      354,
+      361,
+      364,
+      366,
+      367,
+      370,
+      377,
+      390,
+      392,
+      403,
+      414,
+      423,
+      442,
+      1096,
+      1596,
+      1600,
+      1607,
+      1618,
+      1662,
+      1665,
+      1672,
+      1675,
+      1738,
+      1739
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/instances/[id]/page.tsx",
+    "categories": [
+      "campaign",
+      "lead_ads",
+      "leadgen",
+      "followup"
+    ],
+    "lines": [
+      10,
+      32,
+      199,
+      211,
+      212,
+      221,
+      270,
+      271,
+      422,
+      423,
+      447,
+      450,
+      534,
+      585,
+      617,
+      735,
+      1045,
+      1046,
+      1165,
+      1361,
+      1362,
+      1363,
+      1387,
+      1440,
+      1521,
+      1530,
+      1566,
+      1567,
+      1568,
+      1572,
+      1573,
+      1574,
+      1793,
+      1800,
+      1805,
+      1808,
+      1825,
+      1942,
+      1943,
+      1944,
+      2046,
+      2047,
+      2051,
+      3321,
+      3355,
+      3475,
+      3479,
+      3483,
+      3485,
+      3488,
+      3491,
+      3495,
+      3500,
+      3501,
+      3504,
+      3507,
+      3511,
+      3513,
+      3517,
+      3523,
+      3524,
+      3530,
+      3533,
+      3534
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/planos/planos-config.ts",
+    "categories": [
+      "disparo"
+    ],
+    "lines": [
+      34,
+      43,
+      140
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/plans/page.tsx",
+    "categories": [
+      "disparo"
+    ],
+    "lines": [
+      15,
+      245,
+      411
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/settings/meta/page.tsx",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      105
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/app/supervisao/page.tsx",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      37,
+      58,
+      132,
+      172,
+      184,
+      302,
+      348,
+      433
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/lib/api.ts",
+    "categories": [
+      "followup",
+      "campaign",
+      "lead_ads",
+      "leadgen"
+    ],
+    "lines": [
+      210,
+      211,
+      212,
+      223,
+      224,
+      303,
+      312,
+      348,
+      398,
+      399,
+      402,
+      463,
+      464,
+      472,
+      473,
+      658,
+      659,
+      660,
+      974,
+      1001,
+      1002,
+      1018,
+      1030,
+      1081,
+      1090,
+      1092,
+      1097,
+      1099,
+      1137,
+      1153,
+      1154,
+      1157,
+      1158,
+      1175,
+      1183,
+      1348,
+      1352,
+      1371,
+      1443,
+      1461,
+      1603,
+      1604,
+      1644,
+      1730,
+      1737,
+      1774,
+      1796,
+      1797,
+      1800
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/dashboard/frontend/README.md",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      34
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docker-stack.yml",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      48,
+      49,
+      50
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/legal/politica-de-privacidade.md",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      27
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/docs/operacao/atualizacao.md",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      124
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.py",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      56
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/install.sh",
+    "categories": [
+      "meta_oauth"
+    ],
+    "lines": [
+      460,
+      461,
+      462,
+      500,
+      501
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/melhorias.md",
+    "categories": [
+      "leadgen"
+    ],
+    "lines": [
+      18,
+      58,
+      75,
+      99,
+      125,
+      211,
+      260,
+      288,
+      334,
+      392
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/ROADMAP-ESCALA-500.md",
+    "categories": [
+      "followup"
+    ],
+    "lines": [
+      68,
+      70,
+      95
+    ]
+  },
+  {
+    "path": "KLEAD-main/KLEAD-main/UI-REVIEW.md",
+    "categories": [
+      "campaign"
+    ],
+    "lines": [
+      62,
+      119
+    ]
+  }
+]

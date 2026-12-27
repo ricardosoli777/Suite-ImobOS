@@ -1,5 +1,7 @@
 # Plano de homologação
 
+> Current planning authority: [MP-1.0 master plan](master-plan/00-master-plan.md), proposed for owner approval. Existing audit facts remain valid; target decisions, task contracts and the restored mandatory Zernio workstream are consolidated there. No implementation is authorized.
+
 ## Registro
 Para cada teste registrar: ambiente, commit/digest, dados de teste, execução, resultado real, evidência sem dados pessoais, responsável, incidente e reexecução. Estado inicial: todos pendentes.
 
@@ -24,3 +26,8 @@ Para cada teste registrar: ambiente, commit/digest, dados de teste, execução, 
 | H17 | Dependência externa indisponível | degradação, retries, aviso, recuperação |
 
 Gate de release: evidências de testes críticos aprovados, nenhuma falha crítica conhecida, riscos residuais aceitos, inventário/licenças/backup completos. Não testar com dados e contas produtivas sem aprovação.
+
+
+## Phase 001 status
+
+All runtime acceptance scenarios above remain pending. This audit verified file preservation and documentation consistency only; existing tests were inventoried, not executed. Preserve module-specific test suites under each imported app and add suite contracts/integration/install/restore tests. [Evidence index](fase-001/evidencias/README.md)
