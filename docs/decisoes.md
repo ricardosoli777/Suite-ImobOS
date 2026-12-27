@@ -85,12 +85,10 @@ Os contratos, o `apps/core` e o instalador mantêm suporte parametrizável (`NEX
 
 **DNS no Cloudflare:** os 7 registros `A` (`@`, `auth`, `studio`, `ads`, `dmflow`, `crm`, `oferta`) devem ser criados com proxy desligado (`DNS only`) para emissão e renovação direta de TLS pelo Traefik na VPS de destino. A criação efetiva dos registros aguarda confirmação do IPv4 da VPS limpa escolhida para hospedar a suíte completa.
 
-## ADR-023 — conexões Zernio ilimitadas (multi-slot 1:N) no CRM/KLEAD (27/12/2026)
+## ADR-023 — CRM/KLEAD mantém 1 conta Zernio por instância (27/12/2026)
 
-Decisão explícita de Rica: alinhar o **CRM (`KLEAD`)** ao padrão de múltiplos slots já existente no **DMFlow** (`ZernioSlot = "primary" | "secondary" | "account-<id>"`), **removendo qualquer limite artificial de conexões Zernio por instância ou workspace**.
+Decisão final de Rica (revisando a proposta anterior de múltiplos slots na mesma instância): manter no **CRM (`KLEAD`)** o modelo **1 conta Zernio por instância** já implementado e validado na **`MP-031`** (`zernio_api_key`, `zernio_webhook_secret`, `zernio_account_id`, `zernio_page_id`, `zernio_form_ids`, `zernio_intake_authority`, `zernio_capi_transport`).
 
-- **Relação 1:N sem teto no código:** permitir conectar múltiplas contas/chaves Zernio (ex.: várias contas para diferentes BMs, páginas do Facebook, contas de anúncio, formulários Lead Ads e caixas/DMs autorizadas), cada uma com credenciais criptografadas por Fernet (`zernio_api_key`, `zernio_webhook_secret`) e identificação própria de slot (`primary`, `secondary`, `account-<id>`).
-- **Retrocompatibilidade com a `MP-031`:** preservar o slot `primary` espelhando a configuração atual das colunas `zernio_*` existentes, evitando perda de dados ou migração destrutiva.
-- **Exclusividade de CAPI preservada:** mesmo com múltiplas conexões Zernio, o envio de conversões (`CAPI`) permanece **exclusivo por `(instance_id, page_id)`** (`disabled` | `meta_manual` | `zernio`), evitando contagem duplicada de eventos na Meta.
-- **Governança externa:** o código não impõe limite artificial de conexões; o respeito aos termos de uso e cotas de cada conta externa permanece sob responsabilidade do titular das contas autorizadas.
-- **Implementação:** frente própria após aprovação (`MP-032`), mantendo esta decisão separada da `MP-071` e da remoção de disparos em massa (`MP-028`/`MP-029`).
+- **Escalonamento por instância:** para conectar múltiplas contas Zernio (vários Facebooks/BMs), cria-se uma instância própria por conta no CRM, sem limite artificial no código para o número de instâncias.
+- **Exclusividade de CAPI preservada:** permanece ativo exatamente 1 transporte de conversão por instância (`disabled` | `meta_manual` | `zernio`).
+- **Múltiplos slots por instância:** ficam registrados apenas como evolução futura opcional, caso venha a ser solicitada explicitamente.
