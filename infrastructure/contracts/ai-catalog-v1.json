@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-085",
+  "adrRef": "ADR-020",
+  "createdAt": "2026-12-27",
+  "status": "contrato-fixado-offline",
+  "primaryProvider": "gemini",
+  "optionalProviders": ["openai", "anthropic"],
+  "maxModelsCap": null,
+  "providers": [
+    {
+      "id": "gemini",
+      "label": "Google Gemini (AI Studio)",
+      "role": "primary",
+      "modelsEndpoint": "https://generativelanguage.googleapis.com/v1beta/models",
+      "authHeader": "x-goog-api-key",
+      "pagination": {
+        "strategy": "page_token",
+        "sizeParam": "pageSize",
+        "defaultPageSize": 100,
+        "cursorParam": "pageToken",
+        "nextCursorField": "nextPageToken",
+        "itemsField": "models",
+        "maxPagesGuard": 50
+      }
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "role": "optional",
+      "modelsEndpoint": "https://api.openai.com/v1/models",
+      "authHeader": "Authorization",
+      "authScheme": "Bearer",
+      "pagination": {
+        "strategy": "cursor_optional",
+        "cursorParam": "after",
+        "nextCursorField": "last_id",
+        "hasMoreField": "has_more",
+        "itemsField": "data",
+        "maxPagesGuard": 50
+      }
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic",
+      "role": "optional",
+      "modelsEndpoint": "https://api.anthropic.com/v1/models",
+      "authHeader": "x-api-key",
+      "extraHeaders": {
+        "anthropic-version": "2023-06-01"
+      },
+      "pagination": {
+        "strategy": "cursor",
+        "sizeParam": "limit",
+        "defaultPageSize": 100,
+        "cursorParam": "after_id",
+        "nextCursorField": "last_id",
+        "hasMoreField": "has_more",
+        "itemsField": "data",
+        "maxPagesGuard": 50
+      }
+    }
+  ],
+  "catalogPolicy": {
+    "displayAllReturnedModels": true,
+    "staticAllowlistFilterProhibited": true,
+    "preserveDistinctIdsAndAliases": true,
+    "sortRule": "createdAt_desc_when_provided_else_id_asc",
+    "inferDateFromModelNameProhibited": true,
+    "preserveSavedChoiceWhenNewModelAppears": true,
+    "preserveSavedChoiceWhenModelRetired": true,
+    "paidGenerationOnKeyRegistrationProhibited": true,
+    "validationMethod": "GET_models_only",
+    "automaticFallbackToOtherProviderOrPaidModel": false,
+    "billingActivationProhibited": true
+  },
+  "normalization": {
+    "modalities": ["llm", "embeddings", "audio", "image", "video", "unknown"],
+    "capabilityStates": ["supported", "unsupported", "unknown"],
+    "defaultUnknownCapability": "unknown",
+    "costTierStates": ["free_eligible_confirmed", "paid_only_confirmed", "unknown"],
+    "defaultCostTier": "unknown",
+    "nonLlmModelsBehavior": "Exibir identificados com categoria e motivo de incompatibilidade quando não forem LLM."
+  },
+  "cacheAndSecretsPolicy": {
+    "keyStorage": "encrypted_in_owning_module_only",
+    "coreGlobalKeyDistributionProhibited": true,
+    "cacheKeyFields": ["scopeId", "provider", "apiKeySha256"],
+    "neverLogApiKey": true,
+    "invalidateOnKeyRotationOrRevocation": true
+  },
+  "explicitStates": [
+    "ok",
+    "invalid_or_revoked_key",
+    "rate_limited_or_quota_exceeded",
+    "empty_catalog",
+    "pagination_loop_detected",
+    "pagination_interrupted_partial",
+    "model_retired_or_unavailable"
+  ],
+  "moduleMappings": {
+    "dmflow": {
+      "taskRef": "MP-087",
+      "auditedSource": "apps/dmflow/backend/src/lib/flow-ai-provider.ts",
+      "currentGap": "availableModels() faz interseção com AI_MODELS estático e lê apenas 1 página.",
+      "targetBehavior": "Remover barreira nominal estática, paginar completamente e validar capacidade/protocolo no envio."
+    },
+    "madison": {
+      "taskRef": "MP-088",
+      "auditedSource": "apps/madison/packages/core/madison/providers/providers.ts",
+      "currentGap": "DEFAULT_PROVIDER='claude' e SUGGESTED_MODELS fixos.",
+      "targetBehavior": "Preservar 3 ambientes (claude/codex/gemini) e priorizar Gemini em novas configurações usando catálogo dinâmico."
+    },
+    "klead": {
+      "taskRef": "MP-089",
+      "auditedSource": "apps/klead/dashboard/backend/main.py",
+      "currentGap": "Suporte atual focado em openai/anthropic/groq.",
+      "targetBehavior": "Adicionar Gemini como adaptador aditivo sem alterar prompts, SDR, qualificação, roleta ou Groq histórico."
+    },
+    "studio": {
+      "taskRef": "MP-090",
+      "auditedSource": "apps/studio/interface/",
+      "currentGap": "Motores locais de vídeo/áudio/transcrição devem permanecer intocados.",
+      "targetBehavior": "Preferir Gemini apenas onde o assistente suportar a credencial; sem gerar mídia paga externa."
+    },
+    "core_and_oferta_ativa": {
+      "targetBehavior": "Login, navegação, métricas e telefonia não dependem de LLM. Core gerencia apenas referências com escopo."
+    }
+  }
+}

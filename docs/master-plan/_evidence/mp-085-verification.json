@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-085",
+  "verifiedAt": "2026-12-27T20:51:39.963303+00:00",
+  "offline": true,
+  "contractFile": "infrastructure/contracts/ai-catalog-v1.json",
+  "contractSha256": "38293da8ead7fa9a9b3bfe31b60cd3195e0b9136abc0c834e656e0e914f4190c",
+  "checksPassed": 12,
+  "checksTotal": 12,
+  "checks": {
+    "contract_valid_gemini_primary_no_cap5": true,
+    "full_pagination_over_5_models": true,
+    "pagination_loop_detected": true,
+    "pagination_interrupted_partial": true,
+    "zero_generation_calls_on_registration": true,
+    "unknown_capabilities_cost_and_non_llm_classified": true,
+    "cache_isolation_invalidation_no_key_leak": true,
+    "auth_errors_explicit_no_fallback": true,
+    "rate_limit_429_explicit_no_paid_fallback": true,
+    "retired_model_preserves_saved_choice": true,
+    "empty_catalog_and_deterministic_sort": true,
+    "audited_sources_originals_and_manifest_intact": true
+  },
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17"
+}
