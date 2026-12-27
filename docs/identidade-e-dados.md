@@ -27,3 +27,14 @@ O IdP poderá precisar de banco independente. Nenhum módulo acessa o banco de o
 ## Phase 001 compatibility note
 
 Madison and the Studio currently enforce local-only request/login boundaries. Their public subdomains require explicit auth/credential adapters; do not remove current guards or share unrestricted cross-subdomain cookies. Oferta Ativa remains on SQLite; a migration is not required for initial composition. Source files are to coexist inside one modular monorepo. [Evidence](fase-001/04-risks-and-incompatibilities.md)
+
+## Contrato OIDC consolidado (MP-019)
+
+O contrato canônico executável foi fixado em [oidc-identity-v1.json](../infrastructure/contracts/oidc-identity-v1.json) (`Keycloak 26.8.4`, realm `imobos`, host `auth.<suite-domain>`, modo de produção com `start-dev` proibido e banco dedicado `identity`), validado offline por [test_mp019_oidc_contract.py](master-plan/_evidence/test_mp019_oidc_contract.py) — detalhes no [relatório MP-019](master-plan/mp-019-contratos-oidc.md).
+
+- **6 clientes OIDC confidenciais (Authorization Code + PKCE `S256`, sem curingas):** `imobos-core`, `imobos-klead`, `imobos-dmflow`, `imobos-oa`, `imobos-ads` e `imobos-studio`, cada um com `redirectUri`, `postLogoutRedirectUri` e `backchannelLogoutUri` HTTPS exatos no próprio subdomínio.
+- **Vínculo estrito `(iss, sub)`:** acesso negado por padrão (`deny-by-default`), proibida união automática por e-mail (mesmo verificado sem prova administrativa), contas locais desativadas sempre negadas e grupos do IdP nunca concedem `superadmin` nem acesso a instâncias/workspaces/troncos sem vínculo local explícito.
+- **Sessão e cookies:** token de acesso `300s`, ociosidade `1800s`, teto absoluto `28800s`, revalidação privilegiada/revogação máxima `300s`; cookies `host-only` (proibido `Domain=.suite`), `HttpOnly`, `Secure`, `SameSite=Lax`; tokens proibidos em URL, logs, `localStorage` e `sessionStorage`; JWKS com cache limitado (`300s`), `alg=none` rejeitado e falha fechada (`fail-closed`).
+- **Indisponibilidade e recuperação:** queda do Core mantém acesso direto aos módulos; queda do IdP mantém sessões válidas até expiração/revogação e bloqueia novos logins sem bypass; recuperação de emergência somente por SSH/VPN/manutenção auditada.
+- **Gmail magic-link (`MP-086`):** transporte via `smtp.gmail.com` (`465/TLS` ou `587/STARTTLS`) com senha de aplicativo em cofre; link de `900s` e uso único via `POST` explícito (bloqueia pré-consumo por `GET` de scanner). A extensão `sky-cloak/keycloak-magic-link` (`0.3.0`, Apache-2.0, base `26.0.7`) permanece **bloqueada para liberação** até auditoria de compatibilidade e digest com `Keycloak 26.8.4`.
+- **Reversão:** como a `MP-019` fixa apenas o contrato sem alterar código de produção dos módulos, reverter restaura o estado anterior preservando logins e dados locais existentes.

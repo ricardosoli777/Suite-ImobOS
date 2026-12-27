@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-019",
+  "createdAt": "2026-12-27",
+  "status": "contrato-fixado-offline",
+  "idp": {
+    "product": "Keycloak",
+    "version": "26.8.4",
+    "realm": "imobos",
+    "hostPattern": "auth.<suite-domain>",
+    "issuerPattern": "https://auth.<suite-domain>/realms/imobos",
+    "discoveryEndpointPattern": "https://auth.<suite-domain>/realms/imobos/.well-known/openid-configuration",
+    "mode": "production",
+    "startDevProhibited": true,
+    "dedicatedDatabase": "identity",
+    "proxyHeaders": "explicit-trusted-proxy",
+    "adminConsolePublicExposure": false
+  },
+  "clients": [
+    {
+      "clientId": "imobos-core",
+      "module": "core",
+      "hostPattern": "<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://<suite-domain>/api/auth/callback/imobos",
+      "postLogoutRedirectUri": "https://<suite-domain>/",
+      "backchannelLogoutUri": "https://<suite-domain>/api/auth/backchannel-logout",
+      "sessionCookieName": "imobos_core_session",
+      "localAuthSources": [
+        "apps/core/lib/module-registry.ts"
+      ],
+      "localModel": "Usuário/sessão e perfis administrativos próprios do Core (nunca provedor nem proxy obrigatório).",
+      "notes": "Adaptador OIDC previsto em MP-020/MP-026."
+    },
+    {
+      "clientId": "imobos-klead",
+      "module": "klead",
+      "hostPattern": "crm.<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://crm.<suite-domain>/api/proxy/auth/oidc/callback",
+      "postLogoutRedirectUri": "https://crm.<suite-domain>/login",
+      "backchannelLogoutUri": "https://crm.<suite-domain>/api/proxy/auth/oidc/backchannel-logout",
+      "sessionCookieName": "klead_token",
+      "localRoles": ["superadmin", "admin", "gerente", "sdr"],
+      "localAuthSources": [
+        "apps/klead/dashboard/backend/services/auth_service.py",
+        "apps/klead/dashboard/frontend/lib/auth.ts",
+        "apps/klead/dashboard/frontend/proxy.ts"
+      ],
+      "localModel": "Usuário/instância existentes (allowed_instances, owned_instances, semântica klead_token). Preservar 2FA TOTP via crypto_utils.decrypt_field_for_user.",
+      "notes": "Adaptador OIDC previsto em MP-021."
+    },
+    {
+      "clientId": "imobos-dmflow",
+      "module": "dmflow",
+      "hostPattern": "dmflow.<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://dmflow.<suite-domain>/api/auth/oidc/callback",
+      "postLogoutRedirectUri": "https://dmflow.<suite-domain>/login",
+      "backchannelLogoutUri": "https://dmflow.<suite-domain>/api/auth/oidc/backchannel-logout",
+      "sessionCookieName": "dmflow_session",
+      "localRoles": ["OWNER", "ADMIN", "MEMBER"],
+      "localAuthSources": [
+        "apps/dmflow/backend/src/lib/auth.ts"
+      ],
+      "localModel": "Usuário/workspace e AuthSession/jti com checagem obrigatória de WorkspaceMember e X-Workspace-Id.",
+      "notes": "Adaptador OIDC previsto em MP-022."
+    },
+    {
+      "clientId": "imobos-oa",
+      "module": "oferta-ativa",
+      "hostPattern": "oferta.<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://oferta.<suite-domain>/auth/oidc/callback",
+      "postLogoutRedirectUri": "https://oferta.<suite-domain>/",
+      "backchannelLogoutUri": "https://oferta.<suite-domain>/auth/oidc/backchannel-logout",
+      "sessionCookieName": "session_token",
+      "localRoles": ["superadmin", "gerente", "atendente"],
+      "autoPromoteSuperadminProhibited": true,
+      "localAuthSources": [
+        "apps/oferta-ativa/backend/auth.py"
+      ],
+      "localModel": "SQLite sessions, tabela admins isolada (sem CRUD via API) e agentes.role = gerente|atendente. Proibida promoção automática a superadmin via IdP.",
+      "notes": "Adaptador OIDC previsto em MP-023."
+    },
+    {
+      "clientId": "imobos-ads",
+      "module": "madison",
+      "hostPattern": "ads.<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://ads.<suite-domain>/api/auth/oauth2/callback/imobos",
+      "postLogoutRedirectUri": "https://ads.<suite-domain>/login",
+      "backchannelLogoutUri": "https://ads.<suite-domain>/api/auth/oidc/backchannel-logout",
+      "sessionCookieName": "better-auth.session_token",
+      "localAuthSources": [
+        "apps/madison/apps/web/libs/auth/madison-auth.ts"
+      ],
+      "localModel": "Better Auth com tabelas madisonAuthUsers, madisonAuthAccounts e madisonAuthSessions; exigir emailVerified === true estrito e allowlist de staff sem desativar guardas de host/origin.",
+      "notes": "Adaptador OIDC previsto em MP-024."
+    },
+    {
+      "clientId": "imobos-studio",
+      "module": "studio",
+      "hostPattern": "studio.<suite-domain>",
+      "grantType": "authorization_code",
+      "pkceMethod": "S256",
+      "clientAuth": "confidential",
+      "wildcardsProhibited": true,
+      "redirectUri": "https://studio.<suite-domain>/api/auth/oidc/callback",
+      "postLogoutRedirectUri": "https://studio.<suite-domain>/",
+      "backchannelLogoutUri": "https://studio.<suite-domain>/api/auth/oidc/backchannel-logout",
+      "sessionCookieName": "imobos_studio_session",
+      "localAuthSources": [
+        "apps/studio/interface/servidor.mjs"
+      ],
+      "localModel": "Nova sessão de servidor e autorização explícita de projetos/arquivos/processos, preservando cofre/OAuth do YouTube existente.",
+      "notes": "Adaptador OIDC previsto em MP-025."
+    }
+  ],
+  "bindingPolicy": {
+    "canonicalKey": ["iss", "sub"],
+    "denyByDefault": true,
+    "requireVerifiedEmailForContact": true,
+    "autoLinkByEmailProhibited": true,
+    "firstAdminLinkRequiresOwnershipProof": true,
+    "idpGroupsGrantLocalAccess": false,
+    "idpGroupsGrantSuperadmin": false,
+    "disabledLocalAccountDenied": true,
+    "requiredChecksPerRequest": [
+      "valid_local_session",
+      "local_account_active",
+      "explicit_local_rbac_and_resource_ownership"
+    ]
+  },
+  "sessionPolicy": {
+    "accessTokenTtlSeconds": 300,
+    "localIdleTimeoutSeconds": 1800,
+    "localAbsoluteTimeoutSeconds": 28800,
+    "privilegedRevalidationMaxSeconds": 300,
+    "revocationMaxDelaySeconds": 300,
+    "offlineRefreshIndefiniteProhibited": true,
+    "cookies": {
+      "hostOnly": true,
+      "domainAttributeProhibited": true,
+      "prohibitedPatterns": ["Domain=.suite", "Domain=."],
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    "forbiddenTokenLocations": [
+      "url_query",
+      "url_fragment",
+      "application_logs",
+      "localStorage",
+      "sessionStorage",
+      "public_metadata"
+    ],
+    "jwks": {
+      "cacheMaxTtlSeconds": 300,
+      "clockSkewToleranceSeconds": 30,
+      "allowAlgNone": false,
+      "allowedAlgorithms": ["RS256", "ES256", "PS256"],
+      "failClosedOnDiscoveryOrJwksError": true
+    },
+    "logout": {
+      "revokeLocalSessionImmediately": true,
+      "supportBackchannelLogout": true,
+      "auditRequired": true
+    }
+  },
+  "availabilityMatrix": {
+    "core_down": {
+      "directModuleAccess": true,
+      "existingSessionsContinue": true,
+      "expectedBehavior": "Módulos seguem acessíveis diretamente pelos respectivos subdomínios."
+    },
+    "idp_down": {
+      "existingSessionsContinue": true,
+      "newLoginsAllowed": false,
+      "bypassAllowed": false,
+      "expectedBehavior": "Sessões válidas seguem até os limites de validade/revogação; novos logins falham com erro explícito."
+    },
+    "module_down": {
+      "otherModulesAffected": false,
+      "idpAffected": false,
+      "expectedBehavior": "Falha isolada no módulo indisponível."
+    },
+    "emergency_recovery": {
+      "channels": ["SSH", "VPN", "maintenance_console"],
+      "publicPermanentBypassAllowed": false,
+      "auditRequired": true,
+      "expectedBehavior": "Recuperação administrativa explícita, temporária e auditada fora da internet pública."
+    }
+  },
+  "gmailMagicLinkPolicy": {
+    "purpose": "transporte-de-email-nao-substitui-oidc",
+    "smtp": {
+      "host": "smtp.gmail.com",
+      "allowedPorts": [465, 587],
+      "tlsRequired": true,
+      "verifyCertificate": true,
+      "credentialType": "google_app_password_in_secret_store",
+      "regularPasswordProhibited": true
+    },
+    "link": {
+      "ttlSeconds": 900,
+      "singleUse": true,
+      "requireExplicitPostConfirmation": true,
+      "scannerGetPreConsumeProhibited": true,
+      "noAccountEnumeration": true,
+      "rateLimitRequired": true,
+      "logLinkProhibited": true,
+      "autoLinkByEmailProhibited": true
+    },
+    "blockingGapRef": "MP-086",
+    "candidateExtension": {
+      "repository": "https://github.com/sky-cloak/keycloak-magic-link",
+      "declaredVersion": "0.3.0",
+      "declaredLicense": "Apache-2.0",
+      "declaredKeycloakBase": "26.0.7",
+      "targetKeycloakVersion": "26.8.4",
+      "verified": false,
+      "releaseBlockedUntilMp086": true
+    },
+    "rejectedAutomaticAlternative": {
+      "name": "PhaseTwo",
+      "declaredLicense": "Elastic-License-2.0",
+      "autoSelectAllowed": false,
+      "reason": "Exige avaliação jurídica/distribuição específica antes de uso."
+    }
+  },
+  "threatModel": [
+    {
+      "id": "T01",
+      "threat": "Account takeover por coincidência de e-mail ou e-mail não verificado",
+      "mitigation": "Vincular exclusivamente por (iss, sub); exigir email_verified === true apenas como contato; primeiro vínculo exige prova administrativa.",
+      "testCase": "email_takeover_denied"
+    },
+    {
+      "id": "T02",
+      "threat": "Open redirect / roubo de authorization code via callback curinga",
+      "mitigation": "Proibir '*' em redirectUri e postLogoutRedirectUri; exigir correspondência HTTPS exata.",
+      "testCase": "wildcard_and_unknown_redirect_rejected"
+    },
+    {
+      "id": "T03",
+      "threat": "CSRF no login OIDC (state ausente ou divergente)",
+      "mitigation": "Armazenar state no servidor ligado à sessão temporária e validar igualdade em tempo constante.",
+      "testCase": "csrf_state_mismatch_rejected"
+    },
+    {
+      "id": "T04",
+      "threat": "Replay de authorization code ou id_token (nonce repetido)",
+      "mitigation": "PKCE S256 obrigatório, código e nonce de uso único invalidados após consumo.",
+      "testCase": "nonce_and_code_replay_rejected"
+    },
+    {
+      "id": "T05",
+      "threat": "Sequestro/vazamento de sessão entre subdomínios via cookie Domain=.suite",
+      "mitigation": "Cookies host-only sem atributo Domain, com HttpOnly, Secure e SameSite=Lax.",
+      "testCase": "cross_subdomain_cookie_blocked"
+    },
+    {
+      "id": "T06",
+      "threat": "Escalonamento de privilégios por grupo/role do IdP",
+      "mitigation": "Grupos do IdP nunca promovem superadmin nem concedem acesso a instâncias/workspaces/troncos sem vínculo local explícito.",
+      "testCase": "idp_role_escalation_blocked"
+    },
+    {
+      "id": "T07",
+      "threat": "Vazamento de tokens em URL, logs ou localStorage",
+      "mitigation": "Proibir tokens em query/fragment, logs, localStorage/sessionStorage e metadados públicos.",
+      "testCase": "token_in_url_or_storage_blocked"
+    },
+    {
+      "id": "T08",
+      "threat": "Forja de JWT com alg=none ou aceitação durante falha de descoberta/JWKS",
+      "mitigation": "Whitelist explícita de algoritmos assimétricos e validação fail-closed se descoberta/JWKS falhar.",
+      "testCase": "alg_none_and_jwks_failure_fail_closed"
+    },
+    {
+      "id": "T09",
+      "threat": "Uso continuado após revogação, logout ou desativação local",
+      "mitigation": "Invalidação local imediata + backchannel logout + revalidação máxima de 300s para ações privilegiadas.",
+      "testCase": "revocation_and_backchannel_logout_enforced"
+    },
+    {
+      "id": "T10",
+      "threat": "Pré-consumo de magic-link por scanner de e-mail (GET automático)",
+      "mitigation": "GET apenas exibe tela de confirmação; consumo único ocorre somente via POST explícito dentro de 900s.",
+      "testCase": "magic_link_scanner_get_blocked"
+    }
+  ]
+}

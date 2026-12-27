@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-019",
+  "verifiedAt": "2026-12-27T20:44:22.285507+00:00",
+  "offline": true,
+  "contractFile": "infrastructure/contracts/oidc-identity-v1.json",
+  "contractSha256": "e53097d2ca3c1b6beb5950462e4a648591f70f044508aae0b9cd6784836dc016",
+  "clientsCount": 6,
+  "threatModelCount": 10,
+  "sourcesAllPresent": true,
+  "originalsIntact": "3505/3505",
+  "approvedManifestIntact": "17/17",
+  "checksPassed": 14,
+  "checksTotal": 14,
+  "checks": {
+    "contract_schema_and_6_clients": true,
+    "exact_https_callbacks_no_wildcards": true,
+    "valid_login_with_binding_and_host_only_cookie": true,
+    "unknown_identity_denied_by_default": true,
+    "email_takeover_denied": true,
+    "disabled_local_account_denied": true,
+    "idp_role_escalation_blocked": true,
+    "csrf_state_and_nonce_replay_rejected": true,
+    "wildcard_and_unknown_redirect_rejected": true,
+    "cross_subdomain_cookie_and_token_leak_blocked": true,
+    "alg_none_and_jwks_failure_fail_closed": true,
+    "session_ttl_and_revocation_policy": true,
+    "availability_matrix_gmail_and_mp086_gap": true,
+    "audited_sources_originals_and_manifest_intact": true
+  }
+}
