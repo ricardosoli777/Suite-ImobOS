@@ -3,7 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 
 import type { ModelChoice } from '@madison/core/madison/secrets/provider-key';
-import { KEY_FORM_HELP, KEY_PATTERNS, type ModelProvider, type ProviderKeyName } from '@madison/core/madison/providers/providers';
+import {
+  KEY_FORM_HELP,
+  KEY_PATTERNS,
+  type ModelProvider,
+  type ProviderCatalogResult,
+  type ProviderKeyName,
+} from '@madison/core/madison/providers/providers';
 
 import { leaveWhenSignedOut } from '@/libs/auth/signed-out';
 import { timedFetch } from '@/libs/timed-fetch';
@@ -69,6 +75,13 @@ export const removeProviderKey = async (name: ProviderKeyName): Promise<ModelSta
 
 export const checkCodexLogin = async (): Promise<ModelStatus> =>
   (await send('POST', `${MODEL_API}/codex-login`, undefined, 'Madison could not check the login. Try again.')).model;
+
+/** Fetches the full paginated dynamic model catalog for a provider without any generation call. */
+export const fetchModelCatalog = async (provider: ModelProvider, refresh = false): Promise<ProviderCatalogResult> => {
+  const suffix = refresh ? '&refresh=1' : '';
+  return (await getJson<{ catalog: ProviderCatalogResult }>(`${MODEL_API}/catalog?provider=${encodeURIComponent(provider)}${suffix}`))
+    .catalog;
+};
 
 /** What is wrong with a typed key, as the server checks it, before anything is sent. */
 export const providerKeyProblem = (name: ProviderKeyName, typed: string): string | null =>

@@ -872,4 +872,90 @@ describe('the model provider of the first-run page and of Settings', () => {
       endpointUrl: null,
     });
   });
+
+  it('loads dynamic models (> 5 ids) and shows non-LLM items without capping the catalog', async () => {
+    status = statusOf({ choice: { provider: 'gemini', model: 'gemini-3.8-flash', endpointUrl: null } });
+    fetchMock.mockImplementationOnce(async (url) => {
+      if (String(url) === API) return Response.json({ model: status });
+      return Response.json({});
+    });
+    fetchMock.mockImplementation(async (url, init) => {
+      const to = String(url);
+      if (to.startsWith(`${API}/catalog`)) {
+        return Response.json({
+          catalog: {
+            schemaVersion: '1.0.0',
+            provider: 'gemini',
+            status: 'ok',
+            models: ['gemini-9-a', 'gemini-9-b', 'gemini-9-c', 'gemini-9-d', 'gemini-9-e', 'gemini-9-f'],
+            items: [
+              ...['gemini-9-a', 'gemini-9-b', 'gemini-9-c', 'gemini-9-d', 'gemini-9-e', 'gemini-9-f'].map((id) => ({
+                id,
+                provider: 'gemini',
+                displayName: id,
+                modality: 'llm',
+                compatible: true,
+                incompatibilityReason: null,
+                createdAt: null,
+                capabilities: { textGeneration: 'supported', cliCompatible: 'unknown' },
+                costTier: 'unknown',
+              })),
+              {
+                id: 'text-embedding-004',
+                provider: 'gemini',
+                displayName: 'text-embedding-004',
+                modality: 'embeddings',
+                compatible: false,
+                incompatibilityReason: 'Modelo de embeddings (não suporta generateContent).',
+                createdAt: null,
+                capabilities: { textGeneration: 'unsupported', cliCompatible: 'unsupported' },
+                costTier: 'unknown',
+              },
+            ],
+            totalCount: 7,
+            compatibleCount: 6,
+            pagesFetched: 2,
+            fetchedAt: '2026-12-28T00:00:00Z',
+            cacheHit: false,
+          },
+        });
+      }
+      if (to === API && !init?.method) return Response.json({ model: status });
+      return Response.json({});
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Refresh models' }));
+    expect(await screen.findByText(/6 compatible model\(s\) loaded \(2 page\(s\)\)/)).toBeTruthy();
+    expect(document.querySelectorAll('#model-suggestions option')).toHaveLength(6);
+    expect(screen.getByText(/was not returned by Gemini for this key\. Your selection is preserved/)).toBeTruthy();
+    expect(screen.getByText(/Other account models \(1 incompatible\)/)).toBeTruthy();
+  });
+
+  it('shows explicit rate limit warning without switching provider', async () => {
+    status = statusOf({ choice: { provider: 'gemini', model: 'gemini-3.8-flash', endpointUrl: null } });
+    fetchMock.mockImplementation(async (url) => {
+      if (String(url).startsWith(`${API}/catalog`)) {
+        return Response.json({
+          catalog: {
+            schemaVersion: '1.0.0',
+            provider: 'gemini',
+            status: 'rate_limited_or_quota_exceeded',
+            models: [],
+            items: [],
+            totalCount: 0,
+            compatibleCount: 0,
+            pagesFetched: 0,
+            fetchedAt: '2026-12-28T00:00:00Z',
+            cacheHit: false,
+            error: 'Limite de requisições ou cota do provedor atingido (HTTP 429). Nenhum fallback pago foi ativado.',
+          },
+        });
+      }
+      return Response.json({ model: status });
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Refresh models' }));
+    expect(await screen.findByText(/HTTP 429/)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Gemini' }).getAttribute('aria-checked')).toBe('true');
+  });
 });

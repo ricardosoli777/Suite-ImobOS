@@ -16,7 +16,8 @@ import {
 } from '../src/codex-login.ts'
 import type { Config } from '../src/config.ts'
 import { childEnv } from '../src/guard.ts'
-import { ModelChoiceWatch, parseChoice, resolveChoice, RUNTIME_PROVIDERS } from '../src/model-choice.ts'
+import { ModelChoiceWatch, NEW_INSTALL_DEFAULT_PROVIDER, parseChoice, resolveChoice, RUNTIME_PROVIDERS } from '../src/model-choice.ts'
+import { readDefaultProvider } from '../src/config.ts'
 
 const TOKEN = 't'.repeat(32)
 const target = { baseUrl: 'http://web:3000', token: 'callback-token' }
@@ -716,4 +717,25 @@ test('a Claude chat keeps the Claude model of the page while another provider is
   assert.equal(cfg.defaultModel, null)
   assert.equal(cfg.jobModel, null)
   before.stop()
+})
+
+test('MP-088: Gemini is default only for new configurations with the MCP proxy, preserving saved choices', () => {
+  assert.equal(NEW_INSTALL_DEFAULT_PROVIDER, 'gemini')
+  const freshWithProxy = resolveChoice(null, {}, RUNTIME_PROVIDERS)
+  assert.equal(freshWithProxy.report.chosen, 'gemini')
+  assert.equal(freshWithProxy.report.running, 'gemini')
+  assert.equal(freshWithProxy.report.chosenFrom, null)
+
+  const savedClaude = resolveChoice({ provider: 'claude', model: 'claude-sonnet-5-5', endpointUrl: null }, {}, RUNTIME_PROVIDERS)
+  assert.equal(savedClaude.report.chosen, 'claude')
+  assert.equal(savedClaude.report.running, 'claude')
+  assert.equal(savedClaude.defaultModel, 'claude-sonnet-5-5')
+
+  const legacyNoProxy = resolveChoice(null, {})
+  assert.equal(legacyNoProxy.report.chosen, 'claude')
+  assert.equal(legacyNoProxy.report.running, 'claude')
+
+  assert.equal(readDefaultProvider({}, true), 'gemini')
+  assert.equal(readDefaultProvider({}, false), 'claude')
+  assert.equal(readDefaultProvider({ MADISON_PROVIDER: 'codex' }, true), 'codex')
 })

@@ -29,6 +29,8 @@ vi.mock('@madison/core/madison/services/agent-client', () => ({
 }));
 // The real services, without the rest of the index.
 vi.mock('@madison/core/madison', async () => ({
+  ...(await import('@madison/core/madison/providers/catalog')),
+  ...(await import('@madison/core/madison/secrets/anthropic-key')),
   ...(await import('@madison/core/madison/secrets/provider-key')),
   ...(await import('@madison/core/madison/setup/change-provider')),
   ...(await import('@madison/core/madison/services/agent-client')),
@@ -38,6 +40,7 @@ import { GET as CHOICE_FOR_AGENT } from '../../internal/madison/model-choice/rou
 import { GET as KEY_FOR_AGENT } from '../../internal/madison/provider-key/[name]/route';
 import { POST as CHECK_CODEX } from '../model/codex-login/route';
 import { DELETE as DELETE_KEY, PUT as PUT_KEY } from '../model/keys/[name]/route';
+import { GET as CATALOG_GET } from '../model/catalog/route';
 import { GET, PUT } from '../model/route';
 
 // In parts, so that the secret scan does not take a made-up key for a real one.
@@ -95,11 +98,11 @@ afterEach(() => {
 });
 
 describe('the model choice', () => {
-  it('is Claude with its default model at first, with what the agent says', async () => {
+  it('is Gemini with its default model at first for new configurations, with what the agent says', async () => {
     const response = await GET();
     expect(response.headers.get('cache-control')).toBe('private, no-store');
     expect((await response.json()).model).toEqual({
-      choice: { provider: 'claude', model: null, endpointUrl: null },
+      choice: { provider: 'gemini', model: null, endpointUrl: null },
       stored: false,
       canStore: true,
       keys: {
@@ -237,5 +240,63 @@ describe('the Codex login', () => {
     h.readAgentProvider.mockResolvedValue({ ...agent(), codexLogin: 'api_key' });
     const older = (await (await CHECK_CODEX(request('POST', '/api/setup/model/codex-login'))).json()).model;
     expect([older.codexLogin, older.codexSignIn]).toEqual(['api_key', null]);
+  });
+});
+
+describe('the dynamic provider model catalog', () => {
+  const catalogReq = (provider: string, refresh = false) =>
+    new Request(`${SITE}/api/setup/model/catalog?provider=${provider}${refresh ? '&refresh=1' : ''}`, {
+      headers: { host: '127.0.0.1:3000' },
+    });
+
+  it('returns missing_key when no key is stored or in env', async () => {
+    const response = await CATALOG_GET(catalogReq('gemini', true));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    expect((await response.json()).catalog).toMatchObject({ provider: 'gemini', status: 'missing_key', models: [] });
+  });
+
+  it('returns paginated models (> 5 new ids) without leaking the sealed key', async () => {
+    await PUT_KEY(request('PUT', '/api/setup/model/keys/openai', { body: { key: OPENAI_KEY } }), segment('openai'));
+    h.provider
+      .mockResolvedValueOnce(
+        Response.json({
+          data: [
+            { id: 'gpt-9-a', created: 10 },
+            { id: 'gpt-9-b', created: 20 },
+            { id: 'gpt-9-c', created: 30 },
+          ],
+          has_more: true,
+          last_id: 'gpt-9-c',
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          data: [
+            { id: 'gpt-9-d', created: 40 },
+            { id: 'gpt-9-e', created: 50 },
+            { id: 'gpt-9-f', created: 60 },
+          ],
+          has_more: false,
+        }),
+      );
+    const response = await CATALOG_GET(catalogReq('codex', true));
+    const text = await response.text();
+    expect(text).not.toContain(OPENAI_KEY);
+    const { catalog } = JSON.parse(text);
+    expect(catalog.status).toBe('ok');
+    expect(catalog.pagesFetched).toBe(2);
+    expect(catalog.models).toHaveLength(6);
+    expect(catalog.models[0]).toBe('gpt-9-f');
+  });
+
+  it('surfaces 401 and 429 explicitly without silent fallback and enforces self-hosted mode', async () => {
+    await PUT_KEY(request('PUT', '/api/setup/model/keys/openai', { body: { key: OPENAI_KEY } }), segment('openai'));
+    h.provider.mockResolvedValueOnce(new Response('denied', { status: 401 }));
+    expect((await (await CATALOG_GET(catalogReq('codex', true))).json()).catalog.status).toBe('invalid_or_revoked_key');
+    h.provider.mockResolvedValueOnce(new Response('quota', { status: 429 }));
+    expect((await (await CATALOG_GET(catalogReq('codex', true))).json()).catalog.status).toBe('rate_limited_or_quota_exceeded');
+    vi.stubEnv('MADISON_AUTH', 'zernio');
+    expect((await CATALOG_GET(catalogReq('gemini', true))).status).toBe(404);
   });
 });

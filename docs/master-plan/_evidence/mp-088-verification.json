@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-088",
+  "verifiedAt": "2026-12-28T10:56:00Z",
+  "offline": true,
+  "scope": "Adotar Gemini como provedor padrao apenas em novas configuracoes self-hosted do Madison e implementar catalogo dinamico completo (ai-catalog-v1 / MP-085) para os 3 provedores (gemini, claude, codex), preservando escolhas salvas, chats anteriores, aprovacao humana, brain, agendador e SDK/CLIs fixados.",
+  "pinnedRuntimes": {
+    "geminiCli": "0.74.1",
+    "codexCli": "0.179.0",
+    "claudeCodeCli": "2.1.346",
+    "claudeAgentSdk": "^0.3.296"
+  },
+  "deferredToVps": [
+    "Execucao real do container Linux com Gemini CLI 0.74.1 / Codex / Claude Code e AGENT_MCP_PROXY=on (MP-072)",
+    "Homologacao de chamadas reais aos endpoints de catalogo e login OIDC no dominio imobos.win"
+  ],
+  "verification": {
+    "schemaValidation": {
+      "command": "node --test apps/madison/packages/config/test/schema.test.ts",
+      "exitCode": 0,
+      "testsPassed": 10,
+      "testsTotal": 10
+    },
+    "coreVitest": {
+      "command": "node node_modules/vitest/vitest.mjs run madison/__tests__/provider-key.test.ts madison/__tests__/provider-catalog.test.ts (em .local-mp004/madison/packages/core)",
+      "exitCode": 0,
+      "testFilesPassed": 2,
+      "testFilesTotal": 2,
+      "testsPassed": 49,
+      "testsTotal": 49
+    },
+    "webModelTest": {
+      "command": "node node_modules/vitest/vitest.mjs run app/api/setup/__tests__/model.test.ts (em .local-mp004/madison/apps/web)",
+      "exitCode": 0,
+      "testsPassed": 13,
+      "testsTotal": 13
+    },
+    "webModelProviderPanelTest": {
+      "command": "node node_modules/vitest/vitest.mjs run app/(app)/model-provider/ModelProviderPanel.test.tsx (em .local-mp004/madison/apps/web)",
+      "exitCode": 0,
+      "testsPassed": 39,
+      "testsTotal": 39
+    },
+    "serverTsc": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit (em .local-mp004/madison/apps/server)",
+      "exitCode": 0
+    },
+    "serverRuntimeGeminiTest": {
+      "command": "node --test .local-mp004/madison/apps/server/test/runtime-gemini.test.ts",
+      "exitCode": 0,
+      "testsPassed": 45,
+      "testsTotal": 45
+    },
+    "serverModelChoiceTest": {
+      "command": "node --test .local-mp004/madison/apps/server/test/model-choice.test.ts",
+      "exitCode": 1,
+      "testsPassed": 21,
+      "testsTotal": 23,
+      "note": "Novo teste MP-088 passou; as 2 falhas sao divergencias POSIX/Windows pre-existentes da MP-004 (loginFileStamp e caminho POSIX codexHome)."
+    },
+    "dynamicModelsContract": {
+      "command": "node --test apps/madison/tests/contracts/dynamic-models/dynamic-models.test.mjs",
+      "exitCode": 0,
+      "testsPassed": 6,
+      "testsTotal": 6
+    },
+    "mp085Regression": {
+      "command": "python tests/contracts/ai-catalog/test_ai_catalog_v1.py",
+      "exitCode": 0,
+      "checksPassed": 12,
+      "checksTotal": 12
+    }
+  },
+  "knownWindowsLimitations": [
+    "model-choice.test.ts: loginFileStamp/codexHome (2/23 falhas POSIX/Windows ja registradas na MP-004).",
+    "mcp-proxy/agent-actions/runtime-switch: execucao em lote interrompida apos 46/47 testes iniciais aprovados (1 falha POSIX de shell user) e timeout no encerramento de handle no Windows."
+  ],
+  "integrity": {
+    "originalsIntact": "3505/3505",
+    "approvedManifestIntact": "17/17",
+    "tokensJsonSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+    "tokensJsonIntact": true,
+    "appsCleanOfBuildArtifacts": true
+  },
+  "filesSha256": {
+    "apps/madison/packages/core/madison/providers/providers.ts": "f6dfe44b30072ecf13155d4be818a8d8a7b2de5fe4a7a90af46ea3c052d7c8f1",
+    "apps/madison/packages/core/madison/providers/catalog.ts": "02fa74be05d32af7a29c0fac0b2544cbd280ee4af3cbaf06bd7692b859331232",
+    "apps/madison/packages/core/madison/index.ts": "78e5c890c6d0fdea515edbbd0d8f51f1fd1f59ead6e72d85deddde1a5172f520",
+    "apps/madison/packages/core/madison/setup/cloud-keys.ts": "4121eda5e66f0991ebc5ebad3d7062e953cb306b41b9848ce1d4909e1e41a5c5",
+    "apps/madison/apps/server/src/model-choice.ts": "2e0d0fb84a91136447fedc23d6308efc3d2d087c22d69a739ca311b1c34343a2",
+    "apps/madison/apps/server/src/config.ts": "00bf20ee3d25ca234fcd4b4505dbbfa118c8c5cf0d22c05c129668997a42a6e2",
+    "apps/madison/apps/server/src/runtime/gemini-config.ts": "b7efcb5b79930c97ada778dbd37b20c0fb7e559bff7cd02adf440af022eacf50",
+    "apps/madison/packages/config/.env.schema": "e15600b989db8d96a8ee9ceec78ee12d3fbf7d492e9107a2d1ba7b07772e984b",
+    "apps/madison/.env.example": "3b1a017e2dca77d200aacf90c2aca012a1e3b48948f6471d5fc1512173d783f5",
+    "apps/madison/apps/web/app/api/setup/model/catalog/route.ts": "ce9224ccbc99d216835a7d3b2226f8a75ebd35f40e6267dd93c5f614a0bb865b",
+    "apps/madison/apps/web/app/(app)/model-provider/model-api.ts": "e7c280e33be330af3a25eb3510caf2bf206af0a392b3e1116b648705d9f34ee7",
+    "apps/madison/apps/web/app/(app)/model-provider/ModelProviderPanel.tsx": "8ceded055d15a09caa9c1817b9077681eba1acbf1a92c0cc25dc484f4e82dd63",
+    "apps/madison/tests/contracts/dynamic-models/dynamic-models.test.mjs": "9d455994a72469104e5d697d45f2d70e8385dd64eaaaf4b2708f1be16d2a1a9a"
+  }
+}

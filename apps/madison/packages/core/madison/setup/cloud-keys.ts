@@ -95,7 +95,8 @@ const stateOf = (status: { source: string; last4: string | null }): CloudKeyStat
  * holds another provider is read as the default, as the workspace's object reads it (secrets/workspace-model-choice.ts).
  */
 async function readCloudModel(db: () => MadisonDb, env: Env): Promise<CloudModel> {
-  const { choice } = await readModelChoice(db, env);
+  const { choice, stored } = await readModelChoice(db, env);
+  if (!stored) return { provider: 'claude', model: null };
   return (CLOUD_PROVIDERS as readonly string[]).includes(choice.provider)
     ? { provider: choice.provider, model: choice.model && isCloudModelId(choice.model) ? choice.model : null }
     : { provider: 'claude', model: null };

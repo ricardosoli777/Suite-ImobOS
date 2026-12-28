@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
+  DEFAULT_PROVIDER,
   MODEL_ID_PATTERN,
   MODEL_PROVIDERS,
   MODEL_SETTINGS,
@@ -11,6 +12,7 @@ import {
   PROVIDER_LABELS,
   SUGGESTED_MODELS,
   type ModelProvider,
+  type ProviderCatalogResult,
   type ProviderKeyName,
 } from '@madison/core/madison/providers/providers';
 
@@ -29,7 +31,7 @@ import { cn } from '@/libs/utils/cn';
 
 import { SETUP_KEY } from '../setup/use-setup';
 
-import { MODEL_KEY, type ModelStatus, providerState, saveModelChoice, useModelStatus } from './model-api';
+import { fetchModelCatalog, MODEL_KEY, type ModelStatus, providerState, saveModelChoice, useModelStatus } from './model-api';
 import { DeviceSignIn } from './DeviceSignIn';
 import { codexLoginOf } from './codex-login';
 import { ProviderKeyField } from './ProviderKeyField';
@@ -198,6 +200,8 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<Note>(null);
   const [picksModel, setPicksModel] = useState(!guided);
+  const [catalog, setCatalog] = useState<ProviderCatalogResult | null>(null);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
   // After a switch to OpenAI or Gemini, the agent checks the new runtime first (up to 300 s), and then it runs or the one before
   // stays. The page looks again until then, so the panel and the steps of the set-up page show what came of it. It also looks
   // while the agent starts a provider (`starting`), and more slowly while a choice of the page that the agent can start does not
@@ -320,11 +324,40 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
 
   const choose = (provider: ModelProvider) => {
     if (provider === model.choice.provider) return;
+    setCatalog(null);
     // A model and an endpoint belong to their provider.
     void save({ provider, model: null, endpointUrl: null }, `Saved: ${PROVIDER_LABELS[provider]}.`).then((saved) => {
       if (saved && provider !== 'claude') setLookUntil(Date.now() + LOOK_FOR_MS);
     });
   };
+
+  const refreshCatalog = async () => {
+    setLoadingCatalog(true);
+    setNote(null);
+    try {
+      const nextCatalog = await fetchModelCatalog(chosen, true);
+      setCatalog(nextCatalog);
+    } catch (error) {
+      setNote({
+        tone: 'danger',
+        text: error instanceof Error ? error.message : 'Madison could not load the provider catalog. Try again.',
+      });
+    } finally {
+      setLoadingCatalog(false);
+    }
+  };
+
+  const activeCatalog = catalog && catalog.provider === chosen ? catalog : null;
+  const savedModelMissing = Boolean(
+    activeCatalog &&
+      activeCatalog.status === 'ok' &&
+      model.choice.provider === chosen &&
+      model.choice.model &&
+      !activeCatalog.models.includes(model.choice.model),
+  );
+  const incompatibleItems = activeCatalog ? activeCatalog.items.filter((item) => !item.compatible) : [];
+  const suggestions =
+    activeCatalog && activeCatalog.models.length > 0 ? activeCatalog.models : SUGGESTED_MODELS[chosen];
 
   const saveModel = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -362,7 +395,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
             {/* The provider's mark, beside its name: aria-hidden (no title), so the name alone names the radio. */}
             <ProviderLogo provider={provider} />
             {PROVIDER_LABELS[provider]}
-            {provider === 'claude' && !guided ? <span className="text-muted-foreground"> (default)</span> : null}
+            {provider === DEFAULT_PROVIDER && !guided ? <span className="text-muted-foreground"> (default)</span> : null}
           </Button>
         ))}
       </div>
@@ -427,14 +460,55 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
               className="min-w-0 flex-1 basis-40"
             />
             <datalist id="model-suggestions">
-              {SUGGESTED_MODELS[chosen].map((id) => (
+              {suggestions.map((id) => (
                 <option key={id} value={id} />
               ))}
             </datalist>
             <Button type="submit" variant="outline" disabled={busy || !model.canStore || providerInSettings}>
               Save model
             </Button>
+            <Button type="button" variant="ghost" size="sm" disabled={busy || loadingCatalog} onClick={() => void refreshCatalog()}>
+              {loadingCatalog ? 'Refreshing…' : 'Refresh models'}
+            </Button>
           </div>
+          {activeCatalog?.status === 'ok' ? (
+            <p className="text-xs text-muted-foreground">
+              {activeCatalog.compatibleCount} compatible model(s) loaded ({activeCatalog.pagesFetched} page(s)). Availability in the CLI
+              depends on the pinned runtime version.
+            </p>
+          ) : null}
+          {activeCatalog && activeCatalog.status !== 'ok' ? (
+            <Callout
+              tone={
+                activeCatalog.status === 'invalid_or_revoked_key' ||
+                activeCatalog.status === 'rate_limited_or_quota_exceeded' ||
+                activeCatalog.status === 'pagination_loop_detected' ||
+                activeCatalog.status === 'pagination_interrupted_partial'
+                  ? 'danger'
+                  : 'warning'
+              }
+            >
+              {activeCatalog.error ?? 'No compatible models were returned for this account.'}
+            </Callout>
+          ) : null}
+          {savedModelMissing ? (
+            <Callout tone="warning">
+              Saved model <span className="font-mono">{model.choice.model}</span> was not returned by {PROVIDER_LABELS[chosen]} for this
+              key. Your selection is preserved until you pick another model.
+            </Callout>
+          ) : null}
+          {incompatibleItems.length > 0 ? (
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">Other account models ({incompatibleItems.length} incompatible)</summary>
+              <ul className="mt-1 space-y-1 pl-4">
+                {incompatibleItems.map((item) => (
+                  <li key={item.id}>
+                    <span className="font-mono">{item.id}</span> ({item.modality}: {item.incompatibilityReason ?? 'incompatible'})
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
           {agent?.modelFrom === 'settings' ? (
             <p className="text-sm text-muted-foreground">
               <span className="font-mono">{MODEL_SETTINGS[chosen]}</span> in Madison&apos;s .env sets the model, and it wins.

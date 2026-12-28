@@ -108,6 +108,7 @@ export { changeAnthropicKey, claudeLoginInSettings, deleteAnthropicKey } from '.
 export { readModelChoice, readProviderKeyStatus, readStoredEndpointKey, readStoredProviderKey } from './secrets/provider-key';
 export type { ModelChoice, ProviderKeyStatus } from './secrets/provider-key';
 export { changeModelChoice, changeProviderKey, deleteProviderKey } from './setup/change-provider';
+export { clearMadisonCatalogCache, fetchMadisonProviderCatalog } from './providers/catalog';
 export { hasWorkingAdAccount } from './setup/contract';
 export type {
   AdsConnection,

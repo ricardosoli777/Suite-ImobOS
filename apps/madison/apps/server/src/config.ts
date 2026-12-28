@@ -188,6 +188,19 @@ export function defaultCodeRepoDir(url: string, home = homedir()): string {
   return join(home, '.local', 'share', 'madison-repos', name.toLowerCase())
 }
 
+/**
+ * Resolves the default provider when no stored page choice exists: MADISON_PROVIDER wins; otherwise new installations with
+ * the MCP proxy enabled default to Gemini, and legacy installations without it stay on Claude.
+ */
+export function readDefaultProvider(
+  env: NodeJS.ProcessEnv = process.env,
+  hasMcpProxy = false,
+): 'gemini' | 'claude' | 'codex' {
+  const fromEnv = (env.MADISON_PROVIDER ?? '').trim()
+  if (fromEnv === 'gemini' || fromEnv === 'claude' || fromEnv === 'codex') return fromEnv
+  return hasMcpProxy ? 'gemini' : 'claude'
+}
+
 export function readConfig(): Config {
   const token = process.env.MADISON_AGENT_TOKEN ?? ''
   if (token.length < 24) throw new Error('MADISON_AGENT_TOKEN is missing or too short (need at least 24 chars)')

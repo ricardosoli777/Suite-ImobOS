@@ -3,14 +3,17 @@
 // (`api/internal/madison/model-choice`), the way it gives the Zernio key (zernio-key.ts). No key is in it.
 //
 // The settings win: MADISON_PROVIDER over the provider of the page, and the model setting of each provider over its model:
-// DEFAULT_MODEL and JOB_MODEL are Claude's, CODEX_MODEL is Codex's, GEMINI_MODEL is Gemini's. The page's provider runs when it
-// is available (RUNTIME_PROVIDERS: Codex and Gemini need the MCP proxy, runtime/switch.ts starts them); another choice is
-// reported as chosen, and Claude runs: the model of another provider never goes to Claude.
+// DEFAULT_MODEL and JOB_MODEL are Claude's, CODEX_MODEL is Codex's, GEMINI_MODEL is Gemini's. When no setting and no page
+// choice exist, new configurations with the MCP proxy on default to Gemini; without the MCP proxy (legacy mode), Claude runs.
+// A stored choice is always preserved: the model of another provider never goes to Claude.
 
 import type { CallbackTarget, Config } from './config.ts'
 
 const PROVIDERS = ['claude', 'codex', 'gemini'] as const
 export type Provider = (typeof PROVIDERS)[number]
+
+/** Default provider for new self-hosted configurations when the MCP proxy can run all three runtimes. */
+export const NEW_INSTALL_DEFAULT_PROVIDER: Provider = 'gemini'
 
 /** The providers that a page's choice runs with no MCP proxy: Codex and Gemini need it (runtime/proxy-runtime). */
 const AVAILABLE_PROVIDERS: readonly Provider[] = ['claude']
@@ -82,7 +85,8 @@ export function resolveChoice(
 ): { report: ProviderReport; defaultModel: string | null; jobModel: string | null } {
   const fromSettings = set(env.MADISON_PROVIDER)
   const settingsProvider = isProvider(fromSettings) ? fromSettings : null
-  const chosen = settingsProvider ?? choice?.provider ?? 'claude'
+  const fallbackDefault: Provider = available.includes(NEW_INSTALL_DEFAULT_PROVIDER) ? NEW_INSTALL_DEFAULT_PROVIDER : 'claude'
+  const chosen = settingsProvider ?? choice?.provider ?? fallbackDefault
   const chosenFrom = settingsProvider ? 'settings' : choice ? 'app' : null
   const running: Provider =
     settingsProvider && SETTINGS_PROVIDERS.includes(settingsProvider) ? settingsProvider : available.includes(chosen) ? chosen : 'claude'

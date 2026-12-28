@@ -1,14 +1,17 @@
 /**
- * The model providers that a self-hosted Madison can run its agent on. Claude is the default. Each provider runs in its
- * own program (the Claude Agent SDK, then Codex, then the Gemini CLI), so the agent service says which of them it can run now: the
- * page offers the others only when the agent can start them (`canSwitch`), and the provider that ran before keeps running until a
- * new one passed its start check. Browser-safe: no Node import.
+ * The model providers that a self-hosted Madison can run its agent on. Gemini is the default for new self-hosted configurations
+ * (preserving saved choices and the other runtimes). Each provider runs in its own program (the Gemini CLI, the Claude Agent SDK,
+ * then Codex), so the agent service says which of them it can run now: the page offers the others only when the agent can start
+ * them (`canSwitch`), and the provider that ran before keeps running until a new one passed its start check. Browser-safe: no Node import.
  */
 
 /** The names of the agent service's `MADISON_PROVIDER`: OpenAI runs through Codex, so its provider is `codex`. */
-export const MODEL_PROVIDERS = ['claude', 'codex', 'gemini'] as const;
+export const MODEL_PROVIDERS = ['gemini', 'claude', 'codex'] as const;
 export type ModelProvider = (typeof MODEL_PROVIDERS)[number];
-export const DEFAULT_PROVIDER: ModelProvider = 'claude';
+/** Default provider for new self-hosted configurations only; stored choices are always preserved. */
+export const DEFAULT_PROVIDER: ModelProvider = 'gemini';
+/** Runtime fallback when the agent has no MCP proxy to start Gemini or Codex. */
+export const LEGACY_DEFAULT_PROVIDER: ModelProvider = 'claude';
 
 export const isModelProvider = (value: unknown): value is ModelProvider =>
   typeof value === 'string' && (MODEL_PROVIDERS as readonly string[]).includes(value);
@@ -31,17 +34,60 @@ export const KEY_LABELS: Record<ProviderKeyName, string> = {
 };
 
 /**
- * A few models to choose from, as a hint: the field takes any model id of the provider (`MODEL_ID_PATTERN`). The provider's own
- * default is used when none is chosen.
+ * Optional initial hints only (non-blocking): they never filter or cap the dynamic catalog returned by each provider's API.
+ * The field accepts any valid model id (`MODEL_ID_PATTERN`). The provider's own default is used when none is chosen.
  */
 export const SUGGESTED_MODELS: Record<ModelProvider, readonly string[]> = {
+  gemini: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'],
   claude: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
   codex: ['gpt-5.2', 'gpt-5.2-codex'],
-  gemini: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'],
 };
 
 /** A model id: letters, digits and . _ : / -, at most 100 characters. Nothing that a shell or a config file reads in another way. */
 export const MODEL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$/;
+
+/** Browser-safe types aligned with the canonical `ai-catalog-v1` contract (MP-085). */
+export type AIModelModality = 'llm' | 'embeddings' | 'audio' | 'image' | 'video' | 'unknown';
+export type AICapabilityState = 'supported' | 'unsupported' | 'unknown';
+export type AICostTier = 'free_eligible_confirmed' | 'paid_only_confirmed' | 'unknown';
+export type AICatalogStatus =
+  | 'ok'
+  | 'invalid_or_revoked_key'
+  | 'rate_limited_or_quota_exceeded'
+  | 'empty_catalog'
+  | 'pagination_loop_detected'
+  | 'pagination_interrupted_partial'
+  | 'model_retired_or_unavailable'
+  | 'missing_key';
+
+export interface ProviderCatalogModel {
+  id: string;
+  provider: ModelProvider;
+  displayName: string;
+  modality: AIModelModality;
+  compatible: boolean;
+  incompatibilityReason: string | null;
+  createdAt: string | null;
+  capabilities: {
+    textGeneration: AICapabilityState;
+    cliCompatible: AICapabilityState;
+  };
+  costTier: AICostTier;
+}
+
+export interface ProviderCatalogResult {
+  schemaVersion: '1.0.0';
+  provider: ModelProvider;
+  status: AICatalogStatus;
+  models: string[];
+  items: ProviderCatalogModel[];
+  totalCount: number;
+  compatibleCount: number;
+  pagesFetched: number;
+  fetchedAt: string;
+  cacheHit: boolean;
+  error?: string;
+}
 
 /**
  * The form of each key, checked in the page and on the server before it is sent anywhere. Visible ASCII only: another character

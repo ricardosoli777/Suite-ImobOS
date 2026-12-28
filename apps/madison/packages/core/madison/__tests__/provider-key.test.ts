@@ -97,10 +97,16 @@ describe('the sealed provider keys', () => {
 });
 
 describe('the model choice', () => {
-  it('is Claude with its default model when none is stored', async () => {
+  it('is Gemini by default for new configurations when none is stored, preserving saved choices', async () => {
     expect(await readModelChoice(db, env)).toEqual({
-      choice: { provider: 'claude', model: null, endpointUrl: null },
+      choice: { provider: 'gemini', model: null, endpointUrl: null },
       stored: false,
+      canStore: true,
+    });
+    await storeModelChoice(db(), { provider: 'claude', model: 'claude-sonnet-5-5', endpointUrl: null }, env);
+    expect(await readModelChoice(db, env)).toEqual({
+      choice: { provider: 'claude', model: 'claude-sonnet-5-5', endpointUrl: null },
+      stored: true,
       canStore: true,
     });
   });

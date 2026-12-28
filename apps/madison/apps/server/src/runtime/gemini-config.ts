@@ -24,6 +24,9 @@ import { GEMINI_BASE_SETTINGS } from './gemini-base.ts'
 /** The Gemini CLI version these settings are proved with. */
 export const GEMINI_CLI_VERSION = '0.74.1'
 
+/** Allowed model identifier pattern matching the web app (`MODEL_ID_PATTERN`). */
+export const GEMINI_MODEL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$/
+
 /** An MCP server name the CLI's tool names keep apart: `mcp_<server>_<tool>` must split one way only. */
 const SERVER_NAME = /^[A-Za-z0-9-]{1,40}$/
 
@@ -38,6 +41,7 @@ export type GeminiHome = {
 
 /** The settings Madison writes. `servers`: the MCP servers a session may get, by name. */
 export function geminiSettings(opts: { model: string; servers: readonly string[] }): Record<string, unknown> {
+  if (!opts.model || !GEMINI_MODEL_ID_PATTERN.test(opts.model)) throw new Error(`Invalid Gemini model id: ${JSON.stringify(opts.model)}`)
   for (const name of opts.servers) if (!SERVER_NAME.test(name)) throw new Error(`MCP server name not usable with Gemini: ${name}`)
   return {
     ...GEMINI_BASE_SETTINGS,
