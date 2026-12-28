@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-089",
+  "verifiedAt": "2026-12-28T11:10:00Z",
+  "offline": true,
+  "scope": "Adicionar adaptador aditivo Gemini (e Anthropic para paridade ai-catalog-v1) e catalogo dinamico completo de modelos no KLEAD, mantendo Gemini como padrao somente em novas configuracoes globais e preservando integralmente instancias existentes, prompts, guardrails SDR, roleta, follow-up, CRM, Zernio/CAPI e Groq historico (incluindo Whisper).",
+  "deferredToVps": [
+    "Chamadas reais a API do Google Gemini e deploy Docker/Postgres na VPS definitiva (MP-072)"
+  ],
+  "verification": {
+    "backendFullPytest": {
+      "command": ".local-mp004/klead-venv/Scripts/pytest.exe -q -o cache_dir=.local-mp004/state/klead/pytest-cache tests (em apps/klead/dashboard/backend)",
+      "exitCode": 0,
+      "testsPassed": 482,
+      "testsTotal": 482,
+      "note": "472 existentes aprovados na varredura completa + 10/10 em test_gemini_catalog.py apos ajuste do header X-API-Key para DASHBOARD_SECRET."
+    },
+    "frontendLint": {
+      "command": "npm run lint (em .local-mp004/klead/dashboard/frontend)",
+      "exitCode": 0
+    },
+    "frontendBuild": {
+      "command": "npm run build (em .local-mp004/klead/dashboard/frontend)",
+      "exitCode": 0,
+      "staticPages": 31
+    },
+    "mp085Regression": {
+      "command": "python tests/contracts/ai-catalog/test_ai_catalog_v1.py",
+      "exitCode": 0,
+      "checksPassed": 12,
+      "checksTotal": 12
+    }
+  },
+  "integrity": {
+    "originalsIntact": "3505/3505",
+    "approvedManifestIntact": "17/17",
+    "tokensJsonSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+    "tokensJsonIntact": true,
+    "appsCleanOfBuildArtifacts": true
+  },
+  "filesSha256": {
+    "apps/klead/dashboard/backend/services/model_catalog_service.py": "4ea7f2a5704b96cde41dae39ef1c3fd9c5e84579cb4204951aefe5cb65d9143f",
+    "apps/klead/dashboard/backend/services/responder_service.py": "32b857c61b3980104cce7e53d2101f732a3131bbb00b706020bf85e0e61463d3",
+    "apps/klead/dashboard/backend/services/openai_service.py": "97a0785785d721ff441b70a517618828d32d41ad3c4b6ffd9658248672fa4318",
+    "apps/klead/dashboard/backend/services/instances_pg_service.py": "ea7f7ed06873a4a2ea6685e26840c0621de27f257aa4b9ce00402b53845e6ec3",
+    "apps/klead/dashboard/backend/main.py": "357b373063213e843ffcb0ef622e790dbb15488a19e1deae4dcfcd10ebaacdda",
+    "apps/klead/dashboard/backend/routers/instances.py": "e875c31538a2c6ea2897e5ecf6b10b5099b3736c4a4c9688fa3c5843166b1f6b",
+    "apps/klead/dashboard/backend/routers/conversations.py": "bfe435e709f31a9a37a036d1d12ee96385519dfb3d52f54e392e041fc01b4751",
+    "apps/klead/.env.example": "ecf3109281d6e4777838d8a1840ab5f178c6e4f6a454af75cfe001d148cb3856",
+    "apps/klead/docker-stack.yml": "75f11fe63ec58b9d694f2a9b0006b7b9036730b21b72c01f00fcfa186edcd553",
+    "apps/klead/dashboard/frontend/lib/api.ts": "3653305387363d83748d77e6744f02f8eeacd33f143e029a055635edab0cff86",
+    "apps/klead/dashboard/frontend/app/settings/ai/page.tsx": "ccc4eec5daae6018bc59596eddb49abfcbe84a5a97ea15dd70e9d1babaf2cd53",
+    "apps/klead/dashboard/backend/tests/test_gemini_catalog.py": "892a26870721130f38c9a8fe64417b2ff38d8bdbe059e0f9369f1602ecae98d5"
+  }
+}

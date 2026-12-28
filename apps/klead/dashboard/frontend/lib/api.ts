@@ -360,11 +360,62 @@ export type AiGlobalConfig = {
   llm_provider: string;
   llm_model: string;
   llm_api_key: string;
+  key_gemini?: string;
   key_openai?: string;
   key_anthropic?: string;
   key_groq?: string;
   evo_global_api_key?: string;
 };
+
+export type AiCatalogModel = {
+  id: string;
+  provider: string;
+  displayName: string;
+  modality: "llm" | "embeddings" | "audio" | "image" | "video" | "unknown";
+  compatible: boolean;
+  incompatibilityReason: string | null;
+  createdAt: string | null;
+  capabilities: {
+    textGeneration: "supported" | "unsupported" | "unknown";
+    structuredJson: "supported" | "unsupported" | "unknown";
+  };
+  costTier: "free_eligible_confirmed" | "paid_only_confirmed" | "unknown";
+};
+
+export type AiCatalogResult = {
+  schemaVersion: "1.0.0";
+  provider: string;
+  status:
+    | "ok"
+    | "missing_key"
+    | "invalid_or_revoked_key"
+    | "rate_limited_or_quota_exceeded"
+    | "empty_catalog"
+    | "pagination_loop_detected"
+    | "pagination_interrupted_partial";
+  models: string[];
+  items: AiCatalogModel[];
+  totalCount: number;
+  compatibleCount: number;
+  pagesFetched: number;
+  fetchedAt: string;
+  cacheHit: boolean;
+  error?: string;
+};
+
+export async function fetchAiModelCatalog(payload: {
+  provider: string;
+  api_key?: string;
+  instance_id?: string;
+  force_refresh?: boolean;
+}): Promise<AiCatalogResult> {
+  const r = await apiFetch(`${API}/settings/ai/models`, {
+    method: "POST",
+    headers: extraHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(payload),
+  });
+  return r.json() as Promise<AiCatalogResult>;
+}
 
 export async function getAiGlobalConfig() {
   const r = await apiFetch(`${API}/settings/ai`, { headers: extraHeaders() });
@@ -646,6 +697,7 @@ export type SdrConfig = {
   model: string;
   llm_provider?: string;
   llm_api_key?: string;
+  key_gemini?: string;
   key_openai?: string;
   key_anthropic?: string;
   key_groq?: string;

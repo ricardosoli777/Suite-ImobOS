@@ -63,6 +63,7 @@ class UpdateSdrPayload(BaseModel):
     key_openai: str = ""
     key_anthropic: str = ""
     key_groq: str = ""
+    key_gemini: str = ""
     followup_enabled: bool = True
     followup_delay_hours: int = 24
     followup_max: int = 3
@@ -768,7 +769,14 @@ def update_sdr_config(instance_id: str, payload: UpdateSdrPayload, request: Requ
                 inst["key_anthropic"] = payload.key_anthropic
             if payload.key_groq and not _is_masked(payload.key_groq):
                 inst["key_groq"] = payload.key_groq
-            provider_key_map = {"openai": "key_openai", "anthropic": "key_anthropic", "groq": "key_groq"}
+            if payload.key_gemini and not _is_masked(payload.key_gemini):
+                inst["key_gemini"] = payload.key_gemini
+            provider_key_map = {
+                "gemini": "key_gemini",
+                "openai": "key_openai",
+                "anthropic": "key_anthropic",
+                "groq": "key_groq",
+            }
             active_key_field = provider_key_map.get(inst["llm_provider"], "key_openai")
             inst["llm_api_key"] = inst.get(active_key_field) or payload.llm_api_key
         inst["followup_enabled"]      = payload.followup_enabled

@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, Request, Security, UploadFile
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 import requests as _requests
@@ -50,6 +50,12 @@ from services.evolution_service import (
 from services.meta_capi_service import get_meta_capi_audit
 from services.outbound_routing import has_evolution_outbound, resolve_meta_outbound_credentials
 from services.openai_service import generate_message
+from services.model_catalog_service import (
+    PROVIDER_DEFAULT_MODELS,
+    SUPPORTED_PROVIDERS,
+    fetch_provider_catalog,
+    is_valid_model_id,
+)
 from utils.cleaner import clean_contacts, normalize_name, normalize_phone
 from utils.file_parser import _parse_lines, parse_file
 
@@ -58,7 +64,12 @@ logger = logging.getLogger(__name__)
 DATA_DIR = Path(os.getenv("DATA_DIR", Path(__file__).parent.parent / "data"))
 KNOWLEDGE_DIR = DATA_DIR / "knowledge"
 ALERTS_FILE = DATA_DIR / "alerts.json"
-_PROVIDER_KEY_FIELD = {"openai": "key_openai", "anthropic": "key_anthropic", "groq": "key_groq"}
+_PROVIDER_KEY_FIELD = {
+    "gemini": "key_gemini",
+    "openai": "key_openai",
+    "anthropic": "key_anthropic",
+    "groq": "key_groq",
+}
 _META_HEALTH_TTL = 300  # segundos
 
 router = APIRouter()
@@ -136,6 +147,7 @@ class UpdateSdrPayload(BaseModel):
     key_openai: str = ""
     key_anthropic: str = ""
     key_groq: str = ""
+    key_gemini: str = ""
     followup_enabled: bool = True
     followup_delay_hours: int = 24
     followup_max: int = 3
@@ -145,13 +157,21 @@ class UpdateSdrPayload(BaseModel):
 
 
 class UpdateAiConfigPayload(BaseModel):
-    llm_provider: str = "groq"
-    llm_model: str = "openai/gpt-oss-120b"
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-3.8-flash"
     llm_api_key: str = ""
+    key_gemini: str = ""
     key_openai: str = ""
     key_anthropic: str = ""
     key_groq: str = ""
     evo_global_api_key: str = ""
+
+
+class ModelCatalogRequestPayload(BaseModel):
+    provider: str = "gemini"
+    api_key: str = ""
+    instance_id: str = ""
+    force_refresh: bool = False
 
 
 class HumanSendPayload(BaseModel):
@@ -830,6 +850,7 @@ def get_credentials(instance_id: str, request: Request, _: str = Security(requir
         "key_openai":            _mask_secret(inst.get("key_openai", "")),
         "key_anthropic":         _mask_secret(inst.get("key_anthropic", "")),
         "key_groq":              _mask_secret(inst.get("key_groq", "")),
+        "key_gemini":            _mask_secret(inst.get("key_gemini", "")),
         "followup_enabled":      inst.get("followup_enabled", True),
         "followup_delay_hours":  inst.get("followup_delay_hours", 24),
         "followup_max":          inst.get("followup_max", 3),
@@ -860,24 +881,76 @@ def update_ai_config(payload: UpdateAiConfigPayload, request: Request, _: str = 
     _ai_config_response = request.app.state.ai_config_response
     ai_config           = request.app.state.ai_config
 
-    provider = payload.llm_provider if payload.llm_provider in _PROVIDER_KEY_FIELD else "groq"
+    provider = (payload.llm_provider or "gemini").strip().lower()
+    if provider not in _PROVIDER_KEY_FIELD:
+        provider = "gemini"
+    requested_model = (payload.llm_model or "").strip()
+    if requested_model and not is_valid_model_id(requested_model):
+        raise HTTPException(400, "Identificador de modelo inválido.")
     ai_config["llm_provider"] = provider
-    ai_config["llm_model"] = payload.llm_model or "openai/gpt-oss-120b"
+    ai_config["llm_model"] = requested_model or PROVIDER_DEFAULT_MODELS.get(provider, "gemini-3.8-flash")
+    if payload.key_gemini and not _is_masked_secret(payload.key_gemini):
+        ai_config["key_gemini"] = payload.key_gemini
     if payload.key_openai and not _is_masked_secret(payload.key_openai):
         ai_config["key_openai"] = payload.key_openai
     if payload.key_anthropic and not _is_masked_secret(payload.key_anthropic):
         ai_config["key_anthropic"] = payload.key_anthropic
     if payload.key_groq and not _is_masked_secret(payload.key_groq):
         ai_config["key_groq"] = payload.key_groq
+    active_field = _PROVIDER_KEY_FIELD.get(provider, "key_gemini")
     if payload.llm_api_key and not _is_masked_secret(payload.llm_api_key):
         ai_config["llm_api_key"] = payload.llm_api_key
-        ai_config[_PROVIDER_KEY_FIELD.get(provider, "key_openai")] = payload.llm_api_key
+        ai_config[active_field] = payload.llm_api_key
     else:
-        ai_config["llm_api_key"] = ai_config.get(_PROVIDER_KEY_FIELD.get(provider, "key_openai"), "")
+        ai_config["llm_api_key"] = ai_config.get(active_field, "")
     if payload.evo_global_api_key and not _is_masked_secret(payload.evo_global_api_key):
         ai_config["evo_global_api_key"] = payload.evo_global_api_key
     _save_ai_config()
     return {"ok": True, **_ai_config_response()}
+
+
+@router.post("/settings/ai/models")
+def list_ai_models(payload: ModelCatalogRequestPayload, request: Request, _: str = Security(require_api_key)):
+    """Consulta o catálogo dinâmico do provedor (GET /models apenas, zero geração paga)."""
+    admin_user = _require_admin(request)
+    _is_masked_secret = request.app.state.is_masked_secret
+    ai_config = request.app.state.ai_config
+
+    provider = (payload.provider or "").strip().lower()
+    if provider not in SUPPORTED_PROVIDERS:
+        raise HTTPException(400, "Provedor inválido. Use gemini, openai, anthropic ou groq.")
+
+    key_field = _PROVIDER_KEY_FIELD[provider]
+    scope_id = "global"
+    api_key = ""
+
+    raw_key = (payload.api_key or "").strip()
+    if raw_key and not _is_masked_secret(raw_key):
+        api_key = raw_key
+    elif (payload.instance_id or "").strip():
+        iid = payload.instance_id.strip()
+        if not auth_svc.can_access_instance(admin_user, iid):
+            raise HTTPException(403, "Você não tem acesso a esta instância.")
+        with instances_lock:
+            if iid not in instances:
+                raise HTTPException(404, f"Instância '{iid}' não encontrada.")
+            inst = dict(instances[iid])
+        scope_id = f"instance:{iid}"
+        api_key = (inst.get(key_field) or "").strip()
+        if not api_key and (inst.get("llm_provider") or "").strip().lower() == provider:
+            api_key = (inst.get("llm_api_key") or "").strip()
+    else:
+        api_key = (ai_config.get(key_field) or "").strip()
+        if not api_key and (ai_config.get("llm_provider") or "").strip().lower() == provider:
+            api_key = (ai_config.get("llm_api_key") or "").strip()
+
+    result = fetch_provider_catalog(
+        provider=provider,
+        api_key=api_key,
+        scope_id=scope_id,
+        bypass_cache=bool(payload.force_refresh),
+    )
+    return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/instance/{instance_id}/meta-health", dependencies=[Security(require_api_key)])

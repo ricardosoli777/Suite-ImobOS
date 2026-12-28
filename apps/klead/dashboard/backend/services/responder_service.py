@@ -30,6 +30,11 @@ import re
 import time
 import threading
 from datetime import datetime, timezone, timedelta
+from urllib.parse import quote
+
+import requests
+
+from services.model_catalog_service import is_valid_model_id
 
 logger = logging.getLogger("klead.responder")
 
@@ -311,6 +316,99 @@ def _qualify_openai(api_key: str, model: str, system_prompt: str, history: list)
     return _parse_tool_result(data) if data else _error_result("JSON inválido na resposta")
 
 
+# ── Gemini / Anthropic — adaptador aditivo (MP-089) ──────────────────────────
+
+def _qualify_gemini(api_key: str, model: str, system_prompt: str, history: list) -> dict:
+    if not is_valid_model_id(model):
+        raise ValueError("Identificador de modelo inválido")
+
+    contents = [
+        {
+            "role": "model" if m.get("role") == "assistant" else "user",
+            "parts": [{"text": str(m.get("content", ""))}],
+        }
+        for m in history
+    ]
+    if not contents:
+        contents = [{"role": "user", "parts": [{"text": "Olá"}]}]
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{quote(model.strip(), safe='')}:generateContent"
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 600,
+            "responseMimeType": "application/json",
+        },
+    }
+    resp = requests.post(
+        url,
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        json=payload,
+        timeout=60,
+        allow_redirects=False,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Gemini HTTP {resp.status_code}")
+
+    body = resp.json()
+    candidates = body.get("candidates") or []
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+    raw = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
+    data = _extract_json(raw)
+    return _parse_tool_result(data) if data else _error_result("JSON inválido na resposta")
+
+
+def _qualify_anthropic(api_key: str, model: str, system_prompt: str, history: list) -> dict:
+    if not is_valid_model_id(model):
+        raise ValueError("Identificador de modelo inválido")
+
+    messages = [
+        {
+            "role": "assistant" if m.get("role") == "assistant" else "user",
+            "content": str(m.get("content", "")),
+        }
+        for m in history
+    ]
+    if not messages:
+        messages = [{"role": "user", "content": "Olá"}]
+
+    resp = requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model.strip(),
+            "max_tokens": 600,
+            "system": system_prompt,
+            "messages": messages,
+        },
+        timeout=60,
+        allow_redirects=False,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Anthropic HTTP {resp.status_code}")
+
+    body = resp.json()
+    blocks = body.get("content") or []
+    raw = "".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict) and b.get("type") == "text").strip()
+    data = _extract_json(raw)
+    return _parse_tool_result(data) if data else _error_result("JSON inválido na resposta")
+
+
+def _dispatch_qualify(llm_provider: str, api_key: str, model: str, system_prompt: str, history: list) -> dict:
+    provider = (llm_provider or "groq").strip().lower()
+    if provider == "gemini":
+        return _qualify_gemini(api_key, model, system_prompt, history)
+    if provider == "anthropic":
+        return _qualify_anthropic(api_key, model, system_prompt, history)
+    return _qualify_openai(api_key, model, system_prompt, history)
+
+
 # ── Sistema prompt compartilhado ──────────────────────────────────────────────
 
 def _build_system_prompt(qualification_prompt: str, knowledge: str, scoring_criteria: str, lead_name: str = "") -> str:
@@ -340,7 +438,8 @@ def generate_followup(
     qualification_prompt: str,
     history: list,
 ) -> str:
-    api_key = llm_api_key.strip() or openai_key.strip()
+    provider = (llm_provider or "groq").strip().lower()
+    api_key = llm_api_key.strip() if provider in ("gemini", "anthropic") else (llm_api_key.strip() or openai_key.strip())
     if not api_key:
         return ""
 
@@ -358,7 +457,7 @@ def generate_followup(
     )
 
     try:
-        result = _qualify_openai(api_key, model, system, history)
+        result = _dispatch_qualify(provider, api_key, model, system, history)
         return result.get("message", "")
     except Exception as e:
         logger.warning(f"[Followup] Erro ao gerar: {e}")
@@ -382,16 +481,18 @@ def qualify_lead(
 ) -> dict:
     """
     Gera a próxima resposta do agente SDR — fluxo JSON via prompt estruturado
-    (OpenAI ou Groq).
+    (Gemini, Anthropic, OpenAI ou Groq).
 
-    llm_provider: "openai" | "groq"
-    llm_api_key:  chave do provedor escolhido (fallback para openai_key se vazio)
+    llm_provider: "gemini" | "anthropic" | "openai" | "groq"
+    llm_api_key:  chave do provedor escolhido (para openai/groq, fallback para openai_key se vazio;
+                  gemini/anthropic nunca fazem fallback cruzado para openai_key)
     knowledge:    base de conhecimento injetada no contexto
     """
     if turn_count >= max_ai_turns:
         return _HANDOFF_FALLBACK
 
-    api_key = llm_api_key.strip() or openai_key.strip()
+    provider = (llm_provider or "groq").strip().lower()
+    api_key = llm_api_key.strip() if provider in ("gemini", "anthropic") else (llm_api_key.strip() or openai_key.strip())
     if not api_key:
         return _error_result("API key não configurada")
 
@@ -410,7 +511,7 @@ def qualify_lead(
     result = None
     for attempt in range(3):
         try:
-            result = _qualify_openai(api_key, model, system_prompt, history)
+            result = _dispatch_qualify(provider, api_key, model, system_prompt, history)
             break
         except Exception as e:
             last_err = e

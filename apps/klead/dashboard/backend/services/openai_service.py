@@ -4,8 +4,12 @@ logger = logging.getLogger("klead.openai")
 
 import time
 from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
+import requests
 from openai import OpenAI
+
+from services.model_catalog_service import PROVIDER_DEFAULT_MODELS, is_valid_model_id
 
 BRAZIL_TZ = timezone(timedelta(hours=-3))
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
@@ -121,10 +125,60 @@ def generate_message(
 
     for attempt in range(3):
         try:
-            selected_model = model or ("openai/gpt-oss-120b" if provider == "groq" else "gpt-5.5")
+            selected_provider = (provider or "groq").strip().lower()
+            selected_model = model or PROVIDER_DEFAULT_MODELS.get(selected_provider, "openai/gpt-oss-120b")
+
+            if selected_provider == "gemini":
+                if not is_valid_model_id(selected_model):
+                    raise ValueError("Identificador de modelo inválido")
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{quote(selected_model.strip(), safe='')}:generateContent"
+                resp = requests.post(
+                    url,
+                    headers={"x-goog-api-key": openai_key, "Content-Type": "application/json"},
+                    json={
+                        "systemInstruction": {"parts": [{"text": processed_prompt}]},
+                        "contents": [{"role": "user", "parts": [{"text": user_content}]}],
+                        "generationConfig": {"temperature": 0.55, "maxOutputTokens": 220},
+                    },
+                    timeout=60,
+                    allow_redirects=False,
+                )
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"Gemini HTTP {resp.status_code}")
+                candidates = resp.json().get("candidates") or []
+                parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+                raw_text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict) and not p.get("thought"))
+                message = _clean_message(raw_text)
+                return message or None
+
+            if selected_provider == "anthropic":
+                if not is_valid_model_id(selected_model):
+                    raise ValueError("Identificador de modelo inválido")
+                resp = requests.post(
+                    "https://api.anthropic.com/v1/messages",
+                    headers={
+                        "x-api-key": openai_key,
+                        "anthropic-version": "2023-06-01",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": selected_model.strip(),
+                        "max_tokens": 220,
+                        "system": processed_prompt,
+                        "messages": [{"role": "user", "content": user_content}],
+                    },
+                    timeout=60,
+                    allow_redirects=False,
+                )
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"Anthropic HTTP {resp.status_code}")
+                blocks = resp.json().get("content") or []
+                raw_text = "".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+                message = _clean_message(raw_text)
+                return message or None
 
             # OpenAI / Groq
-            use_groq = provider == "groq" or any(selected_model.startswith(prefix) for prefix in GROQ_PREFIXES)
+            use_groq = selected_provider == "groq" or any(selected_model.startswith(prefix) for prefix in GROQ_PREFIXES)
             client = OpenAI(
                 api_key=openai_key,
                 timeout=60,

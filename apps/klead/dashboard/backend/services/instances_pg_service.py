@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS instances (
     key_openai text NOT NULL DEFAULT '',
     key_anthropic text NOT NULL DEFAULT '',
     key_groq text NOT NULL DEFAULT '',
+    key_gemini text NOT NULL DEFAULT '',
     followup_enabled boolean NOT NULL DEFAULT true,
     followup_delay_hours integer NOT NULL DEFAULT 24,
     followup_max integer NOT NULL DEFAULT 3,
@@ -63,6 +64,7 @@ ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_page_id varchar(128) NOT N
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_form_ids jsonb NOT NULL DEFAULT '[]';
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_intake_authority varchar(32) NOT NULL DEFAULT 'meta_manual';
 ALTER TABLE instances ADD COLUMN IF NOT EXISTS zernio_capi_transport varchar(32) NOT NULL DEFAULT 'meta_manual';
+ALTER TABLE instances ADD COLUMN IF NOT EXISTS key_gemini text NOT NULL DEFAULT '';
 CREATE UNIQUE INDEX IF NOT EXISTS instances_instance_id_lower_uidx
     ON instances (lower(instance_id));
 """
@@ -75,7 +77,7 @@ _COLUMNS = [
     "meta_ad_account_id", "meta_page_subscribed", "meta_waba_subscribed", "inbound_ai_enabled",
     "qualification_prompt", "max_ai_turns", "ai_response_delay", "auto_handoff_keywords",
     "model", "llm_model", "llm_provider", "llm_api_key",
-    "key_openai", "key_anthropic", "key_groq",
+    "key_openai", "key_anthropic", "key_groq", "key_gemini",
     "followup_enabled", "followup_delay_hours", "followup_max",
     "scoring_criteria", "evo_instance_name", "auto_release_minutes", "tts_enabled",
     "webhook_secret", "auto_suggest_enabled",
@@ -96,7 +98,7 @@ _DEFAULTS: dict = {
     "inbound_ai_enabled": True, "qualification_prompt": "",
     "max_ai_turns": 8, "ai_response_delay": 3, "auto_handoff_keywords": [],
     "model": "openai/gpt-oss-120b", "llm_model": "openai/gpt-oss-120b", "llm_provider": "groq",
-    "llm_api_key": "", "key_openai": "", "key_anthropic": "", "key_groq": "",
+    "llm_api_key": "", "key_openai": "", "key_anthropic": "", "key_groq": "", "key_gemini": "",
     "followup_enabled": True, "followup_delay_hours": 24, "followup_max": 3,
     "scoring_criteria": "", "evo_instance_name": "", "auto_release_minutes": 5,
     "tts_enabled": False, "webhook_secret": "", "auto_suggest_enabled": True,

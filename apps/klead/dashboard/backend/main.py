@@ -274,10 +274,15 @@ def _normalize_meta_ad_account_id(ad_account_id: str) -> str:
 
 _SENSITIVE_FIELDS = ("api_key", "openai_key", "llm_api_key", "meta_token", "meta_app_secret",
                      "meta_capi_access_token", "meta_page_access_token", "global_api_key",
-                     "key_openai", "key_anthropic", "key_groq", "evo_global_api_key",
+                     "key_openai", "key_anthropic", "key_groq", "key_gemini", "evo_global_api_key",
                      "zernio_api_key", "zernio_webhook_secret")
 
-_PROVIDER_KEY_FIELD = {"openai": "key_openai", "anthropic": "key_anthropic", "groq": "key_groq"}
+_PROVIDER_KEY_FIELD = {
+    "gemini": "key_gemini",
+    "openai": "key_openai",
+    "anthropic": "key_anthropic",
+    "groq": "key_groq",
+}
 
 
 def _make_fernet():
@@ -409,23 +414,34 @@ def _resolve_openai_key(inst: dict) -> str:
 
 def _resolve_ai_settings(inst: dict) -> dict:
     """Resolve provedor/modelo/chave — chave propria da instancia tem prioridade; IA Global e o fallback da conta mestre."""
-    inst_provider = inst.get("llm_provider") or "groq"
+    inst_provider = (inst.get("llm_provider") or "groq").strip().lower()
     inst_model = inst.get("model") or inst.get("llm_model") or "openai/gpt-oss-120b"
     inst_key_field = _PROVIDER_KEY_FIELD.get(inst_provider, "key_openai")
-    inst_key = (
-        inst.get(inst_key_field)
-        or inst.get("llm_api_key")
-        or inst.get("key_openai")
-        or inst.get("openai_key")
-        or ""
-    )
+    if inst_provider in ("gemini", "anthropic"):
+        inst_key = inst.get(inst_key_field) or inst.get("llm_api_key") or ""
+    else:
+        inst_key = (
+            inst.get(inst_key_field)
+            or inst.get("llm_api_key")
+            or inst.get("key_openai")
+            or inst.get("openai_key")
+            or ""
+        )
     if inst_key:
         return {"provider": inst_provider, "model": inst_model, "api_key": inst_key, "source": "instance"}
 
-    global_provider = ai_config.get("llm_provider") or "groq"
-    global_model = ai_config.get("llm_model") or "openai/gpt-oss-120b"
+    global_provider = (ai_config.get("llm_provider") or "gemini").strip().lower()
+    global_model = ai_config.get("llm_model") or {
+        "gemini": "gemini-3.8-flash",
+        "openai": "gpt-4o-mini",
+        "anthropic": "claude-sonnet-4-20250514",
+        "groq": "openai/gpt-oss-120b",
+    }.get(global_provider, "gemini-3.8-flash")
     global_key_field = _PROVIDER_KEY_FIELD.get(global_provider, "key_openai")
-    global_key = ai_config.get(global_key_field) or ai_config.get("llm_api_key") or ai_config.get("key_openai") or ""
+    if global_provider in ("gemini", "anthropic"):
+        global_key = ai_config.get(global_key_field) or ai_config.get("llm_api_key") or ""
+    else:
+        global_key = ai_config.get(global_key_field) or ai_config.get("llm_api_key") or ai_config.get("key_openai") or ""
     if global_key:
         return {"provider": global_provider, "model": global_model, "api_key": global_key, "source": "global"}
 
@@ -726,6 +742,7 @@ def _build_instance_config(iid: str, inst: dict) -> dict:
                 "key_openai":            _encrypt_field(fernet, inst.get("key_openai", "")),
                 "key_anthropic":         _encrypt_field(fernet, inst.get("key_anthropic", "")),
                 "key_groq":              _encrypt_field(fernet, inst.get("key_groq", "")),
+                "key_gemini":            _encrypt_field(fernet, inst.get("key_gemini", "")),
                 "followup_enabled":      inst.get("followup_enabled", True),
                 "followup_delay_hours":  inst.get("followup_delay_hours", 24),
                 "followup_max":          inst.get("followup_max", 3),
@@ -813,9 +830,10 @@ def _delete_instance_config_from_pg(instance_id: str):
 
 def _default_ai_config() -> dict:
     return {
-        "llm_provider": "groq",
-        "llm_model": "openai/gpt-oss-120b",
+        "llm_provider": "gemini",
+        "llm_model": "gemini-3.8-flash",
         "llm_api_key": "",
+        "key_gemini": "",
         "key_openai": "",
         "key_anthropic": "",
         "key_groq": "",
@@ -847,18 +865,21 @@ def _load_ai_config() -> dict:
     env_evo_key = os.getenv("EVO_GLOBAL_API_KEY", "").strip()
     if env_evo_key:
         cfg["evo_global_api_key"] = env_evo_key
-    for variable, field in (("OPENAI_API_KEY", "key_openai"),
+    for variable, field in (("GEMINI_API_KEY", "key_gemini"),
+                            ("OPENAI_API_KEY", "key_openai"),
                             ("ANTHROPIC_API_KEY", "key_anthropic"),
                             ("GROQ_API_KEY", "key_groq")):
         value = os.getenv(variable, "").strip()
         if value:
             cfg[field] = value
     provider = os.getenv("KLEAD_LLM_PROVIDER", "").strip()
-    if provider in {"openai", "anthropic", "groq"}:
+    if provider in {"gemini", "openai", "anthropic", "groq"}:
         cfg["llm_provider"] = provider
         cfg["llm_api_key"] = cfg.get(f"key_{provider}", "")
         cfg["llm_model"] = os.getenv("KLEAD_LLM_MODEL", "").strip() or {
-            "openai": "gpt-4o-mini", "anthropic": "claude-sonnet-4-20250514",
+            "gemini": "gemini-3.8-flash",
+            "openai": "gpt-4o-mini",
+            "anthropic": "claude-sonnet-4-20250514",
             "groq": "openai/gpt-oss-120b",
         }[provider]
     return cfg
@@ -912,9 +933,10 @@ def _is_masked_secret(value: str) -> bool:
 
 def _ai_config_response() -> dict:
     return {
-        "llm_provider": ai_config.get("llm_provider", "groq"),
-        "llm_model": ai_config.get("llm_model", "openai/gpt-oss-120b"),
+        "llm_provider": ai_config.get("llm_provider", "gemini"),
+        "llm_model": ai_config.get("llm_model", "gemini-3.8-flash"),
         "llm_api_key": _mask_secret(ai_config.get("llm_api_key", "")),
+        "key_gemini": _mask_secret(ai_config.get("key_gemini", "")),
         "key_openai": _mask_secret(ai_config.get("key_openai", "")),
         "key_anthropic": _mask_secret(ai_config.get("key_anthropic", "")),
         "key_groq": _mask_secret(ai_config.get("key_groq", "")),
@@ -1323,6 +1345,7 @@ def _make_instance(
     key_openai: str = "",
     key_anthropic: str = "",
     key_groq: str = "",
+    key_gemini: str = "",
     followup_enabled: bool = True,
     followup_delay_hours: int = 24,
     followup_max: int = 3,
@@ -1369,6 +1392,7 @@ def _make_instance(
         "key_openai":            key_openai,
         "key_anthropic":         key_anthropic,
         "key_groq":              key_groq,
+        "key_gemini":            key_gemini,
         "followup_enabled":      followup_enabled,
         "followup_delay_hours":  followup_delay_hours,
         "followup_max":          followup_max,
@@ -1434,6 +1458,7 @@ def _load_instance_from_cfg(iid: str, cfg: dict):
         key_openai=cfg.get("key_openai", ""),
         key_anthropic=cfg.get("key_anthropic", ""),
         key_groq=cfg.get("key_groq", ""),
+        key_gemini=cfg.get("key_gemini", ""),
         followup_enabled=cfg.get("followup_enabled", True),
         followup_delay_hours=cfg.get("followup_delay_hours", 24),
         followup_max=cfg.get("followup_max", 3),
