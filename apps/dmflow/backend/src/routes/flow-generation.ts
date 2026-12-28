@@ -1,10 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { AI_MODELS } from "@dmflow/flow-core";
+import { AI_MODELS, AI_PROVIDERS, DEFAULT_AI_PROVIDER } from "@dmflow/flow-core";
 import { requireRole } from "../lib/auth";
 import { prisma } from "../lib/prisma";
 import { generationRequestSchema, processGeneration, reserveGeneration } from "../lib/flow-generation";
-import { availableModels, GenerationError } from "../lib/flow-ai-provider";
+import { fetchProviderCatalog, GenerationError } from "../lib/flow-ai-provider";
 
 function apiKey(headers: Record<string, unknown>): string {
   const key = headers["x-flow-ai-key"];
@@ -12,12 +12,27 @@ function apiKey(headers: Record<string, unknown>): string {
   return key.trim();
 }
 export async function flowGenerationRoutes(app: FastifyInstance) {
-  app.get("/flow-ai/catalog", async () => ({ models: AI_MODELS, verifiedAt: "2026-11-02", storage: "browser-indexeddb" }));
+  app.get("/flow-ai/catalog", async () => ({
+    schemaVersion: "1.0.0",
+    primaryProvider: DEFAULT_AI_PROVIDER,
+    providers: AI_PROVIDERS,
+    dynamic: true,
+    maxModelsCap: null,
+    models: AI_MODELS,
+    storage: "browser-indexeddb",
+  }));
   app.post("/flow-ai/models", { preHandler: requireRole("OWNER", "ADMIN"), bodyLimit: 4096 }, async (req, reply) => {
     try {
-      const { provider } = z.object({ provider: z.enum(["openai", "anthropic", "gemini"]) }).parse(req.body);
-      return { models: await availableModels(provider, apiKey(req.headers)) };
-    } catch (e) { if (e instanceof z.ZodError) return reply.status(400).send({ error: "Escolha um provedor válido." }); if (e instanceof GenerationError) return reply.status(e.status).send({ error: e.message }); throw e; }
+      const { provider, forceRefresh } = z.object({ provider: z.enum(AI_PROVIDERS), forceRefresh: z.boolean().optional() }).parse(req.body);
+      return await fetchProviderCatalog(provider, apiKey(req.headers), {
+        scopeId: `${req.workspaceId}:${req.userId}`,
+        bypassCache: Boolean(forceRefresh),
+      });
+    } catch (e) {
+      if (e instanceof z.ZodError) return reply.status(400).send({ error: "Escolha um provedor válido." });
+      if (e instanceof GenerationError) return reply.status(e.status).send({ error: e.message, ...(e.code ? { code: e.code } : {}) });
+      throw e;
+    }
   });
   app.post("/flow-ai/generations", { preHandler: requireRole("OWNER", "ADMIN"), bodyLimit: 16000 }, async (req, reply) => {
     try {

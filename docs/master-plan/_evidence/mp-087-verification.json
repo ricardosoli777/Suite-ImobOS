@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-087",
+  "verifiedAt": "2026-12-28T10:43:00Z",
+  "offline": true,
+  "scope": "Retirar Resend, consolidar Gmail SMTP com senha de aplicativo e implementar catalogo dinamico completo de IA (ai-catalog-v1 / MP-085) no DMFlow, preservando cadastro, AuthSession/jti, isolamento por workspace e fluxos existentes.",
+  "deferredToVps": [
+    "Acoplamento real de SSO/OIDC ao Keycloak (MP-020/MP-022/MP-086)",
+    "Homologacao SMTP real contra smtp.gmail.com e deploy Swarm (MP-072)"
+  ],
+  "verification": {
+    "flowCoreBuild": {
+      "command": "node .local-mp004/dmflow/node_modules/typescript/bin/tsc -p tsconfig.json (em .local-mp004/dmflow/packages/flow-core)",
+      "exitCode": 0
+    },
+    "backendTsc": {
+      "command": "node .local-mp004/dmflow/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit (em .local-mp004/dmflow/backend)",
+      "exitCode": 0
+    },
+    "backendVitest": {
+      "command": "node .local-mp004/dmflow/node_modules/vitest/vitest.mjs run src (em .local-mp004/dmflow/backend)",
+      "exitCode": 0,
+      "testFilesPassed": 26,
+      "testFilesTotal": 26,
+      "testsPassed": 190,
+      "testsTotal": 190
+    },
+    "frontendTsc": {
+      "command": "node .local-mp004/dmflow/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit (em .local-mp004/dmflow/frontend)",
+      "exitCode": 0
+    },
+    "providerCatalogContract": {
+      "command": "node --test apps/dmflow/tests/contracts/provider-catalog/provider-catalog.test.mjs",
+      "exitCode": 0,
+      "testsPassed": 6,
+      "testsTotal": 6
+    },
+    "mp085Regression": {
+      "command": "python tests/contracts/ai-catalog/test_ai_catalog_v1.py",
+      "exitCode": 0,
+      "checksPassed": 12,
+      "checksTotal": 12
+    }
+  },
+  "integrity": {
+    "originalsIntact": "3505/3505",
+    "approvedManifestIntact": "17/17",
+    "tokensJsonSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+    "tokensJsonIntact": true,
+    "appsCleanOfBuildArtifacts": true
+  },
+  "filesSha256": {
+    "apps/dmflow/backend/src/env.ts": "21ef1d89af65bc80b79d1532ab122fdf2ef495fdebf02f6dc9069bb66593b42f",
+    "apps/dmflow/backend/src/lib/email.ts": "21a68ac88bdf0ee559720c7716882a28a68463565749c3a8ee11e094fbb74882",
+    "apps/dmflow/.env.example": "e722b9750b42b1f8c3c4fea3e29da909ca899f98885f31407942a51ed92750bd",
+    "apps/dmflow/infra/docker-stack.yml": "c87e8d8d14a6d4cbd76b1fd8582e0a0212f19681f315f2dd9639f99760efdfd7",
+    "apps/dmflow/packages/flow-core/src/ai-models.ts": "80ac12a24679930772d66487569d73d856752292e3f78b053962cec751093b70",
+    "apps/dmflow/backend/src/lib/flow-ai-provider.ts": "c14d5409bee7b43bdbcab8dc629d420c3b81ebe8a88414ed09d7c265bbf198f8",
+    "apps/dmflow/backend/src/lib/flow-generation.ts": "95830aac379884fa2dadd915f2e71b3ab2ac497eae865a1896869c7cad55bd4e",
+    "apps/dmflow/backend/src/routes/flow-generation.ts": "e07fc3c8235003af9138d9058e78708b76b9494b9e7c15212fd3526d75ea861",
+    "apps/dmflow/frontend/components/flow-editor/ai-flow-creator.tsx": "4e21725bc0c9729ef024668b0a91e97f7282ce0367b9de9a240cd0949eb663a7",
+    "apps/dmflow/backend/src/lib/__tests__/email.test.ts": "4b19bf28d0b3a2fc812e8a198f06020f26fb543ce779aa15cc816119edb96376",
+    "apps/dmflow/backend/src/lib/__tests__/flow-ai-provider.test.ts": "a666b8db89375b7244338d370aefa2757b6b42379f34842d4b95d3bf8a46aaeb",
+    "apps/dmflow/backend/src/lib/__tests__/flow-generation.test.ts": "836cea412fc899b27318cc7d524f02b0cd361cd82363ad987f5aca4f4e562801",
+    "apps/dmflow/backend/src/routes/__tests__/flow-generation.test.ts": "115308f42cc55bc66ce7d1a15500fee70575e735f803580794a19fcd3ff8936d",
+    "apps/dmflow/tests/contracts/provider-catalog/provider-catalog.test.mjs": "b9d5bffdc76ec37e2e4dc15491a1fec47831a3660e70783a99232b0e05034036"
+  }
+}

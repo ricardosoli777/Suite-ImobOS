@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { AI_MODELS, FLOW_ENTRY_OPTIONS, type FlowEntryMode, type AIProvider } from "@dmflow/flow-core";
+import { AI_MODELS, AI_PROVIDERS, DEFAULT_AI_PROVIDER, FLOW_ENTRY_OPTIONS, type AICatalogResult, type FlowEntryMode, type AIProvider } from "@dmflow/flow-core";
 import { api } from "@/lib/api";
 import { aiKeyScope, readAIKey, saveAIKey } from "@/lib/ai-keys";
 import { Button } from "@/components/ui/button";
@@ -22,16 +22,16 @@ type SpeechRecognitionLike = {
 };
 type SpeechWindow = Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
 const phases: Record<string, string> = { sending: "Solicitando geração…", generating: "Gerando…", validating: "Validando…", saving: "Salvando rascunho…", completed: "Concluído. Abrindo o editor…" };
-const providers = Object.keys(AI_MODELS) as AIProvider[];
-const providerNames: Record<AIProvider, string> = { openai: "OpenAI", anthropic: "Anthropic", gemini: "Gemini" };
+const providers = [...AI_PROVIDERS];
+const providerNames: Record<AIProvider, string> = { gemini: "Google Gemini", openai: "OpenAI", anthropic: "Anthropic" };
 export function AIFlowCreator() {
   const router = useRouter(), client = useQueryClient();
-  const [open, setOpen] = useState(false), [provider, setProvider] = useState<AIProvider>("openai"), [model, setModel] = useState<string>(AI_MODELS.openai[0]);
+  const [open, setOpen] = useState(false), [provider, setProvider] = useState<AIProvider>(DEFAULT_AI_PROVIDER), [model, setModel] = useState<string>(AI_MODELS[DEFAULT_AI_PROVIDER][0]);
   const [keyDraft, setKeyDraft] = useState(""), [description, setDescription] = useState("");
   const [entryMode, setEntryMode] = useState<FlowEntryMode>("auto");
   const entry = FLOW_ENTRY_OPTIONS.find(option => option.value === entryMode)!;
   const [error, setError] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null), [progress, setProgress] = useState<Progress | null>(null);
-  const [checking, setChecking] = useState(false), [allowed, setAllowed] = useState<string[] | null>(null);
+  const [checking, setChecking] = useState(false), [catalog, setCatalog] = useState<AICatalogResult | null>(null);
   const [savedProviders, setSavedProviders] = useState<AIProvider[]>([]);
   const [speechSupported, setSpeechSupported] = useState(false), [listening, setListening] = useState(false);
   const recognition = useRef<SpeechRecognitionLike | null>(null);
@@ -50,7 +50,7 @@ export function AIFlowCreator() {
   useEffect(() => {
     let cancelled = false;
     const revision = keyRevision.current;
-    setKeyDraft(""); setAllowed(null); setNotice(null);
+    setKeyDraft(""); setCatalog(null); setNotice(null);
     void Promise.all(providers.map(async item => ({ provider: item, saved: !!await readAIKey(item) }))).then(values => {
       if (cancelled || revision !== keyRevision.current) return;
       const saved = values.filter(item => item.saved).map(item => item.provider);
@@ -60,9 +60,10 @@ export function AIFlowCreator() {
         selectionRestored.current = true;
         let preferred: { provider?: AIProvider; model?: string } = {};
         try { preferred = JSON.parse(localStorage.getItem(`dmflow-ai-selection:${aiKeyScope()}`) ?? "{}"); } catch {}
-        selected = preferred && providers.includes(preferred.provider as AIProvider) ? preferred.provider! : saved[0] ?? provider;
+        selected = preferred && providers.includes(preferred.provider as AIProvider) ? preferred.provider! : saved[0] ?? DEFAULT_AI_PROVIDER;
         setProvider(selected);
-        setModel(preferred?.model && (AI_MODELS[selected] as readonly string[]).includes(preferred.model) ? preferred.model : AI_MODELS[selected][0]);
+        const savedModel = typeof preferred?.model === "string" && preferred.model.trim() ? preferred.model.trim() : "";
+        setModel(savedModel || AI_MODELS[selected][0]);
       }
     }).catch(e => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };
@@ -108,7 +109,7 @@ export function AIFlowCreator() {
   }
   async function removeKey() {
     setChecking(true); setError(null);
-    try { keyRevision.current++; await saveAIKey(provider, ""); setSavedProviders(current => current.filter(item => item !== provider)); setKeyDraft(""); setAllowed(null); setNotice("Chave removida deste navegador."); }
+    try { keyRevision.current++; await saveAIKey(provider, ""); setSavedProviders(current => current.filter(item => item !== provider)); setKeyDraft(""); setCatalog(null); setNotice("Chave removida deste navegador."); }
     catch (e) { setError(e instanceof Error ? e.message : "Não foi possível remover a chave."); }
     finally { setChecking(false); }
   }
@@ -116,10 +117,19 @@ export function AIFlowCreator() {
     setChecking(true); setError(null); setNotice(null);
     try {
       const value = await key(); if (!value) throw new Error("Informe a chave do provedor.");
-      const result = await api.post<{ models: string[] }>("/flow-ai/models", { provider }, { "X-Flow-AI-Key": value });
-      setAllowed(result.models);
-      if (!result.models.includes(model) && result.models[0]) { setModel(result.models[0]); rememberSelection(provider, result.models[0]); }
-      setNotice(result.models.length ? "Chave salva neste navegador. Modelos disponíveis confirmados." : "Nenhum dos quatro modelos do catálogo está disponível para esta chave.");
+      const result = await api.post<AICatalogResult>("/flow-ai/models", { provider, forceRefresh: true }, { "X-Flow-AI-Key": value });
+      setCatalog(result);
+      if (result.status === "empty_catalog" || result.compatibleCount === 0) {
+        setNotice("Nenhum modelo compatível foi retornado pela API para esta chave.");
+      } else if (!model) {
+        setModel(result.models[0]);
+        rememberSelection(provider, result.models[0]);
+        setNotice(`Chave salva neste navegador. ${result.compatibleCount} modelo(s) compatível(is) carregado(s) em ${result.pagesFetched} página(s).`);
+      } else if (!result.models.includes(model)) {
+        setNotice(`O modelo salvo (${model}) não está disponível ou foi descontinuado nesta conta. Escolha outro modelo listado abaixo.`);
+      } else {
+        setNotice(`Chave salva neste navegador. ${result.compatibleCount} modelo(s) compatível(is) carregado(s) em ${result.pagesFetched} página(s).`);
+      }
     } catch (e) { setError(e instanceof Error ? e.message : "Falha ao verificar chave."); }
     finally { setChecking(false); }
   }
@@ -202,18 +212,44 @@ export function AIFlowCreator() {
           <p className="text-xs text-muted-foreground">Você conecta o gatilho separadamente, depois de revisar e salvar o fluxo.</p>
         </fieldset>
         <p className="text-xs text-muted-foreground">A geração não ativa gatilhos nem envia mensagens. Se faltar uma informação indispensável além das mídias, a IA pedirá que você complete a descrição.</p>
-        <label className="text-sm">Provedor<select disabled={active || checking} className="mt-1 w-full rounded border border-border bg-background p-2" value={provider} onChange={e => { const next = e.target.value as AIProvider; keyRevision.current++; selectionRestored.current = true; setProvider(next); setModel(AI_MODELS[next][0]); rememberSelection(next, AI_MODELS[next][0]); }}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></label>
+        <label className="text-sm">Provedor<select disabled={active || checking} className="mt-1 w-full rounded border border-border bg-background p-2" value={provider} onChange={e => { const next = e.target.value as AIProvider; keyRevision.current++; selectionRestored.current = true; setCatalog(null); setProvider(next); setModel(AI_MODELS[next][0]); rememberSelection(next, AI_MODELS[next][0]); }}><option value="gemini">Google Gemini (principal)</option><option value="openai">OpenAI (opcional)</option><option value="anthropic">Anthropic (opcional)</option></select></label>
         <label className="text-sm"><span>{keySaved ? "Chave de API (salva neste navegador)" : "Chave de API"}</span><input disabled={active || checking} autoComplete="off" type="password" className="mt-1 w-full rounded border border-border bg-background p-2" value={keyDraft} onChange={e => setKeyDraft(e.target.value)} placeholder={keySaved ? "Preencha para substituir" : "Chave do provedor selecionado"} /></label>
         <p className="text-xs text-muted-foreground">Armazenada no IndexedDB por usuário e workspace neste navegador. Não sincroniza entre dispositivos. Scripts desta aplicação podem acessá-la. O backend recebe a chave apenas para consultar o provedor, sem persistir ou registrar.</p>
         {keySaved && <p role="status" className="flex items-center gap-2 text-sm text-success"><KeyRound size={16} aria-hidden="true" />Chave salva neste navegador para {providerNames[provider]}</p>}
         <div className="flex flex-wrap gap-2"><Button size="sm" disabled={active || checking || !keyDraft.trim()} onClick={() => void saveKeyOnly()}>Salvar chave</Button><Button size="sm" variant="secondary" disabled={active || checking} onClick={() => void checkModels()}>{checking ? "Aguarde…" : "Verificar modelos"}</Button><Button size="sm" variant="ghost" disabled={active || checking || !keySaved} onClick={() => void removeKey()}>Remover chave</Button></div>
-        <label className="text-sm">Modelo<select disabled={active} className="mt-1 w-full rounded border border-border bg-background p-2" value={model} onChange={e => { setModel(e.target.value); rememberSelection(provider, e.target.value); }}>{AI_MODELS[provider].map(id => <option key={id} value={id} disabled={allowed !== null && !allowed.includes(id)}>{id}{allowed !== null && !allowed.includes(id) ? " (indisponível para esta chave)" : ""}</option>)}</select></label>
-        <p className="text-xs text-muted-foreground">Quatro modelos recentes de texto por provedor. Catálogo verificado em 02/11/2026; disponibilidade depende da sua conta.</p>
+        <label className="text-sm">Modelo<select disabled={active} className="mt-1 w-full rounded border border-border bg-background p-2" value={model} onChange={e => { setModel(e.target.value); rememberSelection(provider, e.target.value); }}>
+          {catalog === null ? (
+            [...new Set([model, ...AI_MODELS[provider]].filter(Boolean))].map(id => (
+              <option key={id} value={id}>{id}</option>
+            ))
+          ) : (
+            <>
+              {model && !catalog.models.includes(model) && (
+                <option value={model} disabled>{model} (indisponível ou descontinuado para esta chave)</option>
+              )}
+              {catalog.compatibleCount > 0 && (
+                <optgroup label={`Modelos compatíveis (${catalog.compatibleCount})`}>
+                  {catalog.items.filter(item => item.compatible).map(item => (
+                    <option key={item.id} value={item.id}>{item.id}</option>
+                  ))}
+                </optgroup>
+              )}
+              {catalog.items.some(item => !item.compatible) && (
+                <optgroup label="Outros modelos da conta (não compatíveis)">
+                  {catalog.items.filter(item => !item.compatible).map(item => (
+                    <option key={item.id} value={item.id} disabled>{`${item.id} (${item.modality}: ${item.incompatibilityReason ?? "não compatível"})`}</option>
+                  ))}
+                </optgroup>
+              )}
+            </>
+          )}
+        </select></label>
+        <p className="text-xs text-muted-foreground">Catálogo dinâmico completo paginado diretamente da API do provedor (sem teto fixo de modelos). Clique em &quot;Verificar modelos&quot; para atualizar a lista da sua conta; nenhuma geração paga é feita ao listar.</p>
         <div className="text-sm"><label htmlFor="ai-flow-description">Como deve funcionar?</label><div className="relative mt-1"><textarea id="ai-flow-description" disabled={active || listening} minLength={20} maxLength={6000} rows={5} className="w-full rounded border border-border bg-background p-2 pr-12" value={description} onChange={e => setDescription(e.target.value)} placeholder="Pergunte nome e interesse. Para orçamento, peça telefone; para informações, envie uma explicação. Use tags por interesse." /><Button type="button" variant="ghost" size="sm" disabled={active || !speechSupported} aria-label={!speechSupported ? "Ditado por voz indisponível neste navegador" : listening ? "Parar e transcrever" : "Ditado por voz"} aria-pressed={listening} title={!speechSupported ? "Ditado por voz indisponível neste navegador" : listening ? "Parar e transcrever" : "Falar para preencher"} onClick={toggleDictation} className="absolute right-1 top-1 h-10 w-10 p-0">{listening ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}</Button></div><p aria-live="polite" className="mt-1 text-xs text-muted-foreground">{listening ? "Ouvindo… fale sua descrição. Toque novamente no microfone para transcrever. Confira o texto antes de construir o fluxo." : speechSupported ? "Toque no microfone para ditar sua descrição em português." : "Ditado por voz indisponível neste navegador."}</p></div>
         {notice && <p role="status" className="text-sm">{notice}</p>}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         {progress && <p role="status" className="text-sm">{phases[progress.phase] ?? (progress.phase === "failed" ? "Geração encerrada sem criar fluxo." : progress.phase)}</p>}
-        <div className="flex gap-2"><Button disabled={active || listening || checking || description.trim().length < 20 || (!keySaved && !keyDraft.trim()) || allowed?.length === 0} onClick={() => void generate()}>Construir fluxo</Button>{progress?.phase === "failed" && <Button variant="secondary" onClick={() => { request.current = null; setProgress(null); setError(null); }}>Nova solicitação</Button>}</div>
+        <div className="flex gap-2"><Button disabled={active || listening || checking || !model || description.trim().length < 20 || (!keySaved && !keyDraft.trim()) || (catalog !== null && !catalog.models.includes(model))} onClick={() => void generate()}>Construir fluxo</Button>{progress?.phase === "failed" && <Button variant="secondary" onClick={() => { request.current = null; setProgress(null); setError(null); }}>Nova solicitação</Button>}</div>
       </div>
     </section>}
   </>;

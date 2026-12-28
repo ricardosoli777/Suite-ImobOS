@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { AI_MODELS, FLOW_ENTRY_MODES, type FlowEntryMode, type AIProvider } from "@dmflow/flow-core";
+import { AI_PROVIDERS, FLOW_ENTRY_MODES, isValidModelId, type FlowEntryMode } from "@dmflow/flow-core";
 import type { Prisma } from "@dmflow/db";
 import { prisma } from "./prisma";
 import { flowDefinitionSchema } from "./flow-validation";
@@ -10,7 +10,7 @@ import { availableModels, generateWithProvider, GenerationError } from "./flow-a
 import { BLOCK_CATALOG } from "./flow-ai-catalog";
 import { inspectFlow } from "./flow-readiness";
 
-export const generationRequestSchema = z.object({ description: z.string().trim().min(20).max(6000), provider: z.enum(["openai", "anthropic", "gemini"]), model: z.string().min(1).max(100), entryMode: z.enum(FLOW_ENTRY_MODES).optional(), requestKey: z.string().uuid() }).strict();
+export const generationRequestSchema = z.object({ description: z.string().trim().min(20).max(6000), provider: z.enum(AI_PROVIDERS), model: z.string().trim().min(1).max(120).refine(isValidModelId, "Identificador de modelo inválido."), entryMode: z.enum(FLOW_ENTRY_MODES).optional(), requestKey: z.string().uuid() }).strict();
 export type GenerationRequest = z.infer<typeof generationRequestSchema>;
 const envelope = z.object({ name: z.string().trim().min(1).max(120), summary: z.string().min(1).max(2000), warnings: z.array(z.string().max(600)).max(30), pending: z.array(z.string().max(600)).max(30), limitation: z.string().max(2000).nullish(), suggestedTrigger: z.object({ type: z.enum(["comment", "dm_keyword", "dm_default", "live_comment", "ad_comment", "story_mention", "story_reply", "referral"]), keyword: z.string().max(200).nullish(), instructions: z.string().max(2000) }).strict().nullish(), definition: z.unknown().optional() }).strict();
 const scalar = z.union([z.string().max(4000), z.number().finite(), z.boolean()]);
@@ -81,7 +81,7 @@ export function validateGenerated(value: unknown, description: string, entryMode
   return { ...parsed, definition: layoutFlow(definition), validation, pending: [...new Set([...parsed.pending, ...pending, ...deferredUrls])] };
 }
 export async function reserveGeneration(workspaceId: string, userId: string, request: GenerationRequest) {
-  if (!(AI_MODELS[request.provider] as readonly string[]).includes(request.model)) throw new GenerationError("Escolha um modelo do catálogo.", 400);
+  if (!isValidModelId(request.model)) throw new GenerationError("Escolha um modelo válido do catálogo.", 400);
   const hash = createHash("sha256").update(JSON.stringify([request.provider, request.model, request.description, request.entryMode ?? "auto"])).digest("hex");
   return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), 34018)::text`;
@@ -104,8 +104,8 @@ export async function processGeneration(id: string, workspaceId: string, request
   const started = Date.now(); let attempts = 0; const usages: unknown[] = [];
   const signal = AbortSignal.timeout(120_000);
   try {
-    const models = await availableModels(request.provider, key);
-    if (!models.includes(request.model)) throw new GenerationError("Este modelo não está disponível para sua chave. Escolha outro modelo listado pelo provedor.");
+    const models = await availableModels(request.provider, key, { scopeId: workspaceId });
+    if (!models.includes(request.model)) throw new GenerationError("Este modelo não está disponível ou foi descontinuado para sua chave. Escolha outro modelo listado pelo provedor.", 422, "model_retired_or_unavailable");
     let previous: unknown; let errors: string[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
       if (signal.aborted) throw new GenerationError("Tempo limite da geração excedido. Nenhum fluxo foi salvo.");

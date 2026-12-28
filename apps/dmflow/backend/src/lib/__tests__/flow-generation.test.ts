@@ -143,4 +143,16 @@ describe("geração protegida", () => {
     expect(generateWithProvider).not.toHaveBeenCalled();
     expect(db.flowGeneration.create).not.toHaveBeenCalled();
   });
+  it("aceita modelo dinâmico inédito fora da lista estática (Gemini)", async () => {
+    const dynReq = {
+      ...req,
+      provider: "gemini" as const,
+      model: "gemini-9-preview-2027",
+    };
+    vi.mocked(availableModels).mockResolvedValue([dynReq.model]);
+    await reserveGeneration("w", "u", dynReq);
+    await processGeneration("job", "w", dynReq, "private-key", log);
+    expect(db.flow.create).toHaveBeenCalledOnce();
+    expect(generateWithProvider).toHaveBeenCalledOnce();
+  });
 });

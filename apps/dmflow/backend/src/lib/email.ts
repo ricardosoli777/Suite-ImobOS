@@ -3,14 +3,14 @@ import { env } from "../env";
 
 let gmailTransport: ReturnType<typeof nodemailer.createTransport> | null = null;
 
-function getGmailTransport() {
+function getGmailTransport(user: string, pass: string) {
   if (!gmailTransport) {
     gmailTransport = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: env.GMAIL_SMTP_PORT,
       secure: env.GMAIL_SMTP_PORT === 465,
       requireTLS: true,
-      auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD.replace(/\s/g, "") },
+      auth: { user, pass },
       connectionTimeout: 15000,
       greetingTimeout: 15000,
       socketTimeout: 20000,
@@ -20,35 +20,28 @@ function getGmailTransport() {
 }
 
 /**
- * Resend tem prioridade sobre Gmail. Sem provedor configurado, falha
- * explicitamente e nunca imprime links de autenticação nos logs.
+ * Transporte único de e-mail via Gmail SMTP com senha de aplicativo.
+ * Sem configuração válida, falha explicitamente e nunca imprime links ou
+ * senhas nos logs.
  */
 export async function sendTransactionalEmail(to: string, subject: string, html: string): Promise<void> {
-  if (env.RESEND_API_KEY) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      signal: AbortSignal.timeout(15000),
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.EMAIL_FROM, to, subject, html }),
-    });
+  const user = env.GMAIL_USER.trim();
+  const pass = env.GMAIL_APP_PASSWORD.replace(/\s+/g, "");
 
-    if (!res.ok) {
-      throw new Error(`Falha ao enviar e-mail via Resend (${res.status})`);
-    }
-    return;
+  if (!user || !pass) {
+    throw new Error("Configure GMAIL_USER e GMAIL_APP_PASSWORD (senha de aplicativo do Gmail) antes de enviar links de autenticação.");
   }
 
-  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
-    await getGmailTransport().sendMail({
-      from: env.EMAIL_FROM || env.GMAIL_USER,
-      to,
-      subject,
-      html,
-    });
-    return;
+  if (!user.includes("@") || pass.length < 8) {
+    throw new Error("Configuração de Gmail SMTP inválida: informe um e-mail Gmail válido e uma senha de aplicativo.");
   }
 
-  throw new Error("Configure Resend ou Gmail antes de enviar links de autenticação");
+  await getGmailTransport(user, pass).sendMail({
+    from: env.EMAIL_FROM || user,
+    to,
+    subject,
+    html,
+  });
 }
 
 export function magicLinkEmailHtml(verifyUrl: string, purpose: "login" | "cadastro" = "login"): string {
