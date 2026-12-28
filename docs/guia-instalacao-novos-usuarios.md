@@ -1,100 +1,119 @@
-# Guia de instalação da suíte imobOS (novos usuários)
+# Guia Prático de Instalação — imobOS (Novos Usuários e Webinário)
 
-Este guia resume o passo a passo oficial para subir a suíte **imobOS** completa sob **um único domínio raiz** (no exemplo oficial: `imobos.win`, `ADR-022`), em uma **VPS limpa**, preservando dados e sem sobrescrever recursos alheios.
+Este guia foi escrito para que qualquer corretor de imóveis — mesmo **sem experiência com servidor** — consiga entender e instalar a suíte **imobOS** completa sob **um único domínio** (no exemplo oficial: `imobos.win`, `ADR-022`).
 
-*(A suíte é parametrizável: quem obtiver o repositório pelo GitHub pode trocar `imobos.win` pelo seu próprio domínio raiz.)*
-
----
-
-## 1. Requisitos recomendados da VPS
-
-- **Sistema operacional:** Ubuntu `24.04 LTS` (`amd64` / `x86_64`)
-- **Recursos mínimos:** `8 vCPUs`, `16 GiB RAM`, `160 GiB SSD livre`
-- **Docker Engine:** `>= 28.0.0` (Swarm de nó único)
-- **Portas de entrada:** `80/tcp` e `443/tcp` livres (Traefik é o único ingress)
-- **Relógio:** NTP sincronizado (desvio `<= 30s`)
+> **Estado atual:** as etapas de descoberta/pré-verificação (`MP-069`), plano aprovado com hash/trava/estado (`MP-070`) e adaptadores DNS/TLS (`MP-071`) já estão prontas e testadas offline. O **comando único interativo** para VPS zerada (bootstrap `curl` com verificação SHA-256 + assistente em português, com opção futura via `npx`) será liberado após o teste real em uma VPS limpa (`MP-072`).
 
 ---
 
-## 2. Configuração de DNS no Cloudflare
+## Visão geral em 3 passos simples
 
-O **Cloudflare** é usado **somente para os registros DNS** (não é necessário usar Wrangler nem R2).
+| Passo | O que você faz | Tempo estimado |
+|---|---|---|
+| **1. VPS + Domínio** | Contrata uma VPS **Ubuntu 24.04** e aponta seu domínio no **Cloudflare**. | ~10 min |
+| **2. Instalador guiado** | Copia e cola **1 comando** no terminal da VPS e responde às perguntas em português (domínio, IP e serviços). | ~10 min |
+| **3. Ativação no navegador** | Abre `https://seudominio.com`, conecta **Gmail** (senha de aplicativo) e sua chave **Google AI Studio (Gemini)**. | ~5 min |
 
-### 2.1. Os 7 registros `A` obrigatórios (`Somente DNS` / `DNS only`)
-
-Crie todos apontando para o **IPv4 da sua VPS** com o **proxy desligado** (nuvem cinza **`Somente DNS`**) para que o Traefik emita e renove os certificados TLS diretamente e para que o tráfego SIP/UDP do Oferta Ativa funcione sem interferência:
-
-| Nome | Tipo | Destino | Status do proxy | TTL | Finalidade |
-|---|---|---|---|---|---|
-| `@` (`imobos.win`) | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | Core (dashboard raiz) |
-| `auth` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | Keycloak OIDC |
-| `studio` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | Studio (Conteúdo) |
-| `ads` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | Madison (Anúncios) |
-| `dmflow` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | DMFlow (Automação) |
-| `crm` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | KLEAD (CRM) |
-| `oferta` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Auto | Oferta Ativa (Prospecção) |
-
-### 2.2. Como evitar o erro `"Os visitantes não conseguem acessar www.<dominio>"`
-
-Se alguém digitar `https://www.imobos.win` no navegador, é preciso existir um registro **`www`** e uma regra de redirecionamento:
-
-1. **DNS → Registros:** crie `CNAME` com Nome **`www`**, Destino **`imobos.win`**, Status do proxy **LIGADO (`Com proxy` / nuvem laranja)** e TTL `Auto`. *(O proxy precisa estar ligado **apenas** no `www` para o Cloudflare executar o redirecionamento na borda.)*
-2. **Regras → Regras de redirecionamento:** use o modelo **Redirecionar de WWW para a raiz** (`https://www.*` → `https://${1}`, código **`301`**, preservando query string).
-
-> **Dica:** mantenha **exatamente 1** regra `www -> root` habilitada e nunca apague registros `MX`, `TXT` (`_dmarc`, `*._domainkey`, `spf`), `CAA` ou `NS` existentes.
-
-### 2.3. Trocando o IP da VPS no futuro
-
-Ao migrar para uma VPS nova:
-1. Atualize os **7 registros `A`** (`@`, `auth`, `studio`, `ads`, `dmflow`, `crm`, `oferta`) para o novo IPv4.
-2. Confira que **todos os 7** (inclusive o `@` raiz) estão como **`Somente DNS`**.
-3. O `CNAME www -> imobos.win` continua funcionando automaticamente sem precisar mexer nele.
+*(Não precisa mexer em arquivo `.env`, instalar Docker na mão nem comprar um domínio para cada ferramenta.)*
 
 ---
 
-## 3. Pré-verificação somente leitura (`MP-069`)
+## Passo 1 — Contratar a VPS e apontar o domínio no Cloudflare
 
-Na VPS Ubuntu 24.04 (nenhuma alteração é feita no servidor):
+### 1.1. Qual VPS escolher
 
-```bash
-python3 -m installer.preflight.cli --live --domain imobos.win --target-ip <IPV4_DA_VPS>
-```
+- **Sistema:** Ubuntu `24.04 LTS` (`amd64` / `x86_64`)
+- **Configuração recomendada:** `8 vCPUs`, `16 GiB RAM`, `160 GiB SSD` livre
+- **Portas:** `80` e `443` livres (sem outro painel rodando)
+- **Relógio:** sincronizado automaticamente via NTP
 
-- Código de saída `0` = aprovado (`pass` ou `warn`).
-- Código de saída `2` = **bloqueado** (`fail` — corrija SO, recursos, portas, conflitos DNS ou propriedade ambígua antes de seguir).
+> *`[Espaço reservado para print: tela de contratação da VPS Ubuntu 24.04 e onde copiar o IPv4]`*
+
+### 1.2. Criar os endereços no Cloudflare (`Somente DNS`)
+
+O **Cloudflare** é usado **apenas para os registros DNS** (não precisa usar Wrangler nem R2).
+
+No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie os **7 registros tipo `A`** abaixo apontando para o **IPv4 da sua VPS** com o proxy **desligado** (nuvem cinza **`Somente DNS`**):
+
+| Nome | Tipo | Conteúdo | Status do proxy | Para que serve |
+|---|---|---|---|---|
+| `@` (seu domínio) | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Painel central (Core) |
+| `auth` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Login único (Keycloak) |
+| `studio` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Conteúdo (Studio) |
+| `ads` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Anúncios (Madison) |
+| `dmflow` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Automação (DMFlow) |
+| `crm` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | CRM (KLEAD) |
+| `oferta` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Prospecção (Oferta Ativa) |
+
+*(A nuvem cinza **`Somente DNS`** permite que o Traefik gere o cadeado HTTPS automaticamente e mantém as ligações de voz do Oferta Ativa funcionando sem interferência.)*
+
+> *`[Espaço reservado para print: tabela de registros DNS no Cloudflare mostrando os 7 registros A em Somente DNS]`*
+
+### 1.3. Fazer `www.seudominio.com` abrir normalmente (sem erro)
+
+1. Em **DNS → Registros**, crie **1 registro `CNAME`**: Nome **`www`**, Destino **`imobos.win`** (ou o seu domínio), Status do proxy **LIGADO (`Com proxy` / nuvem laranja)**.
+2. Em **Regras → Regras de redirecionamento**, clique no modelo **Redirecionar de WWW para a raiz** (`301 - Permanent Redirect`, preservando query string) e implante. Deixe **somente 1** regra habilitada.
+
+> **Importante:** nunca apague registros `MX`, `TXT` (`_dmarc`, `*._domainkey`, `spf`), `CAA` ou `NS` que já existam no domínio.
+
+> *`[Espaço reservado para print: regra Redirecionar de WWW para a raiz habilitada em 1 de 10]`*
+
+### 1.4. Quando trocar de VPS no futuro
+
+1. Edite apenas os **7 registros `A`** para o novo IPv4 (todos em **`Somente DNS`**).
+2. O redirecionamento `www` acompanha automaticamente — não precisa alterar.
 
 ---
 
-## 4. Plano determinístico e aprovação por hash (`MP-070`)
+## Passo 2 — Rodar o instalador na VPS
 
-Antes de qualquer mudança na VPS, gere o plano com hash SHA-256 (sem segredos) a partir do snapshot de descoberta:
+### Como será no webinário (comando único — previsto na `MP-072`)
 
-```bash
-python3 -m installer.plan.cli \
-  --fixture <snapshot.json> \
-  --domain imobos.win \
-  --target-ip <IPV4_DA_VPS> \
-  --out /var/lib/imobos/installer/plan.json \
-  --approve-by "Seu Nome" \
-  --approve-out /var/lib/imobos/installer/approval.json
-```
+- **Caminho recomendado para iniciantes:** um **comando único de bootstrap (`curl` com verificação SHA-256)** direto no Ubuntu 24.04 zerado — funciona mesmo sem Node.js instalado e abre um assistente guiado em português.
+- **Opção alternativa (`npx`):** para quem já tem Node.js instalado, o mesmo assistente poderá ser aberto via `npx`. *(O `npx` sozinho exige Node.js pré-instalado, que não vem por padrão no Ubuntu 24.04 — por isso o `curl` será o caminho principal do webinário.)*
 
-Se qualquer entrada material (domínio, IP, módulo ou digest de imagem) mudar depois, o `planHash` deixa de bater e o instalador **bloqueia a execução/retomada** até nova aprovação.
+*(Os comandos finais publicados serão adicionados aqui somente depois de testados na VPS limpa.)*
+
+> *`[Espaço reservado para print: terminal da VPS mostrando o assistente guiado em português]`*
+
+### Comandos técnicos já disponíveis hoje (`MP-069` e `MP-070`)
+
+1. **Conferir se a VPS está pronta (somente leitura — não altera nada):**
+   ```bash
+   python3 -m installer.preflight.cli --live --domain imobos.win --target-ip <IPV4_DA_VPS>
+   ```
+   - Saída `0` = aprovado (`pass` ou `warn`).
+   - Saída `2` = algo precisa ser corrigido antes de instalar (`fail`).
+
+2. **Gerar o plano aprovado com trava contra alteração acidental:**
+   ```bash
+   python3 -m installer.plan.cli \
+     --fixture <snapshot.json> \
+     --domain imobos.win \
+     --target-ip <IPV4_DA_VPS> \
+     --out /var/lib/imobos/installer/plan.json \
+     --approve-by "Seu Nome" \
+     --approve-out /var/lib/imobos/installer/approval.json
+   ```
 
 ---
 
-## 5. Ativação após instalar (Gmail e IA)
+## Passo 3 — Ativação no navegador (sem editar arquivos)
 
-1. **Acesso inicial protegido:** configure o remetente **Gmail com senha de aplicativo** (`smtp.gmail.com`, `465/TLS` ou `587/STARTTLS`) para envio dos links de acesso (`15 min`, uso único via `POST`).
-2. **IA da suíte (opcional na instalação base):** cadastre sua chave **Google AI Studio (Gemini)** — provedor principal — e, se quiser, **OpenAI** ou **Anthropic**. O catálogo lista todos os modelos disponíveis pela sua chave, sem teto de 5 e sem troca automática para modelos pagos.
-3. **KLEAD (CRM):** escolha entre **conexão manual Meta** (página, conta de anúncio, token e CAPI direto) ou **Zernio v2** (entrada de formulários e CAPI exclusivo por instância). Os KPIs e auditoria de anúncios ficam no **Madison** (`ads.<domínio>`).
+1. **Primeiro acesso e Gmail:** informe seu e-mail e uma **senha de aplicativo do Gmail** (`smtp.gmail.com`, `465/TLS` ou `587/STARTTLS`) para receber os links seguros de login (`15 min`, uso único).
+2. **IA da suíte (opcional na subida inicial):** cole sua chave do **Google AI Studio (Gemini)** — provedor principal — e, se desejar, adicione **OpenAI** ou **Anthropic**. Todos os modelos liberados pela sua chave aparecem automaticamente, sem limite de 5 e sem troca paga automática.
+3. **CRM (KLEAD) e Anúncios (Madison):**
+   - No **KLEAD** (`crm.seudominio.com`), conecte via **modo manual Meta** ou **Zernio v2** (1 conta Zernio por instância — crie mais instâncias se usar múltiplas contas/BMs).
+   - Os KPIs e auditorias de campanhas ficam no **Madison** (`ads.seudominio.com`).
+
+> *`[Espaço reservado para print: tela inicial do imobOS Core em tema claro/escuro com os 5 módulos]`*
 
 ---
 
 ## Referências técnicas
 
+- [Módulos do instalador (`MP-069`–`MP-071`)](../installer/README.md)
 - [Especificação completa do instalador](master-plan/07-installer-spec.md)
-- [README do instalador](../installer/README.md)
-- [Decisão do domínio oficial (`ADR-022`)](decisoes.md)
-- [Contrato OIDC (`MP-019`)](contracts/../master-plan/mp-019-contratos-oidc.md)
+- [Decisão do domínio oficial (`ADR-022`) e Zernio (`ADR-023`)](decisoes.md)
+- [Contrato OIDC (`MP-019`)](master-plan/mp-019-contratos-oidc.md)
 - [Contrato do catálogo dinâmico de IA (`MP-085`)](contracts/ai-catalog-v1.md)

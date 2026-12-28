@@ -2,9 +2,20 @@
 
 # imobOS
 
+<p align="center">
+  <a href="docs/guia-instalacao-novos-usuarios.md">
+    <img src="docs/assets/btn-instalador.svg" alt="Guia Prático de Instalação · imobOS" width="360">
+  </a>
+</p>
+<p align="center">
+  <a href="docs/guia-instalacao-novos-usuarios.md"><strong>Abrir Guia de Instalação</strong></a> ·
+  <a href="installer/README.md">Módulos do Instalador (MP-069–071)</a> ·
+  <a href="docs/master-plan/execucao.md">Registro de Execução</a>
+</p>
+
 Suíte modular de aquisição, prospecção, atendimento e conversão de clientes para corretores de imóveis. **Idioma principal: português do Brasil (pt-BR).**
 
-**Estado: auditoria estática concluída e plano MP-1.1-pt-BR submetido à aprovação. Integração dos aplicativos e instalador único ainda não implementados ou homologados.**
+**Estado atual: monorepo importado (`apps/`), Design System v0.2 aplicado na suíte com dashboard raiz (`apps/core`), Zernio v2 integrado ao KLEAD (`ADR-021`/`ADR-023`), domínio oficial `imobos.win` (`ADR-022`), contratos OIDC (`MP-019`) e IA dinâmica (`MP-085`), e camadas `MP-069`–`MP-071` do instalador validadas offline. Deploy Docker Swarm e comando único final (`MP-072`) aguardam homologação na VPS limpa.**
 
 Consulte a [revisão visual completa](docs/master-plan/review.html), os [onze capítulos](docs/master-plan/00-master-plan.md) e as [90 tarefas](docs/master-plan/08-execution-backlog.md). Ordem: Conteúdo → Anúncios → Automação → CRM → Prospecção. Execução exige autorização por tarefa. [Ferramentas selecionadas](docs/master-plan/review.html#tools): Gemini principal, OpenAI/Anthropic opcionais, catálogo dinâmico de modelos e Gmail com senha de aplicativo; Resend será retirado do alvo DMFlow.
 
@@ -46,7 +57,7 @@ Esta fase não reconstrói, atualiza dependências, move ou modifica regras dos 
 
 ## Documentação
 
-[Regras](AGENTS.md) · [Visão](docs/visao-e-escopo.md) · [Arquitetura](docs/arquitetura.md) · [Inventário](docs/inventario.md) · [Integrações](docs/integracoes.md) · [Design](docs/design-system.md) · [Identidade/dados](docs/identidade-e-dados.md) · [Instalador](docs/instalacao.md) · [Segurança/operação](docs/seguranca-e-operacao.md) · [Roadmap](docs/roadmap.md) · [Homologação](docs/homologacao.md) · [Decisões](docs/decisoes.md) · [Distribuição](docs/distribuicao.md).
+**[Guia Prático de Instalação (Novos Usuários)](docs/guia-instalacao-novos-usuarios.md)** · [Regras](AGENTS.md) · [Visão](docs/visao-e-escopo.md) · [Arquitetura](docs/arquitetura.md) · [Inventário](docs/inventario.md) · [Integrações](docs/integracoes.md) · [Design](docs/design-system.md) · [Identidade/dados](docs/identidade-e-dados.md) · [Instalador](docs/instalacao.md) · [Segurança/operação](docs/seguranca-e-operacao.md) · [Roadmap](docs/roadmap.md) · [Homologação](docs/homologacao.md) · [Decisões](docs/decisoes.md) · [Distribuição](docs/distribuicao.md).
 
 Módulos: [KLEAD](docs/modulos/klead.md), [Oferta Ativa](docs/modulos/oferta-ativa.md), [DMFlow](docs/modulos/dmflow.md), [Madison](docs/modulos/imob-ads.md), [Studio](docs/modulos/imob-studio.md), [Core](docs/modulos/core.md).
 
