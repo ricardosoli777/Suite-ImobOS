@@ -615,7 +615,7 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
     <canvas
       ref={canvasRef}
       className="neural-canvas"
-      aria-label="Aegis — rosto neural 3D masculino em partículas estilo Jarvis responsivo à voz"
+      aria-label="Max — rosto neural 3D masculino em partículas estilo Jarvis responsivo à voz"
     />
   );
 }

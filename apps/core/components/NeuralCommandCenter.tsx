@@ -170,7 +170,7 @@ export function NeuralCommandCenter() {
   const [metaText, setMetaText] = useState("Consultando status da suíte...");
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<TranscriptEntry[]>([
-    { id: 0, kind: "system", text: "Aegis · imobOS Neural pronto." },
+    { id: 0, kind: "system", text: "Max · imobOS Neural pronto." },
   ]);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -826,8 +826,8 @@ export function NeuralCommandCenter() {
       await executeAction("abrir_modulo", { modulo: "dmflow", secao: "inicio" });
     } else if (lower.includes("prospecção") || lower.includes("prospeccao") || lower.includes("atendimento")) {
       await executeAction("abrir_modulo", { modulo: "oferta-ativa", secao: "atendimento" });
-    } else if (lower.includes("por que aegis") || lower.includes("porque aegis") || lower.includes("por que égis") || lower.includes("seu nome")) {
-      pushHistory("model", "Aegis vem da égide mitológica: escudo de proteção dos dados e precisão estratégica na suíte imobOS.");
+    } else if (lower.includes("por que max") || lower.includes("porque max") || lower.includes("seu nome")) {
+      pushHistory("model", "Max vem de máximo: controle total e precisão estratégica na suíte imobOS.");
     } else if (lower.includes("conexão") || lower.includes("conexoes") || lower.includes("conexões")) {
       setHighlightedId("connections");
       setHighlightedSection(null);
@@ -855,7 +855,7 @@ export function NeuralCommandCenter() {
           <span className="neural-brand-mark" aria-hidden="true">
             <BrandLogoIcon />
           </span>
-          <span className="neural-brand-name">imobOS Neural · Aegis</span>
+          <span className="neural-brand-name">imobOS Neural</span>
         </div>
 
         <div className="neural-header-right">
@@ -938,7 +938,7 @@ export function NeuralCommandCenter() {
         </div>
       </header>
 
-      <section className="neural-stage" aria-label="Aegis — assistente neural de voz">
+      <section className="neural-stage" aria-label="Max — assistente neural de voz">
         <div className="neural-viewport">
           <div ref={auraRef} className="neural-aura" aria-hidden="true" />
           <NeuralHeadCanvas
@@ -955,7 +955,7 @@ export function NeuralCommandCenter() {
             disabled={sessionMode !== "none"}
             onClick={() => void startLive()}
           >
-            Falar com Aegis
+            Falar com Max
           </button>
           <button
             type="button"
@@ -996,8 +996,8 @@ export function NeuralCommandCenter() {
               type="text"
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
-              placeholder="Ou digite um comando para o Aegis..."
-              aria-label="Digite um comando para o Aegis no imobOS Neural"
+              placeholder="Ou digite um comando para o Max..."
+              aria-label="Digite um comando para o Max no imobOS Neural"
             />
             <button type="submit" className="neural-btn">
               Enviar
