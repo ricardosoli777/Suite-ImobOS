@@ -1396,7 +1396,7 @@ Arquivos envolvidos:
 - Aplicativo: Studio.
 - Classificação: Obrigatória. Prioridade: P0. Complexidade: L.
 - Dependências: MP-025, MP-046, MP-085.
-- Estado: PLANEJADA — AGUARDA AUTORIZAÇÃO ESPECÍFICA.
+- Estado: IMPLEMENTADA LOCALMENTE SEM DOCKER — aguarda homologação VPS/Docker (`MP-045`/`MP-046`/`MP-072`). Evidência: [mp-090-studio-gemini-e-catalogo-ia.md](mp-090-studio-gemini-e-catalogo-ia.md) e [mp-090-verification.json](_evidence/mp-090-verification.json).
 - Riscos: Catálogo API não é compatibilidade CLI; credenciais/processos entre projetos ou mudança de mídia.
 - Critérios de aceite: Gemini preferido em novas configurações, modelos dinâmicos por chave, CLIs/projetos preservados, motores locais e nenhum gerador pago novo de imagem/vídeo.
 - Testes: IDs novos/indisponíveis, conta/CLI ausente, isolamento de credenciais/projetos, exportações e nenhuma alteração automática de escolha.

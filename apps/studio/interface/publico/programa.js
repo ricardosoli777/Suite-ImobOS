@@ -31,6 +31,7 @@ const CI = (() => {
       links.push(l('atualizar', 'Procurar atualização'));
       if (x.temCodigo && x.conectado !== true) links.push(l('entrar-codigo', 'Entrar com código'));
       if (x.podeSair && x.conectado === true) links.push(l('trocar', 'Trocar de conta'), l('sair', 'Sair da conta'));
+      if (x.temChave) botoes.push(b('modelos', 'Atualizar modelos'));
       if (x.temChave) links.push(l('sair', 'Apagar a chave'));
     }
     const pedeChave = x.porChave && x.instalado && x.conectado !== true && !rodando;
@@ -79,6 +80,12 @@ const CI = (() => {
     if (acao === 'abrir') return PROG.abrirLink(x.tarefa.url);
     if (acao === 'criar-chave') return PROG.abrirLink('https://aistudio.google.com/apikey');
     if (acao === 'usar') { await PROG.chamar('/api/claude/escolha', { ia: id }); INFO_CLAUDE = null; await montarModelos(); return carregar(); }
+    if (acao === 'modelos') {
+      const r = await PROG.chamar('/api/ias/modelos', { ia: id, forcar: true });
+      INFO_CLAUDE = r.info || null;
+      await montarModelos();
+      return carregar();
+    }
     if (acao === 'sair' && !await confirmar(x.porChave ? 'Apagar a chave guardada?' : `Sair da conta no ${x.nome}?\n\nVale para este computador inteiro, não só para o VolktraEditor.`)) return;
     if (acao === 'trocar') {
       if (!await confirmar(`Trocar a conta do ${x.nome}?\n\nVocê sai da conta atual (neste computador inteiro) e a página de login abre para entrar com outra.`)) return;

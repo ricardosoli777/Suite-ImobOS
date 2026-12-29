@@ -19,8 +19,15 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  MODEL_ID_PATTERN,
+  fetchDynamicModelCatalog,
+  invalidateModelCatalogCache,
+  mergeStudioCatalogModels,
+} from './modelos-ia.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const DEFAULT_NEW_IA = 'gemini';
 
 // Pastas onde os instaladores oficiais põem cada IA. Logo depois de instalar, o programa (e o .bat) que já estava aberto ainda
 // não enxerga a pasta nova no PATH ("não é reconhecido"): acrescenta aqui, só para este processo e os que ele abre.
@@ -67,7 +74,7 @@ export function temClaudeDesktop() {
   return process.platform === 'win32' && !!L && ['Microsoft/WindowsApps/claude.exe', 'AnthropicClaude/claude.exe'].some((p) => { try { fs.lstatSync(path.join(L, p)); return true; } catch { return false; } });
 }
 somarPastasIA();
-const ARQ = path.join(RAIZ, 'projetos', 'claude-escolha.json');
+let ARQ = process.env.STUDIO_ESCOLHA_ARQ || path.join(RAIZ, 'projetos', 'claude-escolha.json');
 const MODELO_OK = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/; // vai na linha de comando: nada de espaço, aspas ou &|<>
 const aspas = (t) => `"${String(t).replace(/"/g, '')}"`;  // argumento com espaço (spawn com shell: true)
 
@@ -144,13 +151,21 @@ export function esquecerIA(id) {
 }
 /** chave da API do Gemini guardada no cofre (interface\contas-ia.mjs): só o Gemini CLI recebe, nunca as outras IAs */
 let chaveGemini = '';
-export const usarChaveGemini = (chave) => { chaveGemini = String(chave || ''); cacheConta.delete('gemini'); };
+const catalogoDinamico = new Map();
+export const usarChaveGemini = (chave) => {
+  chaveGemini = String(chave || '');
+  cacheConta.delete('gemini');
+  catalogoDinamico.delete('gemini');
+  invalidateModelCatalogCache({ provider: 'gemini' });
+};
+export const obterChaveGemini = () => chaveGemini;
 export const temChaveGemini = () => !!chaveGemini;
 const ambiente = (ia, modo = '') => {
   const e = { ...process.env, ...(ia === 'gemini' && chaveGemini ? { GEMINI_API_KEY: chaveGemini } : {}) };
   if (modo === 'imagem') { delete e.OPENAI_API_KEY; delete e.GEMINI_API_KEY; delete e.GOOGLE_API_KEY; } // desenha pela conta do usuário, nunca por API cobrada
   return e;
 };
+export const ambienteParaTeste = ambiente;
 /** o comando que o usuário digita para entrar na conta (Claude Code antigo não tem "claude auth") */
 export const comandoEntrar = (id) => { const A = adaptador(id); return A.temEntrar && iaInstalada(id) && !A.temEntrar() ? A.entrarAntigo : A.entrar; };
 /** o "--help" do programa (ou de um subcomando dele) mostra essa opção? */
@@ -202,6 +217,44 @@ const PREAMBULO_OUTRAS = (nome) => [
 ].join('\n');
 
 const ADAPTADORES = {
+  // Gemini CLI (Google): provedor preferencial em novas configurações (MP-090).
+  // Pedido pela entrada + "-p" curto (o -p é somado ao que vem pela entrada), andamento em stream-json.
+  // Agente = --approval-mode yolo (sem janela, o "default" recusa todo comando). Lê GEMINI.md, não o CLAUDE.md.
+  gemini: {
+    nome: 'Gemini CLI', curto: 'Gemini', empresa: 'Google', comando: 'gemini', versao: [['--version']],
+    conta: 'conta Google ou chave da API do Gemini',
+    instalar: 'npm.cmd install -g @google/gemini-cli',
+    entrar: 'gemini', // não tem comando de login: abre e pede para entrar (depois /quit)
+    // sem comando de status: login do Google guardado em %USERPROFILE%\.gemini\oauth_creds.json, ou chave da API no ambiente
+    lerConta: () => temChaveGemini() || !!process.env.GEMINI_API_KEY || fs.existsSync(path.join(os.homedir(), '.gemini', 'oauth_creds.json')) || null,
+    atualizar: 'npm.cmd install -g @google/gemini-cli@latest', porChave: true, emTeste: true,
+    modelos: { '': 'Automático (padrão)', pro: 'Pro — mais caprichado', flash: 'Flash — mais rápido', 'flash-lite': 'Flash-Lite — o mais rápido, gasta menos' },
+    esforcos: { '': 'Padrão do modelo' },
+    esforcoOk: () => false,
+    args(modo, { modelo }) {
+      return ['--output-format', 'stream-json', '--approval-mode', modo === 'agente' ? 'yolo' : 'default',
+        ...(temOpcao('gemini', [], '--skip-trust') ? ['--skip-trust'] : []),
+        ...(modelo ? ['-m', modelo] : []), '-p', aspas('Siga o pedido acima.')]; // ASCII: passa pelo cmd do Windows
+
+    },
+    preambulo: true,
+    ler(j) {
+      const ev = [];
+      if (j.type === 'init') ev.push({ tipo: 'init', modelo: j.model || '' });
+      if (j.type === 'message' && j.role === 'assistant' && j.content) ev.push(j.delta ? { tipo: 'delta', texto: j.content } : { tipo: 'mensagem', texto: String(j.content).trim() });
+      if (j.type === 'tool_use') ev.push({ tipo: 'ferramenta', ...normalizarFerramenta(j.tool_name, j.parameters || {}) });
+      if (j.type === 'error') ev.push({ tipo: 'erro', texto: j.message || '' });
+      if (j.type === 'result') {
+        if (j.error) ev.push({ tipo: 'erro', texto: j.error.message || String(j.error) });
+        const st = j.stats || {};
+        ev.push({ tipo: 'fim', ok: j.status === 'success', texto: '', custo: null, turnos: null,
+          tokens: st.input_tokens != null || st.output_tokens != null || st.total_tokens != null
+            ? tk(st.input_tokens ?? st.input ?? Math.max(0, (st.total_tokens || 0) - (st.output_tokens || 0)), st.output_tokens ?? st.output, st.cached ?? st.cached_tokens) : null });
+      }
+      return ev;
+    },
+  },
+
   claude: {
     nome: 'Claude Code', curto: 'Claude', empresa: 'Anthropic', comando: 'claude', versao: [['--version']],
     conta: 'conta Claude com assinatura Pro ou Max',
@@ -339,43 +392,6 @@ const ADAPTADORES = {
       return ev;
     },
   },
-
-  // Gemini CLI (Google): pedido pela entrada + "-p" curto (o -p é somado ao que vem pela entrada), andamento em stream-json.
-  // Agente = --approval-mode yolo (sem janela, o "default" recusa todo comando). Lê GEMINI.md, não o CLAUDE.md.
-  gemini: {
-    nome: 'Gemini CLI', curto: 'Gemini', empresa: 'Google', comando: 'gemini', versao: [['--version']],
-    conta: 'conta Google ou chave da API do Gemini',
-    instalar: 'npm.cmd install -g @google/gemini-cli',
-    entrar: 'gemini', // não tem comando de login: abre e pede para entrar (depois /quit)
-    // sem comando de status: login do Google guardado em %USERPROFILE%\.gemini\oauth_creds.json, ou chave da API no ambiente
-    lerConta: () => temChaveGemini() || !!process.env.GEMINI_API_KEY || fs.existsSync(path.join(os.homedir(), '.gemini', 'oauth_creds.json')) || null,
-    atualizar: 'npm.cmd install -g @google/gemini-cli@latest', porChave: true, emTeste: true,
-    modelos: { '': 'Automático (padrão)', pro: 'Pro — mais caprichado', flash: 'Flash — mais rápido', 'flash-lite': 'Flash-Lite — o mais rápido, gasta menos' },
-    esforcos: { '': 'Padrão do modelo' },
-    esforcoOk: () => false,
-    args(modo, { modelo }) {
-      return ['--output-format', 'stream-json', '--approval-mode', modo === 'agente' ? 'yolo' : 'default',
-        ...(temOpcao('gemini', [], '--skip-trust') ? ['--skip-trust'] : []),
-        ...(modelo ? ['-m', modelo] : []), '-p', aspas('Siga o pedido acima.')]; // ASCII: passa pelo cmd do Windows
-
-    },
-    preambulo: true,
-    ler(j) {
-      const ev = [];
-      if (j.type === 'init') ev.push({ tipo: 'init', modelo: j.model || '' });
-      if (j.type === 'message' && j.role === 'assistant' && j.content) ev.push(j.delta ? { tipo: 'delta', texto: j.content } : { tipo: 'mensagem', texto: String(j.content).trim() });
-      if (j.type === 'tool_use') ev.push({ tipo: 'ferramenta', ...normalizarFerramenta(j.tool_name, j.parameters || {}) });
-      if (j.type === 'error') ev.push({ tipo: 'erro', texto: j.message || '' });
-      if (j.type === 'result') {
-        if (j.error) ev.push({ tipo: 'erro', texto: j.error.message || String(j.error) });
-        const st = j.stats || {};
-        ev.push({ tipo: 'fim', ok: j.status === 'success', texto: '', custo: null, turnos: null,
-          tokens: st.input_tokens != null || st.output_tokens != null || st.total_tokens != null
-            ? tk(st.input_tokens ?? st.input ?? Math.max(0, (st.total_tokens || 0) - (st.output_tokens || 0)), st.output_tokens ?? st.output, st.cached ?? st.cached_tokens) : null });
-      }
-      return ev;
-    },
-  },
 };
 export const IAS = Object.keys(ADAPTADORES);
 export const adaptador = (id) => ADAPTADORES[id] || ADAPTADORES.claude;
@@ -401,21 +417,89 @@ function listarModelos(id, args) {
   cacheModelos.set(id, { em: Date.now(), lista });
   return lista;
 }
-export const modelosDe = (id) => ({ ...adaptador(id).modelos, ...(adaptador(id).modelosDoPrograma?.() || {}) });
+export const modelosDe = (id) => {
+  const base = { ...adaptador(id).modelos, ...(adaptador(id).modelosDoPrograma?.() || {}) };
+  if (id === 'gemini') {
+    const saved = escolha().ia === 'gemini' ? escolha().modelo : '';
+    return mergeStudioCatalogModels(base, catalogoDinamico.get('gemini') || null, saved);
+  }
+  return base;
+};
 export const esforcosDe = (id) => ({ ...adaptador(id).esforcos });
 
+/**
+ * Consulta o catálogo dinâmico completo de modelos do Gemini (GET /models apenas, sem teto de 5).
+ * Nunca expõe a chave nem altera automaticamente a escolha salva.
+ */
+export async function atualizarCatalogoGemini({
+  scopeId = 'studio-default',
+  forceRefresh = false,
+  apiKey = '',
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  const key = String(apiKey || chaveGemini || process.env.GEMINI_API_KEY || '').trim();
+  const saved = escolha().ia === 'gemini' ? escolha().modelo : '';
+  const resultado = await fetchDynamicModelCatalog({
+    provider: 'gemini',
+    apiKey: key,
+    scopeId,
+    forceRefresh,
+    savedModelId: saved,
+    fetchImpl,
+  });
+  catalogoDinamico.set('gemini', resultado);
+  return resultado;
+}
+
+export function resumoCatalogo(id = 'gemini') {
+  const cat = catalogoDinamico.get(id);
+  const saved = escolha().ia === id ? escolha().modelo : '';
+  if (!cat) return null;
+  const foundIds = new Set((cat.models || []).map((m) => m.id));
+  const savedModelUnavailable =
+    Boolean(saved) &&
+    cat.status === 'ok' &&
+    !foundIds.has(saved) &&
+    !['pro', 'flash', 'flash-lite'].includes(saved);
+  return {
+    provider: cat.provider,
+    status: cat.status,
+    errorCode: cat.errorCode,
+    errorMessage: cat.errorMessage,
+    modelCount: cat.modelCount,
+    totalDiscovered: cat.totalDiscovered,
+    pagesFetched: cat.pagesFetched,
+    cached: cat.cached,
+    observedAt: cat.observedAt,
+    savedModelUnavailable,
+    cliCompatibilityNote: cat.cliCompatibilityNote,
+  };
+}
+
 // ---------------------------------------------------------------- a escolha do usuário (IA + modelo + esforço)
+const aceitaModeloDinamico = (ia, m) =>
+  ia === 'gemini' ? MODEL_ID_PATTERN.test(m) && MODELO_OK.test(m) : Boolean(adaptador(ia).modelosDoPrograma && MODELO_OK.test(m));
+
 const limpar = (d = {}) => {
-  const ia = IAS.includes(String(d.ia || '')) ? String(d.ia) : 'claude';
+  const ia = IAS.includes(String(d.ia || '')) ? String(d.ia) : DEFAULT_NEW_IA;
   const m = String(d.modelo ?? ''), e = String(d.esforco ?? '');
   return {
     ia,
-    // modelo listado pelo programa só é conferido pelo formato (a lista dele pode ainda não ter carregado)
-    modelo: Object.hasOwn(adaptador(ia).modelos, m) || (adaptador(ia).modelosDoPrograma && MODELO_OK.test(m)) ? m : '',
+    // modelo listado pelo programa ou catálogo dinâmico Gemini só é conferido pelo formato seguro
+    modelo: Object.hasOwn(adaptador(ia).modelos, m) || aceitaModeloDinamico(ia, m) ? m : '',
     esforco: Object.hasOwn(adaptador(ia).esforcos, e) ? e : '',
   };
 };
 let atual = null;
+export function definirArquivoEscolha(caminho) {
+  ARQ = String(caminho || path.join(RAIZ, 'projetos', 'claude-escolha.json'));
+  atual = null;
+}
+export function resetarEscolhaParaTeste() {
+  atual = null;
+  catalogoDinamico.clear();
+  invalidateModelCatalogCache();
+}
 export function escolha() {
   if (!atual) { try { atual = limpar(JSON.parse(fs.readFileSync(ARQ, 'utf8'))); } catch { atual = limpar(); } }
   return { ...atual };
@@ -431,12 +515,13 @@ export function salvarEscolha(d = {}) {
 /** IA, modelo e esforço que valem para um pedido: o que veio no pedido (se servir para a IA escolhida) ou, se vazio, a escolha guardada */
 export function resolver(modelo = '', esforco = '') {
   const g = escolha();
-  // aqui só vale modelo que a IA escolhida conhece (uma tela antiga pode mandar "opus" com o Codex escolhido)
-  const m = modelo && Object.hasOwn(modelosDe(g.ia), String(modelo)) ? String(modelo) : g.modelo;
+  // aqui só vale modelo que a IA escolhida conhece (ou ID dinâmico válido do Gemini)
+  const cand = String(modelo || '');
+  const m = cand && (Object.hasOwn(modelosDe(g.ia), cand) || (g.ia === 'gemini' && MODELO_OK.test(cand))) ? cand : g.modelo;
   const e = esforco && Object.hasOwn(esforcosDe(g.ia), String(esforco)) ? String(esforco) : g.esforco;
   return { ia: g.ia, modelo: m, esforco: e };
 }
-/** nome curto da IA em uso (Claude, Codex, Antigravity, Gemini), para as mensagens da tela */
+/** nome curto da IA em uso (Gemini, Claude, Codex, Antigravity), para as mensagens da tela */
 export const nomeIA = () => adaptador(escolha().ia).curto;
 export const nomeModelo = (ia, m) => String(modelosDe(ia)[m] || m || 'Padrão').split(' — ')[0];
 export const nomeEsforco = (ia, e) => String(esforcosDe(ia)[e] || 'Padrão do modelo').split(' — ')[0];
@@ -447,7 +532,8 @@ export function infoIA() {
   const ias = Object.fromEntries(IAS.map((id) => { const x = ADAPTADORES[id], vi = versaoIA(id);
     return [id, { nome: x.nome, curto: x.curto, empresa: x.empresa, instalado: vi.ok, versao: vi.versao, soDesktop: id === 'claude' && !vi.ok && temClaudeDesktop(), conta: x.conta, instalar: x.instalar, entrar: comandoEntrar(id) }]; }));
   return { ia: g.ia, nome: A.nome, curto: A.curto, instalado: v.ok, versao: v.versao, conectado: v.ok ? conectadoIA(g.ia) : null, entrar: comandoEntrar(g.ia), modelos: modelosDe(g.ia), esforcos: esforcosDe(g.ia),
-    esforcoSuportado: v.ok && Object.keys(A.esforcos).length > 1 && A.esforcoOk(), ias, escolha: g };
+    esforcoSuportado: v.ok && Object.keys(A.esforcos).length > 1 && A.esforcoOk(), ias, escolha: g,
+    catalogo: g.ia === 'gemini' ? resumoCatalogo('gemini') : null };
 }
 
 /** erro do programa → frase para o usuário */

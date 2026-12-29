@@ -193,8 +193,8 @@ function origemLocal(req) {
   const site = req.headers['sec-fetch-site'];
   return site === undefined || site === 'same-origin' || site === 'none';
 }
-function json(res, status, obj) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+function json(res, status, obj, extraHeaders = {}) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders });
   res.end(JSON.stringify(obj));
 }
 async function lerCorpo(req, limite = 2_000_000, bruto = false) {
@@ -1252,15 +1252,15 @@ const servidor = http.createServer(async (req, res) => {
     if (me && req.method === 'GET') return enviarArquivo(req, res, path.join(pastaDoEstilo(me[1]), 'exemplo.mp4'), url.searchParams.has('baixar') ? `estilo-${me[1]}.mp4` : null);
 
     // ---------- "Editar agora": o Claude Code edita o vídeo ----------
-    // GET /api/claude — a IA escolhida (Claude Code, Codex, Antigravity, Gemini CLI), as instaladas e os modelos/esforços dela (interface\ias.mjs)
-    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, infoIA());
+    // GET /api/claude — a IA escolhida (Gemini CLI, Claude Code, Codex, Antigravity), as instaladas e os modelos/esforços dela (interface\ias.mjs)
+    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, infoIA(), { 'Cache-Control': 'no-store' });
     // GET /api/ia/uso — mostrador: quanto sobra da conta da IA escolhida (se ela informa)
     if (rota === '/api/ia/uso' && req.method === 'GET') return json(res, 200, await usoIA());
     // POST /api/claude/escolha { ia?, modelo?, esforco? } — IA, modelo e esforço que valem para TUDO que o app pede à IA
     if (rota === '/api/claude/escolha' && req.method === 'POST') {
       let d = {}; try { d = JSON.parse((await lerCorpo(req, 10_000)) || '{}'); } catch {}
       salvarEscolhaClaude(d);
-      return json(res, 200, infoIA());
+      return json(res, 200, infoIA(), { 'Cache-Control': 'no-store' });
     }
     if (await aoVivo.rotas(req, res, rota, { json, lerCorpo, slug })) return;
     if (await revisao.rotas(req, res, rota, { json, lerCorpo, slug })) return;

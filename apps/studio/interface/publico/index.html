@@ -5772,15 +5772,17 @@ async function montarModelos() {
     let salvo = null; try { salvo = localStorage.getItem('volktra-esforco'); } catch {}
     if (salvo === null && INFO_CLAUDE.escolha) { MODELO = INFO_CLAUDE.escolha.modelo || MODELO; ESFORCO = INFO_CLAUDE.escolha.esforco || ''; }
   } catch {}
-  if (!(MODELO in lista)) MODELO = '';
+  if (MODELO && !(MODELO in lista)) {
+    lista = { [MODELO]: `${MODELO} (salvo — verificar catálogo)`, ...lista };
+  }
   if (!(ESFORCO in esforcos)) ESFORCO = '';
   const curto = INFO_CLAUDE?.curto || NOME_IA;
   porNomeIA(curto);
   // seletor da IA (menu lateral): troca = o servidor devolve os modelos e esforços da IA nova e tudo é montado de novo
   $$('.sel-ia').forEach(s => {
-    const ias = INFO_CLAUDE?.ias || { claude: { nome: 'Claude Code', empresa: 'Anthropic', instalado: true } };
+    const ias = INFO_CLAUDE?.ias || { gemini: { nome: 'Gemini CLI', empresa: 'Google', instalado: true } };
     s.innerHTML = Object.entries(ias).map(([v, x]) => `<option value="${esc(v)}" title="${esc(x.nome)} (${esc(x.empresa || '')})">${esc(x.nome)}${x.instalado ? '' : ' (não instalado)'}</option>`).join('');
-    s.value = IA || 'claude';
+    s.value = IA || 'gemini';
     s.onchange = async () => {
       IA = s.value; MODELO = ''; ESFORCO = '';
       // os números da IA anterior não valem para a nova (a troca leva alguns segundos: o programa pergunta modelos, login e cota)

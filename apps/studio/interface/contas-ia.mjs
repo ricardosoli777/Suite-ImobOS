@@ -7,7 +7,25 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { IAS, adaptador, conferirIA, esquecerIA, somarPastasIA, escolha, pararIA, rodarIA, traduzirErroIA, usarChaveGemini, temChaveGemini, temClaudeDesktop } from './ias.mjs';
+import {
+  IAS,
+  adaptador,
+  atualizarCatalogoGemini,
+  conferirIA,
+  esquecerIA,
+  somarPastasIA,
+  escolha,
+  infoIA,
+  modelosDe,
+  pararIA,
+  resumoCatalogo,
+  rodarIA,
+  traduzirErroIA,
+  usarChaveGemini,
+  temChaveGemini,
+  temClaudeDesktop,
+} from './ias.mjs';
+import { SUPPORTED_CATALOG_PROVIDERS, fetchDynamicModelCatalog } from './modelos-ia.mjs';
 import { criarCofre } from './youtube/cofre.mjs';
 import { PASTA_APP } from './janela.mjs';
 
@@ -24,7 +42,7 @@ const PLANO = {
 };
 const limparTexto = (t) => String(t).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
 
-export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log = console.log }) {
+export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log = console.log, fetchImpl = globalThis.fetch }) {
   const tarefas = new Map(); // ia → { tipo, estado: 'rodando'|'ok'|'erro', texto, linha, url, pedeCodigo, inicio, proc }
   const situacao = new Map(); // ia → { instalado, versao, conectado }
   let conferindo = null;
@@ -47,7 +65,8 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
     return { escolhida: atual, conferindo: !!conferindo, ias: IAS.map((id) => {
       const A = adaptador(id), s = situacao.get(id) || {};
       return { id, nome: A.nome, empresa: A.empresa, conta: A.conta, plano: PLANO[id], emTeste: !!A.emTeste, porChave: !!A.porChave, temChave: id === 'gemini' && temChaveGemini(),
-        podeSair: !!A.sair, temCodigo: !!A.entrarComCodigo, instalado: !!s.instalado, soDesktop: id === 'claude' && !s.instalado && temClaudeDesktop(), versao: s.versao || '', conectado: s.conectado ?? null, escolhida: id === atual, tarefa: publica(tarefas.get(id)) };
+        podeSair: !!A.sair, temCodigo: !!A.entrarComCodigo, instalado: !!s.instalado, soDesktop: id === 'claude' && !s.instalado && temClaudeDesktop(), versao: s.versao || '', conectado: s.conectado ?? null, escolhida: id === atual, tarefa: publica(tarefas.get(id)),
+        catalogo: id === 'gemini' ? resumoCatalogo('gemini') : null };
     }) };
   }
   async function reconferir(id) { somarPastasIA(); esquecerIA(id); const s = await conferirIA(id); situacao.set(id, s); return s; }
@@ -143,6 +162,58 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
       // ?conferir = a tela abriu: pergunta de novo a cada programa (a 1ª vez espera a resposta)
       if (!situacao.size) await conferirTodas(); else if (url.searchParams.has('conferir')) conferirTodas().catch(() => {});
       json(res, 200, estado()); return true;
+    }
+    if (rota === '/api/ias/modelos') {
+      if (req.method !== 'POST' || !sessaoOk(req)) {
+        res.setHeader?.('Cache-Control', 'no-store');
+        json(res, 403, { erro: 'Acesso negado.' }, { 'Cache-Control': 'no-store' });
+        return true;
+      }
+      try {
+        const d = JSON.parse((await lerCorpo(req, 20_000)) || '{}');
+        const provider = String(d.provider || d.ia || 'gemini').trim().toLowerCase();
+        if (!SUPPORTED_CATALOG_PROVIDERS.includes(provider)) {
+          res.setHeader?.('Cache-Control', 'no-store');
+          json(res, 400, { ok: false, errorCode: 'unsupported_provider', erro: `Provedor não suportado: ${provider}.` }, { 'Cache-Control': 'no-store' });
+          return true;
+        }
+        const scopeId = String(d.escopo || 'studio-default').trim() || 'studio-default';
+        const forceRefresh = Boolean(d.forcar);
+        const catalogo = provider === 'gemini'
+          ? await atualizarCatalogoGemini({ scopeId, forceRefresh, fetchImpl })
+          : await fetchDynamicModelCatalog({
+              provider,
+              apiKey: String(d.chave || '').trim(),
+              scopeId,
+              forceRefresh,
+              fetchImpl,
+            });
+        const ok = catalogo.status === 'ok' || catalogo.status === 'empty_catalog';
+        const statusCode = ok ? 200 : catalogo.errorCode === 'missing_key' ? 400 : 502;
+        if (provider === 'gemini') {
+          const msg = ok
+            ? `${catalogo.modelCount} modelo(s) LLM encontrado(s) (${catalogo.totalDiscovered} no total). Lista da API não garante compatibilidade no CLI.`
+            : catalogo.errorMessage || 'Falha ao consultar modelos.';
+          tarefas.set('gemini', { tipo: 'modelos', estado: ok ? 'ok' : 'erro', texto: msg, inicio: Date.now() });
+        }
+        res.setHeader?.('Cache-Control', 'no-store');
+        json(
+          res,
+          statusCode,
+          {
+            ok,
+            catalogo,
+            modelos: provider === 'gemini' ? modelosDe('gemini') : undefined,
+            info: provider === 'gemini' ? infoIA() : undefined,
+            erro: ok ? undefined : catalogo.errorMessage,
+          },
+          { 'Cache-Control': 'no-store' }
+        );
+      } catch (e) {
+        res.setHeader?.('Cache-Control', 'no-store');
+        json(res, 400, { ok: false, erro: e.message }, { 'Cache-Control': 'no-store' });
+      }
+      return true;
     }
     if (req.method !== 'POST' || !sessaoOk(req)) { json(res, 403, { erro: 'Acesso negado.' }); return true; }
     try {

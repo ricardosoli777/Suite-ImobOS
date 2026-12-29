@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "taskId": "MP-090",
+  "verifiedAt": "2026-12-29T00:42:20Z",
+  "offline": true,
+  "scope": "Definir Gemini como assistente padrao apenas em novas configuracoes do Studio e integrar o catalogo dinamico completo ai-catalog-v1 (GET /models paginado, sem teto de 5, cache por sha256 e isolamento estrito de credenciais), preservando os 4 CLIs (gemini, claude, codex, antigravity), escolhas salvas e todos os motores locais de video, audio, imagem e transcricao.",
+  "deferredToVps": [
+    "Chamadas reais a API Google Gemini, adaptacao de cofre Linux (MP-046), motores Linux/headless (MP-045) e deploy Docker Swarm (MP-072)"
+  ],
+  "verification": {
+    "nodeSyntaxCheck": {
+      "command": "node --check interface/modelos-ia.mjs interface/ias.mjs interface/contas-ia.mjs interface/servidor.mjs",
+      "exitCode": 0
+    },
+    "studioModelCatalogTests": {
+      "command": "node --test interface/testes/modelos-ia.test.mjs (em apps/studio)",
+      "exitCode": 0,
+      "testsPassed": 8,
+      "testsTotal": 8
+    },
+    "mp085Regression": {
+      "command": "python tests/contracts/ai-catalog/test_ai_catalog_v1.py",
+      "exitCode": 0,
+      "checksPassed": 12,
+      "checksTotal": 12
+    },
+    "coreRegression": {
+      "command": "npm test (em apps/core)",
+      "exitCode": 0,
+      "testsPassed": 4,
+      "testsTotal": 4
+    }
+  },
+  "integrity": {
+    "originalsIntact": "3505/3505",
+    "approvedManifestIntact": "17/17",
+    "tokensJsonSha256": "c60d13c5cca675b844ccebe99053d7c36d0171d7c4f6198939a672f68f7a96da",
+    "tokensJsonIntact": true,
+    "studioPackageJsonAndLocalEnginesUntouched": true
+  },
+  "filesSha256": {
+    "apps/studio/interface/modelos-ia.mjs": "4f1affc794a110aa52bd111afffcdf28b839dae62249e5b0575eaee02940c7b5",
+    "apps/studio/interface/ias.mjs": "cca8a07378c29e95f918420bbe38241dea5b9e22dbf001b09913b1f3acb5571d",
+    "apps/studio/interface/contas-ia.mjs": "59912d1dd62df7574e54b6cde8919d47fe16ccd70a344e9bca9ba9970b8e2fb5",
+    "apps/studio/interface/servidor.mjs": "2908532a43e2a86f60fb71e0ced0ca212c36cac378ff75a9949c2251e4bc157b",
+    "apps/studio/interface/publico/programa.js": "f79bd2f3890336ee8d084778fe70cd7fa18b770e8dca9166f34c270681042f83",
+    "apps/studio/interface/publico/index.html": "e10f625ef56dec5ab4873a9f784b2efa37c8a9e73987f7515c5522a1350aecf3",
+    "apps/studio/interface/testes/modelos-ia.test.mjs": "d0f2837987f475c3377862b300914898da5bf9b91be6acc76c65c7c37c217123"
+  }
+}
