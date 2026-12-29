@@ -150,6 +150,19 @@ export function SuiteShell({ children }: { children: ReactNode }) {
 
   const routeMeta = ROUTE_TITLES[pathname] ?? ROUTE_TITLES["/"];
 
+  if (pathname === "/") {
+    return (
+      <>
+        <a href="#conteudo-principal" className="imobos-skip-link">
+          Pular para o conteúdo principal
+        </a>
+        <main id="conteudo-principal" className="neural-root-main">
+          {children}
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <a href="#conteudo-principal" className="imobos-skip-link">
@@ -166,7 +179,7 @@ export function SuiteShell({ children }: { children: ReactNode }) {
               {!collapsed && (
                 <span className="imobos-brand-text">
                   <span className="imobos-brand-row">
-                    <strong>imobOS</strong>
+                    <strong>imobOS Neural</strong>
                     <span className="imobos-version-pill">v{DESIGN_SYSTEM_VERSION}</span>
                   </span>
                   <span className="imobos-brand-domain">{DEFAULT_SUITE_ROOT_DOMAIN}</span>
@@ -306,7 +319,7 @@ export function SuiteShell({ children }: { children: ReactNode }) {
           <header className="imobos-header">
             <div className="imobos-header-left">
               <div className="imobos-breadcrumb">
-                <span className="imobos-breadcrumb-root">imobOS</span>
+                <span className="imobos-breadcrumb-root">imobOS Neural</span>
                 <span className="imobos-breadcrumb-sep" aria-hidden="true">
                   /
                 </span>

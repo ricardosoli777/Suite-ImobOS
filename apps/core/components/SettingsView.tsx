@@ -98,7 +98,7 @@ export function SettingsView() {
           </h1>
           <p className="imobos-muted">
             Preferências de visualização, endereçamento oficial, contratos somente leitura e
-            garantias arquiteturais do Core. Identidade central (OIDC) e segredos pertencem às
+            garantias arquiteturais do imobOS Neural. Identidade central (OIDC) e segredos pertencem às
             frentes <span className="imobos-mono">MP-019</span> e{" "}
             <span className="imobos-mono">MP-020</span>.
           </p>
@@ -229,7 +229,7 @@ export function SettingsView() {
               <span>Subdomínios diretos, sem iframes</span>
             </div>
             <p className="imobos-muted">
-              O Core nunca é passagem obrigatória. Mesmo se o painel estiver indisponível, cada
+              O imobOS Neural nunca é passagem obrigatória. Mesmo se o painel estiver indisponível, cada
               aplicativo continua operando normalmente no próprio subdomínio.
             </p>
           </div>
@@ -241,7 +241,7 @@ export function SettingsView() {
             </div>
             <p className="imobos-muted">
               Bancos e regras de autorização permanecem exclusivos de cada módulo. Nenhum adaptador
-              do Core acessa tabelas externas (<span className="imobos-mono">directDbAccess: false</span>).
+              do imobOS Neural acessa tabelas externas (<span className="imobos-mono">directDbAccess: false</span>).
             </p>
           </div>
 

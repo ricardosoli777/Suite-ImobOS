@@ -48,8 +48,8 @@ export function SidebarNav() {
     <>
     <aside className="hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card p-4 md:flex">
       <div className="mb-4 flex items-center gap-2 px-2">
-        <img src="/logo.svg" alt="" width={28} height={28} className="rounded-md" />
-        <span className="text-lg font-bold">DMFlow</span>
+        <img src="/icon.svg" alt="" width={26} height={26} className="rounded-md" />
+        <span className="text-sm font-bold tracking-tight whitespace-nowrap">imobOS · Automação</span>
       </div>
 
       {workspaces.length > 0 && (

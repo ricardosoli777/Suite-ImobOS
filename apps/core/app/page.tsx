@@ -1,5 +1,5 @@
-import { OverviewDashboard } from "@/components/OverviewDashboard";
+import { NeuralCommandCenter } from "@/components/NeuralCommandCenter";
 
 export default function OverviewPage() {
-  return <OverviewDashboard />;
+  return <NeuralCommandCenter />;
 }

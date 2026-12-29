@@ -23,7 +23,7 @@ import { SIGN_OUT_FAILED, signOutHere } from '@/libs/auth/leave';
 import { cn } from '@/libs/utils/cn';
 
 import { NoticeSlotProvider } from './NoticeBar';
-import { CatMark, MadisonLogo } from './MadisonMark';
+import { CatMark } from './MadisonMark';
 import { ACCOUNTS_NAV, APP_NAV, appTrail, isNavActive, SETUP_NAV, type AppNavLabel } from './nav';
 import { SetupFrame } from './SetupFrame';
 import { Breadcrumb, TopBarFrame } from './TopBar';
@@ -150,10 +150,10 @@ export function AppShell({
           {/* The sidebar fills what the notices leave, not the window. */}
           <Sidebar collapsible="icon" className="absolute h-full border-r border-border">
             <SidebarHeader>
-              <NavLink href="/" aria-label="Madison" className={cn('flex items-center px-2', companyName ? 'h-5' : 'h-8')}>
-                {/* Folded to icons, the wordmark would spill over the top bar's toggle: the cat of the tab icon stands in for it, so the
-                  link is never an invisible spot. */}
-                <MadisonLogo className="h-3.5 group-data-[collapsible=icon]:hidden" />
+              <NavLink href="/" aria-label="imobOS · Anúncios" className={cn('flex items-center px-2', companyName ? 'h-5' : 'h-8')}>
+                <span className="truncate text-sm font-semibold tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+                  imobOS · Anúncios
+                </span>
                 <CatMark className="hidden size-4 group-data-[collapsible=icon]:block" />
               </NavLink>
               {/* Under the name, as text of its own: the link keeps its one name. Folded to icons, there is no room for it. */}

@@ -26,12 +26,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KLEAD",
+  title: "imobOS · CRM",
   description: "Plataforma de qualificação automática de leads via WhatsApp",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "KLEAD",
+    title: "imobOS · CRM",
   },
   icons: {
     icon: [

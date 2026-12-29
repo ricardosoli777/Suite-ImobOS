@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "imobOS — Command Center da Suíte",
+  title: "imobOS Neural",
   description:
-    "Dashboard raiz do imobOS com navegação oficial para Conteúdo, Anúncios, Automação, CRM e Prospecção.",
+    "Central neural de voz e comando do imobOS com acesso direto a Conteúdo, Anúncios, Automação, CRM e Prospecção.",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('imobos_theme');if(t==='light'||t==='dark'||t==='system'){document.documentElement.setAttribute('data-imobos-theme',t);var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}else{document.documentElement.setAttribute('data-imobos-theme','dark');document.documentElement.classList.add('dark');}}catch(e){}})();`;

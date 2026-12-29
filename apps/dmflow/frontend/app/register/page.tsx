@@ -37,7 +37,7 @@ function RegisterForm() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader><CardTitle>Criar conta no DMFlow</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Criar conta no imobOS · Automação</CardTitle></CardHeader>
         <CardContent>
           {sent ? (
             <p className="text-sm text-muted-foreground">

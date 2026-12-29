@@ -1,0 +1,1090 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SUITE_MODULES, type SuiteNavigationId } from "@/lib/module-registry";
+import { resolveClientModuleHref, useIsLocalhost } from "@/lib/module-links";
+import { MALE_VOICE_OPTIONS, DEFAULT_MALE_VOICE } from "@/lib/neural-voice-options";
+import { BrandLogoIcon, ModuleNavIcon } from "@/components/SuiteIcons";
+import {
+  NeuralHeadCanvas,
+  type NeuralTelemetryRef,
+  type NeuralVisualState,
+} from "@/components/NeuralHeadCanvas";
+
+const VOICE_PLAYBACK_RATE = 0.90;
+
+const STATE_LABELS: Record<NeuralVisualState, string> = {
+  idle: "Em repouso",
+  listening: "Ouvindo",
+  thinking: "Pensando",
+  speaking: "Falando",
+};
+
+const FUNCTION_DECLARATIONS = [
+  {
+    name: "abrir_modulo",
+    description: "Destaca e prepara a navegação para um módulo e seção da suíte imobOS.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        modulo: {
+          type: "STRING",
+          enum: ["crm", "studio", "ads", "dmflow", "oferta-ativa", "core"],
+          description: "Identificador do módulo alvo.",
+        },
+        secao: {
+          type: "STRING",
+          enum: ["inicio", "inbox", "leads", "instancias", "anuncios", "fontes_de_dados", "campanhas", "atendimento"],
+          description: "Seção solicitada dentro do módulo.",
+        },
+      },
+      required: ["modulo", "secao"],
+    },
+  },
+  {
+    name: "consultar_status_suite",
+    description: "Verifica em tempo real quais módulos da suíte imobOS estão respondendo.",
+    parameters: { type: "OBJECT", properties: {} },
+  },
+  {
+    name: "consultar_fonte_dados",
+    description: "Registra uma consulta a uma fonte de dados ou KPI e informa a disponibilidade real no ambiente atual.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        modulo: {
+          type: "STRING",
+          enum: ["crm", "ads", "dmflow", "oferta-ativa", "core"],
+          description: "Módulo dono da fonte de dados.",
+        },
+        alvo: {
+          type: "STRING",
+          description: "Descrição curta da fonte de dados ou KPI solicitado (ex.: CTR, Connect Rate, leads).",
+        },
+      },
+      required: ["modulo", "alvo"],
+    },
+  },
+];
+
+const MODULE_ID_ALIAS: Record<string, SuiteNavigationId | null> = {
+  core: null,
+  studio: "studio",
+  ads: "ads",
+  madison: "ads",
+  dmflow: "dmflow",
+  crm: "klead",
+  klead: "klead",
+  "oferta-ativa": "oferta-ativa",
+  connections: "connections",
+  settings: "settings",
+};
+
+const MODULE_SUBROUTES: Partial<Record<SuiteNavigationId, Record<string, string>>> = {
+  klead: { inbox: "crm", leads: "crm", instancias: "instances/new", fontes_de_dados: "settings" },
+  "oferta-ativa": { atendimento: "atendimento" },
+};
+
+const SECTION_LABELS: Record<string, string> = {
+  inicio: "Início",
+  inbox: "Inbox",
+  leads: "Leads",
+  instancias: "Instâncias",
+  anuncios: "Anúncios",
+  fontes_de_dados: "Fontes de dados",
+  campanhas: "Campanhas",
+  atendimento: "Atendimento",
+};
+
+interface ModuleStatusItem {
+  id: string;
+  status: "online" | "degraded" | "offline";
+  latencyMs: number | null;
+}
+
+interface TranscriptEntry {
+  id: number;
+  kind: "system" | "user" | "model" | "action";
+  text: string;
+}
+
+function downsampleToInt16PcmBase64(
+  floatSamples: Float32Array,
+  inputRate: number,
+  targetRate = 16000
+): string {
+  const ratio = inputRate / targetRate;
+  const outLength = Math.max(1, Math.floor(floatSamples.length / ratio));
+  const pcm16 = new Int16Array(outLength);
+  for (let i = 0; i < outLength; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const s0 = floatSamples[idx] ?? 0;
+    const s1 = floatSamples[idx + 1] ?? s0;
+    const sample = Math.max(-1, Math.min(1, s0 + (s1 - s0) * frac));
+    pcm16[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+  }
+  const bytes = new Uint8Array(pcm16.buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+function base64ToUint8(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function readRms(analyser: AnalyserNode | null, buf: Uint8Array<ArrayBuffer> | null): number {
+  if (!analyser || !buf) return 0;
+  analyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const v = (buf[i] - 128) / 128;
+    sum += v * v;
+  }
+  return Math.min(1, Math.sqrt(sum / buf.length) * 4.2);
+}
+
+export function NeuralCommandCenter() {
+  const isLocalhost = useIsLocalhost();
+  const [neuralState, setNeuralState] = useState<NeuralVisualState>("idle");
+  const [sessionMode, setSessionMode] = useState<"none" | "sim" | "live-ws">("none");
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [voice, setVoice] = useState<string>(DEFAULT_MALE_VOICE);
+  const [keyDiag, setKeyDiag] = useState<{ text: string; tone: "" | "ok" | "error" }>({
+    text: "Fica apenas em memória nesta aba. Na VPS, será gerenciada em Configurações.",
+    tone: "",
+  });
+  const [checkingKey, setCheckingKey] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [textInput, setTextInput] = useState("");
+  const [highlightedId, setHighlightedId] = useState<SuiteNavigationId | null>(null);
+  const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
+  const [statuses, setStatuses] = useState<Record<string, ModuleStatusItem>>({});
+  const [metaText, setMetaText] = useState("Consultando status da suíte...");
+  const [showHistory, setShowHistory] = useState(false);
+  const [history, setHistory] = useState<TranscriptEntry[]>([
+    { id: 0, kind: "system", text: "Aegis · imobOS Neural pronto." },
+  ]);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const telemetryRef = useRef<NeuralTelemetryRef>({
+    neuralState: "idle",
+    level: 0,
+    jawOpen: 0,
+    mouthRound: 0,
+  });
+  const auraRef = useRef<HTMLDivElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const keyBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const stateRef = useRef<NeuralVisualState>("idle");
+  const sessionModeRef = useRef<"none" | "sim" | "live-ws">("none");
+  const simEnergyRef = useRef(0);
+  const speakStartedAtRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
+  const seqRef = useRef(1);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const micAnalyserRef = useRef<AnalyserNode | null>(null);
+  const micDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const remoteAnalyserRef = useRef<AnalyserNode | null>(null);
+  const remoteDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const wsReadyRef = useRef(false);
+  const pcmProcessorRef = useRef<ScriptProcessorNode | null>(null);
+  const pcmSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const pcmMuteRef = useRef<GainNode | null>(null);
+  const playCursorRef = useRef(0);
+  const activeSourcesRef = useRef<AudioBufferSourceNode[]>([]);
+  const seenAudioChunkRef = useRef(false);
+  const userBufRef = useRef("");
+  const modelBufRef = useRef("");
+
+  const pushHistory = useCallback((kind: TranscriptEntry["kind"], text: string) => {
+    setHistory((prev) => [...prev.slice(-80), { id: seqRef.current++, kind, text }]);
+  }, []);
+
+  const updateState = useCallback((next: NeuralVisualState) => {
+    if (next === "speaking" && stateRef.current !== "speaking") {
+      speakStartedAtRef.current = performance.now();
+    }
+    stateRef.current = next;
+    telemetryRef.current.neuralState = next;
+    setNeuralState(next);
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) window.clearTimeout(id);
+    timersRef.current = [];
+  }, []);
+
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+  }, []);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  // Close popover on outside click
+  useEffect(() => {
+    if (!keyOpen) return;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (!popoverRef.current?.contains(target) && !keyBtnRef.current?.contains(target)) {
+        setKeyOpen(false);
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [keyOpen]);
+
+  // 60fps audio envelope + lip-sync telemetry loop (no React re-render per frame!)
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      let targetLevel = 0;
+      let targetJaw = 0;
+      const st = stateRef.current;
+
+      if (st === "listening") {
+        const mic = readRms(micAnalyserRef.current, micDataRef.current);
+        targetLevel = mic < 0.03 ? 0.06 + 0.03 * Math.sin(now * 0.004) : mic;
+        targetJaw = mic > 0.14 ? Math.min(0.16, (mic - 0.14) * 0.3) : 0;
+      } else if (st === "speaking") {
+        const remote = readRms(remoteAnalyserRef.current, remoteDataRef.current);
+        if (remote > 0.015) {
+          targetLevel = remote;
+          targetJaw = Math.min(1, Math.pow(Math.min(1, remote * 1.48), 0.76));
+        } else {
+          const t = (now - speakStartedAtRef.current) * 0.001;
+          const sylA = Math.max(0, Math.sin(t * 14.5));
+          const sylB = 0.55 + 0.45 * Math.sin(t * 5.3 + 0.8);
+          const pause = Math.sin(t * 2.15) > -0.78 ? 1.0 : 0.08;
+          const env = Math.min(1, (0.16 + sylA * 0.84) * sylB * pause * Math.max(0.75, simEnergyRef.current));
+          targetLevel = Math.max(0.14, env);
+          targetJaw = env;
+        }
+      } else if (st === "thinking") {
+        targetLevel = 0.38 + 0.16 * Math.sin(now * 0.011);
+        targetJaw = 0.03;
+      } else {
+        targetLevel = 0.04 + 0.02 * Math.sin(now * 0.0018);
+        targetJaw = 0;
+      }
+
+      const cur = telemetryRef.current;
+      cur.level += (targetLevel - cur.level) * Math.min(1, dt * 14);
+      const jawSpeed = targetJaw > cur.jawOpen ? 26 : 11;
+      cur.jawOpen += (targetJaw - cur.jawOpen) * Math.min(1, dt * jawSpeed);
+      cur.mouthRound = st === "speaking" ? (Math.sin(now * 0.0085) * 0.5 + 0.5) * cur.jawOpen : 0;
+
+      if (auraRef.current) {
+        auraRef.current.style.transform = `scale(${(1 + cur.level * 0.12).toFixed(3)})`;
+        auraRef.current.style.opacity = String((0.22 + cur.level * 0.18).toFixed(3));
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const refreshStatus = useCallback(async () => {
+    try {
+      const res = await fetch("/api/v1/neural/status", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as {
+        onlineCount?: number;
+        totalCount?: number;
+        modules?: ModuleStatusItem[];
+      };
+      const map: Record<string, ModuleStatusItem> = {};
+      for (const m of data.modules ?? []) map[m.id] = m;
+      setStatuses(map);
+      setMetaText(`${data.onlineCount ?? 0}/${data.totalCount ?? 5} módulos online`);
+      return data;
+    } catch {
+      setMetaText("Status indisponível");
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
+
+  const flushPlayback = useCallback(() => {
+    for (const s of activeSourcesRef.current) {
+      try {
+        s.stop();
+      } catch {
+        /* noop */
+      }
+    }
+    activeSourcesRef.current = [];
+    if (audioCtxRef.current) playCursorRef.current = audioCtxRef.current.currentTime;
+  }, []);
+
+  const unlockAudioSync = useCallback(() => {
+    if (audioCtxRef.current) {
+      if (audioCtxRef.current.state === "suspended") {
+        void audioCtxRef.current.resume().catch(() => {});
+      }
+      return audioCtxRef.current;
+    }
+    const ctx = new AudioContext();
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.65;
+
+    // Deep executive baritone shaping
+    const bassShelf = ctx.createBiquadFilter();
+    bassShelf.type = "lowshelf";
+    bassShelf.frequency.value = 165;
+    bassShelf.gain.value = 4.5;
+
+    const harshCut = ctx.createBiquadFilter();
+    harshCut.type = "peaking";
+    harshCut.frequency.value = 3600;
+    harshCut.Q.value = 1.2;
+    harshCut.gain.value = -1.6;
+
+    analyser.connect(bassShelf);
+    bassShelf.connect(harshCut);
+    harshCut.connect(ctx.destination);
+
+    audioCtxRef.current = ctx;
+    remoteAnalyserRef.current = analyser;
+    remoteDataRef.current = new Uint8Array(analyser.frequencyBinCount);
+    playCursorRef.current = ctx.currentTime;
+    return ctx;
+  }, []);
+
+  const stopSession = useCallback(
+    (keepError = false) => {
+      clearTimers();
+      flushPlayback();
+
+      if (pcmProcessorRef.current) {
+        pcmProcessorRef.current.onaudioprocess = null;
+        try {
+          pcmProcessorRef.current.disconnect();
+        } catch {
+          /* noop */
+        }
+      }
+      try {
+        pcmSourceRef.current?.disconnect();
+      } catch {
+        /* noop */
+      }
+      try {
+        pcmMuteRef.current?.disconnect();
+      } catch {
+        /* noop */
+      }
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        try {
+          wsRef.current.close();
+        } catch {
+          /* noop */
+        }
+      }
+      if (micStreamRef.current) {
+        for (const tr of micStreamRef.current.getTracks()) tr.stop();
+      }
+      if (audioCtxRef.current) {
+        try {
+          void audioCtxRef.current.close();
+        } catch {
+          /* noop */
+        }
+      }
+
+      wsRef.current = null;
+      wsReadyRef.current = false;
+      pcmProcessorRef.current = null;
+      pcmSourceRef.current = null;
+      pcmMuteRef.current = null;
+      micStreamRef.current = null;
+      audioCtxRef.current = null;
+      micAnalyserRef.current = null;
+      micDataRef.current = null;
+      remoteAnalyserRef.current = null;
+      remoteDataRef.current = null;
+      seenAudioChunkRef.current = false;
+      userBufRef.current = "";
+      modelBufRef.current = "";
+      simEnergyRef.current = 0;
+      sessionModeRef.current = "none";
+      setSessionMode("none");
+      updateState("idle");
+      if (!keepError) setErrorMsg("");
+    },
+    [clearTimers, flushPlayback, updateState]
+  );
+
+  useEffect(() => () => stopSession(false), [stopSession]);
+
+  const executeAction = useCallback(
+    async (name: string, args: Record<string, unknown> = {}) => {
+      if (name === "abrir_modulo") {
+        const rawMod = String(args.modulo ?? "crm");
+        const navId = MODULE_ID_ALIAS[rawMod] ?? null;
+        const sec = String(args.secao ?? "inicio");
+        setHighlightedId(navId);
+        setHighlightedSection(sec);
+        pushHistory("action", `→ ${rawMod} · ${SECTION_LABELS[sec] ?? sec}`);
+        return {
+          ok: true,
+          modulo: rawMod,
+          secao: sec,
+          observacao: "Atalho destacado na barra. Na VPS com Keycloak SSO, a abertura direta fica liberada.",
+        };
+      }
+      if (name === "consultar_fonte_dados") {
+        const rawMod = String(args.modulo ?? "ads");
+        const navId = MODULE_ID_ALIAS[rawMod] ?? null;
+        const alvo = String(args.alvo ?? "KPIs");
+        setHighlightedId(navId);
+        setHighlightedSection("fontes_de_dados");
+        pushHistory("action", `→ dados: ${rawMod} (${alvo})`);
+        return {
+          ok: true,
+          modulo: rawMod,
+          alvo,
+          disponibilidade: "pendente_vps",
+          observacao:
+            "Leitura real de CTR, Connect Rate, Quality Match, leads e inbox exige as APIs e bancos da suíte ativos na VPS.",
+        };
+      }
+      if (name === "consultar_status_suite") {
+        pushHistory("action", "→ status da suíte");
+        const data = await refreshStatus();
+        return data ?? { ok: false, error: "Erro ao verificar módulos." };
+      }
+      return { ok: false, error: `Ferramenta desconhecida: ${name}` };
+    },
+    [pushHistory, refreshStatus]
+  );
+
+  const enqueuePcm24k = useCallback(
+    (b64Data: string) => {
+      const ctx = audioCtxRef.current;
+      const analyser = remoteAnalyserRef.current;
+      if (!ctx || !analyser) return;
+
+      const bytes = base64ToUint8(b64Data);
+      if (!seenAudioChunkRef.current && bytes.length <= 4 && bytes.every((b) => b === 0)) return;
+      if (bytes.length < 2) return;
+      seenAudioChunkRef.current = true;
+
+      const sampleCount = Math.floor(bytes.length / 2);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, sampleCount * 2);
+      const audioBuffer = ctx.createBuffer(1, sampleCount, 24000);
+      const channel = audioBuffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        channel[i] = view.getInt16(i * 2, true) / 32768;
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = audioBuffer;
+      source.playbackRate.value = VOICE_PLAYBACK_RATE;
+      source.connect(analyser);
+
+      const now = ctx.currentTime;
+      if (playCursorRef.current < now + 0.02) playCursorRef.current = now + 0.04;
+      source.start(playCursorRef.current);
+      playCursorRef.current += audioBuffer.duration / VOICE_PLAYBACK_RATE;
+      activeSourcesRef.current.push(source);
+      updateState("speaking");
+
+      source.onended = () => {
+        const idx = activeSourcesRef.current.indexOf(source);
+        if (idx !== -1) activeSourcesRef.current.splice(idx, 1);
+        if (activeSourcesRef.current.length === 0 && sessionModeRef.current === "live-ws") {
+          updateState("listening");
+        }
+      };
+    },
+    [updateState]
+  );
+
+  const ensureMic = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Microfone indisponível neste navegador.");
+    }
+    const ctx = unlockAudioSync();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    const micSource = ctx.createMediaStreamSource(stream);
+    const micAnalyser = ctx.createAnalyser();
+    micAnalyser.fftSize = 256;
+    micAnalyser.smoothingTimeConstant = 0.72;
+    micSource.connect(micAnalyser);
+
+    micStreamRef.current = stream;
+    micAnalyserRef.current = micAnalyser;
+    micDataRef.current = new Uint8Array(micAnalyser.frequencyBinCount);
+    return { ctx, micSource };
+  }, [unlockAudioSync]);
+
+  const handleCheckKey = async () => {
+    const clean = apiKey.trim();
+    if (!clean) {
+      setKeyDiag({ text: "Cole sua chave AIza... antes de testar.", tone: "error" });
+      return;
+    }
+    setCheckingKey(true);
+    setKeyDiag({ text: "Validando chave...", tone: "" });
+    try {
+      const res = await fetch("/api/v1/neural/check-key", {
+        method: "POST",
+        headers: { "X-Gemini-Api-Key": clean },
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        hasLiveSupport?: boolean;
+        recommendedModel?: string;
+        totalModels?: number;
+      };
+      if (!res.ok || !data.ok) {
+        setKeyDiag({ text: data.error ?? `HTTP ${res.status}`, tone: "error" });
+        return;
+      }
+      if (!data.hasLiveSupport) {
+        setKeyDiag({
+          text: `Chave válida (${data.totalModels ?? 0} modelos), sem suporte Live habilitado.`,
+          tone: "error",
+        });
+        return;
+      }
+      setKeyDiag({ text: `OK · Voz pronta (${data.recommendedModel ?? "Live"}).`, tone: "ok" });
+      setErrorMsg("");
+    } catch (err) {
+      setKeyDiag({
+        text: `Erro: ${err instanceof Error ? err.message : "falha de rede"}`,
+        tone: "error",
+      });
+    } finally {
+      setCheckingKey(false);
+    }
+  };
+
+  const startMicPreview = async () => {
+    stopSession(false);
+    unlockAudioSync();
+    try {
+      await ensureMic();
+      sessionModeRef.current = "sim";
+      setSessionMode("sim");
+      updateState("listening");
+    } catch (err) {
+      setErrorMsg(`Microfone indisponível: ${err instanceof Error ? err.message : "erro"}`);
+      sessionModeRef.current = "sim";
+      setSessionMode("sim");
+      updateState("listening");
+    }
+  };
+
+  const startLive = async () => {
+    const clean = apiKey.trim();
+    stopSession(false);
+    if (!clean) {
+      setKeyOpen(true);
+      setKeyDiag({ text: "Cole sua chave Gemini para iniciar a voz ao vivo.", tone: "error" });
+      return;
+    }
+
+    unlockAudioSync();
+    updateState("thinking");
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/v1/neural/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Gemini-Api-Key": clean,
+        },
+        body: JSON.stringify({ voice }),
+      });
+      const sessionData = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        model?: string;
+        voice?: string;
+        wsUrl?: string;
+        systemInstruction?: string;
+      };
+      if (!res.ok || !sessionData.wsUrl || !sessionData.model) {
+        throw new Error(sessionData.error ?? `HTTP ${res.status}`);
+      }
+
+      const { ctx, micSource } = await ensureMic();
+      const modelName = sessionData.model.startsWith("models/")
+        ? sessionData.model
+        : `models/${sessionData.model}`;
+      const chosenVoice = sessionData.voice ?? voice;
+
+      const ws = new WebSocket(`${sessionData.wsUrl}?key=${encodeURIComponent(clean)}`);
+      wsRef.current = ws;
+      wsReadyRef.current = false;
+
+      ws.onopen = () => {
+        ws.send(
+          JSON.stringify({
+            setup: {
+              model: modelName,
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: { prebuiltVoiceConfig: { voiceName: chosenVoice } },
+                },
+              },
+              systemInstruction: { parts: [{ text: sessionData.systemInstruction ?? "" }] },
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              tools: [{ functionDeclarations: FUNCTION_DECLARATIONS }],
+            },
+          })
+        );
+      };
+
+      ws.onmessage = async (evt) => {
+        const raw = evt.data instanceof Blob ? await evt.data.text() : String(evt.data);
+        let msg: Record<string, unknown>;
+        try {
+          msg = JSON.parse(raw) as Record<string, unknown>;
+        } catch {
+          return;
+        }
+
+        if (msg.setupComplete) {
+          wsReadyRef.current = true;
+          sessionModeRef.current = "live-ws";
+          setSessionMode("live-ws");
+          updateState("listening");
+          pushHistory("system", `Conectado (${chosenVoice}).`);
+
+          const processor = ctx.createScriptProcessor(4096, 1, 1);
+          const mute = ctx.createGain();
+          mute.gain.value = 0;
+          processor.onaudioprocess = (audioEvt) => {
+            if (!wsReadyRef.current || ws.readyState !== WebSocket.OPEN) return;
+            const input = audioEvt.inputBuffer.getChannelData(0);
+            const b64 = downsampleToInt16PcmBase64(input, ctx.sampleRate, 16000);
+            ws.send(
+              JSON.stringify({
+                realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: b64 } },
+              })
+            );
+          };
+          micSource.connect(processor);
+          processor.connect(mute);
+          mute.connect(ctx.destination);
+          pcmSourceRef.current = micSource;
+          pcmProcessorRef.current = processor;
+          pcmMuteRef.current = mute;
+          return;
+        }
+
+        const toolCall = msg.toolCall as { functionCalls?: Array<{ id: string; name: string; args?: Record<string, unknown> }> } | undefined;
+        if (toolCall?.functionCalls) {
+          updateState("thinking");
+          const responses = [];
+          for (const call of toolCall.functionCalls) {
+            const result = await executeAction(call.name, call.args ?? {});
+            responses.push({ id: call.id, name: call.name, response: { result } });
+          }
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+          }
+          return;
+        }
+
+        const sc = msg.serverContent as
+          | {
+              interrupted?: boolean;
+              turnComplete?: boolean;
+              interactionStatus?: string;
+              inputTranscription?: { text?: string };
+              outputTranscription?: { text?: string };
+              modelTurn?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> };
+            }
+          | undefined;
+        if (!sc) return;
+
+        if (sc.interrupted) {
+          flushPlayback();
+          updateState("listening");
+          return;
+        }
+        if (sc.inputTranscription?.text) userBufRef.current = sc.inputTranscription.text;
+        if (sc.outputTranscription?.text) modelBufRef.current += sc.outputTranscription.text;
+
+        if (sc.modelTurn?.parts) {
+          for (const part of sc.modelTurn.parts) {
+            if (part.inlineData?.data && (part.inlineData.mimeType ?? "").startsWith("audio/")) {
+              enqueuePcm24k(part.inlineData.data);
+            }
+          }
+        }
+
+        if (sc.turnComplete || sc.interactionStatus === "IDLE") {
+          if (userBufRef.current) {
+            pushHistory("user", userBufRef.current);
+            userBufRef.current = "";
+          }
+          if (modelBufRef.current) {
+            pushHistory("model", modelBufRef.current);
+            modelBufRef.current = "";
+          }
+          if (activeSourcesRef.current.length === 0) updateState("listening");
+        }
+      };
+
+      ws.onerror = () => {
+        setErrorMsg("Erro na conexão de voz. Confira sua chave em ⚙ Chave Gemini.");
+      };
+
+      ws.onclose = (closeEvt) => {
+        const abnormal = closeEvt.code !== 1000 && closeEvt.code !== 1005;
+        if (abnormal) {
+          setErrorMsg(`Sessão encerrada (${closeEvt.code}): ${closeEvt.reason || "erro de conexão"}`);
+        }
+        if (sessionModeRef.current === "live-ws" || !wsReadyRef.current) {
+          stopSession(abnormal);
+        }
+      };
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao iniciar voz ao vivo.");
+      stopSession(true);
+    }
+  };
+
+  const runCommand = async (cmdText: string) => {
+    const clean = cmdText.trim();
+    if (!clean) return;
+    setErrorMsg("");
+
+    if (sessionModeRef.current === "live-ws" && wsRef.current?.readyState === WebSocket.OPEN && wsReadyRef.current) {
+      flushPlayback();
+      pushHistory("user", clean);
+      wsRef.current.send(
+        JSON.stringify({
+          clientContent: {
+            turns: [{ role: "user", parts: [{ text: clean }] }],
+            turnComplete: true,
+          },
+        })
+      );
+      updateState("thinking");
+      return;
+    }
+
+    clearTimers();
+    pushHistory("user", clean);
+    updateState("thinking");
+    simEnergyRef.current = 0.72;
+    const lower = clean.toLowerCase();
+
+    if (lower.includes("inbox") || (lower.includes("crm") && !lower.includes("fonte"))) {
+      await executeAction("abrir_modulo", { modulo: "crm", secao: "inbox" });
+      pushHistory("model", "Atalho CRM · Inbox destacado.");
+    } else if (lower.includes("fonte") || lower.includes("kpi") || lower.includes("ctr") || lower.includes("dados")) {
+      await executeAction("consultar_fonte_dados", {
+        modulo: lower.includes("crm") ? "crm" : "ads",
+        alvo: clean,
+      });
+      pushHistory("model", "Métricas reais da Meta e bancos exigem a VPS ativa.");
+    } else if (lower.includes("status") || lower.includes("online") || lower.includes("suíte") || lower.includes("suite")) {
+      await executeAction("consultar_status_suite", {});
+    } else if (lower.includes("conteúdo") || lower.includes("conteudo") || lower.includes("vídeo") || lower.includes("video")) {
+      await executeAction("abrir_modulo", { modulo: "studio", secao: "inicio" });
+    } else if (lower.includes("anúncio") || lower.includes("anuncio") || lower.includes("ads")) {
+      await executeAction("abrir_modulo", { modulo: "ads", secao: "anuncios" });
+    } else if (lower.includes("automação") || lower.includes("automacao") || lower.includes("instagram")) {
+      await executeAction("abrir_modulo", { modulo: "dmflow", secao: "inicio" });
+    } else if (lower.includes("prospecção") || lower.includes("prospeccao") || lower.includes("atendimento")) {
+      await executeAction("abrir_modulo", { modulo: "oferta-ativa", secao: "atendimento" });
+    } else if (lower.includes("por que aegis") || lower.includes("porque aegis") || lower.includes("por que égis") || lower.includes("seu nome")) {
+      pushHistory("model", "Aegis vem da égide mitológica: escudo de proteção dos dados e precisão estratégica na suíte imobOS.");
+    } else if (lower.includes("conexão") || lower.includes("conexoes") || lower.includes("conexões")) {
+      setHighlightedId("connections");
+      setHighlightedSection(null);
+      pushHistory("action", "→ Conexões");
+    } else if (lower.includes("configuração") || lower.includes("configuracoes") || lower.includes("configurações")) {
+      setHighlightedId("settings");
+      setHighlightedSection(null);
+      pushHistory("action", "→ Configurações");
+    }
+
+    schedule(() => {
+      updateState("speaking");
+      simEnergyRef.current = 0.88;
+      schedule(() => {
+        simEnergyRef.current = 0;
+        updateState(sessionModeRef.current === "sim" ? "listening" : "idle");
+      }, 2800);
+    }, 450);
+  };
+
+  return (
+    <div className="neural-shell">
+      <header className="neural-header">
+        <div className="neural-brand">
+          <span className="neural-brand-mark" aria-hidden="true">
+            <BrandLogoIcon />
+          </span>
+          <span className="neural-brand-name">imobOS Neural · Aegis</span>
+        </div>
+
+        <div className="neural-header-right">
+          <div className="neural-state-pill" data-state={neuralState}>
+            <span className="neural-state-dot" aria-hidden="true" />
+            <span>{STATE_LABELS[neuralState]}</span>
+          </div>
+
+          <button
+            ref={keyBtnRef}
+            type="button"
+            className="neural-key-toggle"
+            aria-expanded={keyOpen}
+            aria-controls="neural-key-popover"
+            onClick={() => setKeyOpen((prev) => !prev)}
+          >
+            <span
+              className="neural-key-dot"
+              data-ready={apiKey.trim().length > 10 ? "true" : "false"}
+              aria-hidden="true"
+            />
+            <span>⚙ Chave Gemini</span>
+          </button>
+
+          {keyOpen && (
+            <div ref={popoverRef} id="neural-key-popover" className="neural-key-popover">
+              <span className="neural-popover-title">Chave Gemini</span>
+              <input
+                type="password"
+                className="neural-key-input"
+                placeholder="AIza..."
+                value={apiKey}
+                onChange={(e) => {
+                  setApiKey(e.target.value);
+                  setKeyDiag((prev) => ({ ...prev, tone: "" }));
+                }}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <div className="neural-key-actions">
+                <button
+                  type="button"
+                  className="neural-btn neural-btn-sm neural-btn-primary"
+                  disabled={checkingKey}
+                  onClick={() => void handleCheckKey()}
+                >
+                  {checkingKey ? "Testando..." : "Testar chave"}
+                </button>
+                <button
+                  type="button"
+                  className="neural-btn neural-btn-sm"
+                  onClick={() => {
+                    setApiKey("");
+                    setKeyDiag({ text: "Chave limpa da memória desta aba.", tone: "" });
+                  }}
+                >
+                  Limpar
+                </button>
+              </div>
+              <label className="neural-field-label" htmlFor="neural-voice-select">
+                Voz masculina
+              </label>
+              <select
+                id="neural-voice-select"
+                className="neural-key-input neural-key-select"
+                value={voice}
+                onChange={(e) => setVoice(e.target.value)}
+              >
+                {MALE_VOICE_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="neural-key-diag" data-tone={keyDiag.tone}>
+                {keyDiag.text}
+              </p>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <section className="neural-stage" aria-label="Aegis — assistente neural de voz">
+        <div className="neural-viewport">
+          <div ref={auraRef} className="neural-aura" aria-hidden="true" />
+          <NeuralHeadCanvas
+            telemetryRef={telemetryRef}
+            reducedMotion={reducedMotion}
+            onError={(msg) => setErrorMsg(msg)}
+          />
+        </div>
+
+        <div className="neural-controls">
+          <button
+            type="button"
+            className="neural-btn neural-btn-primary"
+            disabled={sessionMode !== "none"}
+            onClick={() => void startLive()}
+          >
+            Falar com Aegis
+          </button>
+          <button
+            type="button"
+            className="neural-btn"
+            disabled={sessionMode !== "none"}
+            onClick={() => void startMicPreview()}
+          >
+            Testar com microfone
+          </button>
+          {sessionMode !== "none" && (
+            <button
+              type="button"
+              className="neural-btn neural-btn-stop"
+              onClick={() => stopSession(false)}
+            >
+              Encerrar
+            </button>
+          )}
+        </div>
+
+        {errorMsg && (
+          <div className="neural-error-banner" role="alert">
+            {errorMsg}
+          </div>
+        )}
+
+        <div className="neural-command-zone">
+          <form
+            className="neural-text-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = textInput;
+              setTextInput("");
+              void runCommand(val);
+            }}
+          >
+            <input
+              type="text"
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              placeholder="Ou digite um comando para o Aegis..."
+              aria-label="Digite um comando para o Aegis no imobOS Neural"
+            />
+            <button type="submit" className="neural-btn">
+              Enviar
+            </button>
+          </form>
+
+          <nav className="neural-dock" aria-label="Atalhos da suíte imobOS">
+            <div className="neural-dock-group">
+              {SUITE_MODULES.map((mod) => {
+                const baseHref = resolveClientModuleHref(mod, isLocalhost);
+                const sub =
+                  highlightedId === mod.id && highlightedSection
+                    ? MODULE_SUBROUTES[mod.id]?.[highlightedSection] ?? ""
+                    : "";
+                const href = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
+                const st = statuses[mod.id]?.status ?? "offline";
+                const isHl = highlightedId === mod.id;
+                return (
+                  <a
+                    key={mod.id}
+                    href={href}
+                    className={`neural-dock-btn ${isHl ? "is-highlighted" : ""}`}
+                    title={`${mod.label} — ${mod.description}`}
+                  >
+                    <span className="neural-dock-icon">
+                      <ModuleNavIcon id={mod.id} width={14} height={14} />
+                    </span>
+                    <span>{mod.label}</span>
+                    <span className="neural-dock-dot" data-status={st} aria-hidden="true" />
+                    {isHl && highlightedSection && (
+                      <span className="neural-dock-route">
+                        {SECTION_LABELS[highlightedSection] ?? highlightedSection}
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+
+            <span className="neural-dock-divider" aria-hidden="true" />
+
+            <div className="neural-dock-group">
+              <Link
+                href="/connections"
+                className={`neural-dock-btn neural-dock-btn--system ${highlightedId === "connections" ? "is-highlighted" : ""}`}
+                title="Conexões e provedores autorizados"
+              >
+                <span className="neural-dock-icon">
+                  <ModuleNavIcon id="connections" width={14} height={14} />
+                </span>
+                <span>Conexões</span>
+              </Link>
+              <Link
+                href="/settings"
+                className={`neural-dock-btn neural-dock-btn--system ${highlightedId === "settings" ? "is-highlighted" : ""}`}
+                title="Configurações, tema e diagnóstico"
+              >
+                <span className="neural-dock-icon">
+                  <ModuleNavIcon id="settings" width={14} height={14} />
+                </span>
+                <span>Configurações</span>
+              </Link>
+            </div>
+          </nav>
+
+          <span className="neural-dock-meta">{metaText}</span>
+
+          <button
+            type="button"
+            className="neural-history-toggle"
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((prev) => !prev)}
+          >
+            {showHistory ? "Ocultar histórico" : "Mostrar histórico"}
+          </button>
+
+          {showHistory && (
+            <div className="neural-transcript" aria-live="polite">
+              {history.map((entry) => (
+                <div key={entry.id} className={`neural-msg neural-msg-${entry.kind}`}>
+                  {entry.text}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

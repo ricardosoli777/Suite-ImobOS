@@ -181,7 +181,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
-            <span className="text-3xl font-bold text-[#CC3300]">KLEAD</span>
+            <span className="text-3xl font-bold text-[#ff9a63]">imobOS · CRM</span>
           </div>
           <p className="text-[#6B5E55] text-sm">Acesso restrito - faca login para continuar</p>
           <p className="text-[#6B5E55] text-xs mt-2 max-w-xs mx-auto">

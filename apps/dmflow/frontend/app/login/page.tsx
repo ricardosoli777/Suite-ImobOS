@@ -41,7 +41,7 @@ function LoginForm() {
     <div className="flex h-screen items-center justify-center bg-muted/30">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Entrar no DMFlow</CardTitle>
+          <CardTitle>Entrar no imobOS · Automação</CardTitle>
         </CardHeader>
         <CardContent>
           {sent ? (

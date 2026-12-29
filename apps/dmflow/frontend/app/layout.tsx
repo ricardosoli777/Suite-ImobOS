@@ -27,8 +27,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DMFlow",
-  description: "Automação de DM do Instagram",
+  title: "imobOS · Automação",
+  description: "Automação de DM e fluxos do Instagram",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

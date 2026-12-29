@@ -20,13 +20,13 @@ async function requestOrigin(): Promise<URL> {
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: await requestOrigin(),
-    title: { default: 'Madison', template: '%s | Madison' },
-    description: 'Madison is an open source AI agent for your Google and Meta ads.',
+    title: { default: 'imobOS · Anúncios', template: '%s | imobOS · Anúncios' },
+    description: 'Análise, KPIs e gestão de campanhas Google e Meta Ads.',
     openGraph: {
       type: 'website',
-      siteName: 'Madison',
-      title: 'Madison',
-      description: 'Madison is an open source AI agent for your Google and Meta ads.',
+      siteName: 'imobOS · Anúncios',
+      title: 'imobOS · Anúncios',
+      description: 'Análise, KPIs e gestão de campanhas Google e Meta Ads.',
     },
     // Each install is private to its team: keep every page out of search engines. Link previews (X, Slack, LinkedIn) still read the tags.
     robots: { index: false, follow: false },

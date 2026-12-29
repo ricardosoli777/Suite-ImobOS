@@ -225,8 +225,8 @@ export default function AppHeader() {
       <div className="mx-auto flex h-[64px] max-w-[1680px] items-center gap-3 px-4 sm:px-6">
         <div className="flex items-center lg:min-w-[132px]">
           <Link href="/" className="group inline-flex items-baseline gap-2 transition-colors">
-            <span className="text-sm font-semibold tracking-[0.32em] text-[#CC3300] uppercase group-hover:text-[#FF6633] transition-colors">
-              KLEAD
+            <span className="text-sm font-semibold tracking-[0.22em] text-[#ff9a63] uppercase group-hover:text-[#ffb487] transition-colors whitespace-nowrap">
+              imobOS · CRM
             </span>
           </Link>
         </div>

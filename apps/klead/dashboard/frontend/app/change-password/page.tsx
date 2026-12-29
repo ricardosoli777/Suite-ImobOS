@@ -40,7 +40,7 @@ export default function ChangePasswordPage() {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="text-3xl font-bold text-[#CC3300]">⚡</span>
-            <span className="text-2xl font-bold text-[#1A1410]">KLEAD</span>
+            <span className="text-2xl font-bold text-[#1A1410]">imobOS · CRM</span>
           </div>
           <p className="text-[#6B5E55] text-sm">Primeiro acesso — defina sua senha</p>
         </div>
