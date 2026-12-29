@@ -2377,7 +2377,7 @@ const AT = (() => {
 
   function desenhar() {
     if (!d) return;
-    $('#at-instalada').textContent = 'VolktraEditor ' + d.instalada;
+    $('#at-instalada').textContent = 'Editor de Conteúdo ' + d.instalada;
     const on = d.online, prep = d.preparada, bx = d.baixando;
     const nova = prep || (on?.disponivel ? on : null);
     marcarMenu(!!nova);
@@ -2407,7 +2407,7 @@ const AT = (() => {
       mostra('#at-voltar', !!d.voltar);
       if (d.voltar) $('#at-voltar').textContent = `↩ Voltar para a versão ${d.voltar.para === d.instalada ? 'anterior' : d.voltar.para}`;
       $('#at-ultima-txt').innerHTML = `<p>${u.voltou ? 'Voltou: ' : ''}${esc(u.de)} → <b>${esc(u.rotulo || u.para)}</b> em ${dia(u.em)}.</p>`
-        + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas novas não foram instaladas. Clique em "Consertar o VolktraEditor".</div>' : '');
+        + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas novas não foram instaladas. Clique em "Consertar o Editor de Conteúdo".</div>' : '');
       const m = d.mescla;
       mostra('#at-mescla', !!m);
       if (m) {
@@ -2457,17 +2457,17 @@ const AT = (() => {
     try { const { desde } = await (await fetch('/api/oficina')).json(); await chamar(url, confirmado); OFICINA.acompanhar(desde, titulo); }
     catch (e) { msg(e.message, 'erro'); }
   }
-  const aplicar = () => fechar('/api/atualizacao/aplicar', 'Atualizando o VolktraEditor');
+  const aplicar = () => fechar('/api/atualizacao/aplicar', 'Atualizando o Editor de Conteúdo');
   // um clique só: baixa, aplica e abre de novo
   $('#at-aplicar').onclick = async () => {
-    if (!await confirmar('Atualizar agora?\n\nO VolktraEditor baixa a versão nova, fecha, instala e abre de novo sozinho. Seus vídeos e projetos não são mexidos.')) return;
+    if (!await confirmar('Atualizar agora?\n\nO Editor de Conteúdo baixa a versão nova, fecha, instala e abre de novo sozinho. Seus vídeos e projetos não são mexidos.')) return;
     msg('');
     if (d?.preparada) return aplicar();
     direto = true;
     try { d = await chamar('/api/atualizacao/baixar', { method: 'POST' }); desenhar(); } catch (e) { direto = false; msg(e.message, 'erro'); }
   };
   $('#at-voltar').onclick = async () => {
-    if (await confirmar('Voltar para a versão anterior?\n\nO VolktraEditor fecha, devolve os arquivos de antes da última atualização e abre de novo. Seus vídeos e projetos não são mexidos.')) fechar('/api/atualizacao/voltar', 'Voltando para a versão anterior');
+    if (await confirmar('Voltar para a versão anterior?\n\nO Editor de Conteúdo fecha, devolve os arquivos de antes da última atualização e abre de novo. Seus vídeos e projetos não são mexidos.')) fechar('/api/atualizacao/voltar', 'Voltando para a versão anterior');
   };
   $('#at-mesclar').onclick = async () => {
     try { d = await chamar('/api/atualizacao/mesclar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: typeof MODELO !== 'undefined' ? MODELO : '' }) }); desenhar(); }

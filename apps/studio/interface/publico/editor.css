@@ -11,7 +11,7 @@
 .ed-painel .rotulo { margin-top: 8px; display: flex; justify-content: space-between; }
 .ed-painel input[type=range] { width: 100%; accent-color: var(--verde); }
 .ed-cores { display: flex; gap: 8px; } .ed-cores button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-.ed-cores button.sel { border-color: #00D1FF; box-shadow: 0 0 0 2px #000 inset; }
+.ed-cores button.sel { border-color: var(--imobos-primary); box-shadow: 0 0 0 2px #000 inset; }
 .ed-botoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .ed-botoes .botao { padding: 7px 12px; font-size: var(--letra-p); }
 .ed-apagar { margin-top: 12px; }
 .ed-ajuda { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: var(--letra-p); color: var(--texto-3); line-height: 1.45; }
@@ -79,6 +79,6 @@ kbd { font-family: Consolas, monospace; font-size: var(--letra-pp); padding: 1px
 
 /* efeitos sonoros avulsos na linha do tempo */
 .ed-som { position: absolute; top: 6px; height: 22px; line-height: 20px; padding: 0 8px; border-radius: var(--canto-p); border: 1px solid rgba(45, 226, 230, .55); border-left-width: 3px; background: #0c2224; color: #bdf6f7; font-size: var(--letra-pp); white-space: nowrap; cursor: grab; touch-action: none; }
-.ed-som:hover, .ed-som.sel { z-index: 3; border-color: #2DE2E6; background: #12383b; } .ed-som.sel { box-shadow: 0 0 0 2px #00D1FF; }
+.ed-som:hover, .ed-som.sel { z-index: 3; border-color: var(--imobos-primary); background: color-mix(in srgb, var(--imobos-primary) 18%, var(--imobos-surface)); } .ed-som.sel { box-shadow: 0 0 0 2px var(--imobos-primary); }
 /* gerando o vídeo: a edição espera (o Fechar e o Cancelar continuam valendo) */
 .ed-janela.gerando .ed-cima, .ed-janela.gerando .ed-barra, .ed-janela.gerando .ed-rolagem { opacity: .45; pointer-events: none; }

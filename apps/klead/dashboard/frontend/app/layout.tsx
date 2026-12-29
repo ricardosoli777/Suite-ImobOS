@@ -12,13 +12,17 @@ export const metadata: Metadata = {
     title: "KLEAD",
   },
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg?v=2",
     apple: "/apple-icon.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D1117",
+  themeColor: "#17120f",
 };
 
 export default function RootLayout({
@@ -30,9 +34,9 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       data-imobos-adapter="klead"
-      data-imobos-theme="light"
+      data-imobos-theme="dark"
       suppressHydrationWarning
-      className="h-full antialiased"
+      className="h-full antialiased dark"
     >
       <body className="min-h-full flex flex-col bg-[var(--wz-bg)] text-[var(--wz-text)]">
         <ErrorBoundary><AppShell>{children}</AppShell></ErrorBoundary>

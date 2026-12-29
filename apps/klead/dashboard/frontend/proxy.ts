@@ -31,6 +31,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname === "/manifest.webmanifest" ||
+    pathname === "/icon.svg" ||
     pathname.startsWith("/icon-") ||
     pathname.startsWith("/apple-icon")
   ) {

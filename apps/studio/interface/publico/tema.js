@@ -63,7 +63,7 @@
       if (sim && !caixa) {
         caixa = document.createElement('div');
         caixa.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);color:#fff;font:600 20px/1.5 system-ui,sans-serif;text-align:center;padding:40px';
-        caixa.innerHTML = '<div>⚠ O VolktraEditor foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:#22F23C">Feche esta janela e abra de novo pelo atalho VolktraEditor.</span></div>';
+        caixa.innerHTML = '<div>⚠ O Editor de Conteúdo foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:var(--imobos-primary)">Feche esta janela e abra de novo pelo atalho Editor de Conteúdo.</span></div>';
         document.body.appendChild(caixa);
       } else if (!sim && caixa) { caixa.remove(); caixa = null; location.reload(); }
     };
@@ -82,7 +82,7 @@
       e.preventDefault();
       fetch('/api/abrir-link', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Volktra-Sessao': SES }, body: JSON.stringify({ url: u.href }) });
     }, true);
-    document.title = 'VolktraEditor';
+    document.title = 'Editor de Conteúdo — imobOS';
   }
 
   /* ---------- paleta "Ir para…" (Ctrl+K) ---------- */

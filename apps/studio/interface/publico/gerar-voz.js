@@ -7,7 +7,7 @@ const GV = window.GV = (() => {
   let est = null, voz = '', personagens = [], id = null, dados = null, relogio = null, destino = null, tocandoAmostra = null, ateOnde = null;
   const naTela = () => $('#tela-gerarvoz').classList.contains('ativa');
   const pedir = async (rota, metodo = 'GET', corpo) => {
-    let r; try { r = await fetch('/api/gerar-voz' + rota, { method: metodo, ...(corpo ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}) }); } catch { throw new Error('Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo.'); }
+    let r; try { r = await fetch('/api/gerar-voz' + rota, { method: metodo, ...(corpo ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}) }); } catch { throw new Error('Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo.'); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.erro || (r.status === 404 ? 'O programa aberto é de antes desta novidade. Feche, espere uns 30 segundos e abra de novo.' : 'Não deu certo. Tente de novo.'));
     return d;

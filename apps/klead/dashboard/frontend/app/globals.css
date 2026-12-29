@@ -82,3 +82,103 @@ body {
 .followup-glow {
   animation: followup-glow 1.4s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   imobOS Design System v0.2 — Camada visual escura e monocromática (sem alterar estrutura JSX)
+   Preserva cores semânticas de status (verde/âmbar/vermelho/azul) para alertas e estados reais.
+   ========================================================================== */
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] {
+  --wz-bg: var(--imobos-bg);
+  --wz-surface: var(--imobos-surface);
+  --wz-surface2: var(--imobos-border);
+  --wz-border: var(--imobos-border);
+  --wz-text: var(--imobos-text);
+  --wz-text2: var(--imobos-muted);
+  --wz-green: var(--imobos-primary);
+  --wz-green-dark: color-mix(in srgb, var(--imobos-primary) 86%, #ffffff 14%);
+  --wz-green-header: var(--imobos-surface);
+  --wz-bubble: color-mix(in srgb, var(--imobos-primary) 16%, var(--imobos-surface));
+  --background: var(--imobos-bg);
+  --foreground: var(--imobos-text);
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] body {
+  background-color: var(--imobos-bg);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 50% -10%, color-mix(in srgb, var(--imobos-primary) 8%, transparent), transparent 72%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--imobos-border) 28%, transparent) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+  color: var(--imobos-text);
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#F0EDE8\] {
+  background-color: var(--imobos-bg) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#E8E4DF\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-white {
+  background-color: var(--imobos-surface) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#D4CFC9\] {
+  background-color: color-mix(in srgb, var(--imobos-border) 72%, var(--imobos-surface)) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#3D0A00\] {
+  background-color: color-mix(in srgb, var(--imobos-primary) 14%, var(--imobos-surface)) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#D4CFC9\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#D4CFC9\]\/80 {
+  border-color: var(--imobos-border) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#1A1410\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#F0EDE8\] {
+  color: var(--imobos-text) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#6B5E55\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .placeholder-\[\#6B5E55\]::placeholder {
+  color: var(--imobos-muted) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#CC3300\] {
+  color: var(--imobos-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#CC3300\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#CC3300\]\/20,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#CC3300\]\/30,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:border-\[\#CC3300\]:hover,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .focus\:border-\[\#CC3300\]:focus {
+  border-color: var(--imobos-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\] {
+  background-color: var(--imobos-primary) !important;
+  color: var(--imobos-on-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\]:hover,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:bg-\[\#991F00\]:hover {
+  background-color: color-mix(in srgb, var(--imobos-primary) 90%, #ffffff 10%) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#FDE8E4\] {
+  background-color: color-mix(in srgb, var(--imobos-primary) 13%, transparent) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:bg-\[\#D4CFC9\]:hover {
+  background-color: color-mix(in srgb, var(--imobos-surface) 88%, #ffffff 7%) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:text-\[\#CC3300\]:hover {
+  color: var(--imobos-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] ::selection {
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+}

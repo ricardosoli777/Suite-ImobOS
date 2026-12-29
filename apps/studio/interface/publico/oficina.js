@@ -27,7 +27,7 @@ const OFICINA = (() => {
         if (e.oficina) { ultimo = e; desenhar(e); }
         else if (e.aberto && e.desde !== desde) return location.replace('/' + location.search);
       } catch {
-        if (Date.now() - sumiu > 90_000) desenhar({ ...ultimo, linha: '', dica: 'Está demorando mais que o normal. Feche esta janela e abra pelo atalho "VolktraEditor". Se não abrir, rode o "Instalar VolktraEditor.bat".' });
+        if (Date.now() - sumiu > 90_000) desenhar({ ...ultimo, linha: '', dica: 'Está demorando mais que o normal. Feche esta janela e abra pelo painel do Editor de Conteúdo.' });
       }
       setTimeout(olhar, 800);
     };

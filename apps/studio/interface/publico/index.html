@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>imobOS Studio</title>
-<link rel="icon" href="/icone">
+<title>Editor de Conteúdo — imobOS</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="volktra-sessao" content="__VOLKTRA_SESSAO__">
 <link rel="stylesheet" href="/youtube.css">
 <link rel="stylesheet" href="/ferramentas.css">
@@ -13,30 +13,30 @@
 <link rel="stylesheet" href="/programa.css">
 <link rel="stylesheet" href="/inicio.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --verde: #22F23C;
-    --verde-2: #18D332;
-    --verde-fundo: rgba(34, 242, 60, .08);
-    --verde-borda: rgba(34, 242, 60, .35);
-    --preto: #000;
-    --fundo: #050605;
-    --painel: #0c0e0c;
-    --painel-2: #121512;
-    --linha: #1d231e;
-    --texto: #f4f5f4;
-    --texto-2: #b3bcb4;
-    --texto-3: #8f998f;
-    --vermelho: #ff4d4d;
-    --amarelo: #FFE500;
+    --verde: var(--imobos-primary, #ff9a63);
+    --verde-2: var(--imobos-primary, #ff9a63);
+    --verde-fundo: color-mix(in srgb, var(--imobos-primary, #ff9a63) 12%, transparent);
+    --verde-borda: color-mix(in srgb, var(--imobos-primary, #ff9a63) 34%, transparent);
+    --preto: var(--imobos-bg, #17120f);
+    --fundo: var(--imobos-bg, #17120f);
+    --painel: var(--imobos-surface, #211c19);
+    --painel-2: color-mix(in srgb, var(--imobos-surface, #211c19) 92%, #ffffff 4%);
+    --linha: var(--imobos-border, #3d342f);
+    --texto: var(--imobos-text, #faf7f5);
+    --texto-2: var(--imobos-muted, #b8afa8);
+    --texto-3: var(--imobos-muted, #b8afa8);
+    --vermelho: #ef4444;
+    --amarelo: #f59e0b;
     --raio: var(--canto-m);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--fundo); color: var(--texto);
-    font-family: "Exo 2", "Segoe UI", system-ui, sans-serif; font-size: var(--letra-n);
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-size: var(--letra-n);
     display: flex; overflow: hidden;
   }
   button, input, textarea, select { font: inherit; color: inherit; }
@@ -116,7 +116,7 @@
   .opcao .forma { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); border: 2px solid #3a443b; border-radius: 5px; transition: border-color .15s, box-shadow .15s; }
   .opcao .forma.em-pe { width: 24px; height: 42px; }
   .opcao .forma.deitada { width: 46px; height: 26px; }
-  .opcao.sel .forma { border-color: var(--verde); box-shadow: 0 0 12px rgba(34,242,60,.35); }
+  .opcao.sel .forma { border-color: var(--verde); box-shadow: 0 0 12px color-mix(in srgb, var(--imobos-primary) 35%, transparent); }
   .opcao .res { display: inline-block; margin-top: 8px; font-family: Consolas, monospace; font-size: var(--letra-p); color: var(--texto-3); }
   .opcao.sel .res { color: var(--verde); }
 
@@ -178,9 +178,9 @@
   .eb-cartao .eb-ajustes b { color: var(--texto-2); font-weight: 600; }
   .ea-painel { width: min(620px, calc(100vw - 32px)); }
   .estilo-op .mini { height: 150px; border-radius: var(--canto-p); overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .m-padrao { background: linear-gradient(#050605, #0b160d); }
+  .m-padrao { background: linear-gradient(var(--imobos-bg), var(--imobos-surface)); }
   .m-padrao b { font-family: 'Arial Black', sans-serif; color: #fff; font-size: 18px; position: absolute; top: 18px; }
-  .m-padrao i { width: 70%; height: 26px; border-radius: 7px; border: 1.5px solid rgba(34,242,60,.55); background: rgba(255,255,255,.06); display: block; margin-top: 8px; }
+  .m-padrao i { width: 70%; height: 26px; border-radius: 7px; border: 1.5px solid color-mix(in srgb, var(--imobos-primary) 55%, transparent); background: rgba(255,255,255,.06); display: block; margin-top: 8px; }
   .m-padrao i.c1 { margin-top: 30px; }
   .m-cinetico { background: radial-gradient(circle at 50% 45%, #FF8A2A, #C2410C 50%, #3A0D03); }
   .m-cinetico small { color: #F6F1EA; font-size: 12px; font-family: var(--fonte-poppins, sans-serif); }
@@ -193,11 +193,11 @@
   .m-pixel em::first-letter { color: #FFE500; }
 
   .m-foto { background: #000; } .m-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .m-livre { background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(34,242,60,.07) 21px 22px), #0b0f0c; border: 1px dashed var(--verde-borda); align-items: flex-start !important; padding: 10px 14px; }
+  .m-livre { background: repeating-linear-gradient(0deg, transparent 0 21px, color-mix(in srgb, var(--imobos-primary) 7%, transparent) 21px 22px), var(--imobos-surface); border: 1px dashed var(--verde-borda); align-items: flex-start !important; padding: 10px 14px; }
   .m-livre small { font-family: Consolas, monospace; font-size: 11px; color: var(--texto-2); }
   .m-livre b { margin-top: 6px; font-size: 18px; letter-spacing: .04em; color: var(--verde); }
   .dica.livre-aviso { margin-top: 10px; padding: 10px 12px; border-radius: var(--canto-m); background: var(--verde-fundo); border: 1px solid var(--verde-borda); color: var(--texto); }
-  .estilo-op .novo { font-style: normal; font-size: var(--letra-pp); font-weight: 700; color: #050605; background: var(--verde); border-radius: var(--canto-p); padding: 1px 6px; margin-left: 4px; vertical-align: middle; }
+  .estilo-op .novo { font-style: normal; font-size: var(--letra-pp); font-weight: 700; color: var(--imobos-bg); background: var(--verde); border-radius: var(--canto-p); padding: 1px 6px; margin-left: 4px; vertical-align: middle; }
   .m-noticia { background: radial-gradient(circle at 50% 30%, #1C3A7A, #0A1530); align-items: flex-start; padding: 0 12px; }
   .m-noticia .vivo { position: absolute; top: 10px; left: 10px; background: #E41E2B; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; }
   .m-noticia .faixa { background: #fff; color: #E41E2B; font-size: 9px; font-weight: 800; padding: 1px 6px; font-family: var(--fonte-oswald, sans-serif); }
@@ -217,7 +217,7 @@
   .tr-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
   .tr-card { border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--painel); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
   .tr-card.sel { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde) inset; }
-  .tr-card .tela-tr { aspect-ratio: 9 / 16; border-radius: var(--canto-p); overflow: hidden; background: #050605; display: grid; place-items: center; color: var(--texto-3); font-size: var(--letra-p); text-align: center; }
+  .tr-card .tela-tr { aspect-ratio: 9 / 16; border-radius: var(--canto-p); overflow: hidden; background: var(--imobos-bg); display: grid; place-items: center; color: var(--texto-3); font-size: var(--letra-p); text-align: center; }
   .tr-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tr-card b { font-size: var(--letra-n); }
   .tr-card p { margin: 0; font-size: var(--letra-p); line-height: 1.4; color: var(--texto-2); flex: 1; }
@@ -266,7 +266,7 @@
     background: var(--verde); color: #000; font-weight: 800; font-size: var(--letra-n); letter-spacing: .02em; cursor: pointer;
     transition: transform .1s, box-shadow .2s, background .15s;
   }
-  .botao:hover:not(:disabled) { box-shadow: 0 0 24px rgba(34,242,60,.35); }
+  .botao:hover:not(:disabled) { box-shadow: 0 0 24px color-mix(in srgb, var(--imobos-primary) 35%, transparent); }
   .botao:active:not(:disabled) { transform: translateY(1px); }
   .botao:disabled { background: #1f2a20; color: #8b958c; cursor: not-allowed; }
   .botao.fantasma { background: none; color: var(--texto); border: 1px solid var(--linha); }
@@ -337,16 +337,16 @@
   .leg-tela .v-frente.inteiro { object-fit: contain; }
   .leg-vazio { position: absolute; inset: 0; background: radial-gradient(100% 70% at 50% 30%, #263428, #0a0d0a 70%); }
   .leg-vazio span { position: absolute; left: 0; right: 0; top: 46%; text-align: center; color: #4d5a4e; font-size: 64px; font-weight: 700; }
-  .leg-tutorial { position: absolute; inset: 0; background: #050605; background-image: linear-gradient(rgba(34,242,60,.06) 2px, transparent 2px), linear-gradient(90deg, rgba(34,242,60,.06) 2px, transparent 2px); background-size: 72px 72px; }
-  .leg-tutorial .janela { position: absolute; border: 4px solid rgba(34,242,60,.85); border-radius: 26px; overflow: hidden; background: #0f120f; box-shadow: 0 0 60px rgba(34,242,60,.35); }
+  .leg-tutorial { position: absolute; inset: 0; background: var(--imobos-bg); background-image: linear-gradient(color-mix(in srgb, var(--imobos-primary) 6%, transparent) 2px, transparent 2px), linear-gradient(90deg, color-mix(in srgb, var(--imobos-primary) 6%, transparent) 2px, transparent 2px); background-size: 72px 72px; }
+  .leg-tutorial .janela { position: absolute; border: 4px solid color-mix(in srgb, var(--imobos-primary) 85%, transparent); border-radius: 26px; overflow: hidden; background: var(--imobos-surface); box-shadow: 0 0 60px color-mix(in srgb, var(--imobos-primary) 35%, transparent); }
   .leg-tutorial .janela video { object-fit: contain; }
   .leg-zona { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(45deg, rgba(255,77,77,.20) 0 30px, rgba(255,77,77,.08) 30px 60px); border-color: rgba(255,77,77,.6); border-style: dashed; border-width: 0; }
   .leg-zona.topo { top: 0; height: 250px; border-bottom-width: 4px; }
   .leg-zona.base { bottom: 0; height: 350px; border-top-width: 4px; }
   .leg-zona span { position: absolute; left: 0; right: 0; text-align: center; color: rgba(255,170,170,.9); font-size: 40px; font-weight: 700; }
   .leg-zona.topo span { bottom: 20px; } .leg-zona.base span { top: 24px; }
-  .leg-carimbo { position: absolute; left: 50%; transform: translate(-50%, -50%) rotate(-4deg); white-space: nowrap; color: rgba(34,242,60,.35); -webkit-text-stroke: 3px rgba(34,242,60,.5); font-size: 84px; }
-  .leg-linha { position: absolute; left: 0; right: 0; height: 0; border-top: 4px dashed rgba(34,242,60,.8); }
+  .leg-carimbo { position: absolute; left: 50%; transform: translate(-50%, -50%) rotate(-4deg); white-space: nowrap; color: color-mix(in srgb, var(--imobos-primary) 35%, transparent); -webkit-text-stroke: 3px color-mix(in srgb, var(--imobos-primary) 50%, transparent); font-size: 84px; }
+  .leg-linha { position: absolute; left: 0; right: 0; height: 0; border-top: 4px dashed color-mix(in srgb, var(--imobos-primary) 80%, transparent); }
   .leg-linha::before, .leg-linha::after { content: ""; position: absolute; top: -22px; width: 18px; height: 40px; border-radius: 8px; background: var(--verde); }
   .leg-linha::before { left: 6px; } .leg-linha::after { right: 6px; }
   .leg-controles { display: grid; gap: 6px; min-width: 0; }
@@ -397,7 +397,7 @@
   .ab { display: grid; gap: 14px; }
   .ab-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .tocar { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--verde); color: #000; cursor: pointer; display: grid; place-items: center; flex: none; transition: box-shadow .2s; }
-  .tocar:hover { box-shadow: 0 0 24px rgba(34,242,60,.4); }
+  .tocar:hover { box-shadow: 0 0 24px color-mix(in srgb, var(--imobos-primary) 40%, transparent); }
   .tocar svg { width: 24px; height: 24px; }
   .chave { display: inline-flex; border: 1px solid var(--linha); border-radius: var(--canto-m); padding: 4px; background: var(--fundo); }
   .chave button { border: 0; background: none; padding: 10px 18px; border-radius: var(--canto-p); cursor: pointer; color: var(--texto-2); font-weight: 700; }
@@ -516,14 +516,27 @@
     .opcoes.quatro, .opcoes.cinco { grid-template-columns: 1fr 1fr; }
   }
 </style>
-<link rel="stylesheet" href="/tema.css">
 <link rel="stylesheet" href="/imobos-theme.css">
+<link rel="stylesheet" href="/tema.css">
 </head>
 <body>
 
 <aside class="lateral">
   <div class="lateral-topo">
-    <div class="logo" role="img" aria-label="VolktraEditor"></div>
+    <div class="logo imobos-studio-brand" role="img" aria-label="Editor de Conteúdo — imobOS">
+      <span class="imobos-studio-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+          <rect x="1.5" y="1.5" width="25" height="25" rx="7.5" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+          <path d="M14 5.5L21.5 9.8V18.2L14 22.5L6.5 18.2V9.8L14 5.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+          <path d="M14 14L21.5 9.8M14 14L6.5 9.8M14 14V22.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+          <circle cx="14" cy="14" r="2.1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="imobos-studio-brand-text">
+        <strong>Editor de Conteúdo</strong>
+        <span>imobOS</span>
+      </span>
+    </div>
     <button class="lateral-recolher" id="lateral-recolher" title="Recolher o menu (só ícones)" aria-label="Recolher o menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
     </button>
@@ -845,7 +858,7 @@
         <label class="ig-check"><input type="checkbox" id="n-recorte-usar"> Usar só uma área do vídeo</label>
         <div class="c-editor escondido" id="n-recorte-editor">
           <div class="c-marcar-col">
-            <div class="rotulo">Marque a <b style="color:#22F23C">área</b> — arraste para mover, puxe o canto para mudar o tamanho</div>
+            <div class="rotulo">Marque a <b style="color:var(--imobos-primary)">área</b> — arraste para mover, puxe o canto para mudar o tamanho</div>
             <div class="c-marcar" id="n-marcar">
               <video id="n-quadro" muted playsinline preload="auto"></video>
               <div class="c-ret cam" id="n-ret"><span>ÁREA</span><i></i></div>
@@ -1549,7 +1562,7 @@ JOÃO: ___">+ Falas de personagens</button>
   <section class="tela" id="tela-carrossel">
     <div class="formulario">
       <h1>Carrossel <em>/ post</em></h1>
-      <p class="sub">Slides em imagem para o Instagram, TikTok (modo foto) e LinkedIn. Você manda o assunto (ou o texto de cada slide) e o {IA} monta capa, conteúdo e chamada final, com as cores e fontes do VolktraEditor.</p>
+      <p class="sub">Slides em imagem para o Instagram, TikTok (modo foto) e LinkedIn. Você manda o assunto (ou o texto de cada slide) e o {IA} monta capa, conteúdo e chamada final, com as cores e fontes do Editor de Conteúdo.</p>
       <div class="form-grade">
         <div class="bloco">
           <h2><span class="num">1</span> Nome</h2>
@@ -1657,7 +1670,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="atalhos unico" id="th-formato" style="margin:0 0 14px"><button class="chip sel" data-v="16x9">YouTube 16:9 (1280×720)</button><button class="chip" data-v="9x16">Capa 9:16 (Reels/TikTok)</button></div>
           <div class="rotulo">De onde vem a imagem</div>
           <div class="th-origens" id="th-origem">
-            <button class="th-origem sel" data-v="projeto"><b>🎬 Vídeo de um projeto</b><span>um quadro de um vídeo seu do VolktraEditor</span></button>
+            <button class="th-origem sel" data-v="projeto"><b>🎬 Vídeo de um projeto</b><span>um quadro de um vídeo seu do Editor de Conteúdo</span></button>
             <button class="th-origem" data-v="video"><b>📁 Anexar vídeo</b><span>qualquer vídeo do computador: escolha o quadro</span></button>
             <button class="th-origem" data-v="imagem"><b>🖼 Anexar imagem</b><span>uma foto ou print (PNG, JPG, WEBP)</span></button>
             <button class="th-origem" data-v="fundo"><b>🎨 Fundo pronto</b><span>um fundo gerado nas suas cores; depois solte imagens e textos por cima</span></button>
@@ -2152,7 +2165,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="bloco">
         <h2><span class="num">4</span> Como se fala <span style="font-weight:500;color:var(--texto-3);font-size:var(--letra-p)">(opcional)</span></h2>
         <p class="dica">Nome ou marca que a voz lê errado: escreva do jeito que se fala, um por linha. Vale para todas as narrações.</p>
-        <textarea class="campo" id="gv-pron" style="min-height:84px" placeholder="Volktra = Vólquitra" spellcheck="false"></textarea>
+        <textarea class="campo" id="gv-pron" style="min-height:84px" placeholder="imobOS = Imob Ós" spellcheck="false"></textarea>
         <small class="dica" id="gv-pron-msg" role="status"></small>
       </div>
     </div>
@@ -2660,15 +2673,15 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 
         <h3 class="yt-opcao">Opção 1: app Externo publicado <small>(o jeito clássico)</small></h3>
         <ol class="yt-passos">
-          <li><b>Crie um projeto</b> no <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> (nome sugerido: "VolktraEditor"). Não precisa cadastrar cartão.</li>
+          <li><b>Crie um projeto</b> no <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> (nome sugerido: "Editor de Conteúdo"). Não precisa cadastrar cartão.</li>
           <li><b>Ative as duas APIs</b> nesse projeto: <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> e <a href="https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com" target="_blank" rel="noopener">YouTube Analytics API</a> (botão "Ativar").</li>
           <li><b>Crie uma API key</b> em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → "Criar credenciais" → "Chave de API". Depois clique na chave → "Restrições de API" → "Restringir chave" e marque só <b>YouTube Data API v3</b> e <b>YouTube Analytics API</b>. Cole a chave aqui em cima.</li>
           <li><b>Configure a tela de consentimento</b> em <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a>: nome do app, seu e-mail, público <b>Externo</b>.
-            <br><b>Na Identidade visual (Branding):</b> <b>não precisa de logo</b>, deixe sem. Se pedir os endereços do app, pode usar os do site do VolktraEditor:
-            página inicial <code>https://volktra-editor-web-page.pages.dev/</code>, política de privacidade <code>https://volktra-editor-web-page.pages.dev/politica-de-privacidade</code>
-            e domínio autorizado <code>volktra-editor-web-page.pages.dev</code>.
+            <br><b>Na Identidade visual (Branding):</b> <b>não precisa de logo</b>, deixe sem. Se pedir os endereços do app, pode usar os do seu domínio:
+            página inicial <code>https://seu-dominio/</code>, política de privacidade <code>https://seu-dominio/politica-de-privacidade</code>
+            e domínio autorizado <code>seu-dominio</code>.
             <br>Depois, em <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Público</a>, clique em <b>"Publicar app"</b> e confirme (status "Em produção"). <b>Não pule esta parte:</b> com o app em "Teste", o Google bloqueia o login com "Erro 403: access_denied" (a não ser que a conta esteja em "Usuários de teste") e ainda desconecta os canais a cada 7 dias.</li>
-          <li><b>Crie o cliente OAuth</b> em <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clientes</a> → "Criar cliente" → tipo <b>App para computador</b> (Desktop app). Copie o <b>ID do cliente</b> e a <b>Chave secreta</b> e cole aqui em cima. Não precisa cadastrar endereço de retorno: o VolktraEditor usa <code id="yt-redirect"></code>, que o Google libera sozinho para apps de computador.</li>
+          <li><b>Crie o cliente OAuth</b> em <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clientes</a> → "Criar cliente" → tipo <b>App para computador</b> (Desktop app). Copie o <b>ID do cliente</b> e a <b>Chave secreta</b> e cole aqui em cima. Não precisa cadastrar endereço de retorno: o Editor de Conteúdo usa <code id="yt-redirect"></code>, que o Google libera sozinho para apps de computador.</li>
           <li class="importante"><b>No login:</b> como o app é seu e não passou pela verificação do Google, aparece o aviso "o Google não verificou este app". É normal: clique em <b>"Avançado" → "Acessar … (não seguro)"</b> e deixe todas as permissões marcadas. Não precisa pedir verificação (vale para até 100 contas).</li>
         </ol>
         <p class="dica" style="margin:14px 0 0">Depois: "Salvar" → "+ Conectar canal" → "Testar credenciais". A cota grátis é de 10.000 créditos por dia por projeto.</p>
@@ -2679,7 +2692,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <li><b>Copie o Client ID e o Client Secret</b> antes de fechar a janela.</li>
           <li><b>Ative as duas APIs</b>, com o projeto novo selecionado no topo: em APIs e serviços → <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">Biblioteca</a>, ative <b>YouTube Data API v3</b> e <b>YouTube Analytics API</b>.</li>
           <li><b>Crie a API key</b> em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → "Criar credenciais" → "Chave de API". Restrinja a chave só às duas APIs do YouTube.</li>
-          <li><b>Configure o VolktraEditor</b>: cole aqui em cima a API key, o Client ID e o Client Secret e clique em <b>Salvar</b>.</li>
+          <li><b>Configure o Editor de Conteúdo</b>: cole aqui em cima a API key, o Client ID e o Client Secret e clique em <b>Salvar</b>.</li>
           <li><b>Conecte</b>: clique em <b>"+ Conectar canal"</b>, escolha a mesma conta e o canal certo e marque todas as permissões.</li>
           <li><b>Libere cada função</b>: cada tela pede a própria permissão (Painel, Upload, SEO, Engajamento). Clique em <b>"Dar permissão"</b> quando aparecer.</li>
         </ol>
@@ -2699,7 +2712,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <summary>Privacidade e termos</summary>
         <div class="yt-priv">
           <p>A área YouTube usa os <b>YouTube API Services</b>. Ao conectar um canal você também concorda com os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos de Serviço do YouTube</a> e com a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>.</p>
-          <p><b>O que o VolktraEditor faz com seus dados:</b> tudo fica só neste computador. As credenciais e os tokens de acesso ficam cifrados no cofre do Windows; métricas, buscas e a fila de upload ficam num banco local em <code>%APPDATA%\VolktraEditor\youtube</code>. Nada é enviado para servidores do VolktraEditor (não existem): o programa fala direto com o Google. Dados públicos de outros canais (buscas, vídeos) são apagados do cache em até 30 dias.</p>
+          <p><b>O que o Editor de Conteúdo faz com seus dados:</b> tudo fica só neste computador. As credenciais e os tokens de acesso ficam cifrados no cofre do Windows; métricas, buscas e a fila de upload ficam num banco local em <code>%APPDATA%\VolktraEditor\youtube</code>. Nada é enviado para servidores do Editor de Conteúdo (não existem): o programa fala direto com o Google. Dados públicos de outros canais (buscas, vídeos) são apagados do cache em até 30 dias.</p>
           <p><b>Para tirar o acesso</b>: "Remover" no canal aqui em cima (revoga no Google) ou, a qualquer hora, em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>
         </div>
       </details>
@@ -2711,7 +2724,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <!-- ================= ATUALIZAÇÕES (motoratualizar.mjs + interfaceatualizacoes.mjs; tela no ferramentas.js, módulo AT) ================= -->
   <section class="tela" id="tela-atualizacao">
     <h1><em>Atualizações</em></h1>
-    <p class="sub">Versões novas do VolktraEditor, com correções e coisas novas. Atualizar <b>não mexe</b> nos seus vídeos, projetos, sons, fontes, marcas e contas conectadas.</p>
+    <p class="sub">Versões novas do Editor de Conteúdo, com correções e coisas novas. Atualizar <b>não mexe</b> nos seus vídeos, projetos, sons, fontes, marcas e contas conectadas.</p>
     <div class="form-grade">
       <div class="bloco">
         <h2>Sua versão</h2>
@@ -2721,10 +2734,10 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <button class="botao fantasma" id="at-escolher">Tenho o arquivo .zip</button>
           <input type="file" id="at-arquivo" accept=".zip" hidden>
         </div>
-        <p class="dica" style="margin-left:0">O programa confere sozinho uma vez por dia. Recebeu o pacote <b>VolktraEditor-x.y.z.zip</b> por outro caminho? Use "Tenho o arquivo .zip".</p>
+        <p class="dica" style="margin-left:0">O programa confere sozinho uma vez por dia. Recebeu o pacote <b>Editor-de-Conteudo-x.y.z.zip</b> por outro caminho? Use "Tenho o arquivo .zip".</p>
         <h2 style="margin-top:22px">🔧 Algo não funciona?</h2>
         <p class="dica" style="margin-left:0">Fecha o programa, reinstala as bibliotecas, confere tudo e abre de novo.</p>
-        <div class="at-acoes"><button class="botao fantasma btn-consertar">Consertar o VolktraEditor</button></div>
+        <div class="at-acoes"><button class="botao fantasma btn-consertar">Consertar o Editor de Conteúdo</button></div>
         <h2 style="margin-top:22px">⭐ Kit Premium</h2>
         <p class="dica" id="kit-status" style="margin-left:0">Conferindo…</p>
         <div class="msg-fonte" id="at-msg"></div>
@@ -2778,7 +2791,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="bloco">
         <h2>🔧 Consertar tudo</h2>
         <p class="dica" style="margin-left:0">Fecha o programa, reinstala as bibliotecas, confere tudo e abre de novo. Seus vídeos, projetos e contas não são mexidos.</p>
-        <div class="at-acoes"><button class="botao btn-consertar">Consertar o VolktraEditor</button><button class="botao fantasma" id="sd-atalho">Criar atalho na Área de Trabalho</button></div>
+        <div class="at-acoes"><button class="botao btn-consertar">Consertar o Editor de Conteúdo</button><button class="botao fantasma" id="sd-atalho">Criar atalho na Área de Trabalho</button></div>
         <h2 style="margin-top:22px">🧾 Relatório para o suporte</h2>
         <p class="dica" style="margin-left:0">Junta a versão, o que está faltando e os últimos erros. Seu nome de usuário, e-mails, chaves e nomes de projeto são tirados.</p>
         <div class="at-acoes"><button class="botao fantasma" id="sd-relatorio">Copiar relatório do problema</button><span id="sd-copiado" class="dica" style="margin:0"></span></div>
@@ -2791,7 +2804,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <section class="tela" id="tela-lista">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div><h1>Meus <em>vídeos</em></h1>
-      <p class="sub">Todos os projetos da pasta do VolktraEditor.</p></div>
+      <p class="sub">Todos os projetos da pasta do Editor de Conteúdo.</p></div>
       <button class="botao fantasma" id="btn-limpeza" title="Apaga os arquivos temporários que o programa refaz sozinho e libera espaço no disco">🧹 Limpar arquivos temporários</button>
     </div>
     <div class="mv-filtros" id="mv-filtros">
@@ -3005,7 +3018,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <div class="modal escondido" id="m-estilo-pacote">
   <div class="painel-edicao ea-painel">
     <div><h2 style="margin:0">📦 Importar estilo pronto</h2><div class="meta">Escolha o .zip do estilo do jeito que você baixou, sem extrair. Ele entra em Estilos de vídeo e no Vídeo animado.</div></div>
-    <div class="soltar" id="ep-soltar" role="button" tabindex="0"><b id="ep-nome">Clique ou arraste o .zip aqui</b><small>Só serve .zip de estilo do VolktraEditor</small></div>
+    <div class="soltar" id="ep-soltar" role="button" tabindex="0"><b id="ep-nome">Clique ou arraste o .zip aqui</b><small>Só serve .zip de estilo do Editor de Conteúdo</small></div>
     <input type="file" id="ep-arquivo" accept=".zip" class="escondido">
     <div class="barra escondido" id="ep-barra"><i></i></div>
     <p class="dica" style="margin:0">Importe só estilos de quem você confia: eles trazem desenhos feitos em código e instruções que o {IA} vai ler.</p>
@@ -3106,7 +3119,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 
 <div class="modal escondido" id="m-yt-projetos">
   <div class="painel-edicao">
-    <div class="pe-topo"><div><h2 style="margin-top:0">Vídeos prontos</h2><div class="meta">Vídeos editados no VolktraEditor (Meus vídeos). O título e o roteiro vão junto para o {IA} sugerir o SEO.</div></div></div>
+    <div class="pe-topo"><div><h2 style="margin-top:0">Vídeos prontos</h2><div class="meta">Vídeos editados no Editor de Conteúdo (Meus vídeos). O título e o roteiro vão junto para o {IA} sugerir o SEO.</div></div></div>
     <div class="yu-projetos" id="yup-lista"></div>
     <div class="acoes">
       <button class="botao fantasma" id="yup-cancelar">Cancelar</button>
@@ -3689,7 +3702,7 @@ function enviarArquivo(id, item, tipo, salvo = item.arquivo.name) {
     item.barra?.classList.remove('escondido');
     x.upload.onprogress = e => { if (e.lengthComputable && item.barra) item.barra.firstElementChild.style.width = (e.loaded / e.total * 100) + '%'; };
     x.onload = () => x.status < 300 ? ok() : falha(new Error(tipo === 'webcam' && x.status === 404 && !/Projeto/.test(x.responseText)
-      ? 'A webcam é nova e o VolktraEditor foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.'
+      ? 'A webcam é nova e o Editor de Conteúdo foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.'
       : JSON.parse(x.responseText || '{}').erro || 'Falha no envio de ' + item.arquivo.name));
     x.onerror = () => falha(new Error(`O envio de ${item.arquivo.name} foi interrompido.`));
     x.send(item.arquivo);
@@ -3729,7 +3742,7 @@ async function enviarPedido(form, dados, videos, narracao, materiais = [], poses
     irPara('sucesso');
     atualizarContador();
   } catch (e) {
-    erro.textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'
+    erro.textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'
       : e.message + (criado ? ' Clique em enviar de novo: continua de onde parou.' : '');
     btn.disabled = false;
   } finally {
@@ -4687,7 +4700,7 @@ const V = (() => {
           st.barra?.classList.remove('escondido');
           x.upload.onprogress = e => { if (e.lengthComputable && st.barra) st.barra.firstElementChild.style.width = (e.loaded / e.total * 100) + '%'; };
           x.onload = () => x.status < 300 ? ok() : falha(new Error(JSON.parse(x.responseText || '{}').erro || 'Falha no envio'));
-          x.onerror = () => falha(new Error('Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
+          x.onerror = () => falha(new Error('Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
           x.send(st.arquivo);
         });
         st.id = d.id; st.original = st.arquivo.name;
@@ -4934,7 +4947,7 @@ const R = (() => {
       $('#r-guardar').classList.toggle('escondido', !$('#r-perfil').value); $('#r-guardar').disabled = false; $('#r-guardar').textContent = '⭐ Guardar no perfil';
       pedindo = null; terminar(true);
     } catch (e) {
-      const msg = e.name === 'AbortError' ? 'Cancelado.' : /fetch|network/i.test(e.message) ? 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
+      const msg = e.name === 'AbortError' ? 'Cancelado.' : /fetch|network/i.test(e.message) ? 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
       $('#r-erro').textContent = msg;
       pedindo = null; terminar(false, msg);
     } finally {
@@ -4945,7 +4958,7 @@ const R = (() => {
   let perfis = [], editando = null; // editando = { id?, modelos: [{ nome, texto }] }
   const PADROES = () => ({ tipo: valorUnico($('#r-tipo')), duracao: valorUnico($('#r-duracao')), tom: valorUnico($('#r-tom')),
     publico: $('#r-publico').value.trim(), chamada: $('#r-chamada').value.trim() });
-  const pj = async (url, op = {}) => { const r = await fetch(url, op); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'Não consegui falar com o VolktraEditor.'); return j; };
+  const pj = async (url, op = {}) => { const r = await fetch(url, op); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'Não consegui falar com o Editor de Conteúdo.'); return j; };
   function resumo() {
     const p = perfis.find((x) => x.id === $('#r-perfil').value), el = $('#r-perfil-resumo');
     $('#r-perfil-editar').disabled = !p;  $('#r-perfil-editar').title = p ? '' : 'Escolha um perfil primeiro.';
@@ -5082,7 +5095,7 @@ const B = (() => {
     item.barra?.classList.remove('escondido');
     x.upload.onprogress = e => { if (e.lengthComputable && item.barra) item.barra.firstElementChild.style.width = (e.loaded / e.total * 100) + '%'; };
     x.onload = () => x.status < 300 ? ok() : falha(new Error(JSON.parse(x.responseText || '{}').erro || 'Falha no envio de ' + item.arquivo.name));
-    x.onerror = () => falha(new Error('Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
+    x.onerror = () => falha(new Error('Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
     x.send(item.arquivo);
   });
   $('#b-enviar').onclick = async () => {
@@ -5403,7 +5416,7 @@ const EB = (() => {
     x.open('POST', '/api/estilos/importar-pacote' + (trocar ? '?trocar=1' : ''));
     x.upload.onprogress = e => { if (e.lengthComputable) { barra.classList.remove('escondido'); barra.firstElementChild.style.width = (e.loaded / e.total * 100) + '%'; } };
     x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} ok({ status: x.status, d }); };
-    x.onerror = () => falha(new Error('Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
+    x.onerror = () => falha(new Error('Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'));
     x.onabort = () => ok(null);
     x.send(ep.arquivo);
   });
@@ -5444,10 +5457,10 @@ const EB = (() => {
     try {
       const r = await fetch('/api/estilos/biblioteca/novo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome, descricao, modelo: MODELO }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { $('#en-erro').textContent = r.status === 404 && !d.erro ? 'Este programa foi aberto antes desta opção existir. Feche a janela do VolktraEditor, espere uns 30 segundos e abra de novo pelo atalho.' : d.erro || 'Não consegui começar.'; return; }
+      if (!r.ok) { $('#en-erro').textContent = r.status === 404 && !d.erro ? 'Este programa foi aberto antes desta opção existir. Feche a janela do Editor de Conteúdo, espere uns 30 segundos e abra de novo pelo atalho.' : d.erro || 'Não consegui começar.'; return; }
       $('#m-estilo-novo').classList.add('escondido'); $('#en-nome').value = ''; $('#en-txt').value = '';
       abrirEdicao(d.pasta, 'estilo'); eb.carregar();
-    } catch { $('#en-erro').textContent = 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'; }
+    } catch { $('#en-erro').textContent = 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'; }
     finally { btn.disabled = false; }
   };
 
@@ -5477,11 +5490,11 @@ const EB = (() => {
       const r = await fetch(`/api/estilos/biblioteca/${encodeURIComponent(x.id)}/ajustar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajuste, modo: m, nome: $('#ea-nome').value.trim(), modelo: MODELO }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
-        $('#ea-erro').textContent = r.status === 404 && !d.erro ? 'Este programa foi aberto antes desta tela existir. Feche a janela do VolktraEditor, espere uns 30 segundos e abra de novo pelo atalho.' : d.erro || 'Não consegui começar.';
+        $('#ea-erro').textContent = r.status === 404 && !d.erro ? 'Este programa foi aberto antes desta tela existir. Feche a janela do Editor de Conteúdo, espere uns 30 segundos e abra de novo pelo atalho.' : d.erro || 'Não consegui começar.';
         return;
       }
       fechar(); abrirEdicao(d.pasta, 'estilo'); eb.carregar();
-    } catch (e) { $('#ea-erro').textContent = 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'; }
+    } catch (e) { $('#ea-erro').textContent = 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.'; }
     finally { btn.disabled = false; }
   };
   return eb;
@@ -5613,7 +5626,7 @@ function excluirProjeto(id) {
       fechar();
       if (!d.lixeira) avisar((so ? 'Cortes excluídos.' : 'Vídeo excluído.') + ' Era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagado de vez.');
     } catch (e) {
-      $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
+      $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
       btn.disabled = false; btn.textContent = 'Excluir';
     }
     carregarLista().catch(() => {});
@@ -5651,7 +5664,7 @@ function excluirEstilo({ nome, estilo, pasta, fabrica, pacote }) {
       fechar();
       if (!d.lixeira) avisar('Estilo excluído. A pasta dele era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagada de vez.');
     } catch (e) {
-      $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
+      $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
       btn.disabled = false; btn.textContent = 'Excluir';
     }
     EB.carregar().catch(() => {}); B.carregar().catch(() => {}); AN.atualizarEstilos?.();
@@ -5660,7 +5673,7 @@ function excluirEstilo({ nome, estilo, pasta, fabrica, pacote }) {
 // Meus vídeos → 🧹 Limpar arquivos temporários: mede por trás (com andamento) e só apaga no "Limpar"
 async function abrirLimpeza() {
   const m = $('#m-limpeza'), btn = $('#lp-confirmar'), corpo = $('#lp-corpo'), erro = $('#lp-erro');
-  const sem = 'Sem conexão com o VolktraEditor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.';
+  const sem = 'Sem conexão com o Editor de Conteúdo. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.';
   const versaoAntiga = 'O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo pelo atalho; depois tente de novo.';
   erro.textContent = ''; btn.disabled = true; btn.textContent = 'Limpar';
   corpo.innerHTML = '<p class="dica" style="margin:0">Medindo quanto espaço dá para liberar…</p>';
@@ -5729,7 +5742,7 @@ const resumirEtapa = t => String(t).split('\n')[0].slice(0, 120);
 let INFO_CLAUDE = null; // GET /api/claude: a IA escolhida (Claude Code, Codex, Antigravity, Gemini CLI), as instaladas, modelos e esforços
 const textoSemIA = (I) => {
   const x = I?.ias?.[I.ia] || { nome: 'Claude Code', conta: 'conta Claude' };
-  if (x.soDesktop) return '⚠ Você tem o app Claude, mas o VolktraEditor usa o Claude Code, que é outro programa (a conta é a mesma). Abra o menu "Assistentes de IA" e clique em "Instalar" no Claude Code.';
+  if (x.soDesktop) return '⚠ Você tem o app Claude, mas o Editor de Conteúdo usa o Claude Code, que é outro programa (a conta é a mesma). Abra o menu "Assistentes de IA" e clique em "Instalar" no Claude Code.';
   return `⚠ Não encontrei o ${x.nome} neste computador. Abra o menu "Assistentes de IA" para instalar e entrar com a sua ${x.conta}`
     + ' (ou escolha outra IA no menu lateral, em "Assistente de IA").';
 };
