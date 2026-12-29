@@ -31,7 +31,9 @@ const config: Config = {
         DEFAULT: "var(--radius)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["var(--font-imobos-ui)", "Plus Jakarta Sans", "system-ui", "sans-serif"],
+        display: ["var(--font-imobos-display)", "Space Grotesk", "system-ui", "sans-serif"],
+        mono: ["var(--font-imobos-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
       },
     },
   },

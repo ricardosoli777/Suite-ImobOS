@@ -100,6 +100,8 @@ html[data-imobos-adapter="klead"][data-imobos-theme="dark"] {
   --wz-bubble: color-mix(in srgb, var(--imobos-primary) 16%, var(--imobos-surface));
   --background: var(--imobos-bg);
   --foreground: var(--imobos-text);
+  --font-geist-sans: var(--font-imobos-ui), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-geist-mono: var(--font-imobos-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] body {
@@ -181,4 +183,13 @@ html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:text-\[\#CC3
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] ::selection {
   background: var(--imobos-primary);
   color: var(--imobos-on-primary);
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] :is(h1, h2, h3) {
+  font-family: var(--font-imobos-display), "Space Grotesk", var(--font-geist-sans);
+  letter-spacing: -0.02em;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] :is(code, pre, kbd, samp) {
+  font-family: var(--font-geist-mono);
 }

@@ -31,7 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // Each install is private to its team: keep every page out of search engines. Link previews (X, Slack, LinkedIn) still read the tags.
     robots: { index: false, follow: false },
     icons: {
-      icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+      icon: [{ url: '/icon.svg?v=2', type: 'image/svg+xml' }],
+      shortcut: '/icon.svg?v=2',
     },
   };
 }

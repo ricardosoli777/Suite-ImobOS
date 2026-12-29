@@ -1,0 +1,123 @@
+/* imobOS Design System v0.2 — Camada escura e tipografia oficial para Oferta Ativa
+ * Carregado após styles inline e admin.css para preservar tokens.css, imobos-theme.css
+ * e toda a lógica SIP/WebRTC sem alterar a estrutura HTML.
+ */
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --imobos-font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --surface2: #2a2420;
+  --accent2: #d97a46;
+  --info-bg: rgba(255, 154, 99, 0.12);
+  --neutral-bg: #26201d;
+  --active-bg: rgba(255, 154, 99, 0.14);
+  --success-bg: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(34, 197, 94, 0.35);
+  --danger-bg: rgba(248, 113, 113, 0.14);
+  --danger-bg-strong: rgba(248, 113, 113, 0.24);
+  --danger-border: rgba(248, 113, 113, 0.4);
+  --warning-bg: rgba(251, 191, 36, 0.14);
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] body {
+  font-family: var(--font-sans);
+  background-color: var(--imobos-bg);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 50% -10%, rgba(255, 154, 99, 0.08), transparent 72%),
+    radial-gradient(circle at 1px 1px, rgba(61, 52, 47, 0.28) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+  color: var(--imobos-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] :is(h1, h2, h3, .logo) {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] :is(code, pre, .ws-badge, #atendente-token) {
+  font-family: var(--font-mono);
+}
+
+/* Cabeçalhos legados (removem fundo branco fixo preservando contraste AA) */
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header {
+  background: var(--surface) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .logo,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .logo {
+  background: none !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .header-context,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .header-context {
+  color: var(--muted) !important;
+  -webkit-text-fill-color: var(--muted) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .ws-badge,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .ws-badge {
+  background: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .header-right a,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .header-right button,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .header-right a,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .header-right button {
+  background: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .header-right a:hover,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .welcome-header .header-right button:hover,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .header-right a:hover,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .public-state header .header-right button:hover {
+  border-color: var(--imobos-primary) !important;
+  background: var(--active-bg) !important;
+}
+
+/* Superfícies, formulários e botões legados */
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] #atendente-token,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] input,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] select,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] textarea {
+  background: var(--surface2) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .wa-tpl-item:hover,
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .wa-tpl-item.selected {
+  background: var(--success-bg) !important;
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .btn-primary {
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .btn-act.start:hover {
+  background: rgba(34, 197, 94, 0.24);
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] .btn-act.pause {
+  background: var(--warning-bg);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: var(--yellow);
+}
+
+html[data-imobos-adapter="oferta-ativa"][data-imobos-theme="dark"] ::selection {
+  background: var(--imobos-primary);
+  color: var(--imobos-on-primary);
+}

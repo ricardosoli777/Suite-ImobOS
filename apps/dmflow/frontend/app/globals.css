@@ -58,3 +58,35 @@ main h1, main h2, main h3, main p, main dd { overflow-wrap: anywhere; }
 .react-flow__edge-path { stroke: hsl(var(--muted-foreground)); }
 .react-flow__edge-text { fill: hsl(var(--foreground)); }
 .react-flow__edge-textbg { fill: hsl(var(--background)); }
+
+/* ==========================================================================
+   imobOS Design System v0.2 — Tipografia oficial e acabamento escuro
+   Preserva cores semânticas de status (--success, --warning, --danger).
+   ========================================================================== */
+html[data-imobos-adapter="dmflow"] {
+  --imobos-font-sans: var(--font-imobos-ui), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html[data-imobos-adapter="dmflow"] body {
+  font-family: var(--font-imobos-ui), "Plus Jakarta Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-imobos-adapter="dmflow"] :is(h1, h2, h3) {
+  font-family: var(--font-imobos-display), "Space Grotesk", var(--font-imobos-ui), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+html[data-imobos-adapter="dmflow"] :is(code, pre, kbd, samp) {
+  font-family: var(--font-imobos-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+html.dark[data-imobos-adapter="dmflow"] body,
+html[data-imobos-adapter="dmflow"][data-imobos-theme="dark"] body {
+  background-color: var(--imobos-bg);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 50% -10%, color-mix(in srgb, var(--imobos-primary) 8%, transparent), transparent 72%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--imobos-border) 28%, transparent) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+}

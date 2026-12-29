@@ -1,7 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import "./globals.css";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-imobos-display",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-imobos-ui",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-imobos-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "KLEAD",
@@ -36,7 +58,7 @@ export default function RootLayout({
       data-imobos-adapter="klead"
       data-imobos-theme="dark"
       suppressHydrationWarning
-      className="h-full antialiased dark"
+      className={`h-full antialiased dark ${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-full flex flex-col bg-[var(--wz-bg)] text-[var(--wz-text)]">
         <ErrorBoundary><AppShell>{children}</AppShell></ErrorBoundary>

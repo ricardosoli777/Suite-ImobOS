@@ -97,3 +97,90 @@
 .crisp-client :is([data-id='chat_closed'], #crisp-bubble) {
   display: none !important;
 }
+
+/* ==========================================================================
+   imobOS Design System v0.2 — Tipografia oficial e paleta sob [data-look="v2"]
+   Preserva cores semânticas de status, logos de plataformas, madison-accent.css e imobos-theme.css.
+   ========================================================================== */
+html[data-imobos-adapter="madison"] {
+  --font-geist-sans: var(--font-imobos-ui), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-geist-mono: var(--font-imobos-mono), 'JetBrains Mono', ui-monospace, monospace;
+  --font-look-mono: var(--font-imobos-mono), 'JetBrains Mono', ui-monospace, monospace;
+  --font-geist-pixel-square: var(--font-imobos-display), 'Space Grotesk', system-ui, sans-serif;
+}
+
+html[data-imobos-adapter="madison"] :is(h1, h2, h3) {
+  font-family: var(--font-imobos-display), 'Space Grotesk', var(--font-geist-sans);
+  letter-spacing: -0.02em;
+}
+
+html[data-imobos-adapter="madison"][data-look="v2"]:not(.dark) {
+  --bg-base: 30 28.6% 97.3%;
+  --bg-raised: 0 0% 100%;
+  --bg-overlay: 0 0% 100%;
+  --text-primary: 22.5 21.1% 7.5%;
+  --text-secondary: 25 7.2% 32.5%;
+  --text-tertiary: 25 7.2% 32.5%;
+  --border-default: 27.3 14.3% 84.9%;
+  --border-subtle: 27.3 14.3% 89%;
+  --border-focus: 19.9 88.7% 38%;
+  --background: 30 28.6% 97.3%;
+  --foreground: 22.5 21.1% 7.5%;
+  --card: 0 0% 100%;
+  --card-foreground: 22.5 21.1% 7.5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 22.5 21.1% 7.5%;
+  --muted-foreground: 25 7.2% 32.5%;
+  --border: 27.3 14.3% 84.9%;
+  --input: 27.3 14.3% 84.9%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 22.5 21.1% 7.5%;
+  --sidebar-border: 27.3 14.3% 84.9%;
+  --brand-default: 19.9 88.7% 38%;
+  --brand-hover: 19.9 88.7% 32%;
+  --brand-subtle: 19.9 70% 93%;
+  --brand-text: 19.9 88.7% 38%;
+  --primary: 19.9 88.7% 38%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 19.9 88.7% 38%;
+}
+
+html[data-imobos-adapter="madison"][data-look="v2"].dark {
+  --bg-base: 22.5 21.1% 7.5%;
+  --bg-raised: 22.5 13.8% 11.4%;
+  --bg-overlay: 22.5 13.8% 11.4%;
+  --text-primary: 24 33.3% 97.1%;
+  --text-secondary: 26.3 10.1% 69%;
+  --text-tertiary: 26.3 10.1% 69%;
+  --border-default: 21.4 13% 21.2%;
+  --border-subtle: 21.4 13% 16%;
+  --border-focus: 21.2 100% 69.4%;
+  --background: 22.5 21.1% 7.5%;
+  --foreground: 24 33.3% 97.1%;
+  --card: 22.5 13.8% 11.4%;
+  --card-foreground: 24 33.3% 97.1%;
+  --popover: 22.5 13.8% 11.4%;
+  --popover-foreground: 24 33.3% 97.1%;
+  --muted-foreground: 26.3 10.1% 69%;
+  --border: 21.4 13% 21.2%;
+  --input: 21.4 13% 21.2%;
+  --sidebar-background: 22.5 13.8% 11.4%;
+  --sidebar-foreground: 24 33.3% 97.1%;
+  --sidebar-border: 21.4 13% 21.2%;
+  --brand-default: 21.2 100% 69.4%;
+  --brand-hover: 21.2 100% 74%;
+  --brand-subtle: 21.2 40% 18%;
+  --brand-text: 21.2 100% 69.4%;
+  --primary: 21.2 100% 69.4%;
+  --primary-foreground: 22.5 21.1% 7.5%;
+  --ring: 21.2 100% 69.4%;
+}
+
+html[data-imobos-adapter="madison"][data-look="v2"].dark body {
+  background-color: var(--imobos-bg);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 50% -10%, color-mix(in srgb, var(--imobos-primary) 8%, transparent), transparent 72%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--imobos-border) 28%, transparent) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+}

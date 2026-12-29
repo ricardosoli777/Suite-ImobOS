@@ -2061,7 +2061,7 @@ async def no_cache_frontend(request, call_next):
     Cloudflare de continuar cacheando as respostas normais da API."""
     response = await call_next(request)
     path = request.url.path
-    if path == "/" or path.endswith((".js", ".html", ".css")):
+    if path in ("/", "/atendimento") or path.endswith((".js", ".html", ".css", ".svg", ".ico")):
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -2070,10 +2070,10 @@ async def no_cache_frontend(request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline'; "
-        "style-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "connect-src 'self' wss:; "
         "img-src 'self' data:; "
-        "font-src 'self' data:; "
+        "font-src 'self' data: https://fonts.gstatic.com; "
         "object-src 'none'; "
         "frame-ancestors 'none'; "
         "base-uri 'self'; "
