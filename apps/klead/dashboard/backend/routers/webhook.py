@@ -20,7 +20,12 @@ import queue as _queue_mod
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
-from services.meta_graph_service import META_BASE_URL, fetch_ad_creatives
+from services.meta_graph_service import (
+    META_BASE_URL,
+    fetch_account_campaigns,
+    fetch_ad_creatives,
+    get_cached_ad_accounts_tree,
+)
 from datetime import datetime
 from fastapi import APIRouter, HTTPException, Request, Security
 from fastapi.concurrency import run_in_threadpool
@@ -241,16 +246,25 @@ def _resolve_ads_token(request: Request, instance_id: str, inst: dict, prefer_oa
 
 def _resolve_ads_account_and_token(request: Request, instance_id: str, inst: dict, requested_account: str) -> tuple[str, str]:
     """
-    Resolve (ad_account, token) usando somente o modo manual da instância.
-    Bloqueia requisições para contas diferentes de meta_ad_account_id para
-    evitar vazamento cross-tenant caso o token tenha acesso a múltiplas contas.
+    Resolve (ad_account, token) usando somente o meta_token manual da instância (ADR-021).
+    Aceita a conta padrão (meta_ad_account_id) sem chamada extra à Meta API e permite
+    explorar outras contas exclusivamente se autorizadas pelo próprio meta_token da instância
+    (fail-closed com 403 para evitar vazamento cross-tenant).
     """
     own_account = _normalize_meta_ad_account_id(inst.get("meta_ad_account_id", ""))
+    token = inst.get("meta_token", "").strip()
     account = _normalize_meta_ad_account_id(requested_account) if requested_account else ""
 
-    if account and account != own_account:
-        raise HTTPException(403, "Só é possível explorar a conta de anúncio configurada nesta instância.")
-    return own_account, inst.get("meta_token", "").strip()
+    if not account or account == own_account:
+        return own_account, token
+
+    if not token:
+        raise HTTPException(403, "Só é possível explorar contas de anúncio autorizadas pelo token Meta desta instância.")
+
+    ok, _businesses, allowed_ids, _err = get_cached_ad_accounts_tree(instance_id, token)
+    if not ok or account not in allowed_ids:
+        raise HTTPException(403, "Só é possível explorar contas de anúncio autorizadas pelo token Meta desta instância.")
+    return account, token
 
 
 # ── Pydantic models ────────────────────────────────────────────────────────────
@@ -431,6 +445,50 @@ def get_meta_ads_metrics(instance_id: str, request: Request, _: str = Security(r
     except Exception as e:
         logger.warning("Falha ao comunicar com a Meta API", exc_info=True)
         raise HTTPException(502, "Falha ao comunicar com a Meta API.")
+
+
+@router.get("/meta/ads/{instance_id}/accounts")
+def get_meta_ads_accounts(
+    instance_id: str,
+    request: Request,
+    refresh: bool = False,
+    _: str = Security(require_api_key),
+):
+    """Lista todas as BMs e contas de anúncio acessíveis pelo meta_token da instância."""
+    auth_svc.require_instance_access(instance_id, request)
+    with instances_lock:
+        if instance_id not in instances:
+            raise HTTPException(404, f"Instância '{instance_id}' não encontrada.")
+        inst = dict(instances[instance_id])
+    token = _resolve_ads_token(request, instance_id, inst, prefer_oauth=False)
+    if not token:
+        return {"ok": True, "businesses": []}
+    ok, businesses, _allowed, _err = get_cached_ad_accounts_tree(instance_id, token, force_refresh=refresh)
+    if not ok:
+        raise HTTPException(502, "Falha ao listar BMs e contas de anúncio na Meta API.")
+    return {"ok": True, "businesses": businesses}
+
+
+@router.get("/meta/ads/{instance_id}/campaigns")
+def get_meta_ads_campaigns(
+    instance_id: str,
+    request: Request,
+    ad_account: str = "",
+    _: str = Security(require_api_key),
+):
+    """Lista todas as campanhas (ativas e pausadas) da conta selecionada na instância."""
+    auth_svc.require_instance_access(instance_id, request)
+    with instances_lock:
+        if instance_id not in instances:
+            raise HTTPException(404, f"Instância '{instance_id}' não encontrada.")
+        inst = dict(instances[instance_id])
+    account, token = _resolve_ads_account_and_token(request, instance_id, inst, ad_account)
+    if not account or not token:
+        return {"ok": True, "ad_account": account, "campaigns": []}
+    ok, campaigns, _err = fetch_account_campaigns(account, token)
+    if not ok:
+        raise HTTPException(502, "Falha ao listar campanhas na Meta API.")
+    return {"ok": True, "ad_account": account, "campaigns": campaigns}
 
 
 @router.get("/metrics/meta-ads/{instance_id}/explorer")
