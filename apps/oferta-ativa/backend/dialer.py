@@ -5,9 +5,11 @@ import os
 import random
 from datetime import datetime
 
+from models import read_env_or_file
+
 ASTERISK_HOST = os.getenv("ASTERISK_HOST", "asterisk")
 ARI_USER = os.getenv("ASTERISK_ARI_USER", "")
-ARI_PASS = os.getenv("ASTERISK_ARI_PASS", "")
+ARI_PASS = read_env_or_file("ASTERISK_ARI_PASS", "")
 ARI_BASE = f"http://{ASTERISK_HOST}:8088/ari"
 
 

@@ -1788,7 +1788,45 @@ document.getElementById('modal-campaign-agents').addEventListener('click', (e) =
 
 connectWS();
 
+const _SSO_ERROR_MESSAGES = {
+  acesso_nao_vinculado: 'Sua conta imobOS ainda não está vinculada a este módulo.',
+  estado_invalido: 'Sessão de login único expirada ou inválida. Tente novamente.',
+  token_invalido: 'Não foi possível validar sua sessão no Keycloak. Tente novamente.',
+  cancelado: 'Login único cancelado.',
+  indisponivel: 'Serviço de login único (Keycloak) indisponível no momento.',
+};
+
+async function initOidcUi() {
+  const params = new URLSearchParams(window.location.search);
+  const ssoError = params.get('sso_error');
+  if (ssoError) {
+    const msg = _SSO_ERROR_MESSAGES[ssoError] || 'Falha ao validar login único. Tente novamente.';
+    const publicErr = document.getElementById('public-sso-error');
+    if (publicErr) {
+      publicErr.textContent = msg;
+      publicErr.style.display = 'block';
+    }
+    const modalErr = document.getElementById('admin-login-status');
+    if (modalErr) modalErr.textContent = msg;
+    params.delete('sso_error');
+    const qs = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+  }
+  try {
+    const res = await fetch(`${API}/auth/oidc/config`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.enabled) {
+      const box = document.getElementById('oidc-sso-box');
+      if (box) box.style.display = 'block';
+      const pubWrap = document.getElementById('public-sso-wrap');
+      if (pubWrap) pubWrap.style.display = 'block';
+    }
+  } catch (e) { /* SSO opcional: mantém login local disponível */ }
+}
+
 async function initAdminSidebar() {
+  void initOidcUi();
   try {
     const res = await fetch(`${API}/auth/me`);
     const data = await res.json();

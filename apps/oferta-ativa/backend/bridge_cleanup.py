@@ -12,12 +12,12 @@ import aiohttp
 import aiosqlite
 
 from app_time import APP_TIMEZONE, APP_ZONE
-from models import DB_PATH
+from models import DB_PATH, read_env_or_file
 
 
 ASTERISK_HOST = os.getenv("ASTERISK_HOST", "asterisk")
 ARI_USER = os.getenv("ASTERISK_ARI_USER", "")
-ARI_PASS = os.getenv("ASTERISK_ARI_PASS", "")
+ARI_PASS = read_env_or_file("ASTERISK_ARI_PASS", "")
 ARI_BASE = f"http://{ASTERISK_HOST}:8088/ari"
 
 BRIDGE_CLEANUP_HOUR = int(os.getenv("BRIDGE_CLEANUP_HOUR", "3"))

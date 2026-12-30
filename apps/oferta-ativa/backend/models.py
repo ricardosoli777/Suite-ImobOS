@@ -6,6 +6,18 @@ from migrations import run_migrations
 
 # Em Docker o volume é /app/contacts; localmente (testes/dev) usa contacts/ do repo
 # ou DB_PATH explícito via env.
+def read_env_or_file(name: str, default: str = "") -> str:
+    """Lê segredo via `<NAME>_FILE` (Docker Swarm secrets) com fallback para `<NAME>`."""
+    file_path = os.getenv(f"{name}_FILE", "").strip()
+    if file_path and os.path.isfile(file_path):
+        try:
+            with open(file_path, "r", encoding="utf-8") as handle:
+                return handle.read().strip()
+        except OSError:
+            pass
+    return os.getenv(name, default).strip()
+
+
 _DEFAULT_DB = os.getenv("DB_PATH")
 if _DEFAULT_DB:
     DB_PATH = _DEFAULT_DB
@@ -188,6 +200,32 @@ async def init_db():
                 PRIMARY KEY (campaign_id, agent_id),
                 FOREIGN KEY (campaign_id) REFERENCES campaigns(id),
                 FOREIGN KEY (agent_id) REFERENCES agentes(id)
+            )
+        """)
+        # Estados temporários de uso único para fluxo OIDC (PKCE + state + nonce).
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS oidc_auth_states (
+                state TEXT PRIMARY KEY,
+                nonce TEXT NOT NULL,
+                code_verifier TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                expires_at REAL NOT NULL
+            )
+        """)
+        # Vínculo explícito (iss, sub) -> admin/gerente. Fail-closed: nunca
+        # faz auto-link por e-mail; somente identidades cadastradas entram.
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS oidc_identities (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                iss TEXT NOT NULL,
+                sub TEXT NOT NULL,
+                role TEXT NOT NULL,
+                admin_id INTEGER,
+                agent_id INTEGER,
+                email TEXT DEFAULT '',
+                active INTEGER DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(iss, sub)
             )
         """)
         await db.commit()

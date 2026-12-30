@@ -12,7 +12,7 @@ from time import monotonic
 import aiosqlite
 from fastapi import FastAPI, File, Form, Header, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 import pathlib
@@ -36,6 +36,7 @@ from agents import (
 from router import get_agent_call_identity, mark_current_call_voicemail, run_router
 from phone_utils import MAX_UPLOAD_BYTES, clean_contacts, normalize_phone, parse_contacts_file
 import auth
+import oidc
 import calls
 import cleanup
 import recycle
@@ -99,7 +100,7 @@ app = FastAPI(title="Oferta Ativa", lifespan=lifespan)
 ALLOWED_ORIGINS = [
     origin.strip() for origin in os.getenv(
         "ALLOWED_ORIGINS",
-        "https://ofertaativa.app.br,https://ofertaativa.arkitekt.space,http://localhost:8000",
+        "https://oferta.imobos.win,https://ofertaativa.app.br,https://ofertaativa.arkitekt.space,http://localhost:8000",
     ).split(",") if origin.strip()
 ]
 
@@ -519,6 +520,163 @@ async def whoami(authorization: str | None = Header(None)):
         "nome": agent["nome"],
         "agent_id": agent["id"],
     }
+
+
+_OIDC_STATE_COOKIE = "imobos_oferta_oidc_state"
+
+
+@app.get("/health")
+async def health_check():
+    """Sonda de integridade usada pelo Docker Swarm e monitoramento."""
+    return {"status": "ok", "module": "oferta-ativa"}
+
+
+@app.get("/auth/oidc/config")
+async def oidc_config():
+    """Informa à interface se o login único (Keycloak) está habilitado."""
+    return {
+        "enabled": oidc.is_oidc_configured(),
+        "login_url": "/auth/oidc/login",
+    }
+
+
+@app.get("/auth/oidc/login")
+async def oidc_login(request: Request):
+    """Inicia Authorization Code + PKCE S256 redirecionando ao Keycloak."""
+    if not oidc.is_oidc_configured():
+        return JSONResponse({"error": "SSO indisponível"}, status_code=503)
+    try:
+        auth_url, state = await oidc.create_auth_request()
+    except Exception as exc:
+        print(f"[oidc] falha ao iniciar login: {type(exc).__name__}: {exc}", flush=True)
+        return RedirectResponse("/?sso_error=indisponivel", status_code=302)
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
+    response = RedirectResponse(auth_url, status_code=302)
+    response.set_cookie(
+        key=_OIDC_STATE_COOKIE,
+        value=state,
+        httponly=True,
+        samesite="lax",
+        secure=(scheme == "https"),
+        max_age=600,
+        path="/auth/oidc",
+    )
+    return response
+
+
+@app.get("/auth/oidc/callback")
+async def oidc_callback(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+):
+    """Valida state/PKCE/RS256 ID Token e vínculo explícito (iss, sub)."""
+    def _fail(reason: str) -> RedirectResponse:
+        resp = RedirectResponse(f"/?sso_error={reason}", status_code=302)
+        resp.delete_cookie(_OIDC_STATE_COOKIE, path="/auth/oidc")
+        return resp
+
+    if not oidc.is_oidc_configured():
+        return _fail("indisponivel")
+    if error:
+        return _fail("cancelado")
+    cookie_state = request.cookies.get(_OIDC_STATE_COOKIE, "")
+    if not code or not state or not cookie_state or not secrets.compare_digest(cookie_state, state):
+        return _fail("estado_invalido")
+
+    saved = await oidc.consume_auth_state(state)
+    if not saved:
+        return _fail("estado_invalido")
+
+    try:
+        tokens = await oidc.exchange_code_for_tokens(code, saved["code_verifier"])
+        claims = await oidc.verify_id_token(tokens["id_token"], saved["nonce"])
+    except Exception as exc:
+        print(f"[oidc] falha no callback: {type(exc).__name__}: {exc}", flush=True)
+        return _fail("token_invalido")
+
+    identity = await oidc.resolve_oidc_identity(claims["iss"], claims["sub"])
+    if not identity:
+        return _fail("acesso_nao_vinculado")
+
+    if identity["role"] == "admin":
+        admin_id = identity.get("admin_id")
+        if admin_id is not None:
+            admin = await auth.get_admin(int(admin_id))
+            if not admin:
+                return _fail("acesso_nao_vinculado")
+            resolved_admin_id = admin["id"]
+        else:
+            async with aiosqlite.connect(DB_PATH) as db:
+                async with db.execute("SELECT id FROM admins ORDER BY id ASC LIMIT 1") as cur:
+                    row = await cur.fetchone()
+            if not row:
+                return _fail("acesso_nao_vinculado")
+            resolved_admin_id = int(row[0])
+        session_token = await auth.create_session("admin", agent_id=resolved_admin_id)
+    elif identity["role"] == "gerente":
+        agent_id = identity.get("agent_id")
+        if agent_id is None:
+            return _fail("acesso_nao_vinculado")
+        agent = await get_agent(int(agent_id))
+        if not agent or not agent.get("ativo") or not agent.get("aprovado") or agent.get("role") != "gerente":
+            return _fail("acesso_nao_vinculado")
+        session_token = await auth.create_session("corretor", agent_id=int(agent["id"]))
+    else:
+        return _fail("acesso_nao_vinculado")
+
+    response = RedirectResponse("/", status_code=302)
+    response.delete_cookie(_OIDC_STATE_COOKIE, path="/auth/oidc")
+    _set_session_cookie(response, request, session_token, ADMIN_SESSION_COOKIE)
+    return response
+
+
+@app.post("/auth/oidc/backchannel-logout")
+async def oidc_backchannel_logout(request: Request):
+    """Encerra sessões locais vinculadas quando o Keycloak notifica logout."""
+    if not oidc.is_oidc_configured():
+        return JSONResponse({"error": "SSO indisponível"}, status_code=503)
+    logout_token = ""
+    content_type = request.headers.get("content-type", "").lower()
+    if "application/x-www-form-urlencoded" in content_type or "multipart/form-data" in content_type:
+        form = await request.form()
+        raw = form.get("logout_token")
+        logout_token = raw.strip() if isinstance(raw, str) else ""
+    else:
+        raw_body = (await request.body()).decode("utf-8", errors="ignore")
+        from urllib.parse import parse_qs
+        parsed = parse_qs(raw_body)
+        if parsed.get("logout_token"):
+            logout_token = parsed["logout_token"][0].strip()
+
+    if not logout_token:
+        return JSONResponse({"error": "logout_token ausente"}, status_code=400)
+
+    try:
+        iss, sub = await oidc.verify_logout_token(logout_token)
+    except Exception:
+        return JSONResponse({"error": "logout_token inválido"}, status_code=400)
+
+    identity = await oidc.resolve_oidc_identity(iss, sub)
+    if identity:
+        async with aiosqlite.connect(DB_PATH) as db:
+            if identity["role"] == "admin":
+                admin_id = identity.get("admin_id")
+                if admin_id is not None:
+                    await db.execute(
+                        "DELETE FROM sessions WHERE tipo = 'admin' AND (agent_id = ? OR agent_id IS NULL)",
+                        (int(admin_id),),
+                    )
+                else:
+                    await db.execute("DELETE FROM sessions WHERE tipo = 'admin'")
+            elif identity["role"] == "gerente" and identity.get("agent_id") is not None:
+                await db.execute(
+                    "DELETE FROM sessions WHERE tipo = 'corretor' AND agent_id = ?",
+                    (int(identity["agent_id"]),),
+                )
+            await db.commit()
+    return {"ok": True}
 
 
 @app.post("/auth/logout")
@@ -1894,8 +2052,8 @@ transport = transport-wss
 direct_media = no
 rewrite_contact = yes
 rtp_symmetric = yes
-from_domain = ofertaativa.app.br
-media_address = 185.194.219.231
+from_domain = {sip_agent_domain}
+media_address = {asterisk_public_ip}
 webrtc = yes
 dtls_cert_file = /etc/asterisk/certs/dtls-cert.pem
 dtls_private_key = /etc/asterisk/certs/dtls-key.pem
@@ -1917,6 +2075,7 @@ async def _write_pjsip(settings: dict):
         return False
     content = PJSIP_TEMPLATE.format(
         asterisk_public_ip=os.getenv("ASTERISK_PUBLIC_IP", "185.194.219.231"),
+        sip_agent_domain=os.getenv("SIP_AGENT_DOMAIN", "oferta.imobos.win"),
         sip_host=settings.get("SIP_HOST", ""),
         sip_domain=settings.get("SIP_HOST", "").split(":", 1)[0],
         sip_user=settings.get("SIP_USER", ""),

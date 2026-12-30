@@ -38,12 +38,12 @@ from datetime import datetime, timedelta
 import aiosqlite
 import bcrypt
 
-from models import DB_PATH
+from models import DB_PATH, read_env_or_file
 
 # ─── Seed do superadmin (só usados na primeira subida) ──────────────────────
 _SEED_ADMIN_NOME = os.getenv("ADMIN_NOME", "")
 _SEED_ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
-_SEED_ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+_SEED_ADMIN_PASSWORD = read_env_or_file("ADMIN_PASSWORD", "")
 
 ADMIN_EMAIL = _SEED_ADMIN_EMAIL  # usado em displays; após o seed, a fonte de verdade é o banco
 

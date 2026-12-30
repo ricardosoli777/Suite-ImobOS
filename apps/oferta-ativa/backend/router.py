@@ -16,9 +16,11 @@ from datetime import datetime, timezone
 
 import aiohttp
 
+from models import read_env_or_file
+
 ASTERISK_HOST     = os.getenv("ASTERISK_HOST", "asterisk")
 ARI_USER          = os.getenv("ASTERISK_ARI_USER", "")
-ARI_PASS          = os.getenv("ASTERISK_ARI_PASS", "")
+ARI_PASS          = read_env_or_file("ASTERISK_ARI_PASS", "")
 ARI_BASE          = f"http://{ASTERISK_HOST}:8088/ari"
 ARI_WS            = f"ws://{ASTERISK_HOST}:8088/ari/events?app=ofertaativa-router&api_key={ARI_USER}:{ARI_PASS}&subscribeAll=true"
 AGENT_RING_TIMEOUT = int(os.getenv("AGENT_RING_TIMEOUT", "20"))

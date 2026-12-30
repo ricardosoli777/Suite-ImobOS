@@ -1835,6 +1835,13 @@
       <h1>imobOS · Prospecção</h1>
       <p>Bem Vindo!</p>
       <span>Time Is Money!</span>
+      <div id="public-sso-wrap" style="display:none;margin-top:20px;">
+        <a href="/auth/oidc/login"
+          style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#0a0a0a;border-radius:10px;padding:11px 22px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.28);">
+          🔐 Entrar com imobOS (SSO)
+        </a>
+      </div>
+      <div id="public-sso-error" style="display:none;margin-top:14px;font-size:12px;color:var(--red);background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:8px;padding:8px 12px;max-width:360px;margin-left:auto;margin-right:auto;"></div>
     </div>
   </main>
 
@@ -1974,7 +1981,7 @@
 </div>
 
 <script src="js/ui.js?v=1" defer></script>
-<script src="app.js?v=36" defer></script>
+<script src="app.js?v=37" defer></script>
 
 <!-- Modal de acesso administrativo / configurações após login -->
 <div id="modal-settings" class="app-modal-overlay">
@@ -1986,6 +1993,17 @@
 
     <!-- Gate de login do superadmin / gerente -->
     <div id="admin-login-gate">
+      <div id="oidc-sso-box" style="display:none;margin-bottom:14px;">
+        <a href="/auth/oidc/login"
+          style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#0a0a0a;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;">
+          🔐 Entrar com imobOS (SSO)
+        </a>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:11px;">
+          <span style="flex:1;height:1px;background:var(--border);"></span>
+          <span>ou entre com credenciais locais</span>
+          <span style="flex:1;height:1px;background:var(--border);"></span>
+        </div>
+      </div>
       <div style="display:flex;gap:6px;margin-bottom:12px;">
         <button id="tab-superadmin" onclick="switchLoginTab('superadmin')"
           style="flex:1;background:var(--surface2);border:1px solid var(--accent);color:var(--text);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;">Sou o superadmin</button>

@@ -18,7 +18,7 @@ import asyncio
 import aiohttp
 import aiosqlite
 
-from models import DB_PATH
+from models import DB_PATH, read_env_or_file
 
 # OA-SEC-01: nome/extensão viram texto literal no arquivo pjsip_agents.conf
 # (ver AGENT_BLOCK/regenerate_pjsip_agents_conf). Sem essa validação, alguém
@@ -43,7 +43,7 @@ def validar_nome(nome: str) -> None:
 
 ASTERISK_HOST = os.getenv("ASTERISK_HOST", "asterisk")
 ARI_USER      = os.getenv("ASTERISK_ARI_USER", "")
-ARI_PASS      = os.getenv("ASTERISK_ARI_PASS", "")
+ARI_PASS      = read_env_or_file("ASTERISK_ARI_PASS", "")
 ARI_BASE      = f"http://{ASTERISK_HOST}:8088/ari"
 AMI_PORT       = int(os.getenv("ASTERISK_AMI_PORT", "5038"))
 
