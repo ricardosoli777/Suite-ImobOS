@@ -7,6 +7,7 @@ import { switchToKey } from '@madison/core/madison/zernio-login/install-switch';
 
 import { NO_STORE, readJsonBody, withApiErrors } from '@/libs/api/route';
 import { endOtherSessions, refreshOwnerName } from '@/libs/auth';
+import { isLocalAuth } from '@/libs/auth/config';
 import { requireSetupChange } from '@/libs/setup/require-setup-api';
 
 export const maxDuration = 60;
@@ -21,9 +22,10 @@ export const PUT = withApiErrors('setup/zernio-key', async (request: Request) =>
   await requireSetupChange(request);
   const { canStore } = await loadZernioKey(getDb);
   const key = await switchToKey(getDb(), await readJsonBody(request), { canStore, settings: process.env, seen });
-  // The key signs people in: a session that was made with the old one must not outlive it. This one stays.
-  await endOtherSessions();
-  // The new key can belong to another person: the name shows who it is now. A failure here never fails the change.
-  await refreshOwnerName(getDb(), key);
+  // Only in local mode does the Zernio API key sign the owner in: keep SSO sessions and Keycloak profile intact in oidc mode.
+  if (isLocalAuth()) {
+    await endOtherSessions();
+    await refreshOwnerName(getDb(), key);
+  }
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 });

@@ -13,7 +13,7 @@ import { SignInFrame } from '@/components/shell/SignInFrame';
 import { Callout } from '@/components/ui/callout';
 import { ContactSupport } from '@/components/ui/wait-status';
 import { offersZernioLogin, personOfRequest, workspaceOfRequest } from '@/libs/auth';
-import { type CloudSignIn as CloudSignInMode, isCloudAuth, isLocalAuth, readAuthConfig } from '@/libs/auth/config';
+import { type CloudSignIn as CloudSignInMode, isCloudAuth, isLocalAuth, isOidcAuth, readAuthConfig } from '@/libs/auth/config';
 import { isLoopbackHost, localAddress } from '@/libs/auth/local-request';
 import { PAGE_ADDRESS } from '@/libs/auth/page-address';
 import { joinAddress, loginAddress, returnAddress } from '@/libs/addresses';
@@ -61,6 +61,7 @@ export default async function LandingPage({
   const cloud = isCloudAuth();
   // Both set is an error of the settings: `readAuthConfig` below says so.
   const local = !cloud && isLocalAuth();
+  const oidc = !cloud && !local && isOidcAuth();
   // A local sign-in answers this computer only (`localRefusal`): at another address the page says where to go, and offers nothing.
   const elsewhere = local && !isLoopbackHost((await headers()).get('host')) ? localAddress() : null;
   // A hosted Madison's waitlist has a page of its own.
@@ -95,8 +96,14 @@ export default async function LandingPage({
   if (goesOn && !invite && (await workspaceOfRequest().catch(() => null)) !== null) redirect(next ?? '/');
   return (
     <SignInFrame page="sign-in">
-      <h1 className="text-2xl font-medium tracking-tight text-foreground">Log in to Madison</h1>
-      {local ? null : <p className="mt-2 text-base text-muted-foreground">Zernio’s growth and ads agent.</p>}
+      <h1 className="text-2xl font-medium tracking-tight text-foreground">
+        {oidc ? 'Entrar no imobOS · Anúncios' : 'Log in to Madison'}
+      </h1>
+      {local ? null : (
+        <p className="mt-2 text-base text-muted-foreground">
+          {oidc ? 'Auditoria, monitoramento e gestão de campanhas via Zernio com login único imobOS.' : 'Zernio’s growth and ads agent.'}
+        </p>
+      )}
       {invite ? (
         <Callout tone="info" className="mt-6 text-left">
           You are invited to a workspace.{' '}
@@ -146,6 +153,8 @@ export default async function LandingPage({
             join={join}
             googleBefore={googleBefore}
           />
+        ) : oidc ? (
+          <SignInButton provider="imobos" next={next} />
         ) : (
           <SignInButton next={next} />
         )}
@@ -171,6 +180,8 @@ export default async function LandingPage({
               </a>
               .
             </>
+          ) : oidc ? (
+            'Acesso restrito a contas autorizadas na suíte imobOS.'
           ) : (
             'Only people on this Madison’s list can log in.'
           )}

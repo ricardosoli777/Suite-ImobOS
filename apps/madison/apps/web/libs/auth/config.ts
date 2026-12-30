@@ -22,6 +22,18 @@ export type ZernioAuthConfig = {
   baseUrl: string | undefined;
 };
 
+/** Server SSO via Keycloak OIDC (`MADISON_AUTH=oidc`, `server-auth.ts`). */
+export type OidcAuthConfig = {
+  mode: 'oidc';
+  issuer: string;
+  clientId: string;
+  clientSecret: string;
+  secret: string;
+  baseUrl: string;
+  allowedEmails: string[];
+  allowedSubs: string[];
+};
+
 /** Local sign-in (`local-auth.ts`): one owner on their own computer, who signs in with the Zernio API key. No OAuth, no email. */
 export type LocalAuthConfig = { mode: 'local'; secret: string };
 
@@ -52,13 +64,29 @@ export type CloudAuthConfig = {
   caps: Caps;
 };
 
-export type AuthConfig = ZernioAuthConfig | LocalAuthConfig | CloudAuthConfig;
+export type AuthConfig = ZernioAuthConfig | OidcAuthConfig | LocalAuthConfig | CloudAuthConfig;
 
 type Env = Record<string, string | undefined>;
 
 const localEnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
 });
+
+const oidcEnvSchema = z.object({
+  IMOBOS_OIDC_ISSUER: z.url(),
+  IMOBOS_OIDC_CLIENT_ID: z.string().trim().min(1),
+  IMOBOS_OIDC_CLIENT_SECRET: z.string().trim().min(1),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url(),
+});
+
+/** Comma-separated allow-list values, trimmed and without empties. */
+export function parseEnvList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
 
 const cloudEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().trim().min(1),
@@ -74,9 +102,14 @@ export function isCloudAuth(env: Env = process.env): boolean {
   return cloudMode(env);
 }
 
-/** Only the exact word turns local sign-in on. Anything else is Log in with Zernio, which needs its client id. */
+/** Only the exact word turns local sign-in on. Anything else is OIDC or Log in with Zernio. */
 export function isLocalAuth(env: Env = process.env): boolean {
   return env.MADISON_AUTH === 'local';
+}
+
+/** Only the exact word turns Keycloak OIDC server SSO on (`MADISON_AUTH=oidc`). */
+export function isOidcAuth(env: Env = process.env): boolean {
+  return env.MADISON_AUTH === 'oidc';
 }
 
 function parseEnv<T>(schema: z.ZodType<T>, env: Env): T {
@@ -110,6 +143,7 @@ export const cloudSignIn = (env: Env = process.env): CloudSignIn => readSignIn(e
 function readCloudConfig(env: Env): CloudAuthConfig {
   // Two sign-ins at once would leave it to chance which one guards the app.
   if (isLocalAuth(env)) throw new Error('Madison auth is not configured: MADISON_MODE=cloud cannot have MADISON_AUTH=local');
+  if (isOidcAuth(env)) throw new Error('Madison auth is not configured: MADISON_MODE=cloud cannot have MADISON_AUTH=oidc');
   const parsed = parseEnv(cloudEnvSchema, env);
   const zernio = hostedZernioClient(env);
   return {
@@ -131,6 +165,19 @@ export function readAuthConfig(env: Env = process.env): AuthConfig {
   if (isLocalAuth(env)) {
     const { BETTER_AUTH_SECRET } = parseEnv(localEnvSchema, env);
     return { mode: 'local', secret: BETTER_AUTH_SECRET };
+  }
+  if (isOidcAuth(env)) {
+    const parsed = parseEnv(oidcEnvSchema, env);
+    return {
+      mode: 'oidc',
+      issuer: parsed.IMOBOS_OIDC_ISSUER.replace(/\/+$/, ''),
+      clientId: parsed.IMOBOS_OIDC_CLIENT_ID,
+      clientSecret: parsed.IMOBOS_OIDC_CLIENT_SECRET,
+      secret: parsed.BETTER_AUTH_SECRET,
+      baseUrl: parsed.BETTER_AUTH_URL.replace(/\/+$/, ''),
+      allowedEmails: parseEnvList(env.IMOBOS_OIDC_ALLOWED_EMAILS).map((email) => email.toLowerCase()),
+      allowedSubs: parseEnvList(env.IMOBOS_OIDC_ALLOWED_SUBS),
+    };
   }
   const { ZERNIO_URL, ZERNIO_OAUTH_CLIENT_ID, ZERNIO_OAUTH_CLIENT_SECRET, BETTER_AUTH_SECRET, BETTER_AUTH_URL } = parseEnv(envSchema, env);
   return {

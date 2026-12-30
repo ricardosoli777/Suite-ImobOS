@@ -51,7 +51,7 @@ const RULES_CRON = '* * * * *';
 const configuredSchedules = (processEnv: NodeJS.ProcessEnv): Schedules => ({
   ...SWEEP_CRONS,
   routines: ROUTINE_CRON,
-  rules: processEnv.MADISON_AUTH === 'local' ? RULES_CRON : null,
+  rules: processEnv.MADISON_AUTH === 'local' || processEnv.MADISON_AUTH === 'oidc' ? RULES_CRON : null,
 });
 
 /** JSON lines on the console, with credentials masked. */

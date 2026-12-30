@@ -35,7 +35,7 @@ export function cloudMode(settings: Env = processEnv()): boolean {
 export type InstallKind = 'self-hosted' | 'cloud' | 'hosted';
 
 export function installKind(settings: Env = processEnv()): InstallKind {
-  if (settings.MADISON_AUTH === 'local') return 'self-hosted';
+  if (settings.MADISON_AUTH === 'local' || settings.MADISON_AUTH === 'oidc') return 'self-hosted';
   try {
     return cloudMode(settings) ? 'cloud' : 'hosted';
   } catch {

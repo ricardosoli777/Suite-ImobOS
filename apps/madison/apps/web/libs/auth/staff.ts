@@ -1,7 +1,7 @@
 import { type EmailRule, onAllowList } from '@madison/core/madison/allowed-emails';
 import { companyConfig } from '@madison/core/madison/company-config';
 
-import { isLocalAuth } from './config';
+import { isLocalAuth, isOidcAuth, parseEnvList } from './config';
 import { LOCAL_OWNER_ID } from './local-owner';
 
 export type { EmailRule } from '@madison/core/madison/allowed-emails';
@@ -15,9 +15,18 @@ export function zernioSignInRule(): EmailRule {
   return onAllowList(companyConfig().allowedEmails ?? []);
 }
 
+/** Who may use Keycloak OIDC SSO: company `allowedEmails` merged with `IMOBOS_OIDC_ALLOWED_EMAILS` (deny-by-default if empty). */
+export function oidcSignInRule(env: Record<string, string | undefined> = process.env): EmailRule {
+  const fromCompany = companyConfig().allowedEmails ?? [];
+  const fromEnv = parseEnvList(env.IMOBOS_OIDC_ALLOWED_EMAILS).map((entry) => entry.toLowerCase());
+  return onAllowList([...fromCompany, ...fromEnv]);
+}
+
 /** The allow list of this install, for code that has an email and no session. */
 export function isAllowedEmail(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  return isLocalAuth(env) ? ownerOnly(email) : zernioSignInRule()(email);
+  if (isLocalAuth(env)) return ownerOnly(email);
+  if (isOidcAuth(env)) return oidcSignInRule(env)(email);
+  return zernioSignInRule()(email);
 }
 
 /** The part of a better-auth user the staff rule reads. `emailVerified` is Zernio's `email_verified` userinfo claim. */

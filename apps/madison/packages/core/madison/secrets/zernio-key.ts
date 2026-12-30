@@ -64,7 +64,10 @@ async function readCurrent(db: () => MadisonDb, env: Env): Promise<Stored> {
     if (owner.state === 'unreadable') return { ...current, status: { ...current.status, needsOldSecret: true } };
   }
   // The second key of the settings signs the owner in, so a Zernio login has no place there (`takesZernioLogin`).
-  return env.ZERNIO_RULES_API_KEY?.trim() && !cloudMode(env) ? { ...current, status: { ...current.status, noLogin: true } } : current;
+  // In server OIDC mode (`MADISON_AUTH=oidc`) the loopback-only Zernio login flow is also disabled.
+  return (env.ZERNIO_RULES_API_KEY?.trim() || env.MADISON_AUTH === 'oidc') && !cloudMode(env)
+    ? { ...current, status: { ...current.status, noLogin: true } }
+    : current;
 }
 
 async function readInUse(db: () => MadisonDb, env: Env): Promise<Stored> {

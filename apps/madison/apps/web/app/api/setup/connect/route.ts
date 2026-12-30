@@ -91,7 +91,9 @@ export const POST = withApiErrors('setup/connect', async (request: Request) => {
   const { platform, from } = parsed.data;
   const state = newConnectState();
   if (!cloud) {
-    const { url, connectionId } = await startAdsLogin(platform, returnUrlOf(origin, from, state));
+    const auth = readAuthConfig();
+    const returnUrl = auth.mode === 'oidc' ? cloudReturnUrlOf(auth.baseUrl, from, state) : returnUrlOf(origin, from, state);
+    const { url, connectionId } = await startAdsLogin(platform, returnUrl);
     rememberConnect(state, platform, connectionId);
     logStart(platform);
     return NextResponse.json({ url, state }, { headers: NO_STORE });

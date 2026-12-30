@@ -26,8 +26,9 @@ import { localRefusal } from './local-request';
 import { createMadisonAuth, type MadisonAuth } from './madison-auth';
 import { readOwnerEmail } from './owner-email';
 import { PAGE_ADDRESS } from './page-address';
+import { createServerAuth } from './server-auth';
 import { EMAIL_NOT_VERIFIED, NO_WORKSPACE, NOT_OWNER, NOT_STAFF, SIGNED_OUT, signInErrorMessage } from './sign-in-errors';
-import { type EmailRule, ownerOnly, staffVerdict, zernioSignInRule } from './staff';
+import { type EmailRule, oidcSignInRule, ownerOnly, staffVerdict, zernioSignInRule } from './staff';
 
 export { refreshOwnerName } from './local-auth';
 
@@ -40,7 +41,7 @@ export const ownerEmail = (): Promise<string | null> => readOwnerEmail(signInKey
  */
 export const offersZernioLogin = (): boolean => takesZernioLogin(process.env);
 
-type Instance = { auth: MadisonAuth; local: boolean; cloud: boolean; allowed: EmailRule };
+type Instance = { auth: MadisonAuth; local: boolean; cloud: boolean; oidc: boolean; allowed: EmailRule };
 
 let instance: Instance | undefined;
 
@@ -51,14 +52,22 @@ let instance: Instance | undefined;
 function getInstance(): Instance {
   if (instance) return instance;
   const config = readAuthConfig();
-  // The local and the cloud sign-ins differ; the handler and the session calls, all that is used outside libs/auth, are the same.
+  // The local, oidc, and cloud sign-ins differ; the handler and the session calls, all that is used outside libs/auth, are the same.
   instance =
     config.mode === 'local'
-      ? { auth: createLocalAuth(config, liveDatabase(getDb)) as unknown as MadisonAuth, local: true, cloud: false, allowed: ownerOnly }
-      : config.mode === 'cloud'
-        ? // The cloud gate is membership of a workspace (`cloudMember`), not an allow list.
-          { auth: createCloudAuth(config, liveDatabase(getDb)) as unknown as MadisonAuth, local: false, cloud: true, allowed: () => false }
-        : { auth: createMadisonAuth(config, liveDatabase(getDb)), local: false, cloud: false, allowed: zernioSignInRule() };
+      ? { auth: createLocalAuth(config, liveDatabase(getDb)) as unknown as MadisonAuth, local: true, cloud: false, oidc: false, allowed: ownerOnly }
+      : config.mode === 'oidc'
+        ? {
+            auth: createServerAuth(config, liveDatabase(getDb)) as unknown as MadisonAuth,
+            local: false,
+            cloud: false,
+            oidc: true,
+            allowed: oidcSignInRule(),
+          }
+        : config.mode === 'cloud'
+          ? // The cloud gate is membership of a workspace (`cloudMember`), not an allow list.
+            { auth: createCloudAuth(config, liveDatabase(getDb)) as unknown as MadisonAuth, local: false, cloud: true, oidc: false, allowed: () => false }
+          : { auth: createMadisonAuth(config, liveDatabase(getDb)), local: false, cloud: false, oidc: false, allowed: zernioSignInRule() };
   return instance;
 }
 
@@ -199,7 +208,7 @@ export type StaffCaller = StaffSession & { workspaceId: string };
  * `withApiErrors` answers as JSON. A route must not redirect: the browser's `fetch` would follow it to the login page.
  */
 export async function requireStaffApi(): Promise<StaffCaller> {
-  const { auth, local, cloud, allowed } = getInstance();
+  const { auth, local, cloud, oidc, allowed } = getInstance();
   // The set-up's account changes are of the one workspace of an install; a hosted workspace has its own.
   if (!cloud) await takeAccountChanges();
   const requestHeaders = await headers();
@@ -210,7 +219,7 @@ export async function requireStaffApi(): Promise<StaffCaller> {
     throw new ApiError({
       code: ErrorCodes.MISSING_CREDENTIALS,
       status: 401,
-      message: local || cloud ? 'Log in first' : 'Log in with Zernio first',
+      message: oidc ? 'Faça login no imobOS para continuar' : local || cloud ? 'Log in first' : 'Log in with Zernio first',
     });
   if (cloud) {
     const member = await cloudMember(session);
@@ -222,9 +231,13 @@ export async function requireStaffApi(): Promise<StaffCaller> {
   if (verdict !== 'staff') {
     const message = local
       ? signInErrorMessage(NOT_OWNER)!
-      : verdict === 'email_not_verified'
-        ? 'Verify your email in Zernio first'
-        : 'This account is not on this Madison’s list. Log in with another account, or ask its admin.';
+      : oidc
+        ? verdict === 'email_not_verified'
+          ? 'Verifique seu e-mail no imobOS primeiro'
+          : 'Esta conta não está autorizada neste imobOS · Anúncios.'
+        : verdict === 'email_not_verified'
+          ? 'Verify your email in Zernio first'
+          : 'This account is not on this Madison’s list. Log in with another account, or ask its admin.';
     throw new ApiError({ code: ErrorCodes.INSUFFICIENT_PERMISSIONS, status: 403, message });
   }
   const { id, email, name, image } = session.user;
