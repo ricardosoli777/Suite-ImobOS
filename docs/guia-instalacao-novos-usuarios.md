@@ -12,7 +12,7 @@ Este guia foi escrito para que qualquer corretor de imóveis — mesmo **sem exp
 |---|---|---|
 | **1. VPS + Domínio** | Contrata uma VPS **Ubuntu 24.04** e aponta seu domínio no **Cloudflare**. | ~10 min |
 | **2. Instalador guiado** | Copia e cola **1 comando** no terminal da VPS e responde às perguntas em português (domínio, IP e serviços). | ~10 min |
-| **3. Ativação no navegador** | Abre `https://seudominio.com`, conecta **Gmail** (senha de aplicativo) e sua chave **Google AI Studio (Gemini)**. | ~5 min |
+| **3. Ativação no navegador** | Abre `https://auth.seudominio.com`, cria sua senha definitiva do **login único (Keycloak)** e conecta sua chave **Google AI Studio (Gemini)**. | ~5 min |
 
 *(Não precisa mexer em arquivo `.env`, instalar Docker na mão nem comprar um domínio para cada ferramenta.)*
 
@@ -33,7 +33,7 @@ Este guia foi escrito para que qualquer corretor de imóveis — mesmo **sem exp
 
 O **Cloudflare** é usado **apenas para os registros DNS** (não precisa usar Wrangler nem R2).
 
-No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie os **7 registros tipo `A`** abaixo apontando para o **IPv4 da sua VPS** com o proxy **desligado** (nuvem cinza **`Somente DNS`**):
+No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie os **10 registros tipo `A`** abaixo apontando para o **IPv4 da sua VPS** com o proxy **desligado** (nuvem cinza **`Somente DNS`**):
 
 | Nome | Tipo | Conteúdo | Status do proxy | Para que serve |
 |---|---|---|---|---|
@@ -44,10 +44,13 @@ No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie
 | `dmflow` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Automação (DMFlow) |
 | `crm` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | CRM (KLEAD) |
 | `oferta` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Prospecção (Oferta Ativa) |
+| `evolution` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | WhatsApp API (Evolution GO) |
+| `portainer` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Painel de contêineres (Portainer) |
+| `pgadmin` | `A` | `<IPV4_DA_VPS>` | **Somente DNS** | Administração de bancos (pgAdmin) |
 
-*(A nuvem cinza **`Somente DNS`** permite que o Traefik gere o cadeado HTTPS automaticamente e mantém as ligações de voz do Oferta Ativa funcionando sem interferência.)*
+*(A nuvem cinza **`Somente DNS`** permite que o Traefik gere o cadeado HTTPS automaticamente e mantém as ligações de voz do Oferta Ativa funcionando sem interferência. Proteja `portainer` e `pgadmin` com senha forte — ou restrinja por IP/VPN se preferir.)*
 
-> *`[Espaço reservado para print: tabela de registros DNS no Cloudflare mostrando os 7 registros A em Somente DNS]`*
+> *`[Espaço reservado para print: tabela de registros DNS no Cloudflare mostrando os 10 registros A em Somente DNS]`*
 
 ### 1.3. Fazer `www.seudominio.com` abrir normalmente (sem erro)
 
@@ -60,7 +63,7 @@ No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie
 
 ### 1.4. Quando trocar de VPS no futuro
 
-1. Edite apenas os **7 registros `A`** para o novo IPv4 (todos em **`Somente DNS`**).
+1. Edite apenas os **10 registros `A`** para o novo IPv4 (todos em **`Somente DNS`**).
 2. O redirecionamento `www` acompanha automaticamente — não precisa alterar.
 
 ---
@@ -100,11 +103,12 @@ No painel do seu domínio → **DNS → Registros → Adicionar registro**, crie
 
 ## Passo 3 — Ativação no navegador (sem editar arquivos)
 
-1. **Primeiro acesso e Gmail:** informe seu e-mail e uma **senha de aplicativo do Gmail** (`smtp.gmail.com`, `465/TLS` ou `587/STARTTLS`) para receber os links seguros de login (`15 min`, uso único).
+1. **Primeiro acesso (Login único via Keycloak — sem Gmail obrigatório):** o acesso à suíte é centralizado no **Keycloak** (`auth.seudominio.com`, realm `imobos`). No primeiro acesso, entre com o seu e-mail de administrador e a senha inicial gerada na VPS e defina sua senha definitiva — não é mais necessário criar senha de aplicativo no Gmail para entrar nos módulos integrados ao SSO. *(Configurar SMTP permanece apenas opcional caso queira habilitar envio de e-mails ou fallback por link mágico.)*
 2. **IA da suíte (opcional na subida inicial):** cole sua chave do **Google AI Studio (Gemini)** — provedor principal — e, se desejar, adicione **OpenAI** ou **Anthropic**. Todos os modelos liberados pela sua chave aparecem automaticamente, sem limite de 5 e sem troca paga automática.
-3. **CRM (KLEAD) e Anúncios (Madison):**
-   - No **KLEAD** (`crm.seudominio.com`), conecte via **modo manual Meta** ou **Zernio v2** (1 conta Zernio por instância — crie mais instâncias se usar múltiplas contas/BMs).
-   - Os KPIs e auditorias de campanhas ficam no **Madison** (`ads.seudominio.com`).
+3. **CRM (KLEAD), Evolution GO e Anúncios (Madison):**
+   - No **KLEAD** (`crm.seudominio.com`), conecte o WhatsApp pela instância em **Evolution GO** (`evolution.seudominio.com`) e os leads pelo **modo manual Meta** ou **Zernio v2** (escolha a Página do Facebook e os formulários de Lead Ads direto no card; na Zernio, o webhook em tempo real `lead.received` dispara apenas para a Página padrão da conexão).
+   - Os KPIs, BMs, contas de anúncio e auditorias de campanhas ficam no **Madison** (`ads.seudominio.com`).
+4. **Painéis de operação (uso administrativo):** use `portainer.seudominio.com` para acompanhar contêineres/serviços do Swarm e `pgadmin.seudominio.com` para inspecionar os bancos isolados de cada módulo.
 
 > *`[Espaço reservado para print: tela inicial do imobOS Core em tema claro/escuro com os 5 módulos]`*
 
