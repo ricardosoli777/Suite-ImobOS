@@ -321,7 +321,7 @@ export type ZernioAccountItem = {
 };
 
 export async function getZernioStatus(instance_id: string): Promise<ZernioStatusResponse> {
-  const r = await apiFetch(`${API}/integrations/zernio/status/${instance_id}`, { headers: extraHeaders() });
+  const r = await apiFetch(`${API}/integrations/zernio/status/${instance_id}`, { headers: extraHeaders(), cache: "no-store" });
   return r.json();
 }
 
@@ -706,6 +706,7 @@ export type SdrConfig = {
   followup_max: number;
   auto_release_minutes: number;
   scoring_criteria: string;
+  tts_enabled?: boolean;
 };
 
 export type ConversationSummaryAI = {

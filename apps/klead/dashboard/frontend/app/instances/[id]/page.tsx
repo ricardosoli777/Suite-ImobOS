@@ -188,7 +188,15 @@ function safeApiMsg(raw: string): string {
 
 // ── Card de Integração Zernio v2 (ADR-021 / MP-031) ─────────────────────────────
 
-function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
+function ZernioIntegrationCard({
+  instanceId,
+  onRegisterSave,
+  onCapiTransportChange,
+}: {
+  instanceId: string;
+  onRegisterSave?: (fn: (() => Promise<boolean>) | null) => void;
+  onCapiTransportChange?: (transport: ZernioCapiTransport) => void;
+}) {
   const [status, setStatus] = useState<ZernioStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -196,6 +204,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
   const [accounts, setAccounts] = useState<ZernioAccountItem[]>([]);
   const [message, setMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [dirty, setDirty] = useState(false);
 
   const [enabled, setEnabled] = useState(false);
   const [apiKey, setApiKey] = useState("");
@@ -214,12 +223,13 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
         setStatus(res);
         setEnabled(Boolean(res.enabled));
         setApiKey(res.api_key_masked || "");
-        setWebhookSecret(res.webhook_secret_configured ? "••••••••" : "");
+        setWebhookSecret(res.webhook_secret_configured ? "********" : "");
         setAccountId(res.account_id || "");
         setPageId(res.page_id || "");
         setFormIdsText((res.form_ids || []).join(", "));
         setIntakeAuthority(res.intake_authority || "meta_manual");
         setCapiTransport(res.capi_transport || "meta_manual");
+        setDirty(false);
       } else {
         setErrorMsg(res.detail || "Não foi possível carregar o status da integração Zernio.");
       }
@@ -234,7 +244,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
     loadStatus();
   }, [loadStatus]);
 
-  async function handleSave() {
+  const handleSave = useCallback(async (): Promise<boolean> => {
     setSaving(true);
     setErrorMsg("");
     setMessage("");
@@ -248,7 +258,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
       });
       if (!cfg.ok) {
         setErrorMsg(cfg.detail || "Erro ao salvar configuração Zernio.");
-        return;
+        return false;
       }
       const formIds = formIdsText.split(",").map((s) => s.trim()).filter(Boolean);
       const bind = await saveZernioBindings(instanceId, {
@@ -259,17 +269,29 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
       });
       if (!bind.ok) {
         setErrorMsg(bind.detail || "Configuração salva, mas houve erro ao salvar vínculos.");
-        return;
+        return false;
       }
       setStatus(bind);
+      setDirty(false);
       setMessage("Integração Zernio v2 salva com sucesso.");
       await loadStatus();
-    } catch {
-      setErrorMsg("Falha de comunicação ao salvar integração Zernio.");
+      return true;
+    } catch (err) {
+      setErrorMsg(err instanceof Error && err.message ? err.message : "Falha de comunicação ao salvar integração Zernio.");
+      return false;
     } finally {
       setSaving(false);
     }
-  }
+  }, [accountId, apiKey, capiTransport, enabled, formIdsText, instanceId, intakeAuthority, loadStatus, pageId, webhookSecret]);
+
+  useEffect(() => {
+    if (!onRegisterSave) return;
+    onRegisterSave(async () => {
+      if (!dirty) return true;
+      return handleSave();
+    });
+    return () => onRegisterSave(null);
+  }, [dirty, handleSave, onRegisterSave]);
 
   async function handleLoadAccounts() {
     setLoadingAccounts(true);
@@ -319,11 +341,18 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
             Receba leads de formulários Meta Lead Ads e, opcionalmente, envie eventos de estágio do CRM para Meta CAPI via Zernio.
           </p>
         </div>
-        {status?.configured && status.enabled && (
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FDE8E4] text-[#CC3300] border border-[#CC3300]/30">
-            Ativa
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {dirty && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F0B429]/15 text-[#F0B429] border border-[#F0B429]/40">
+              Alterações pendentes
+            </span>
+          )}
+          {status?.configured && status.enabled && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FDE8E4] text-[#CC3300] border border-[#CC3300]/30">
+              Ativa
+            </span>
+          )}
+        </div>
       </div>
 
       {loading && <p className="text-xs text-[#6B5E55]">Carregando status Zernio...</p>}
@@ -341,7 +370,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
             <input
               type="checkbox"
               checked={enabled}
-              onChange={(e) => setEnabled(e.target.checked)}
+              onChange={(e) => { setEnabled(e.target.checked); setDirty(true); }}
               className="rounded border-[#D4CFC9] accent-[#CC3300]"
             />
             <span>Habilitar integração Zernio v2 nesta instância</span>
@@ -356,7 +385,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
                 spellCheck={false}
                 placeholder="zn_..."
                 value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
+                onChange={(e) => { setApiKey(e.target.value); setDirty(true); }}
                 className={fieldCls}
               />
             </div>
@@ -368,7 +397,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
                 spellCheck={false}
                 placeholder="whsec_..."
                 value={webhookSecret}
-                onChange={(e) => setWebhookSecret(e.target.value)}
+                onChange={(e) => { setWebhookSecret(e.target.value); setDirty(true); }}
                 className={fieldCls}
               />
             </div>
@@ -379,7 +408,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
               <label className="block text-xs font-medium text-[#6B5E55] mb-1">Autoridade de entrada de leads</label>
               <select
                 value={intakeAuthority}
-                onChange={(e) => setIntakeAuthority(e.target.value as ZernioIntakeAuthority)}
+                onChange={(e) => { setIntakeAuthority(e.target.value as ZernioIntakeAuthority); setDirty(true); }}
                 className={fieldCls}
               >
                 <option value="meta_manual">Manual Meta (padrão atual)</option>
@@ -391,7 +420,12 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
               <label className="block text-xs font-medium text-[#6B5E55] mb-1">Transporte CAPI (exclusivo)</label>
               <select
                 value={capiTransport}
-                onChange={(e) => setCapiTransport(e.target.value as ZernioCapiTransport)}
+                onChange={(e) => {
+                  const next = e.target.value as ZernioCapiTransport;
+                  setCapiTransport(next);
+                  setDirty(true);
+                  onCapiTransportChange?.(next);
+                }}
                 className={fieldCls}
               >
                 <option value="meta_manual">Meta Manual (direto)</option>
@@ -408,7 +442,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
                 type="text"
                 placeholder="acc_..."
                 value={accountId}
-                onChange={(e) => setAccountId(e.target.value)}
+                onChange={(e) => { setAccountId(e.target.value); setDirty(true); }}
                 className={fieldCls}
               />
             </div>
@@ -418,7 +452,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
                 type="text"
                 placeholder="123456789"
                 value={pageId}
-                onChange={(e) => setPageId(e.target.value)}
+                onChange={(e) => { setPageId(e.target.value); setDirty(true); }}
                 className={fieldCls}
               />
             </div>
@@ -428,7 +462,7 @@ function ZernioIntegrationCard({ instanceId }: { instanceId: string }) {
                 type="text"
                 placeholder="opcional"
                 value={formIdsText}
-                onChange={(e) => setFormIdsText(e.target.value)}
+                onChange={(e) => { setFormIdsText(e.target.value); setDirty(true); }}
                 className={fieldCls}
               />
             </div>
@@ -514,6 +548,7 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
   const [showEvolutionBlock, setShowEvolutionBlock] = useState(false);
   const [showMetaManualBlock, setShowMetaManualBlock] = useState(false);
   const [showWebhookUrlsBlock, setShowWebhookUrlsBlock] = useState(false);
+  const zernioSaveRef = useRef<(() => Promise<boolean>) | null>(null);
 
   useEffect(() => {
     getCredentials(instanceId).then((data) => {
@@ -536,6 +571,13 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
   const handleSave = async () => {
     setSaving(true); setError(""); setActivationStatus(null);
     try {
+      if (zernioSaveRef.current) {
+        const zernioOk = await zernioSaveRef.current();
+        if (!zernioOk) {
+          setError("Verifique os campos da integração Zernio acima antes de fechar.");
+          return;
+        }
+      }
       const res = await updateCredentials(instanceId, form);
       if (res.ok) {
         setSaved(true);
@@ -562,6 +604,13 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
     setValidating(true);
 
     try {
+      if (zernioSaveRef.current) {
+        const zernioOk = await zernioSaveRef.current();
+        if (!zernioOk) {
+          setError("Verifique os campos da integração Zernio acima antes de validar.");
+          return;
+        }
+      }
       const saveRes = await updateCredentials(instanceId, form);
       if (!saveRes.ok) {
         const errText = saveRes.detail ?? "Erro ao salvar as credenciais.";
@@ -680,7 +729,15 @@ function CredentialsModal({ instanceId, onClose }: { instanceId: string; onClose
             )}
 
             <div className="grid gap-4">
-              <ZernioIntegrationCard instanceId={instanceId} />
+              <ZernioIntegrationCard
+                instanceId={instanceId}
+                onRegisterSave={(fn) => { zernioSaveRef.current = fn; }}
+                onCapiTransportChange={(t) => {
+                  if (t === "zernio") {
+                    setForm((prev) => ({ ...prev, meta_capi_enabled: false }));
+                  }
+                }}
+              />
 
               <div className="rounded-2xl border border-[#D4CFC9] bg-[#F0EDE8]">
                 <button
@@ -3187,7 +3244,7 @@ export default function InstancePage() {
                     setSdrEnabled(v);
                     const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
                     try {
-                      await updateSdrConfig(id, { inbound_ai_enabled: v, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: followupEnabled, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria });
+                      await updateSdrConfig(id, { inbound_ai_enabled: v, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: followupEnabled, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: ttsEnabled });
                       setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
                     } catch {
                       setSdrEnabled(!v);
@@ -3336,7 +3393,7 @@ Critérios para disqualify:
                     setFollowupEnabled(v);
                     const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
                     try {
-                      await updateSdrConfig(id, { inbound_ai_enabled: sdrEnabled, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: v, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria });
+                      await updateSdrConfig(id, { inbound_ai_enabled: sdrEnabled, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: v, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: ttsEnabled });
                       setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
                     } catch {
                       setFollowupEnabled(!v);
@@ -3396,15 +3453,26 @@ Critérios para disqualify:
                     Responder áudio com áudio (TTS)
                   </p>
                   <p className="text-[#6B5E55] text-xs mt-1">
-                    Quando o lead enviar um áudio, a IA responde em texto <span className="text-[#1A1410]">e</span> também em voz (OpenAI TTS). Requer chave OpenAI.
+                    Quando o lead enviar um áudio, a IA responde em texto <span className="text-[#1A1410]">e</span> também em voz (OpenAI TTS, ou Edge TTS gratuito como fallback sem chave OpenAI).
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setTtsEnabled(v => !v)}
+                  onClick={async () => {
+                    const v = !ttsEnabled;
+                    setTtsEnabled(v);
+                    const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
+                    try {
+                      await updateSdrConfig(id, { inbound_ai_enabled: sdrEnabled, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: followupEnabled, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: v });
+                      setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
+                    } catch {
+                      setTtsEnabled(!v);
+                      alert("Erro ao salvar. Tente novamente.");
+                    }
+                  }}
                   className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${ttsEnabled ? "bg-[#CC3300]" : "bg-[#D4CFC9]"}`}
                 >
-                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${ttsEnabled ? "translate-x-6" : "translate-x-0.5"}`} />
+                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${ttsEnabled ? "translate-x-6" : "translate-x-0"}`} />
                 </button>
               </div>
               </div>}

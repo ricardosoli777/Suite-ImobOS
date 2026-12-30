@@ -928,7 +928,7 @@ def _mask_secret(value: str) -> str:
 
 
 def _is_masked_secret(value: str) -> bool:
-    return bool(value) and value.startswith("********")
+    return bool(value) and (value.startswith("********") or value.startswith("••••••••"))
 
 
 def _ai_config_response() -> dict:
@@ -2018,25 +2018,80 @@ def _clear_needs_human(conv: dict):
     conv["needs_human"] = False
 
 
-def _generate_tts_audio(text: str, openai_key: str) -> bytes | None:
-    """Converte texto em áudio OGG usando OpenAI TTS. Retorna bytes ou None."""
-    if not openai_key or not text.strip():
+def _generate_edge_tts_audio(text: str) -> bytes | None:
+    """Fallback gratuito via Microsoft Edge TTS (MP3 -> OGG/Opus via ffmpeg)."""
+    if not text.strip():
         return None
+    enabled = os.getenv("EDGE_TTS_FALLBACK_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
+    if not enabled:
+        return None
+    voice = os.getenv("EDGE_TTS_VOICE", "pt-BR-FranciscaNeural").strip() or "pt-BR-FranciscaNeural"
     try:
-        from openai import OpenAI
-        client = OpenAI(api_key=openai_key)
-        response = client.audio.speech.create(
-            model="tts-1",
-            voice="nova",
-            input=text,
-            response_format="opus",
+        import asyncio
+        import subprocess
+        import edge_tts
+
+        async def _synthesize() -> bytes:
+            communicate = edge_tts.Communicate(text, voice)
+            chunks = []
+            async for chunk in communicate.stream():
+                if chunk.get("type") == "audio" and chunk.get("data"):
+                    chunks.append(chunk["data"])
+            return b"".join(chunks)
+
+        mp3_bytes = asyncio.run(_synthesize())
+        if not mp3_bytes:
+            logger.warning("[TTS] Edge TTS retornou áudio vazio.")
+            return None
+
+        proc = subprocess.run(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel", "error",
+                "-i", "pipe:0",
+                "-c:a", "libopus",
+                "-b:a", "32k",
+                "-ac", "1",
+                "-ar", "24000",
+                "-f", "ogg",
+                "pipe:1",
+            ],
+            input=mp3_bytes,
+            capture_output=True,
+            timeout=30,
         )
-        audio_bytes = response.read()
-        logger.info(f"[TTS] Gerado {len(audio_bytes)} bytes para resposta")
-        return audio_bytes
+        if proc.returncode != 0 or not proc.stdout.startswith(b"OggS"):
+            stderr_tail = (proc.stderr or b"").decode("utf-8", errors="replace")[:200]
+            logger.warning(f"[TTS] ffmpeg falhou na conversão Edge TTS (rc={proc.returncode}): {stderr_tail}")
+            return None
+        logger.info(f"[TTS] Edge TTS fallback gerado: {len(proc.stdout)} bytes ({voice})")
+        return proc.stdout
     except Exception as e:
-        logger.warning(f"[TTS] Falha ao gerar áudio: {e}")
+        logger.warning(f"[TTS] Falha no fallback Edge TTS: {e}")
         return None
+
+
+def _generate_tts_audio(text: str, openai_key: str) -> bytes | None:
+    """Converte texto em áudio OGG/Opus (OpenAI TTS principal; Edge TTS fallback sem chave OpenAI)."""
+    if not text.strip():
+        return None
+    if openai_key:
+        try:
+            from openai import OpenAI
+            client = OpenAI(api_key=openai_key)
+            response = client.audio.speech.create(
+                model="tts-1",
+                voice="nova",
+                input=text,
+                response_format="opus",
+            )
+            audio_bytes = response.read()
+            logger.info(f"[TTS] Gerado {len(audio_bytes)} bytes via OpenAI TTS")
+            return audio_bytes
+        except Exception as e:
+            logger.warning(f"[TTS] Falha no OpenAI TTS, tentando fallback Edge TTS: {e}")
+    return _generate_edge_tts_audio(text)
 
 
 def _ai_respond_to_conv(instance_id: str, phone: str, inst: dict, conv: dict, last_text: str, audio_reply: bool = False):

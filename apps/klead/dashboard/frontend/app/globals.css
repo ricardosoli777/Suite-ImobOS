@@ -166,13 +166,23 @@ html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:text-\[\#1A1
 
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#6B5E55\],
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#6B5E55\]\/60,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#3D4F5A\],
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .disabled\:text-\[\#6B5E55\]:disabled,
-html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .placeholder-\[\#6B5E55\]::placeholder {
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .placeholder-\[\#6B5E55\]::placeholder,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .placeholder-\[\#3D4F5A\]::placeholder {
   color: var(--imobos-muted) !important;
 }
 
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#CC3300\] {
   color: var(--imobos-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .text-\[\#CC3300\]\/70 {
+  color: color-mix(in srgb, var(--imobos-primary) 82%, transparent) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:text-\[\#F87171\]:hover {
+  color: #f87171 !important;
 }
 
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .border-\[\#CC3300\],
@@ -188,7 +198,32 @@ html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\] {
   color: var(--imobos-on-primary) !important;
 }
 
-html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\]:hover,
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\]:not(.rounded-tr-sm) :is(.text-white, .text-white\/90, .text-white\/80, .text-white\/70) {
+  color: var(--imobos-on-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\].rounded-tr-sm {
+  background-color: color-mix(in srgb, var(--imobos-primary) 24%, var(--imobos-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--imobos-primary) 42%, transparent) !important;
+  color: var(--imobos-text) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\].rounded-tr-sm .text-white\/60 {
+  color: rgba(250, 247, 245, 0.72) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#991F00\].rounded-tr-sm {
+  background-color: color-mix(in srgb, var(--imobos-primary) 14%, var(--imobos-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--imobos-primary) 28%, transparent) !important;
+  color: var(--imobos-text) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#F0B429\].text-\[\#F0EDE8\],
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#F0B429\].text-white {
+  color: var(--imobos-on-primary) !important;
+}
+
+html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .bg-\[\#CC3300\]:not(.rounded-tr-sm):hover,
 html[data-imobos-adapter="klead"][data-imobos-theme="dark"] .hover\:bg-\[\#991F00\]:hover {
   background-color: color-mix(in srgb, var(--imobos-primary) 90%, #ffffff 10%) !important;
 }

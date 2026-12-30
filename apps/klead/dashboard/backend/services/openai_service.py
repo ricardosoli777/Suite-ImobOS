@@ -61,9 +61,15 @@ def create_chat_completion(client: OpenAI, use_groq: bool, tokens: int = 220, **
     """
     token_param = "max_tokens" if use_groq else "max_completion_tokens"
     attempt_kwargs = dict(kwargs)
-    for _ in range(3):
+    model_name = str(attempt_kwargs.get("model") or "").strip().lower()
+    is_reasoning_model = (not use_groq) and model_name.startswith(("gpt-5", "o1", "o3", "o4"))
+    effective_tokens = max(tokens, 2048) if is_reasoning_model else tokens
+    if is_reasoning_model:
+        attempt_kwargs.pop("temperature", None)
+        attempt_kwargs.setdefault("reasoning_effort", "low")
+    for _ in range(4):
         try:
-            return client.chat.completions.create(**attempt_kwargs, **{token_param: tokens})
+            return client.chat.completions.create(**attempt_kwargs, **{token_param: effective_tokens})
         except Exception as exc:
             message = str(exc)
             changed = False
@@ -74,6 +80,11 @@ def create_chat_completion(client: OpenAI, use_groq: bool, tokens: int = 220, **
                 "unsupported_value" in message or "does not support" in message
             ):
                 attempt_kwargs.pop("temperature", None)
+                changed = True
+            if "reasoning_effort" in attempt_kwargs and "reasoning_effort" in message.lower() and (
+                "Unsupported parameter" in message or "unsupported_value" in message or "does not support" in message
+            ):
+                attempt_kwargs.pop("reasoning_effort", None)
                 changed = True
             if not changed:
                 raise
