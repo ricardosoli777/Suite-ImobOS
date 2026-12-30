@@ -1155,7 +1155,7 @@ export function NeuralCommandCenter() {
               {SUITE_MODULES.map((mod) => {
                 const baseHref = resolveClientModuleHref(mod, isLocalhost);
                 const sub =
-                  highlightedId === mod.id && highlightedSection
+                  highlightedId === mod.id && highlightedSection && mod.id !== "overview"
                     ? resolveModuleSubroute(mod.id, highlightedSection)
                     : "";
                 const href = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
