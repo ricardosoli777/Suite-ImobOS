@@ -1156,7 +1156,7 @@ export function NeuralCommandCenter() {
                 const baseHref = resolveClientModuleHref(mod, isLocalhost);
                 const sub =
                   highlightedId === mod.id && highlightedSection
-                    ? MODULE_SUBROUTES[mod.id]?.[highlightedSection] ?? ""
+                    ? resolveModuleSubroute(mod.id, highlightedSection)
                     : "";
                 const href = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
                 const st = statuses[mod.id]?.status ?? "offline";
