@@ -486,12 +486,30 @@ export function NeuralCommandCenter() {
         const sec = String(args.secao ?? "inicio");
         setHighlightedId(navId);
         setHighlightedSection(sec);
-        pushHistory("action", `→ ${rawMod} · ${SECTION_LABELS[sec] ?? sec}`);
+        let openedInNewTab = false;
+        if (navId === "connections" || navId === "settings") {
+          const targetPath = navId === "connections" ? "/connections" : "/settings";
+          const win = window.open(targetPath, "_blank", "noopener,noreferrer");
+          openedInNewTab = Boolean(win);
+        } else if (navId) {
+          const mod = SUITE_MODULES.find((m) => m.id === navId);
+          if (mod) {
+            const baseHref = resolveClientModuleHref(mod, isLocalhost);
+            const sub = MODULE_SUBROUTES[mod.id]?.[sec] ?? "";
+            const href = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
+            const win = window.open(href, "_blank", "noopener,noreferrer");
+            openedInNewTab = Boolean(win);
+          }
+        }
+        pushHistory("action", `→ ${rawMod} · ${SECTION_LABELS[sec] ?? sec}${openedInNewTab ? " (nova aba)" : ""}`);
         return {
           ok: true,
           modulo: rawMod,
           secao: sec,
-          observacao: "Atalho destacado na barra. Na VPS com Keycloak SSO, a abertura direta fica liberada.",
+          abriuNovaAba: openedInNewTab,
+          observacao: openedInNewTab
+            ? "Módulo aberto em uma nova aba."
+            : "Atalho destacado na barra. Caso o navegador bloqueie pop-ups, clique no atalho para abrir em nova aba.",
         };
       }
       if (name === "consultar_fonte_dados") {
@@ -517,7 +535,7 @@ export function NeuralCommandCenter() {
       }
       return { ok: false, error: `Ferramenta desconhecida: ${name}` };
     },
-    [pushHistory, refreshStatus]
+    [isLocalhost, pushHistory, refreshStatus]
   );
 
   const enqueuePcm24k = useCallback(
@@ -1147,8 +1165,10 @@ export function NeuralCommandCenter() {
                   <a
                     key={mod.id}
                     href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={`neural-dock-btn ${isHl ? "is-highlighted" : ""}`}
-                    title={`${mod.label} — ${mod.description}`}
+                    title={`${mod.label} — ${mod.description} (abre em nova aba)`}
                   >
                     <span className="neural-dock-icon">
                       <ModuleNavIcon id={mod.id} width={14} height={14} />

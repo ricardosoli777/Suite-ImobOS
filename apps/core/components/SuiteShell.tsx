@@ -278,8 +278,10 @@ export function SuiteShell({ children }: { children: ReactNode }) {
                     <a
                       key={item.id}
                       href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="imobos-nav-item imobos-nav-module"
-                      title={`Abrir ${item.label}`}
+                      title={`Abrir ${item.label} em nova aba`}
                     >
                       <span className="imobos-nav-icon">
                         <ModuleNavIcon id={item.id} width={17} height={17} />
