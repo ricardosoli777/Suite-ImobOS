@@ -146,10 +146,49 @@ def zernio_list_accounts(instance_id: str, request: Request, _: str = Security(r
         api_key = (inst.get("zernio_api_key") or "").strip()
     if not api_key:
         raise HTTPException(400, "API Key Zernio não configurada nesta instância.")
-    ok, accounts, detail = zernio_svc.list_authorized_accounts(api_key)
+    ok, assets, detail = zernio_svc.list_authorized_assets(api_key)
     if not ok:
         raise HTTPException(502, f"Falha ao consultar contas autorizadas na Zernio ({detail}).")
-    return {"ok": True, "accounts": accounts}
+    return {
+        "ok": True,
+        "accounts": assets["accounts"],
+        "pages": assets["pages"],
+        "ad_accounts": assets["ad_accounts"],
+        "business_managers": assets["business_managers"],
+    }
+
+
+@router.get("/integrations/zernio/lead-forms/{instance_id}")
+def zernio_list_lead_forms(
+    instance_id: str,
+    request: Request,
+    account_id: str = "",
+    page_id: str = "",
+    _: str = Security(require_api_key),
+):
+    admin_user = _require_admin(request)
+    if not auth_svc.can_access_instance(admin_user, instance_id):
+        raise HTTPException(403, "Você não tem acesso a esta instância.")
+    with instances_lock:
+        inst = instances.get(instance_id)
+        if not inst:
+            raise HTTPException(404, f"Instância '{instance_id}' não encontrada.")
+        api_key = (inst.get("zernio_api_key") or "").strip()
+        eff_account_id = (account_id or "").strip() or (inst.get("zernio_account_id") or "").strip()
+        eff_page_id = (page_id or "").strip() or (inst.get("zernio_page_id") or "").strip()
+    if not api_key:
+        raise HTTPException(400, "API Key Zernio não configurada nesta instância.")
+    if not eff_account_id:
+        raise HTTPException(400, "Informe o Account ID para listar formulários.")
+    ok, forms, detail = zernio_svc.list_page_lead_forms(api_key, eff_account_id, eff_page_id)
+    if not ok:
+        raise HTTPException(502, f"Falha ao listar formulários de Lead Ads na Zernio ({detail}).")
+    return {
+        "ok": True,
+        "account_id": eff_account_id,
+        "page_id": eff_page_id,
+        "forms": forms,
+    }
 
 
 @router.put("/integrations/zernio/bindings/{instance_id}")

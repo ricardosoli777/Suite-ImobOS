@@ -23,8 +23,9 @@ import {
   getMetaHealth,
   getMetaCapiAudit,
   type MetaCapiAuditItem,
-  getZernioStatus, saveZernioConfig, getZernioAccounts, saveZernioBindings, disconnectZernio,
+  getZernioStatus, saveZernioConfig, getZernioAccounts, getZernioLeadForms, saveZernioBindings, disconnectZernio,
   type ZernioStatusResponse, type ZernioIntakeAuthority, type ZernioCapiTransport, type ZernioAccountItem,
+  type ZernioPageItem, type ZernioAdAccountItem, type ZernioBusinessManagerGroup, type ZernioLeadFormItem,
   crmGetListas, crmGetListaContatos,
   type TimingConfig,
   type KnowledgeFile,
@@ -202,6 +203,13 @@ function ZernioIntegrationCard({
   const [saving, setSaving] = useState(false);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accounts, setAccounts] = useState<ZernioAccountItem[]>([]);
+  const [pages, setPages] = useState<ZernioPageItem[]>([]);
+  const [adAccounts, setAdAccounts] = useState<ZernioAdAccountItem[]>([]);
+  const [businessManagers, setBusinessManagers] = useState<ZernioBusinessManagerGroup[]>([]);
+  const [leadForms, setLeadForms] = useState<ZernioLeadFormItem[]>([]);
+  const [leadFormsPageId, setLeadFormsPageId] = useState("");
+  const [loadingForms, setLoadingForms] = useState(false);
+  const [formsLoaded, setFormsLoaded] = useState(false);
   const [accountsLoaded, setAccountsLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -294,17 +302,61 @@ function ZernioIntegrationCard({
     return () => onRegisterSave(null);
   }, [dirty, handleSave, onRegisterSave]);
 
+  function parseFormIds(text: string): string[] {
+    return text.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+
+  function toggleFormId(fid: string) {
+    const current = parseFormIds(formIdsText);
+    const next = current.includes(fid)
+      ? current.filter((id) => id !== fid)
+      : [...current, fid];
+    setFormIdsText(next.join(", "));
+    setDirty(true);
+  }
+
+  async function handleLoadLeadForms(targetAccountId: string, targetPageId: string) {
+    const cleanAcc = targetAccountId.trim();
+    const cleanPage = targetPageId.trim();
+    if (!cleanAcc) {
+      setErrorMsg("Informe o Account ID antes de carregar os formulários.");
+      return;
+    }
+    setLoadingForms(true);
+    setErrorMsg("");
+    try {
+      const res = await getZernioLeadForms(instanceId, cleanAcc, cleanPage);
+      if (!res.ok) {
+        setErrorMsg(res.detail || "Não foi possível carregar os formulários desta página na Zernio.");
+        return;
+      }
+      setLeadForms(res.forms || []);
+      setLeadFormsPageId(cleanPage);
+      setFormsLoaded(true);
+    } catch (err) {
+      setErrorMsg(err instanceof Error && err.message ? err.message : "Falha ao listar formulários da página na Zernio.");
+    } finally {
+      setLoadingForms(false);
+    }
+  }
+
   async function handleLoadAccounts() {
     setLoadingAccounts(true);
     setErrorMsg("");
     try {
       const res = await getZernioAccounts(instanceId);
       if (!res.ok) {
-        setErrorMsg(res.detail || "Não foi possível listar contas autorizadas na Zernio.");
+        setErrorMsg(res.detail || "Não foi possível listar contas e páginas autorizadas na Zernio.");
         return;
       }
       setAccounts(res.accounts || []);
+      setPages(res.pages || []);
+      setAdAccounts(res.ad_accounts || []);
+      setBusinessManagers(res.business_managers || []);
       setAccountsLoaded(true);
+      if (accountId.trim() && pageId.trim()) {
+        await handleLoadLeadForms(accountId.trim(), pageId.trim());
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error && err.message ? err.message : "Falha ao consultar contas autorizadas na Zernio.");
     } finally {
@@ -323,6 +375,12 @@ function ZernioIntegrationCard({
         return;
       }
       setAccounts([]);
+      setPages([]);
+      setAdAccounts([]);
+      setBusinessManagers([]);
+      setLeadForms([]);
+      setLeadFormsPageId("");
+      setFormsLoaded(false);
       setAccountsLoaded(false);
       setMessage("Integração Zernio desconectada. Leads e histórico foram preservados.");
       await loadStatus();
@@ -471,70 +529,375 @@ function ZernioIntegrationCard({
             </div>
           </div>
 
-          {accountsLoaded && accounts.length === 0 && (
+          {accountsLoaded && accounts.length === 0 && pages.length === 0 && (
             <p className="text-xs text-[#6B5E55]">
               Nenhuma conta conectada encontrada para esta API Key na Zernio.
             </p>
           )}
 
-          {accounts.length > 0 && (
-            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
-              <p className="font-semibold text-[#1A1410]">Contas autorizadas ({accounts.length}):</p>
-              {accounts.map((acc, idx) => {
-                const accId = (acc.id || acc._id || "").trim();
-                const accPageId = (acc.page_id || acc.pageId || "").trim();
-                const label = acc.page_name || acc.name || acc.displayName || acc.username || "Conta";
-                return (
-                  <div
-                    key={accId || idx}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] px-2.5 py-2"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-[#1A1410]">{label}</span>
-                        {acc.platform && (
-                          <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
-                            {acc.platform}
-                          </span>
-                        )}
-                        {acc.leadgen_subscribed === true && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#2E7D32]/15 text-[#2E7D32] border border-[#2E7D32]/30">
-                            Lead Ads ativo
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-[#6B5E55] font-mono break-all">
-                        Account ID: {accId || "—"}
-                      </p>
-                      {accPageId && (
+          {pages.length > 0 && (() => {
+            const selectedPageObj = pages.find(
+              (p) => p.page_id === pageId.trim() && (!accountId.trim() || p.account_id === accountId.trim()),
+            );
+            return (
+              <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
+                <p className="font-semibold text-[#1A1410]">Páginas do Facebook ({pages.length}):</p>
+                {pages.map((p) => {
+                  const isSelected = p.page_id === pageId.trim() && p.account_id === accountId.trim();
+                  return (
+                    <div
+                      key={`${p.account_id}:${p.page_id}`}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+                        isSelected
+                          ? "border-[#CC3300] bg-[#FDE8E4]"
+                          : "border-[#D4CFC9] bg-[#F0EDE8]"
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-[#1A1410]">{p.page_name}</span>
+                          {p.username && (
+                            <span className="text-[11px] text-[#6B5E55]">@{p.username}</span>
+                          )}
+                          {p.category && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
+                              {p.category}
+                            </span>
+                          )}
+                          {p.is_default_webhook_page ? (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/35">
+                              Webhook padrão na Zernio
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#F0B429]/15 text-[#F0B429] border border-[#F0B429]/40">
+                              Página secundária
+                            </span>
+                          )}
+                          {isSelected && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#CC3300] text-[#F0EDE8]">
+                              Selecionada
+                            </span>
+                          )}
+                        </div>
                         <p className="text-[11px] text-[#6B5E55] font-mono break-all">
-                          Page ID: {accPageId}
+                          Page ID: {p.page_id} · Account ID: {p.account_id}
                         </p>
-                      )}
-                    </div>
-                    {accId && (
+                      </div>
                       <button
                         type="button"
                         onClick={() => {
-                          setAccountId(accId);
-                          if (accPageId) setPageId(accPageId);
+                          const changedPage = pageId.trim() !== p.page_id;
+                          setAccountId(p.account_id);
+                          setPageId(p.page_id);
+                          if (changedPage) setFormIdsText("");
                           setDirty(true);
                           setErrorMsg("");
                           setMessage(
-                            accPageId
-                              ? "Account ID e Page ID preenchidos. Clique em Salvar para confirmar."
-                              : "Account ID preenchido. Clique em Salvar para confirmar."
+                            changedPage
+                              ? `Página "${p.page_name}" selecionada (filtro de formulários limpo). Clique em Salvar para confirmar.`
+                              : `Página "${p.page_name}" mantida. Clique em Salvar para confirmar.`,
                           );
+                          void handleLoadLeadForms(p.account_id, p.page_id);
                         }}
                         className="shrink-0 bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-semibold px-2.5 py-1.5 rounded-lg text-[11px] transition-colors"
                       >
-                        Usar esta conta
+                        Usar página e ver formulários
                       </button>
-                    )}
-                  </div>
-                );
-              })}
+                    </div>
+                  );
+                })}
+                {selectedPageObj && selectedPageObj.is_default_webhook_page === false && (
+                  <p className="text-[11px] rounded-lg border border-[#F0B429]/40 bg-[#F0B429]/15 text-[#F0B429] px-2.5 py-2">
+                    Aviso Zernio: o webhook em tempo real (lead.received) dispara apenas para a Página padrão da conexão na Zernio. Para receber desta página em tempo real, ative-a como padrão na Zernio ou conecte um perfil Facebook dedicado para ela.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {(accountId.trim() && pageId.trim()) && (
+            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-[#1A1410]">
+                  Formulários da página{formsLoaded ? ` (${leadForms.length})` : ""}
+                  {leadFormsPageId ? <span className="font-mono text-[10px] text-[#6B5E55] ml-1.5">[{leadFormsPageId}]</span> : null}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleLoadLeadForms(accountId.trim(), pageId.trim())}
+                    disabled={loadingForms}
+                    className="border border-[#D4CFC9] bg-[#F0EDE8] text-[#1A1410] hover:border-[#CC3300] font-medium px-2 py-1 rounded-lg text-[11px] transition-colors"
+                  >
+                    {loadingForms ? "Carregando..." : "Carregar formulários desta página"}
+                  </button>
+                  {formsLoaded && leadForms.some((f) => f.status === "ACTIVE") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const activeIds = leadForms.filter((f) => f.status === "ACTIVE").map((f) => f.id);
+                        setFormIdsText(activeIds.join(", "));
+                        setDirty(true);
+                      }}
+                      className="border border-[#22C55E]/35 bg-[#22C55E]/15 text-[#22C55E] font-medium px-2 py-1 rounded-lg text-[11px] transition-colors"
+                    >
+                      Marcar todos ativos
+                    </button>
+                  )}
+                  {formsLoaded && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormIdsText("");
+                        setDirty(true);
+                      }}
+                      className="border border-[#D4CFC9] bg-[#F0EDE8] text-[#6B5E55] hover:text-[#1A1410] font-medium px-2 py-1 rounded-lg text-[11px] transition-colors"
+                    >
+                      Limpar filtro (aceitar todos)
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {loadingForms && (
+                <p className="text-[11px] text-[#6B5E55]">Carregando formulários da página...</p>
+              )}
+
+              {!loadingForms && formsLoaded && leadForms.length === 0 && (
+                <p className="text-[11px] text-[#6B5E55]">Nenhum formulário de Lead Ads encontrado para esta página.</p>
+              )}
+
+              {!loadingForms && formsLoaded && leadForms.length > 0 && (
+                <div className="space-y-1.5">
+                  {leadForms.map((f) => {
+                    const checked = parseFormIds(formIdsText).includes(f.id);
+                    const isActive = f.status === "ACTIVE";
+                    return (
+                      <label
+                        key={f.id}
+                        className="flex items-start gap-2 rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] px-2.5 py-2 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleFormId(f.id)}
+                          className="mt-0.5 rounded border-[#D4CFC9] accent-[#CC3300]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-medium text-[#1A1410]">{f.name}</span>
+                            {f.status && (
+                              <span
+                                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                                  isActive
+                                    ? "bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/35"
+                                    : "bg-[#E8E4DF] text-[#6B5E55] border-[#D4CFC9]"
+                                }`}
+                              >
+                                {isActive ? "ATIVO" : f.status}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-[#6B5E55] font-mono break-all">Form ID: {f.id}</p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="text-[11px] text-[#6B5E55]">
+                Deixar o campo Form IDs vazio aceita leads de qualquer formulário da página vinculada.
+              </p>
             </div>
+          )}
+
+          {businessManagers.length > 0 && (
+            <details open className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
+              <summary className="font-semibold text-[#1A1410] cursor-pointer select-none">
+                BMs e Contas de Anúncio ({businessManagers.length} BMs · {adAccounts.length} contas)
+              </summary>
+              <p className="text-[11px] text-[#6B5E55] pt-1">
+                Visão geral das BMs autorizadas nesta chave Zernio. No CRM os leads entram pela Página + Formulários acima; as BMs e Contas de Anúncio serão usadas para métricas e campanhas no módulo Anúncios (Madison).
+              </p>
+              <div className="space-y-2 pt-1">
+                {businessManagers.map((bm) => (
+                  <div
+                    key={bm.business_id || bm.business_name}
+                    className="rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] p-2 space-y-1.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-semibold text-[#1A1410]">{bm.business_name}</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
+                        {bm.ad_accounts_count} conta{bm.ad_accounts_count === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      {bm.ad_accounts.map((ad) => {
+                        const statusLabel = ad.status === "1" ? "Ativa" : ad.status ? `Status ${ad.status}` : "";
+                        return (
+                          <div
+                            key={`${bm.business_id || bm.business_name}:${ad.id}:${ad.meta_ad_account_id || ""}`}
+                            className="flex flex-wrap items-center justify-between gap-1.5 rounded border border-[#D4CFC9] bg-[#E8E4DF] px-2 py-1"
+                          >
+                            <div className="min-w-0">
+                              <span className="text-[#1A1410] font-medium">{ad.name}</span>
+                              {ad.meta_ad_account_id && (
+                                <span className="text-[10px] text-[#6B5E55] font-mono ml-1.5 break-all">
+                                  {ad.meta_ad_account_id}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {ad.currency && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F0EDE8] text-[#6B5E55] border border-[#D4CFC9]">
+                                  {ad.currency}
+                                </span>
+                              )}
+                              {statusLabel && (
+                                <span
+                                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                                    ad.status === "1"
+                                      ? "bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/35"
+                                      : "bg-[#F0EDE8] text-[#6B5E55] border-[#D4CFC9]"
+                                  }`}
+                                >
+                                  {statusLabel}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+
+          {accounts.length > 0 && (
+            pages.length > 0 ? (
+              <details className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
+                <summary className="font-semibold text-[#1A1410] cursor-pointer select-none">
+                  Conexões Zernio ({accounts.length})
+                </summary>
+                <div className="space-y-2 pt-2">
+                  {accounts.map((acc, idx) => {
+                    const accId = (acc.id || acc._id || "").trim();
+                    const accPageId = (acc.page_id || acc.pageId || "").trim();
+                    const label = acc.page_name || acc.name || acc.displayName || acc.username || "Conta";
+                    return (
+                      <div
+                        key={accId || idx}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] px-2.5 py-2"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-[#1A1410]">{label}</span>
+                            {acc.platform && (
+                              <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
+                                {acc.platform}
+                              </span>
+                            )}
+                            {acc.leadgen_subscribed === true && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/35">
+                                Lead Ads ativo
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                            Account ID: {accId || "—"}
+                          </p>
+                          {accPageId && (
+                            <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                              Page ID: {accPageId}
+                            </p>
+                          )}
+                        </div>
+                        {accId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAccountId(accId);
+                              if (accPageId) setPageId(accPageId);
+                              setDirty(true);
+                              setErrorMsg("");
+                              setMessage(
+                                accPageId
+                                  ? "Account ID e Page ID preenchidos. Clique em Salvar para confirmar."
+                                  : "Account ID preenchido. Clique em Salvar para confirmar."
+                              );
+                            }}
+                            className="shrink-0 bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-semibold px-2.5 py-1.5 rounded-lg text-[11px] transition-colors"
+                          >
+                            Usar esta conta
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            ) : (
+              <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
+                <p className="font-semibold text-[#1A1410]">Contas autorizadas ({accounts.length}):</p>
+                {accounts.map((acc, idx) => {
+                  const accId = (acc.id || acc._id || "").trim();
+                  const accPageId = (acc.page_id || acc.pageId || "").trim();
+                  const label = acc.page_name || acc.name || acc.displayName || acc.username || "Conta";
+                  return (
+                    <div
+                      key={accId || idx}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] px-2.5 py-2"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-[#1A1410]">{label}</span>
+                          {acc.platform && (
+                            <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
+                              {acc.platform}
+                            </span>
+                          )}
+                          {acc.leadgen_subscribed === true && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/35">
+                              Lead Ads ativo
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                          Account ID: {accId || "—"}
+                        </p>
+                        {accPageId && (
+                          <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                            Page ID: {accPageId}
+                          </p>
+                        )}
+                      </div>
+                      {accId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountId(accId);
+                            if (accPageId) setPageId(accPageId);
+                            setDirty(true);
+                            setErrorMsg("");
+                            setMessage(
+                              accPageId
+                                ? "Account ID e Page ID preenchidos. Clique em Salvar para confirmar."
+                                : "Account ID preenchido. Clique em Salvar para confirmar."
+                            );
+                          }}
+                          className="shrink-0 bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-semibold px-2.5 py-1.5 rounded-lg text-[11px] transition-colors"
+                        >
+                          Usar esta conta
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )
           )}
 
           {typeof status?.pending_bindings_count === "number" && status.pending_bindings_count > 0 && (
@@ -560,7 +923,7 @@ function ZernioIntegrationCard({
               disabled={loadingAccounts}
               className="border border-[#D4CFC9] text-[#1A1410] hover:bg-[#E8E4DF] font-medium py-2 px-3 rounded-xl text-xs transition-colors"
             >
-              {loadingAccounts ? "Consultando..." : "Carregar contas autorizadas"}
+              {loadingAccounts ? "Consultando Zernio..." : "Carregar páginas, formulários e BMs"}
             </button>
             {status?.enabled && (
               <button

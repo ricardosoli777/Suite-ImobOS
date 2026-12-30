@@ -397,31 +397,73 @@ def count_pending_bindings() -> int:
         return len(_mem_pending)
 
 
+def _extract_raw_items(body: Any) -> list[Any]:
+    if isinstance(body, dict):
+        if isinstance(body.get("data"), list):
+            return body["data"]
+        if isinstance(body.get("accounts"), list):
+            return body["accounts"]
+        if isinstance(body.get("pages"), list):
+            return body["pages"]
+        return []
+    if isinstance(body, list):
+        return body
+    return []
+
+
+def _fetch_paginated_v2(
+    url: str,
+    headers: dict[str, str],
+    *,
+    base_params: dict[str, str] | None = None,
+    timeout: int = 15,
+    max_pages: int = 10,
+) -> tuple[bool, list[Any], str]:
+    items: list[Any] = []
+    cursor = ""
+    seen_cursors: set[str] = set()
+
+    for _ in range(max_pages):
+        req_params = dict(base_params or {})
+        if cursor:
+            req_params["cursor"] = cursor
+        if req_params:
+            resp = requests.get(url, headers=headers, params=req_params, timeout=timeout)
+        else:
+            resp = requests.get(url, headers=headers, timeout=timeout)
+        if resp.status_code != 200:
+            if not items:
+                return False, [], f"http_{resp.status_code}"
+            break
+        body = resp.json()
+        items.extend(_extract_raw_items(body))
+
+        pagination = body.get("pagination") if isinstance(body, dict) else None
+        if not isinstance(pagination, dict) or not pagination.get("hasMore"):
+            break
+        next_cursor = str(pagination.get("nextCursor") or "").strip()
+        if not next_cursor or next_cursor in seen_cursors:
+            break
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+
+    return True, items, ""
+
+
 def list_authorized_accounts(api_key: str) -> tuple[bool, list[dict[str, Any]], str]:
     key = (api_key or "").strip()
     if not key:
         return False, [], "zernio_api_key_missing"
     headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
     try:
-        resp = requests.get(
+        ok, raw_items, err = _fetch_paginated_v2(
             f"{ZERNIO_API_BASE}/accounts",
-            headers=headers,
+            headers,
             timeout=15,
+            max_pages=10,
         )
-        if resp.status_code != 200:
-            return False, [], f"http_{resp.status_code}"
-        body = resp.json()
-        if isinstance(body, dict):
-            if isinstance(body.get("data"), list):
-                raw_items = body["data"]
-            elif isinstance(body.get("accounts"), list):
-                raw_items = body["accounts"]
-            else:
-                raw_items = []
-        elif isinstance(body, list):
-            raw_items = body
-        else:
-            raw_items = []
+        if not ok:
+            return False, [], err
 
         # Enriquecimento best-effort via v1 para obter selectedPageId/Name/leadgenSubscribed
         v1_meta_by_id: dict[str, dict[str, Any]] = {}
@@ -472,6 +514,266 @@ def list_authorized_accounts(api_key: str) -> tuple[bool, list[dict[str, Any]], 
         return True, accounts, ""
     except Exception as exc:
         logger.warning(f"[ZERNIO] Erro ao listar contas autorizadas: {type(exc).__name__}")
+        return False, [], "request_failed"
+
+
+def list_authorized_assets(api_key: str) -> tuple[bool, dict[str, Any], str]:
+    """Lista conexões, todas as Páginas do Facebook e BMs/Contas de Anúncio da chave Zernio."""
+    ok, accounts, detail = list_authorized_accounts(api_key)
+    if not ok:
+        return False, {}, detail
+
+    key = (api_key or "").strip()
+    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+
+    # 1. Páginas do Facebook (prioriza conexões 'facebook'; fallback para 'metaads')
+    page_sources = [a for a in accounts if str(a.get("platform") or "").strip().lower() == "facebook"]
+    if not page_sources:
+        page_sources = [a for a in accounts if str(a.get("platform") or "").strip().lower() == "metaads"]
+
+    pages: list[dict[str, Any]] = []
+    seen_pages: set[tuple[str, str]] = set()
+    for acc in page_sources:
+        acc_id = str(acc.get("id") or "").strip()
+        if not acc_id:
+            continue
+        plat = str(acc.get("platform") or "").strip().lower()
+        selected_page_id = str(acc.get("page_id") or "").strip()
+        raw_pages: list[Any] = []
+
+        try:
+            ok_dest, dest_items, _ = _fetch_paginated_v2(
+                f"{ZERNIO_API_BASE}/accounts/{acc_id}/destinations?refresh=true",
+                headers,
+                timeout=10,
+                max_pages=10,
+            )
+            if ok_dest and dest_items:
+                raw_pages = dest_items
+        except Exception as exc:
+            logger.debug(f"[ZERNIO] Destinations indisponível para {acc_id}: {type(exc).__name__}")
+
+        if not raw_pages and plat == "facebook":
+            try:
+                r_fp = requests.get(
+                    f"{ZERNIO_V1_API_BASE}/accounts/{acc_id}/facebook-page",
+                    headers=headers,
+                    timeout=8,
+                )
+                if r_fp.status_code == 200:
+                    b_fp = r_fp.json()
+                    if isinstance(b_fp, dict):
+                        if not selected_page_id and b_fp.get("selectedPageId"):
+                            selected_page_id = str(b_fp.get("selectedPageId")).strip()
+                        if isinstance(b_fp.get("pages"), list):
+                            raw_pages = b_fp["pages"]
+            except Exception as exc:
+                logger.debug(f"[ZERNIO] Fallback v1 facebook-page indisponível para {acc_id}: {type(exc).__name__}")
+
+        if not raw_pages and selected_page_id:
+            raw_pages = [{
+                "id": selected_page_id,
+                "name": str(acc.get("page_name") or acc.get("name") or selected_page_id).strip(),
+                "username": str(acc.get("username") or "").strip(),
+            }]
+
+        for p in raw_pages:
+            if not isinstance(p, dict):
+                continue
+            page_id = str(p.get("id") or p.get("pageId") or p.get("page_id") or "").strip()
+            if not page_id:
+                continue
+            dedupe_key = (acc_id, page_id)
+            if dedupe_key in seen_pages:
+                continue
+            seen_pages.add(dedupe_key)
+            page_name = str(p.get("name") or p.get("pageName") or p.get("displayName") or page_id).strip()
+            pages.append({
+                "account_id": acc_id,
+                "account_name": str(acc.get("name") or "").strip(),
+                "platform": plat,
+                "page_id": page_id,
+                "page_name": page_name or page_id,
+                "username": str(p.get("username") or "").strip(),
+                "category": str(p.get("category") or "").strip(),
+                "is_default_webhook_page": bool(selected_page_id and page_id == selected_page_id),
+                "leadgen_subscribed": acc.get("leadgen_subscribed"),
+            })
+
+    pages.sort(key=lambda p: p["page_name"].lower())
+
+    # 2. BMs e Contas de Anúncio (v2 /ad-accounts enriquecido por v1 /ads/accounts)
+    v2_ad_items: list[Any] = []
+    try:
+        ok_ads, ad_items, _ = _fetch_paginated_v2(
+            f"{ZERNIO_API_BASE}/ad-accounts",
+            headers,
+            timeout=10,
+            max_pages=10,
+        )
+        if ok_ads and ad_items:
+            v2_ad_items = ad_items
+    except Exception as exc:
+        logger.debug(f"[ZERNIO] /v2/ad-accounts indisponível: {type(exc).__name__}")
+
+    metaads_conns = [
+        a for a in accounts
+        if str(a.get("platform") or "").strip().lower() == "metaads" and str(a.get("id") or "").strip()
+    ]
+    v1_enrich_by_key: dict[tuple[str, str], dict[str, str]] = {}
+    v1_fallback_items: list[dict[str, Any]] = []
+    for mc in metaads_conns:
+        mc_id = str(mc.get("id") or "").strip()
+        try:
+            r_v1_ads = requests.get(
+                f"{ZERNIO_V1_API_BASE}/ads/accounts?accountId={mc_id}",
+                headers=headers,
+                timeout=8,
+            )
+            if r_v1_ads.status_code != 200:
+                continue
+            b_v1_ads = r_v1_ads.json()
+            v1_list = b_v1_ads.get("accounts") if isinstance(b_v1_ads, dict) else b_v1_ads if isinstance(b_v1_ads, list) else []
+            if not isinstance(v1_list, list):
+                continue
+            for item in v1_list:
+                if not isinstance(item, dict):
+                    continue
+                nm = str(item.get("name") or item.get("displayName") or "").strip()
+                bn = str(item.get("businessName") or item.get("business_name") or "").strip()
+                meta_act_id = str(item.get("id") or item.get("adAccountId") or "").strip()
+                biz_id = str(item.get("businessId") or item.get("business_id") or "").strip()
+                v1_enrich_by_key[(nm.lower(), bn.lower())] = {
+                    "meta_ad_account_id": meta_act_id,
+                    "business_id": biz_id,
+                    "connection_id": mc_id,
+                }
+                fallback_copy = dict(item)
+                fallback_copy["_connection_id"] = mc_id
+                v1_fallback_items.append(fallback_copy)
+        except Exception as exc:
+            logger.debug(f"[ZERNIO] /v1/ads/accounts indisponível para {mc_id}: {type(exc).__name__}")
+
+    source_ad_items = v2_ad_items if v2_ad_items else v1_fallback_items
+    default_metaads_id = str(metaads_conns[0].get("id") or "").strip() if len(metaads_conns) == 1 else ""
+
+    ad_accounts: list[dict[str, Any]] = []
+    bm_groups_map: dict[str, dict[str, Any]] = {}
+    for item in source_ad_items:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("id") or item.get("_id") or "").strip()
+        name = str(item.get("name") or item.get("displayName") or item_id).strip()
+        raw_bm_name = str(item.get("businessName") or item.get("business_name") or "").strip()
+        enrich = v1_enrich_by_key.get((name.lower(), raw_bm_name.lower()), {})
+
+        meta_act_id = str(
+            item.get("metaAdAccountId")
+            or item.get("adAccountId")
+            or enrich.get("meta_ad_account_id")
+            or (item_id if item_id.startswith("act_") else "")
+        ).strip()
+        business_id = str(
+            item.get("businessId")
+            or item.get("business_id")
+            or enrich.get("business_id")
+            or ""
+        ).strip()
+        conn_id = str(item.get("_connection_id") or enrich.get("connection_id") or default_metaads_id).strip()
+        business_name = raw_bm_name or "Sem BM vinculada"
+
+        norm_ad = {
+            "id": item_id,
+            "meta_ad_account_id": meta_act_id,
+            "name": name,
+            "platform": str(item.get("platform") or "facebook").strip(),
+            "business_id": business_id,
+            "business_name": business_name,
+            "status": str(item.get("status") or "").strip(),
+            "currency": str(item.get("currency") or "").strip(),
+            "connection_id": conn_id,
+        }
+        ad_accounts.append(norm_ad)
+
+        group_key = business_id or business_name.lower()
+        group = bm_groups_map.get(group_key)
+        if group is None:
+            group = {
+                "business_id": business_id,
+                "business_name": business_name,
+                "ad_accounts": [],
+            }
+            bm_groups_map[group_key] = group
+        group["ad_accounts"].append(norm_ad)
+
+    business_managers: list[dict[str, Any]] = []
+    for group in bm_groups_map.values():
+        sorted_accs = sorted(group["ad_accounts"], key=lambda x: x["name"].lower())
+        business_managers.append({
+            "business_id": group["business_id"],
+            "business_name": group["business_name"],
+            "ad_accounts_count": len(sorted_accs),
+            "ad_accounts": sorted_accs,
+        })
+    business_managers.sort(key=lambda bm: (-bm["ad_accounts_count"], bm["business_name"].lower()))
+
+    return True, {
+        "accounts": accounts,
+        "pages": pages,
+        "ad_accounts": ad_accounts,
+        "business_managers": business_managers,
+    }, ""
+
+
+def list_page_lead_forms(
+    api_key: str,
+    account_id: str,
+    page_id: str = "",
+) -> tuple[bool, list[dict[str, Any]], str]:
+    """Lista formulários de Lead Ads de uma Página vinculada a uma conta Zernio."""
+    key = (api_key or "").strip()
+    acc_id = (account_id or "").strip()
+    clean_page_id = (page_id or "").strip()
+    if not key:
+        return False, [], "zernio_api_key_missing"
+    if not acc_id:
+        return False, [], "zernio_account_id_missing"
+
+    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+    base_params = {"pageId": clean_page_id} if clean_page_id else None
+    try:
+        ok, raw_forms, err = _fetch_paginated_v2(
+            f"{ZERNIO_API_BASE}/accounts/{acc_id}/lead-forms",
+            headers,
+            base_params=base_params,
+            timeout=15,
+            max_pages=10,
+        )
+        if not ok:
+            return False, [], err
+
+        seen_ids: set[str] = set()
+        forms: list[dict[str, Any]] = []
+        for f in raw_forms:
+            if not isinstance(f, dict):
+                continue
+            fid = str(f.get("id") or f.get("_id") or "").strip()
+            if not fid or fid in seen_ids:
+                continue
+            seen_ids.add(fid)
+            leads_count = f.get("leadsCount")
+            forms.append({
+                "id": fid,
+                "name": str(f.get("name") or "").strip() or fid,
+                "status": str(f.get("status") or "").strip().upper(),
+                "page_id": clean_page_id,
+                "leads_count": leads_count if isinstance(leads_count, int) else None,
+            })
+
+        forms.sort(key=lambda item: (0 if item["status"] == "ACTIVE" else 1, item["name"].lower()))
+        return True, forms, ""
+    except Exception as exc:
+        logger.warning(f"[ZERNIO] Erro ao listar formulários da página: {type(exc).__name__}")
         return False, [], "request_failed"
 
 

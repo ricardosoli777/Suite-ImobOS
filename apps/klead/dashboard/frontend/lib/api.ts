@@ -326,6 +326,45 @@ export type ZernioAccountItem = {
   status?: string;
 };
 
+export type ZernioPageItem = {
+  account_id: string;
+  account_name?: string;
+  platform?: string;
+  page_id: string;
+  page_name: string;
+  username?: string;
+  category?: string;
+  is_default_webhook_page?: boolean;
+  leadgen_subscribed?: boolean | null;
+};
+
+export type ZernioAdAccountItem = {
+  id: string;
+  meta_ad_account_id?: string;
+  name: string;
+  platform?: string;
+  business_id?: string;
+  business_name: string;
+  status?: string;
+  currency?: string;
+  connection_id?: string;
+};
+
+export type ZernioBusinessManagerGroup = {
+  business_id?: string;
+  business_name: string;
+  ad_accounts_count: number;
+  ad_accounts: ZernioAdAccountItem[];
+};
+
+export type ZernioLeadFormItem = {
+  id: string;
+  name: string;
+  status?: string;
+  page_id?: string;
+  leads_count?: number | null;
+};
+
 export async function getZernioStatus(instance_id: string): Promise<ZernioStatusResponse> {
   const r = await apiFetch(`${API}/integrations/zernio/status/${instance_id}`, { headers: extraHeaders(), cache: "no-store" });
   return r.json();
@@ -340,8 +379,36 @@ export async function saveZernioConfig(instance_id: string, payload: ZernioConfi
   return r.json();
 }
 
-export async function getZernioAccounts(instance_id: string): Promise<{ ok: boolean; accounts?: ZernioAccountItem[]; detail?: string }> {
-  const r = await apiFetch(`${API}/integrations/zernio/accounts/${instance_id}`, { headers: extraHeaders() });
+export async function getZernioAccounts(instance_id: string): Promise<{
+  ok: boolean;
+  accounts?: ZernioAccountItem[];
+  pages?: ZernioPageItem[];
+  ad_accounts?: ZernioAdAccountItem[];
+  business_managers?: ZernioBusinessManagerGroup[];
+  detail?: string;
+}> {
+  const r = await apiFetch(`${API}/integrations/zernio/accounts/${instance_id}`, { headers: extraHeaders(), cache: "no-store" });
+  return r.json();
+}
+
+export async function getZernioLeadForms(
+  instance_id: string,
+  account_id: string,
+  page_id = "",
+): Promise<{
+  ok: boolean;
+  account_id?: string;
+  page_id?: string;
+  forms?: ZernioLeadFormItem[];
+  detail?: string;
+}> {
+  const params = new URLSearchParams();
+  if (account_id.trim()) params.set("account_id", account_id.trim());
+  if (page_id.trim()) params.set("page_id", page_id.trim());
+  const r = await apiFetch(`${API}/integrations/zernio/lead-forms/${instance_id}?${params.toString()}`, {
+    headers: extraHeaders(),
+    cache: "no-store",
+  });
   return r.json();
 }
 

@@ -409,3 +409,163 @@ def test_list_authorized_accounts_legacy_accounts_envelope():
     assert accounts[0]["id"] == "acc_legacy"
     assert accounts[0]["name"] == "Conta Legada"
     assert accounts[0]["page_id"] == "112233"
+
+
+def test_list_authorized_assets_pages_bms_and_ad_accounts():
+    def _fake_get(url, headers=None, timeout=None, params=None):
+        if url.endswith("/v2/accounts"):
+            return _FakeResp(200, {
+                "data": [
+                    {"id": "acc_fb", "platform": "facebook", "displayName": "Perfil FB", "username": "perfilfb", "status": "connected"},
+                    {"id": "acc_ig", "platform": "instagram", "displayName": "Perfil IG", "username": "perfilig", "status": "connected"},
+                    {"id": "acc_ads", "platform": "metaads", "displayName": "Perfil Ads", "username": "perfilads", "status": "connected"},
+                ],
+                "pagination": {"hasMore": False, "nextCursor": None},
+            })
+        if url.endswith("/api/v1/accounts"):
+            return _FakeResp(200, {
+                "accounts": [
+                    {
+                        "_id": "acc_fb",
+                        "metadata": {
+                            "selectedPageId": "pg_default",
+                            "selectedPageName": "Pagina Padrao",
+                            "leadgenSubscribed": True,
+                        },
+                    }
+                ]
+            })
+        if "/v2/accounts/acc_fb/destinations" in url:
+            return _FakeResp(200, {
+                "data": [
+                    {"id": "pg_default", "name": "Pagina Padrao", "username": "padrao", "category": "Imovel"},
+                    {"id": "pg_ramon", "name": "Ramon Imoveis", "username": "ramonabc", "category": "Marketing"},
+                ],
+                "pagination": {"hasMore": False, "nextCursor": None},
+            })
+        if url.endswith("/v2/ad-accounts"):
+            return _FakeResp(200, {
+                "data": [
+                    {"id": "z_ad_1", "name": "Conta Alpha", "platform": "facebook", "businessName": "BM Ramon", "status": "1", "currency": "BRL"},
+                    {"id": "z_ad_2", "name": "Conta Beta", "platform": "facebook", "businessName": "BM Ramon", "status": "1", "currency": "BRL"},
+                    {"id": "z_ad_3", "name": "Conta Gamma", "platform": "facebook", "businessName": "BM Kadosh", "status": "3", "currency": "USD"},
+                ],
+                "pagination": {"hasMore": False, "nextCursor": None},
+            })
+        if "/api/v1/ads/accounts?accountId=acc_ads" in url:
+            return _FakeResp(200, {
+                "accounts": [
+                    {"id": "act_111", "name": "Conta Alpha", "businessName": "BM Ramon", "businessId": "bm_ramon_id"},
+                    {"id": "act_222", "name": "Conta Beta", "businessName": "BM Ramon", "businessId": "bm_ramon_id"},
+                    {"id": "act_333", "name": "Conta Gamma", "businessName": "BM Kadosh", "businessId": "bm_kadosh_id"},
+                ]
+            })
+        return _FakeResp(404, {})
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, assets, detail = zernio_svc.list_authorized_assets("zn_test_key")
+
+    assert ok is True
+    assert detail == ""
+    assert len(assets["accounts"]) == 3
+    assert len(assets["pages"]) == 2
+    by_page = {p["page_id"]: p for p in assets["pages"]}
+    assert by_page["pg_default"]["is_default_webhook_page"] is True
+    assert by_page["pg_ramon"]["is_default_webhook_page"] is False
+    assert by_page["pg_ramon"]["page_name"] == "Ramon Imoveis"
+    assert len(assets["ad_accounts"]) == 3
+    by_ad = {a["id"]: a for a in assets["ad_accounts"]}
+    assert by_ad["z_ad_1"]["meta_ad_account_id"] == "act_111"
+    assert by_ad["z_ad_1"]["business_id"] == "bm_ramon_id"
+    assert by_ad["z_ad_1"]["connection_id"] == "acc_ads"
+    assert len(assets["business_managers"]) == 2
+    assert assets["business_managers"][0]["business_name"] == "BM Ramon"
+    assert assets["business_managers"][0]["ad_accounts_count"] == 2
+    assert assets["business_managers"][1]["business_name"] == "BM Kadosh"
+
+
+def test_list_authorized_assets_survives_partial_upstream_errors():
+    def _fake_get(url, headers=None, timeout=None, params=None):
+        if url.endswith("/v2/accounts"):
+            return _FakeResp(200, {
+                "data": [{"id": "acc_fb", "platform": "facebook", "displayName": "Perfil FB", "status": "connected"}],
+            })
+        if url.endswith("/api/v1/accounts"):
+            return _FakeResp(200, {
+                "accounts": [{
+                    "_id": "acc_fb",
+                    "metadata": {"selectedPageId": "pg_only", "selectedPageName": "Pagina Unica", "leadgenSubscribed": True},
+                }]
+            })
+        if "/destinations" in url or "/ad-accounts" in url:
+            raise RuntimeError("upstream timeout")
+        if "/facebook-page" in url:
+            return _FakeResp(502, {})
+        return _FakeResp(404, {})
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, assets, detail = zernio_svc.list_authorized_assets("zn_test_key")
+
+    assert ok is True
+    assert detail == ""
+    assert len(assets["pages"]) == 1
+    assert assets["pages"][0]["page_id"] == "pg_only"
+    assert assets["pages"][0]["page_name"] == "Pagina Unica"
+    assert assets["pages"][0]["is_default_webhook_page"] is True
+    assert assets["ad_accounts"] == []
+    assert assets["business_managers"] == []
+
+
+def test_list_page_lead_forms_and_routes():
+    import main as m
+
+    captured = {}
+
+    def _fake_get(url, headers=None, timeout=None, params=None):
+        if "/lead-forms" in url:
+            captured["url"] = url
+            captured["params"] = params
+            return _FakeResp(200, {
+                "data": [
+                    {"id": "f_arch", "name": "Antigo", "status": "ARCHIVED"},
+                    {"id": "f_z", "name": "Zeta Form", "status": "ACTIVE", "leadsCount": 12},
+                    {"id": "f_a", "name": "Alpha Form", "status": "ACTIVE"},
+                ],
+                "pagination": {"hasMore": False, "nextCursor": None},
+            })
+        if url.endswith("/v2/accounts"):
+            return _FakeResp(200, {
+                "data": [{"id": "acc_fb", "platform": "facebook", "displayName": "FB", "status": "connected"}],
+            })
+        return _FakeResp(404, {})
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, forms, detail = zernio_svc.list_page_lead_forms("zn_key", "acc_fb", "pg_2")
+
+    assert ok is True
+    assert detail == ""
+    assert captured["params"] == {"pageId": "pg_2"}
+    assert [f["id"] for f in forms] == ["f_a", "f_z", "f_arch"]
+    assert forms[1]["leads_count"] == 12
+
+    client = TestClient(m.app)
+    actor = {"email": "owner@test.com", "funcao": "admin", "allowed_instances": ["inst-z"]}
+    with patch.dict(m.instances, {"inst-z": {"zernio_enabled": True, "zernio_api_key": "zn_key"}}, clear=True), \
+         patch("services.auth_service.verify_token", return_value=actor), \
+         patch("services.zernio_service.requests.get", side_effect=_fake_get):
+
+        r_acc = client.get("/integrations/zernio/accounts/inst-z", headers=_headers())
+        assert r_acc.status_code == 200
+        body_acc = r_acc.json()
+        assert body_acc["ok"] is True
+        assert "accounts" in body_acc
+        assert "pages" in body_acc
+        assert "ad_accounts" in body_acc
+        assert "business_managers" in body_acc
+
+        r_forms = client.get("/integrations/zernio/lead-forms/inst-z?account_id=acc_fb&page_id=pg_2", headers=_headers())
+        assert r_forms.status_code == 200
+        assert [f["id"] for f in r_forms.json()["forms"]] == ["f_a", "f_z", "f_arch"]
+
+        r_missing_acc = client.get("/integrations/zernio/lead-forms/inst-z", headers=_headers())
+        assert r_missing_acc.status_code == 400
