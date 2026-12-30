@@ -5,6 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SUITE_MODULES, type SuiteNavigationId } from "@/lib/module-registry";
 import { resolveClientModuleHref, useIsLocalhost } from "@/lib/module-links";
 import { MALE_VOICE_OPTIONS, DEFAULT_MALE_VOICE } from "@/lib/neural-voice-options";
+import {
+  NEURAL_FUNCTION_DECLARATIONS,
+  SECTION_LABELS,
+  buildOpenModuleObservation,
+  resolveCoreSectionNav,
+  resolveModuleSubroute,
+} from "@/lib/neural-routes";
 import { BrandLogoIcon, ModuleNavIcon } from "@/components/SuiteIcons";
 import {
   NeuralHeadCanvas,
@@ -19,82 +26,6 @@ const STATE_LABELS: Record<NeuralVisualState, string> = {
   listening: "Ouvindo",
   thinking: "Pensando",
   speaking: "Falando",
-};
-
-const FUNCTION_DECLARATIONS = [
-  {
-    name: "abrir_modulo",
-    description: "Destaca e prepara a navegação para um módulo e seção da suíte imobOS.",
-    parameters: {
-      type: "OBJECT",
-      properties: {
-        modulo: {
-          type: "STRING",
-          enum: ["crm", "studio", "ads", "dmflow", "oferta-ativa", "core"],
-          description: "Identificador do módulo alvo.",
-        },
-        secao: {
-          type: "STRING",
-          enum: ["inicio", "inbox", "leads", "instancias", "anuncios", "fontes_de_dados", "campanhas", "atendimento"],
-          description: "Seção solicitada dentro do módulo.",
-        },
-      },
-      required: ["modulo", "secao"],
-    },
-  },
-  {
-    name: "consultar_status_suite",
-    description: "Verifica em tempo real quais módulos da suíte imobOS estão respondendo.",
-    parameters: { type: "OBJECT", properties: {} },
-  },
-  {
-    name: "consultar_fonte_dados",
-    description: "Registra uma consulta a uma fonte de dados ou KPI e informa a disponibilidade real no ambiente atual.",
-    parameters: {
-      type: "OBJECT",
-      properties: {
-        modulo: {
-          type: "STRING",
-          enum: ["crm", "ads", "dmflow", "oferta-ativa", "core"],
-          description: "Módulo dono da fonte de dados.",
-        },
-        alvo: {
-          type: "STRING",
-          description: "Descrição curta da fonte de dados ou KPI solicitado (ex.: CTR, Connect Rate, leads).",
-        },
-      },
-      required: ["modulo", "alvo"],
-    },
-  },
-];
-
-const MODULE_ID_ALIAS: Record<string, SuiteNavigationId | null> = {
-  core: null,
-  studio: "studio",
-  ads: "ads",
-  madison: "ads",
-  dmflow: "dmflow",
-  crm: "klead",
-  klead: "klead",
-  "oferta-ativa": "oferta-ativa",
-  connections: "connections",
-  settings: "settings",
-};
-
-const MODULE_SUBROUTES: Partial<Record<SuiteNavigationId, Record<string, string>>> = {
-  klead: { inbox: "crm", leads: "crm", instancias: "instances/new", fontes_de_dados: "settings" },
-  "oferta-ativa": { atendimento: "atendimento" },
-};
-
-const SECTION_LABELS: Record<string, string> = {
-  inicio: "Início",
-  inbox: "Inbox",
-  leads: "Leads",
-  instancias: "Instâncias",
-  anuncios: "Anúncios",
-  fontes_de_dados: "Fontes de dados",
-  campanhas: "Campanhas",
-  atendimento: "Atendimento",
 };
 
 interface ModuleStatusItem {
@@ -305,7 +236,10 @@ export function NeuralCommandCenter() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  const lastStatusRefreshRef = useRef(0);
+
   const refreshStatus = useCallback(async () => {
+    lastStatusRefreshRef.current = Date.now();
     try {
       const res = await fetch("/api/v1/neural/status", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -327,6 +261,12 @@ export function NeuralCommandCenter() {
 
   useEffect(() => {
     void refreshStatus();
+    const handleFocus = () => {
+      if (Date.now() - lastStatusRefreshRef.current >= 30_000) {
+        void refreshStatus();
+      }
+    };
+    window.addEventListener("focus", handleFocus);
     fetch("/api/v1/neural/config", { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) return;
@@ -359,6 +299,9 @@ export function NeuralCommandCenter() {
         }
       })
       .catch(() => {});
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [refreshStatus]);
 
   const flushPlayback = useCallback(() => {
@@ -482,22 +425,23 @@ export function NeuralCommandCenter() {
     async (name: string, args: Record<string, unknown> = {}) => {
       if (name === "abrir_modulo") {
         const rawMod = String(args.modulo ?? "crm");
-        const navId = MODULE_ID_ALIAS[rawMod] ?? null;
         const sec = String(args.secao ?? "inicio");
+        const { navId, internalPath } = resolveCoreSectionNav(rawMod, sec);
         setHighlightedId(navId);
         setHighlightedSection(sec);
         let openedInNewTab = false;
-        if (navId === "connections" || navId === "settings") {
-          const targetPath = navId === "connections" ? "/connections" : "/settings";
-          const win = window.open(targetPath, "_blank", "noopener,noreferrer");
+        let targetHref: string | null = null;
+        if (internalPath) {
+          targetHref = internalPath;
+          const win = window.open(internalPath, "_blank", "noopener,noreferrer");
           openedInNewTab = Boolean(win);
         } else if (navId) {
           const mod = SUITE_MODULES.find((m) => m.id === navId);
           if (mod) {
             const baseHref = resolveClientModuleHref(mod, isLocalhost);
-            const sub = MODULE_SUBROUTES[mod.id]?.[sec] ?? "";
-            const href = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
-            const win = window.open(href, "_blank", "noopener,noreferrer");
+            const sub = resolveModuleSubroute(navId, sec);
+            targetHref = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
+            const win = window.open(targetHref, "_blank", "noopener,noreferrer");
             openedInNewTab = Boolean(win);
           }
         }
@@ -506,26 +450,35 @@ export function NeuralCommandCenter() {
           ok: true,
           modulo: rawMod,
           secao: sec,
+          url: targetHref,
           abriuNovaAba: openedInNewTab,
-          observacao: openedInNewTab
-            ? "Módulo aberto em uma nova aba."
-            : "Atalho destacado na barra. Caso o navegador bloqueie pop-ups, clique no atalho para abrir em nova aba.",
+          observacao: buildOpenModuleObservation(rawMod, sec, openedInNewTab),
         };
       }
       if (name === "consultar_fonte_dados") {
         const rawMod = String(args.modulo ?? "ads");
-        const navId = MODULE_ID_ALIAS[rawMod] ?? null;
         const alvo = String(args.alvo ?? "KPIs");
+        const { navId } = resolveCoreSectionNav(rawMod, "fontes_de_dados");
         setHighlightedId(navId);
         setHighlightedSection("fontes_de_dados");
+        let targetHref: string | null = null;
+        if (navId && navId !== "connections" && navId !== "settings") {
+          const mod = SUITE_MODULES.find((m) => m.id === navId);
+          if (mod) {
+            const baseHref = resolveClientModuleHref(mod, isLocalhost);
+            const sub = resolveModuleSubroute(navId, "fontes_de_dados");
+            targetHref = `${baseHref.replace(/\/$/, "")}/${sub}`.replace(/([^:])\/\/+/g, "$1/");
+          }
+        }
         pushHistory("action", `→ dados: ${rawMod} (${alvo})`);
         return {
           ok: true,
           modulo: rawMod,
           alvo,
-          disponibilidade: "pendente_vps",
+          url: targetHref,
+          disponibilidade: "via_modulo",
           observacao:
-            "Leitura real de CTR, Connect Rate, Quality Match, leads e inbox exige as APIs e bancos da suíte ativos na VPS.",
+            "A suíte está em operação, mas a consulta direta por voz a KPIs, leads e conversas ainda não está integrada. Abra o módulo correspondente em nova aba para ver os dados em tempo real.",
         };
       }
       if (name === "consultar_status_suite") {
@@ -800,7 +753,7 @@ export function NeuralCommandCenter() {
               systemInstruction: { parts: [{ text: sessionData.systemInstruction ?? "" }] },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
-              tools: [{ functionDeclarations: FUNCTION_DECLARATIONS }],
+              tools: [{ functionDeclarations: NEURAL_FUNCTION_DECLARATIONS }],
             },
           })
         );
@@ -944,35 +897,82 @@ export function NeuralCommandCenter() {
     simEnergyRef.current = 0.72;
     const lower = clean.toLowerCase();
 
-    if (lower.includes("inbox") || (lower.includes("crm") && !lower.includes("fonte"))) {
+    if (
+      lower.includes("fluxo") ||
+      lower.includes("dmflow") ||
+      lower.includes("automação") ||
+      lower.includes("automacao") ||
+      lower.includes("instagram") ||
+      /\bdm\b/.test(lower)
+    ) {
+      const secao = lower.includes("gatilho")
+        ? "gatilhos"
+        : lower.includes("inbox")
+          ? "inbox"
+          : lower.includes("integra")
+            ? "integracoes"
+            : lower.includes("contato")
+              ? "contatos"
+              : lower.includes("link")
+                ? "links"
+                : "fluxos";
+      await executeAction("abrir_modulo", { modulo: "dmflow", secao });
+      if (secao === "fluxos") {
+        pushHistory(
+          "model",
+          "Abri Fluxos no DMFlow em nova aba (Criador por IA e Novo fluxo). Ainda não crio fluxos direto na API; comece definindo o gatilho de DM e a resposta inicial."
+        );
+      }
+    } else if (lower.includes("roleta")) {
+      await executeAction("abrir_modulo", { modulo: "crm", secao: "roleta" });
+    } else if (lower.includes("supervis")) {
+      await executeAction("abrir_modulo", { modulo: "crm", secao: "supervisao" });
+    } else if (lower.includes("instância") || lower.includes("instancia")) {
+      await executeAction("abrir_modulo", { modulo: "crm", secao: "instancias" });
+    } else if (lower.includes("inbox") || (lower.includes("crm") && !lower.includes("fonte"))) {
       await executeAction("abrir_modulo", { modulo: "crm", secao: "inbox" });
-      pushHistory("model", "Atalho CRM · Inbox destacado.");
-    } else if (lower.includes("fonte") || lower.includes("kpi") || lower.includes("ctr") || lower.includes("dados")) {
+      pushHistory("model", "Atalho CRM · Inbox aberto em nova aba.");
+    } else if (lower.includes("fonte") || lower.includes("kpi") || lower.includes("ctr") || lower.includes("cpl") || lower.includes("roas") || lower.includes("dados")) {
       await executeAction("consultar_fonte_dados", {
-        modulo: lower.includes("crm") ? "crm" : "ads",
+        modulo: lower.includes("crm") ? "crm" : lower.includes("dm") || lower.includes("fluxo") ? "dmflow" : "ads",
         alvo: clean,
       });
-      pushHistory("model", "Métricas reais da Meta e bancos exigem a VPS ativa.");
+      pushHistory("model", "A consulta direta de métricas por voz ainda não está ligada. Abra o módulo correspondente em nova aba.");
     } else if (lower.includes("status") || lower.includes("online") || lower.includes("suíte") || lower.includes("suite")) {
       await executeAction("consultar_status_suite", {});
     } else if (lower.includes("conteúdo") || lower.includes("conteudo") || lower.includes("vídeo") || lower.includes("video")) {
       await executeAction("abrir_modulo", { modulo: "studio", secao: "inicio" });
-    } else if (lower.includes("anúncio") || lower.includes("anuncio") || lower.includes("ads")) {
-      await executeAction("abrir_modulo", { modulo: "ads", secao: "anuncios" });
-    } else if (lower.includes("automação") || lower.includes("automacao") || lower.includes("instagram")) {
-      await executeAction("abrir_modulo", { modulo: "dmflow", secao: "inicio" });
+    } else if (
+      lower.includes("regra") ||
+      lower.includes("alerta") ||
+      lower.includes("madison") ||
+      lower.includes("anúncio") ||
+      lower.includes("anuncio") ||
+      lower.includes("campanha") ||
+      lower.includes("ads") ||
+      lower.includes("cérebro") ||
+      lower.includes("cerebro")
+    ) {
+      const secao = lower.includes("regra") || lower.includes("alerta")
+        ? "regras"
+        : lower.includes("conta")
+          ? "contas_anuncio"
+          : lower.includes("chat")
+            ? "chat"
+            : lower.includes("cérebro") || lower.includes("cerebro")
+              ? "cerebro"
+              : lower.includes("campanha")
+                ? "campanhas"
+                : "anuncios";
+      await executeAction("abrir_modulo", { modulo: "ads", secao });
     } else if (lower.includes("prospecção") || lower.includes("prospeccao") || lower.includes("atendimento")) {
       await executeAction("abrir_modulo", { modulo: "oferta-ativa", secao: "atendimento" });
     } else if (lower.includes("por que zod") || lower.includes("porque zod") || lower.includes("seu nome")) {
       pushHistory("model", "Zod é um codinome executivo que simboliza foco absoluto, comando direto e precisão estratégica na suíte imobOS.");
     } else if (lower.includes("conexão") || lower.includes("conexoes") || lower.includes("conexões")) {
-      setHighlightedId("connections");
-      setHighlightedSection(null);
-      pushHistory("action", "→ Conexões");
+      await executeAction("abrir_modulo", { modulo: "core", secao: "conexoes" });
     } else if (lower.includes("configuração") || lower.includes("configuracoes") || lower.includes("configurações")) {
-      setHighlightedId("settings");
-      setHighlightedSection(null);
-      pushHistory("action", "→ Configurações");
+      await executeAction("abrir_modulo", { modulo: "core", secao: "configuracoes" });
     }
 
     schedule(() => {
