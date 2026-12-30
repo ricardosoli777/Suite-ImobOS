@@ -30,17 +30,17 @@ function TryAgain({ id, onStarted }: { id: string; onStarted: () => void }) {
       try {
         await withModel(() => runAgain(id));
       } catch (error) {
-        if (!(error instanceof NoModelGiven)) toast.error('Madison did not start again', { description: (error as Error).message });
+        if (!(error instanceof NoModelGiven)) toast.error('A Madison não iniciou novamente', { description: (error as Error).message });
         return;
       }
       onStarted();
-      toast.success('Madison is building your brain.');
+      toast.success('A Madison está construindo seu cérebro.');
       await queryClient.invalidateQueries({ queryKey: SETUP_KEY });
       await queryClient.invalidateQueries({ queryKey: brainRunQuery(id).queryKey });
     }, '');
   return (
     <Button size="sm" variant="outline" onClick={() => void again()} loading={waiting}>
-      {waiting ? 'Starting…' : 'Try again'}
+      {waiting ? 'Iniciando…' : 'Tentar novamente'}
     </Button>
   );
 }
@@ -71,7 +71,7 @@ export function BrainWaiting({ starter, mayBuild }: { starter: boolean; mayBuild
   const stopped = missing && run?.status === 'idle' && run.end?.stopped === true;
   const failure = missing ? failureOf(run) : null;
   if (!id || (files === 0 && !failure && !stopped)) return null;
-  const waiting = files === 1 ? '1 brain file waits to be published.' : `${files} brain files wait to be published.`;
+  const waiting = files === 1 ? '1 arquivo do cérebro aguarda publicação.' : `${files} arquivos do cérebro aguardam publicação.`;
   return (
     <NoticeBar
       tone={failure || stopped ? 'neutral' : 'info'}
@@ -79,7 +79,7 @@ export function BrainWaiting({ starter, mayBuild }: { starter: boolean; mayBuild
       action={
         <>
           <Button asChild size="sm" variant="outline">
-            <Link href={`/chat?conversation=${id}`}>Open the chat</Link>
+            <Link href={`/chat?conversation=${id}`}>Abrir a conversa</Link>
           </Button>
           {(failure || stopped) && mayBuild ? <TryAgain id={id} onStarted={works} /> : null}
         </>

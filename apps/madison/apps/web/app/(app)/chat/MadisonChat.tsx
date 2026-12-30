@@ -83,7 +83,7 @@ const RECONNECT_NOTICE_MS = 4000;
 /** A queued message that met another chat's turn is tried again after this. */
 const CONFLICT_RETRY_MS = 5000;
 
-const modelChanged = (name: string) => `All chats now use ${name}. Change it in Settings.`;
+const modelChanged = (name: string) => `Todas as conversas agora usam ${name}. Altere em Configurações.`;
 
 /**
  * A conversation started in plan mode is shown only once the service has it in plan mode; when that fails it is
@@ -412,7 +412,7 @@ export function MadisonChat({
     // What a call did before the login failed would be done twice: then only the person sends the message again.
     if (auto && (resentByItself.current === once || !didNothingAfter(transcript.items, failed))) return;
     if (auto) resentByItself.current = once;
-    await sendOnceMore(failed, { auto, afterWork: !auto, before: 'Claude works again. ' });
+    await sendOnceMore(failed, { auto, afterWork: !auto, before: 'Claude voltou a funcionar. ' });
   };
   /** A message that the service refused goes back to the front of the queue. */
   const keepRefused = (message: QueuedMessage, error: Error, atSeq: number) => {
@@ -450,11 +450,11 @@ export function MadisonChat({
     if (cloud && otherModel && !ofSetup && keys?.model.provider === 'gemini')
       return mustQueue || keys.model.model === otherModel.model
         ? null
-        : { label: `Switch to ${otherModel.name}`, onPress: () => changeModel(otherModel) };
+        : { label: `Trocar para ${otherModel.name}`, onPress: () => changeModel(otherModel) };
     // The id of the model is in Settings only, which is closed during the set-up: there the panel offers each provider.
-    if (cloud && what === 'model' && !ofSetup) return { label: 'Change model', href: '/settings#keys' };
+    if (cloud && what === 'model' && !ofSetup) return { label: 'Trocar modelo', href: '/settings#keys' };
     const details = { reason: MODEL_NEEDED, provider: cloud && what !== 'model' ? provider : null };
-    const label = { 'add-key': 'Add key', login: cloud ? 'Change key' : 'Log in again', key: 'Change key', model: 'Change model' }[what];
+    const label = { 'add-key': 'Adicionar chave', login: cloud ? 'Trocar chave' : 'Entrar novamente', key: 'Trocar chave', model: 'Trocar modelo' }[what];
     return { label, onOpen: () => void needModel({ details }, { onReady: () => {} }) };
   };
   /**
@@ -468,7 +468,7 @@ export function MadisonChat({
     setActionError(null);
     if (images.length < failed.images.length) {
       return setActionError(
-        `${before}That message had an image, and this page can no longer send it: attach it and send the message again.`,
+        `${before}Essa mensagem tinha uma imagem e esta página não consegue mais enviá-la: anexe-a e envie a mensagem novamente.`,
       );
     }
     const draft = { text: failed.text, images };
@@ -598,12 +598,12 @@ export function MadisonChat({
             onSetRoutineEnabled={routines.setEnabled}
           />
         )}
-        <section aria-label="Chat with Madison" className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <section aria-label="Chat com Madison" className="flex min-h-0 min-w-0 flex-1 flex-col">
           {ofSetup ? (
             <div className="border-b border-border px-(--size-page-gutter) py-2">
               <Button asChild size="sm" variant="ghost">
                 <Link href="/setup">
-                  <ArrowLeft aria-hidden /> Back to the set-up
+                  <ArrowLeft aria-hidden /> Voltar à configuração inicial
                 </Link>
               </Button>
             </div>
@@ -639,7 +639,7 @@ export function MadisonChat({
           <div className="mx-auto w-full max-w-3xl space-y-2 px-(--size-page-gutter) pb-(--size-page-gutter)">
             {sessionId && reconnectingAWhile && transcript.lastSeq > 0 ? (
               <p className="text-xs text-muted-foreground" role="status">
-                Reconnecting to Madison…
+                Reconectando à Madison…
               </p>
             ) : null}
             {sessionId ? (

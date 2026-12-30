@@ -14,7 +14,7 @@ import { useDeletedChatNames } from './use-conversations';
 import { useDeletedRoutineNames, useSavedRoutine } from './use-routines';
 
 const KEY = [...MADISON_QUERY_KEY, 'chat', 'action-subject'];
-const RUNS_COST = 'Each run uses your AI model, as a chat does.';
+const RUNS_COST = 'Cada execução usa seu modelo de IA, como uma conversa.';
 /** All of it, however long: the person allows every line. */
 const TEXT = 'whitespace-pre-wrap break-words';
 
@@ -30,7 +30,7 @@ function Lines({ lines }: { lines: ActionLine[] }) {
                 <ShownText text={before} />
               </p>
             )}
-            {before === undefined ? null : <ArrowRight aria-label="becomes" className="size-3.5 text-muted-foreground" />}
+            {before === undefined ? null : <ArrowRight aria-label="vira" className="size-3.5 text-muted-foreground" />}
             <p className={TEXT}>
               <ShownText text={value} />
             </p>
@@ -72,19 +72,19 @@ function RoutineChange({ call, askedBy }: { call: Of<'edit_routine'>; askedBy: s
   const state = routine
     ? []
     : missing
-      ? 'This routine is not there any more.'
+      ? 'Esta rotina não existe mais.'
       : failed
-        ? 'Madison could not load this routine: this shows only its new values.'
-        : 'Loading what the routine is now…';
+        ? 'A Madison não conseguiu carregar esta rotina: exibindo apenas os novos valores.'
+        : 'Carregando o estado atual da rotina…';
   return (
     <Shown
       title={actionTitle(call, routine?.name ?? null)}
-      lines={[...(routine ? [] : [{ label: 'Routine', value: routineId }]), ...lines]}
+      lines={[...(routine ? [] : [{ label: 'Rotina', value: routineId }]), ...lines]}
       warning={[
         state,
-        moves ? `It runs for ${whoIs(routine.userEmail)} now. After this change it runs for ${asker(askedBy)}, who asked for it.` : [],
+        moves ? `Ela executa para ${whoIs(routine.userEmail)} agora. Após esta alteração, executará para ${asker(askedBy)}, que solicitou.` : [],
         // Whose it is now is not known here, so the card says what is true for each routine.
-        !routine && !missing && changesIt ? `After this change it runs for ${asker(askedBy)}, who asked for it.` : [],
+        !routine && !missing && changesIt ? `Após esta alteração, executará para ${asker(askedBy)}, que solicitou.` : [],
         runs && !missing ? RUNS_COST : [],
       ].flat()}
     />
@@ -96,8 +96,8 @@ function RoutineDelete({ call }: { call: Of<'delete_routine'> }) {
   return (
     <Shown
       title={actionTitle(call)}
-      lines={routine ? [{ label: 'When', value: scheduleWords(routine.schedule) }] : []}
-      warning="It stops running. You can restore it from Deleted for 30 days."
+      lines={routine ? [{ label: 'Quando', value: scheduleWords(routine.schedule) }] : []}
+      warning="Ela para de executar. Você pode restaurá-la em Excluídas por 30 dias."
     />
   );
 }
@@ -111,7 +111,7 @@ const useChat = (sessionId: string) =>
     queryFn: () => getJson<{ session: ChatSession }>(`${CHAT_API}/sessions/${sessionId}?limit=1`),
     retry: false,
   });
-const chatName = (data: { session: ChatSession } | undefined): string | null => (data ? (data.session.title ?? 'New chat') : null);
+const chatName = (data: { session: ChatSession } | undefined): string | null => (data ? (data.session.title ?? 'Nova conversa') : null);
 
 function AlertChange({ call }: { call: Of<'edit_alert'> | Of<'delete_alert'> }) {
   const { alertId } = call.input;
@@ -121,9 +121,9 @@ function AlertChange({ call }: { call: Of<'edit_alert'> | Of<'delete_alert'> }) 
   return (
     <Shown
       title={actionTitle(call, alert.data?.title ?? null)}
-      lines={[...(alert.isError ? [{ label: 'Alert', value: alertId }] : []), ...(note ? [{ label: 'Note', value: note }] : [])]}
+      lines={[...(alert.isError ? [{ label: 'Alerta', value: alertId }] : []), ...(note ? [{ label: 'Nota', value: note }] : [])]}
       warning={
-        alert.isError ? 'Madison could not load this alert.' : reviews ? 'The review uses your AI model, as a chat does.' : undefined
+        alert.isError ? 'A Madison não conseguiu carregar este alerta.' : reviews ? 'A revisão usa seu modelo de IA, como uma conversa.' : undefined
       }
     />
   );
@@ -135,15 +135,15 @@ function ChatDelete({ call }: { call: Of<'delete_chat'> }) {
   return (
     <Shown
       title={actionTitle(call, chatName(chat.data))}
-      lines={chat.isError ? [{ label: 'Chat', value: sessionId }] : []}
-      warning={chat.isError ? 'Madison could not load this chat.' : 'You can restore it from Deleted for 30 days.'}
+      lines={chat.isError ? [{ label: 'Conversa', value: sessionId }] : []}
+      warning={chat.isError ? 'A Madison não conseguiu carregar esta conversa.' : 'Você pode restaurá-la em Excluídas por 30 dias.'}
     />
   );
 }
 
 /** The person who asked can be another one than the person who allows it. A message with no person counts as one of the chat's owner. */
-const asker = (askedBy: string | null): string => (askedBy ? whoIs(askedBy) : 'the owner of this chat');
-const runsFor = (askedBy: string | null): ActionLine => ({ label: 'Runs for', value: asker(askedBy) });
+const asker = (askedBy: string | null): string => (askedBy ? whoIs(askedBy) : 'quem abriu esta conversa');
+const runsFor = (askedBy: string | null): ActionLine => ({ label: 'Executa para', value: asker(askedBy) });
 
 function RoutineCreate({ call, askedBy }: { call: Of<'create_routine'>; askedBy: string | null }) {
   const lines = newRoutineLines(call.input, useAccountNames());
@@ -167,10 +167,10 @@ export function ActionRequest({ call, askedBy }: { call: ActionCall; askedBy: st
           title={actionTitle(call)}
           lines={[
             runsFor(askedBy),
-            ...(call.input.permissionMode === 'plan' ? [{ label: 'Mode', value: 'Plan first' }] : []),
-            { label: 'Message', value: call.input.message },
+            ...(call.input.permissionMode === 'plan' ? [{ label: 'Modo', value: 'Planejar primeiro' }] : []),
+            { label: 'Mensagem', value: call.input.message },
           ]}
-          warning="The new chat uses your AI model."
+          warning="A nova conversa usa seu modelo de IA."
         />
       );
     case 'edit_alert':

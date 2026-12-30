@@ -37,15 +37,15 @@ export function notCheckedText({ accounts, next }: { accounts: FeedResponse['acc
   const [one] = notChecked(accounts);
   if (!one) return null;
   const name = MADISON_PLATFORM_LABELS[one.platform];
-  if (one.firstCheck === 'running') return `The check of ${name} is running.`;
-  const text = one.firstCheck === 'failed' ? `The check of ${name} did not finish.` : `Madison has not checked ${name} yet.`;
-  return `${text} ${next ?? 'Run a check in Runs.'}`;
+  if (one.firstCheck === 'running') return `A verificação de ${name} está rodando.`;
+  const text = one.firstCheck === 'failed' ? `A verificação de ${name} não concluiu.` : `O Madison ainda não verificou ${name}.`;
+  return `${text} ${next ?? 'Execute uma verificação em Execuções.'}`;
 }
 
-export const SETTING_UP = 'Madison is setting up its checks';
+export const SETTING_UP = 'O Madison está configurando as verificações';
 /** Where no try left a reason. */
-export const ALERTS_MISSING = "Madison's alerts in Zernio are missing or turned off.";
-export const OWNER_ALLOWS = 'Ask an owner of the workspace to allow it.';
+export const ALERTS_MISSING = 'Os alertas do Madison no Zernio estão ausentes ou desativados.';
+export const OWNER_ALLOWS = 'Peça ao proprietário do workspace para autorizar.';
 
 /** One platform of two has its name, because Madison watches the other one. `gone`: the alerts were there before. */
 export function notWatched({
@@ -58,7 +58,7 @@ export function notWatched({
   gone?: boolean;
 }): string {
   const some = accounts.some(({ platform }) => !platforms.includes(platform));
-  return `Madison does not watch your ${some ? namesOf(platforms) : 'ads'}${gone ? '' : ' yet'}`;
+  return `O Madison ${gone ? 'não monitora' : 'ainda não monitora'} ${some ? namesOf(platforms) : 'seus anúncios'}`;
 }
 
 /**
@@ -75,7 +75,7 @@ export function useReadsOnly({ enabled }: { enabled: boolean }): 'asking' | 'own
 
 /** What a login that may only read keeps Madison from, and the way to change it, which the bar over the page can have already. */
 export function ReadsOnly({ by, from }: { by: 'owner' | 'member'; from: ZernioConnectFrom }) {
-  if (useAccessNeed()?.kind === 'right') return <p>Madison can only view your ads.</p>;
+  if (useAccessNeed()?.kind === 'right') return <p>O Madison pode apenas visualizar seus anúncios.</p>;
   if (by === 'member')
     return (
       <p>
@@ -101,10 +101,10 @@ export function useUnwatched({ unwatched, kinds }: FeedResponse['status'], { clo
   if (!unwatched) return null;
   const { state, platforms, problem, gone, late } = unwatched;
   if (state === 'making') return { state, title: SETTING_UP, act: null };
-  if (state === 'made' && kinds.hourly.running) return { state, title: 'The check is running', act: null };
+  if (state === 'made' && kinds.hourly.running) return { state, title: 'Verificação em andamento', act: null };
   // The alerts are there, and nothing reads them.
-  if (late) return { state, title: 'The last check did not run', text: 'Start it in Runs.', act: null };
-  if (state === 'made') return { state, title: "Madison's checks are set up", act: null };
+  if (late) return { state, title: 'A última verificação não rodou', text: 'Inicie em Execuções.', act: null };
+  if (state === 'made') return { state, title: 'As verificações do Madison estão configuradas', act: null };
   const act =
     readsOnly === 'asking' ? null : readsOnly === 'no' ? (
       <p>{problem ?? ALERTS_MISSING}</p>

@@ -26,12 +26,12 @@ const FOLD_AFTER = 5;
 
 function copyText(text: string, what: string) {
   if (!navigator.clipboard) {
-    toast.error('Could not copy');
+    toast.error('Não foi possível copiar');
     return;
   }
   navigator.clipboard.writeText(text).then(
-    () => toast.success(`Copied ${what}`),
-    () => toast.error('Could not copy'),
+    () => toast.success(`Copiado: ${what}`),
+    () => toast.error('Não foi possível copiar'),
   );
 }
 
@@ -45,32 +45,32 @@ function LengthCount({ line, group, platform }: { line: CopyLine; group: CopyGro
   const length = countedLength({ text: line.text, platform });
   if (group.limit === null) return null;
   const tone = line.status === 'removed' ? 'ok' : lengthTone({ length, group });
-  const note = tone === 'over' ? `, ${length - group.limit} over the limit` : tone === 'long' ? ', may be cut' : '';
+  const note = tone === 'over' ? `, ${length - group.limit} acima do limite` : tone === 'long' ? ', pode ser cortado' : '';
   return (
-    <span className={cn('shrink-0 text-xs tabular-nums', TONE_TEXT[tone])} title={`${length} of ${group.limit} characters${note}`}>
+    <span className={cn('shrink-0 text-xs tabular-nums', TONE_TEXT[tone])} title={`${length} de ${group.limit} caracteres${note}`}>
       {tone === 'over' ? <ErrorMark /> : null}
       {tone === 'long' ? <WarningMark /> : null}
       {length}/{group.limit}
-      {tone === 'over' ? <span className="sr-only"> characters, over the limit</span> : null}
-      {tone === 'long' ? <span className="sr-only"> characters, may be cut</span> : null}
+      {tone === 'over' ? <span className="sr-only"> caracteres, acima do limite</span> : null}
+      {tone === 'long' ? <span className="sr-only"> caracteres, pode ser cortado</span> : null}
     </span>
   );
 }
 
 function PinBadge({ line }: { line: CopyLine }) {
   if (line.pinBefore !== undefined) {
-    const was = line.pinBefore ? `Pin ${line.pinBefore}` : 'no pin';
-    const now = line.pin ? `Pin ${line.pin}` : 'no pin';
+    const was = line.pinBefore ? `Fixar ${line.pinBefore}` : 'sem fixação';
+    const now = line.pin ? `Fixar ${line.pin}` : 'sem fixação';
     return (
-      <span className="shrink-0 rounded-sm bg-neutral-fill px-1 text-xs text-muted-foreground" title="The pin moved">
+      <span className="shrink-0 rounded-sm bg-neutral-fill px-1 text-xs text-muted-foreground" title="A posição fixada mudou">
         {was} → {now}
       </span>
     );
   }
   if (!line.pin) return null;
   return (
-    <span className="shrink-0 rounded-sm bg-neutral-fill px-1 text-xs text-muted-foreground" title={`Pinned to position ${line.pin}`}>
-      Pin {line.pin}
+    <span className="shrink-0 rounded-sm bg-neutral-fill px-1 text-xs text-muted-foreground" title={`Fixado na posição ${line.pin}`}>
+      Fixar {line.pin}
     </span>
   );
 }
@@ -97,8 +97,8 @@ function Line({ line, group, platform }: { line: CopyLine; group: CopyGroup; pla
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
         {line.label ? <span className="text-xs text-muted-foreground">{line.label}</span> : null}
         <PinBadge line={line} />
-        {line.status === 'added' ? <span className="sr-only">Added: </span> : null}
-        {removed ? <span className="sr-only">Removed: </span> : null}
+        {line.status === 'added' ? <span className="sr-only">Adicionado: </span> : null}
+        {removed ? <span className="sr-only">Removido: </span> : null}
         <span
           className={cn(
             'min-w-0 whitespace-pre-line break-words text-sm',
@@ -117,9 +117,9 @@ function Line({ line, group, platform }: { line: CopyLine; group: CopyGroup; pla
           variant="ghost"
           size="icon-xs"
           className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-          aria-label={`Copy "${shortText(line.text)}"`}
-          title="Copy"
-          onClick={() => copyText(line.text, 'line')}
+          aria-label={`Copiar "${shortText(line.text)}"`}
+          title="Copiar"
+          onClick={() => copyText(line.text, 'linha')}
         >
           <Copy aria-hidden />
         </Button>
@@ -146,7 +146,7 @@ function Group({ group, platform }: { group: CopyGroup; platform: CopyPlatform }
         {over > 0 ? (
           <span className="text-xs font-medium text-foreground">
             <ErrorMark />
-            {over} over the limit
+            {over} acima do limite
           </span>
         ) : null}
         {live.length > 1 ? (
@@ -154,10 +154,10 @@ function Group({ group, platform }: { group: CopyGroup; platform: CopyPlatform }
             variant="ghost"
             size="sm"
             className="ml-auto h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
-            aria-label={`Copy all ${group.label.toLowerCase()}`}
+            aria-label={`Copiar tudo de ${group.label.toLowerCase()}`}
             onClick={() => copyText(joinLines(live.map((line) => line.text)), group.label.toLowerCase())}
           >
-            <Copy aria-hidden className="size-3" /> Copy all
+            <Copy aria-hidden className="size-3" /> Copiar tudo
           </Button>
         ) : null}
       </div>
@@ -166,7 +166,7 @@ function Group({ group, platform }: { group: CopyGroup; platform: CopyPlatform }
           <Line key={`${line.status}:${line.label ?? ''}:${line.text}:${index}`} line={line} group={group} platform={platform} />
         ))}
       </ul>
-      {group.beforeUnknown ? <p className="px-1.5 text-xs text-muted-foreground">Before: unknown</p> : null}
+      {group.beforeUnknown ? <p className="px-1.5 text-xs text-muted-foreground">Antes: desconhecido</p> : null}
       {hidden > 0 || open ? (
         <Button
           variant="ghost"
@@ -175,7 +175,7 @@ function Group({ group, platform }: { group: CopyGroup; platform: CopyPlatform }
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Show less' : `Show ${hidden} more`}
+          {open ? 'Mostrar menos' : `Mostrar mais ${hidden}`}
         </Button>
       ) : null}
     </div>
@@ -192,7 +192,7 @@ const FIGURE = 'overflow-hidden rounded-sm border border-border bg-background';
 function PartialNote({ model }: { model: AdCopyModel }) {
   return model.partial ? (
     <figcaption className="border-t border-border px-3 py-1.5 font-sans text-xs text-muted-foreground">
-      Only what this change sends. The ad keeps its other values.
+      Apenas o que esta alteração envia. O anúncio mantém os demais valores.
     </figcaption>
   ) : null;
 }
@@ -205,16 +205,16 @@ function SearchAdPreview({ model }: { model: AdCopyModel }) {
   const host = displayHost(model.finalUrl);
   const { sitelinks = [], callouts = [] } = model;
   return (
-    <figure aria-label="Search ad preview" className={cn(FIGURE, 'font-[Arial,sans-serif]')}>
+    <figure aria-label="Prévia do anúncio de pesquisa" className={cn(FIGURE, 'font-[Arial,sans-serif]')}>
       <div className="space-y-1 p-3">
-        <p className="text-xs font-semibold text-foreground">Sponsored</p>
+        <p className="text-xs font-semibold text-foreground">Patrocinado</p>
         <div className="flex min-w-0 items-center gap-2">
           <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <Globe className="size-3.5" />
           </span>
-          <p className="min-w-0 break-words text-xs text-muted-foreground">{[host ?? 'your site', ...paths].join(' › ')}</p>
+          <p className="min-w-0 break-words text-xs text-muted-foreground">{[host ?? 'seu site', ...paths].join(' › ')}</p>
         </div>
-        <p className="break-words text-base leading-snug text-info">{headlines.length > 0 ? headlines.join(' | ') : 'No headlines'}</p>
+        <p className="break-words text-base leading-snug text-info">{headlines.length > 0 ? headlines.join(' | ') : 'Sem títulos'}</p>
         {descriptions.length > 0 ? <p className="break-words text-sm text-muted-foreground">{descriptions.join(' ')}</p> : null}
         {callouts.length > 0 ? <p className="break-words text-sm text-muted-foreground">{callouts.slice(0, 4).join(' · ')}</p> : null}
         {sitelinks.length > 0 ? (
@@ -242,7 +242,7 @@ function FeedMedia({ model }: { model: AdCopyModel }) {
     return (
       <img
         src={media.url}
-        alt="Picture of the ad"
+        alt="Imagem do anúncio"
         loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
@@ -251,7 +251,7 @@ function FeedMedia({ model }: { model: AdCopyModel }) {
     );
   }
   if (model.partial && !media) return null;
-  return <div className={MEDIA_BOX}>{failed ? 'The picture did not load' : media?.kind === 'video' ? 'Video' : 'Image or video'}</div>;
+  return <div className={MEDIA_BOX}>{failed ? 'A imagem não carregou' : media?.kind === 'video' ? 'Vídeo' : 'Imagem ou vídeo'}</div>;
 }
 
 /** A Meta feed ad: the primary text over the creative, then the headline, the description and the button. */
@@ -262,9 +262,9 @@ function FeedAdPreview({ model }: { model: AdCopyModel }) {
   const cta = firstLive(groupOf(model, 'cta'));
   const host = displayHost(model.finalUrl);
   return (
-    <figure aria-label="Feed ad preview" className={cn(FIGURE, 'max-w-sm')}>
+    <figure aria-label="Prévia do anúncio no feed" className={cn(FIGURE, 'max-w-sm')}>
       <div className="space-y-1 p-3">
-        <p className="text-xs text-muted-foreground">Sponsored</p>
+        <p className="text-xs text-muted-foreground">Patrocinado</p>
         {primary ? <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-foreground">{primary}</p> : null}
       </div>
       <FeedMedia model={model} />
@@ -314,7 +314,7 @@ export function AdCopy({ model, className, preview = true }: { model: AdCopyMode
             onClick={() => setShowPreview(!showPreview)}
           >
             {showPreview ? <EyeOff aria-hidden className="size-3" /> : <Eye aria-hidden className="size-3" />}{' '}
-            {model.preview === 'search' ? 'Preview search ad' : 'Preview feed ad'}
+            {model.preview === 'search' ? 'Prévia do anúncio de pesquisa' : 'Prévia do anúncio no feed'}
           </Button>
           {showPreview ? <AdPreview model={model} /> : null}
         </div>

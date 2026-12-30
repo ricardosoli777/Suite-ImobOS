@@ -49,7 +49,7 @@ function FreshConfirm({
       clearSetupSkip();
       onDone(earlierData);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'Nothing was deleted. Try again.');
+      setProblem(error instanceof Error ? error.message : 'Nada foi excluído. Tente novamente.');
     } finally {
       setBusy(false);
     }
@@ -62,10 +62,10 @@ function FreshConfirm({
         if (!next) setProblem(null);
         onOpenChange(next);
       }}
-      title="Delete the earlier data?"
-      description="This deletes for good the database (the chats, reports, rules and findings, and the keys saved in Madison) and the files of the chats. Your company folder and the settings file (.env) stay."
+      title="Excluir os dados anteriores?"
+      description="Isso exclui definitivamente o banco de dados (conversas, relatórios, regras, alertas e chaves salvas no Madison) e os arquivos dos chats. Sua pasta da empresa e o arquivo .env são mantidos."
       typeToConfirm={CONFIRM_WORD}
-      confirmLabel="Delete"
+      confirmLabel="Excluir"
       loading={busy}
       extra={problem ? <Callout tone="danger">{problem}</Callout> : null}
       onConfirm={confirm}
@@ -94,59 +94,57 @@ export function EarlierData({ earlierData, guided = false }: { earlierData: NonN
     try {
       show((await save({ choice: 'keep' })).earlierData);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'Try again.');
+      setProblem(error instanceof Error ? error.message : 'Tente novamente.');
     } finally {
       setKeeping(false);
     }
   }
 
   if (choice === 'keep') {
-    return guided ? <SetupStep title="Earlier data" state="done" line="Kept: the chats and reports of your earlier Madison." /> : null;
+    return guided ? <SetupStep title="Dados anteriores" state="done" line="Mantidos: conversas e relatórios do Madison anterior." /> : null;
   }
 
   if (choice === 'fresh') {
     return (
-      <Card padding="md" role="group" aria-label="Earlier data">
-        <h2 className="type-section-title">Starting fresh</h2>
+      <Card padding="md" role="group" aria-label="Dados anteriores">
+        <h2 className="type-section-title">Começando do zero</h2>
         <p role="status" className="mt-1 text-sm text-muted-foreground">
-          The set-up in your terminal deletes the earlier data now, and starts Madison again, empty. In a minute or two, reload this page
-          and log in again.
+          A configuração no terminal está excluindo os dados anteriores e reiniciando o Madison vazio. Em um ou dois minutos, recarregue a página e entre novamente.
         </p>
         <Button type="button" size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>
-          Reload
+          Recarregar
         </Button>
       </Card>
     );
   }
 
   return (
-    <Card padding="md" role="group" aria-label="Earlier data">
+    <Card padding="md" role="group" aria-label="Dados anteriores">
       <div className="space-y-3">
         <div>
-          <h2 className="type-section-title">Data of your earlier Madison</h2>
+          <h2 className="type-section-title">Dados do Madison anterior</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Madison found the data of an earlier Madison on this computer, and kept it: its chats, reports and rules are here.
+            O Madison encontrou dados de uma instalação anterior e os manteve: conversas, relatórios e regras estão preservados.
           </p>
         </div>
         {problem ? <Callout tone="danger">{problem}</Callout> : null}
         {!setupWaits ? (
           <div className="space-y-2 text-sm">
             <p className="text-foreground">
-              It stays. To start fresh instead, run this in a terminal, in the folder of Madison. It says what it deletes and asks you to
-              confirm:
+              Os dados serão mantidos. Para começar do zero, execute este comando no terminal na pasta do Madison:
             </p>
             <code className="block w-fit max-w-full overflow-x-auto rounded-sm bg-muted px-2 py-1 font-mono text-xs">{FRESH_COMMAND}</code>
             <Button type="button" size="sm" variant="outline" disabled={keeping} onClick={() => void keep()}>
-              {keeping ? 'Saving…' : 'OK, keep it'}
+              {keeping ? 'Salvando…' : 'OK, manter'}
             </Button>
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" disabled={keeping} onClick={() => void keep()}>
-              {keeping ? 'Saving…' : 'Keep it'}
+              {keeping ? 'Salvando…' : 'Manter'}
             </Button>
             <Button type="button" size="sm" variant="ghost" disabled={keeping} onClick={() => setAsksFresh(true)}>
-              Start fresh
+              Começar do zero
             </Button>
             <FreshConfirm
               open={asksFresh}

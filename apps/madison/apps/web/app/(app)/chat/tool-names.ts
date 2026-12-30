@@ -76,26 +76,26 @@ export const RULE_TOOL = 'mcp__madison__propose_rule';
 
 /** The tools whose name says nothing of what they are about. */
 const STEPS: Record<string, string> = {
-  [CHART_TOOL]: 'Drawing a chart',
-  [REPORT_TOOL]: 'Writing the report',
-  [RULE_TOOL]: 'Preparing a rule',
-  mcp__madison__read_records: 'Reading your data',
-  mcp__madison__sync_codebase: 'Reading your code',
-  mcp__madison__web_fetch: 'Reading a web page',
-  mcp__madison__read_file: 'Reading a file',
-  mcp__madison__launch_chat: 'Starting a chat',
-  Read: 'Reading a file',
-  Grep: 'Searching the files',
-  Glob: 'Searching the files',
-  Write: 'Writing a file',
-  Edit: 'Writing a file',
-  MultiEdit: 'Writing a file',
-  NotebookEdit: 'Writing a file',
-  WebFetch: 'Reading a web page',
-  WebSearch: 'Searching the web',
-  Agent: 'Working with a subagent',
-  Task: 'Working with a subagent',
-  TodoWrite: 'Planning the steps',
+  [CHART_TOOL]: 'Desenhando um gráfico',
+  [REPORT_TOOL]: 'Escrevendo o relatório',
+  [RULE_TOOL]: 'Preparando uma regra',
+  mcp__madison__read_records: 'Lendo seus dados',
+  mcp__madison__sync_codebase: 'Lendo seu código',
+  mcp__madison__web_fetch: 'Lendo uma página da web',
+  mcp__madison__read_file: 'Lendo um arquivo',
+  mcp__madison__launch_chat: 'Iniciando uma conversa',
+  Read: 'Lendo um arquivo',
+  Grep: 'Buscando nos arquivos',
+  Glob: 'Buscando nos arquivos',
+  Write: 'Escrevendo um arquivo',
+  Edit: 'Editando um arquivo',
+  MultiEdit: 'Editando um arquivo',
+  NotebookEdit: 'Editando um arquivo',
+  WebFetch: 'Lendo uma página da web',
+  WebSearch: 'Pesquisando na web',
+  Agent: 'Trabalhando com um subagente',
+  Task: 'Trabalhando com um subagente',
+  TodoWrite: 'Planejando as etapas',
 };
 
 const verbs = (list: string) => new Set(list.split(' '));
@@ -171,8 +171,8 @@ export function toolStep(call: ToolCallish): string | null {
   // After the verb first: `ad_campaigns_update_ad` is about an ad.
   const subject = AT_ONCE.find(([pattern]) => pattern.test(name))?.[1] ?? subjectOf(parts.slice(at + 1).join(' ')) ?? subjectOf(name);
   if (!subject) return null;
-  if (READS.has(parts[at])) return `Reading your ${subject}`;
-  return `${PREPARED.has(subject) ? 'Preparing' : 'Making'} a change to your ${subject}`;
+  if (READS.has(parts[at])) return `Lendo ${subject}`;
+  return `${PREPARED.has(subject) ? 'Preparando' : 'Fazendo'} uma alteração em ${subject}`;
 }
 
 /** The `{"reportId","revision"}` a `publish_report` result opens with, before its sentence for Madison. */

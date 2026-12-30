@@ -41,8 +41,8 @@ export function valueAtPath({ values, field }: { values: Record<string, unknown>
 const isEnumLike = (text: string) => /^[A-Z0-9]+(_[A-Z0-9]+)*$/.test(text) && /[A-Z]/.test(text) && (text.length > 3 || text.includes('_'));
 
 function primitiveText(value: Primitive): string {
-  if (value === null || value === '') return 'None';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (value === null || value === '') return 'Nenhum';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
   if (typeof value === 'number') return String(value);
   return isEnumLike(value) ? humanizeKey(value) : value;
 }
@@ -50,7 +50,7 @@ function primitiveText(value: Primitive): string {
 function simpleText(value: unknown): string | null {
   if (isPrimitive(value)) return primitiveText(value);
   if (!Array.isArray(value) || !value.every(isPrimitive)) return null;
-  return value.length === 0 ? 'None' : value.map(primitiveText).join(', ');
+  return value.length === 0 ? 'Nenhum' : value.map(primitiveText).join(', ');
 }
 
 function budgetText(value: Record<string, unknown>): string | null {

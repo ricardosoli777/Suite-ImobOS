@@ -24,7 +24,7 @@ export function AgentTimePanel() {
     refetchInterval: 60_000,
   });
   return (
-    <SettingsPanel title="Agent time">
+    <SettingsPanel title="Tempo do agente">
       <div className="px-4 py-3">
         {data ? (
           <TimeOfToday time={data} timeZone={timeZone} />
@@ -39,17 +39,17 @@ export function AgentTimePanel() {
 }
 
 function TimeOfToday({ time, timeZone }: { time: AgentTime; timeZone: string | undefined }) {
-  if (time.totalSeconds <= 0) return <p className="text-sm text-foreground">This workspace has no agent time.</p>;
+  if (time.totalSeconds <= 0) return <p className="text-sm text-foreground">Este workspace não possui tempo de agente.</p>;
   const used = Math.min(time.usedSeconds, time.totalSeconds);
-  const text = `${timeText(used)} of ${timeText(time.totalSeconds)} used today`;
+  const text = `${timeText(used)} de ${timeText(time.totalSeconds)} usados hoje`;
   return (
     <div className="space-y-2">
       <p className="text-sm text-foreground">
-        {text}. <span className="text-muted-foreground">It starts again {localMoment(new Date(time.resetsAt), new Date(), timeZone)}.</span>
+        {text}. <span className="text-muted-foreground">Reinicia {localMoment(new Date(time.resetsAt), new Date(), timeZone)}.</span>
       </p>
       <div
         role="progressbar"
-        aria-label="Agent time used today"
+        aria-label="Tempo de agente usado hoje"
         aria-valuemin={0}
         aria-valuemax={time.totalSeconds}
         aria-valuenow={used}

@@ -6,7 +6,7 @@ import { toast } from '@/components/ui/sonner';
 import { SettingsPanel } from '../settings/SettingsPanel';
 import { useUpdates, useUpdateSwitch } from './use-updates';
 
-const TITLE = 'Check for new versions';
+const TITLE = 'Verificar novas versões';
 
 /** One row of Settings: the version that runs, and whether Madison looks for newer ones. */
 export function UpdateSwitch() {
@@ -14,7 +14,7 @@ export function UpdateSwitch() {
   const change = useUpdateSwitch();
   const press = (on: boolean) =>
     change.mutate(on, {
-      onError: (error) => void toast.error(error instanceof Error ? error.message : 'It was not saved. Try again.'),
+      onError: (error) => void toast.error(error instanceof Error ? error.message : 'Não foi salvo. Tente novamente.'),
     });
   return (
     <SettingsPanel

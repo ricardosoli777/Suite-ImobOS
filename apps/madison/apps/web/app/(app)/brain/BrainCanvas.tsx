@@ -78,23 +78,23 @@ function BrainNodeCard({ data }: NodeProps<BrainFlowNode>) {
           <span className="truncate text-xs text-muted-foreground">{node.group}</span>
           <span className="ml-auto flex shrink-0 items-center gap-1">
             {node.own ? <Tag tone="neutral">Madison</Tag> : null}
-            {flags.stale ? <StatusPill size="sm" label="Stale" variant="warning" suffix={<Clock aria-hidden />} /> : null}
+            {flags.stale ? <StatusPill size="sm" label="Desatualizado" variant="warning" suffix={<Clock aria-hidden />} /> : null}
             {flags.brokenLinks > 0 ? (
               <StatusPill
                 size="sm"
-                title={`Broken links: ${flags.brokenLinks}`}
+                title={`Links quebrados: ${flags.brokenLinks}`}
                 label={String(flags.brokenLinks)}
                 variant="warning"
-                suffix={<Link2Off aria-label="Broken links" />}
+                suffix={<Link2Off aria-label="Links quebrados" />}
               />
             ) : null}
             {flags.openQuestions > 0 ? (
               <Tag tone="neutral" className="gap-0.5">
-                <HelpCircle className="size-3" aria-label="Open questions" />
+                <HelpCircle className="size-3" aria-label="Perguntas abertas" />
                 {flags.openQuestions}
               </Tag>
             ) : null}
-            {flags.orphan ? <Tag tone="neutral">Orphan</Tag> : null}
+            {flags.orphan ? <Tag tone="neutral">Órfão</Tag> : null}
           </span>
         </div>
       </div>

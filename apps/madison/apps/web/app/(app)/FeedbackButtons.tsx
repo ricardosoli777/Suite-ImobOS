@@ -16,8 +16,8 @@ export interface GivenFeedback {
 }
 
 const VOTES = [
-  { feedback: 'agree', label: 'Useful', icon: ThumbsUp },
-  { feedback: 'disagree', label: 'Not useful', icon: ThumbsDown },
+  { feedback: 'agree', label: 'Útil', icon: ThumbsUp },
+  { feedback: 'disagree', label: 'Não útil', icon: ThumbsDown },
 ] as const;
 /** The answer that a person gave: filled. */
 const GIVEN = 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground look-v2:hover:bg-primary';
@@ -38,7 +38,7 @@ export function FeedbackButtons({
 }) {
   const [sent, setSent] = useState<ReviewFeedback | null>(null);
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Was this useful?">
+    <div className="flex items-center gap-1" role="group" aria-label="Isto foi útil?">
       {VOTES.map(({ feedback, label, icon: Icon }) => (
         <Tooltip key={feedback} content={label}>
           <Button
@@ -77,19 +77,19 @@ export function FeedbackNote({
 }) {
   const [typed, setTyped] = useState<string | null>(null);
   const note = typed ?? given.feedbackNote ?? '';
-  const who = given.feedbackBy ? (isOwnerId(given.feedbackBy) ? 'You' : given.feedbackBy) : 'Someone';
+  const who = given.feedbackBy ? (isOwnerId(given.feedbackBy) ? 'Você' : given.feedbackBy) : 'Alguém';
   if (!open && !given.feedback) return null;
   return (
     <div className="space-y-3">
       {given.feedback ? (
         <p className="text-sm text-muted-foreground">
           <span>
-            {who} found it {given.feedback === 'agree' ? 'useful' : 'not useful'}
+            {who} achou {given.feedback === 'agree' ? 'útil' : 'não útil'}
             {given.feedbackNote ? `: ${given.feedbackNote}` : ''}
           </span>{' '}
           {open ? null : (
             <button type="button" onClick={() => onOpen(true)} className="underline-offset-2 hover:text-foreground hover:underline">
-              {given.feedbackNote ? 'Edit reason' : 'Add a reason'}
+              {given.feedbackNote ? 'Editar motivo' : 'Adicionar motivo'}
             </button>
           )}
         </p>
@@ -105,18 +105,18 @@ export function FeedbackNote({
           <Textarea
             value={note}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder="Why? (optional)"
-            aria-label="Why? (optional)"
+            placeholder="Por quê? (opcional)"
+            aria-label="Por quê? (opcional)"
             maxLength={2000}
             rows={2}
             className="min-h-9 bg-card text-sm"
           />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={() => onOpen(false)}>
-              Skip
+              Pular
             </Button>
             <Button type="submit" size="sm" variant="outline" disabled={busy}>
-              Send reason
+              Enviar motivo
             </Button>
           </div>
         </form>

@@ -37,13 +37,13 @@ const quoted = (names: string[]) => names.map((name) => `“${name}”`).join(',
 /** After a choice of the login: what is not on here, and what stays on another one. */
 function toldLine({ elsewhere, off, absent, notMade, notAll, onlyTell }: NonNullable<RulesStatus['told']>): string {
   return [
-    off.length > 0 ? `Off in Zernio: ${quoted(off)}. Turn them on there to get them again.` : null,
-    absent.length > 0 ? `Not on this login: ${quoted(absent)}.` : null,
-    notMade.length > 0 ? `Not made here, because they are off or deleted on the old login: ${quoted(notMade)}.` : null,
-    onlyTell.length > 0 ? `Madison’s alerts only tell you. What else the old ones did stays on them: ${quoted(onlyTell)}.` : null,
-    notAll.length > 0 ? `Not everything came along for ${quoted(notAll)}. The rest stays only on the old one.` : null,
+    off.length > 0 ? `Desativadas no Zernio: ${quoted(off)}. Ative-as lá para recebê-las novamente.` : null,
+    absent.length > 0 ? `Ausentes neste login: ${quoted(absent)}.` : null,
+    notMade.length > 0 ? `Não criadas aqui porque estavam desativadas ou excluídas no login anterior: ${quoted(notMade)}.` : null,
+    onlyTell.length > 0 ? `Os alertas do Madison apenas notificam. Outras ações das regras antigas permanecem nelas: ${quoted(onlyTell)}.` : null,
+    notAll.length > 0 ? `Nem tudo foi importado para ${quoted(notAll)}. O restante permanece apenas no login anterior.` : null,
     elsewhere
-      ? 'Some of Madison’s alerts are also on at another login in Zernio. You can get the same alert twice: turn those off there.'
+      ? 'Alguns alertas do Madison também estão ativos em outro login no Zernio. Você pode receber o mesmo alerta duas vezes.'
       : null,
   ]
     .filter(Boolean)
@@ -51,15 +51,14 @@ function toldLine({ elsewhere, off, absent, notMade, notAll, onlyTell }: NonNull
 }
 
 /**
- * One line for a person: the rules are being made, are ready, or failed, with the time of the next try when there is one. `saysRight`: the bar
- * over the page says that Madison may only read, and has the button, so the line does not say it again.
+ * One line for a person: the rules are being made, are ready, or failed, with the time of the next try when there is one.
  */
 export function rulesLine(rules: RulesStatus, { saysRight = false }: { saysRight?: boolean } = {}): string {
-  if (rules.state === 'making') return 'Making alert rules…';
+  if (rules.state === 'making') return 'Criando regras de alerta…';
   if (rules.asks && rules.problem) return rules.problem;
-  if (rules.state === 'ready') return ['Alert rules ready.', rules.told && toldLine(rules.told)].filter(Boolean).join(' ');
-  if (saysRight && rules.problem?.includes(ALLOW_CHANGES)) return 'Alert rules not made yet.';
+  if (rules.state === 'ready') return ['Regras de alerta prontas.', rules.told && toldLine(rules.told)].filter(Boolean).join(' ');
+  if (saysRight && rules.problem?.includes(ALLOW_CHANGES)) return 'Regras de alerta ainda não criadas.';
   const at = rules.nextTryAt ? localMoment(new Date(rules.nextTryAt)) : null;
   const problem = at ? rules.problem?.replace(TRIES_AGAIN, '').trim() : rules.problem;
-  return ['Alert rules not made yet.', problem, at ? `Madison tries again ${at}.` : null].filter(Boolean).join(' ');
+  return ['Regras de alerta ainda não criadas.', problem, at ? `O Madison tentará novamente ${at}.` : null].filter(Boolean).join(' ');
 }

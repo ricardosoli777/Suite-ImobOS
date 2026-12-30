@@ -175,11 +175,11 @@ export function ConnectAds({
   // `label`: the full name for a screen reader, where the text leaves out what the row shows beside it.
   const opensLogin = needsLogin(state) && !other;
   let main: { text: string; label?: string; icon: ReactNode; run: () => void } | null = null;
-  if (other) main = { text: 'Switch connection', label: `Switch connection of ${label}`, icon: <Repeat />, run: () => void choose(other) };
-  else if (state === 'missing') main = { text: 'Connect', label: `Connect ${label}`, icon: <Plug />, run: () => connect() };
+  if (other) main = { text: 'Trocar conexão', label: `Trocar conexão de ${label}`, icon: <Repeat />, run: () => void choose(other) };
+  else if (state === 'missing') main = { text: 'Conectar', label: `Conectar ${label}`, icon: <Plug />, run: () => connect() };
   else if (state === 'reconnect')
-    main = { text: 'Reconnect', label: `Reconnect ${label}`, icon: <RefreshCw />, run: () => connect(chosen) };
-  else if (!chosen || state === 'not_found') main = { text: 'Choose ad account', icon: <Search />, run: showAccounts };
+    main = { text: 'Reconectar', label: `Reconectar ${label}`, icon: <RefreshCw />, run: () => connect(chosen) };
+  else if (!chosen || state === 'not_found') main = { text: 'Escolher conta de anúncio', icon: <Search />, run: showAccounts };
 
   // A login that did not work: the button that started it says Try again, and the notice under it has no second one.
   let retry: (() => void) | null = null;
@@ -187,22 +187,22 @@ export function ConnectAds({
     if (problem?.overWith === 'login') retry = problem.retry;
     else if (!problem && returned?.kind === 'problem') retry = returned.retry === 'check' ? login.checkAgain : retryLogin;
   }
-  if (main && retry) main = { text: 'Try again', label: `Try again: connect ${label}`, icon: <RefreshCw />, run: retry };
+  if (main && retry) main = { text: 'Tentar novamente', label: `Tentar novamente: conectar ${label}`, icon: <RefreshCw />, run: retry };
 
   // The button that opens the login says so itself; a login from the small link or the menu says it under the row.
-  const openingText = 'Connecting…';
+  const openingText = 'Conectando…';
 
   // What the small menu holds: the other things that a person can do with this row.
   const menu: { text: string; icon: ReactNode; run: () => void }[] = [];
-  const change = chosen && (state !== 'not_found' || other) ? { text: 'Change ad account', icon: <Repeat />, run: showAccounts } : null;
+  const change = chosen && (state !== 'not_found' || other) ? { text: 'Trocar conta de anúncio', icon: <Repeat />, run: showAccounts } : null;
   // Beside Reconnect it stays in the menu: a row has one button that leads on.
   const changeButton = onPage && !main ? change : null;
   if (change && !changeButton) menu.push(change);
-  if (other && state === 'reconnect') menu.push({ text: 'Reconnect', icon: <RefreshCw />, run: () => connect(true) });
+  if (other && state === 'reconnect') menu.push({ text: 'Reconectar', icon: <RefreshCw />, run: () => connect(true) });
   const linked = state === 'not_chosen' || (state === 'unknown' && !chosen);
   if (state === 'connected' || state === 'no_access' || state === 'unknown' || state === 'not_found' || (onPage && linked))
-    menu.push({ text: 'Connect another account', icon: <Plus />, run: () => connect() });
-  const remove = chosen && canRemove ? { text: 'Remove', icon: <Trash2 />, run: askRemove } : null;
+    menu.push({ text: 'Conectar outra conta', icon: <Plus />, run: () => connect() });
+  const remove = chosen && canRemove ? { text: 'Remover', icon: <Trash2 />, run: askRemove } : null;
 
   // With a login and nothing chosen, "Connect another account" is a small link under the text and not a second button. The Ad accounts
   // page has it in the menu.
@@ -210,7 +210,7 @@ export function ConnectAds({
     linked && !onPage && !checking ? (
       <Button type="button" variant="link" size="inline" className="text-sm" disabled={busy} onClick={() => connect()}>
         <Plus />
-        Connect another account
+        Conectar outra conta
       </Button>
     ) : null;
 
@@ -241,7 +241,7 @@ export function ConnectAds({
         {menu.length > 0 || remove ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" size="icon-sm" variant="ghost" disabled={busy} aria-label={`More for ${label}`}>
+              <Button type="button" size="icon-sm" variant="ghost" disabled={busy} aria-label={`Mais opções para ${label}`}>
                 <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
@@ -286,10 +286,10 @@ export function ConnectAds({
       >
         {canChoose && link ? link : null}
         {opening ? <WaitStatus text={opensLogin ? undefined : openingText} /> : null}
-        {step.kind === 'saving' ? <WaitStatus text="Saving…" /> : null}
+        {step.kind === 'saving' ? <WaitStatus text="Salvando…" /> : null}
         {/* Back from a login that worked, the row has no words of its own until Zernio answers. */}
         {checking && step.kind === 'idle' && !problem && (!returned || (returned.kind === 'connected' && !canChoose)) ? (
-          <WaitStatus text="Checking…" slowText="Zernio takes longer than usual to answer." />
+          <WaitStatus text="Verificando…" slowText="O Zernio está demorando mais que o normal para responder." />
         ) : null}
         {step.kind === 'idle' && problem ? (
           <WaitProblem onRetry={canChoose && !retry ? problem.retry : undefined} retryText={problem.retryText} way={refused.way}>
@@ -309,9 +309,9 @@ export function ConnectAds({
         {facts}
         {/* The Ad accounts page is for the accounts: it tells of the rules only while they are not ready. */}
         {!waits && chosen && rules?.customerId === customerId && !(onPage && rules.state === 'ready' && !rules.told && !rules.asks) ? (
-          <p role="status" aria-label={`Alert rules of ${label}`} className="text-sm text-muted-foreground">
+          <p role="status" aria-label={`Regras de alerta de ${label}`} className="text-sm text-muted-foreground">
             {rulesLine(rules, { saysRight })}
-            {rules.asks?.usual && !canChoose ? ' An owner can make them.' : null}
+            {rules.asks?.usual && !canChoose ? ' Um proprietário pode criá-las.' : null}
           </p>
         ) : null}
         {!waits && canChoose && customerId !== null && usualOn ? (
@@ -322,7 +322,7 @@ export function ConnectAds({
             disabled={busy}
             onClick={() => (takeOver(), void makeUsual({ connectionId: usualOn, customerId }))}
           >
-            Make the usual alerts
+            Criar alertas padrão
           </Button>
         ) : null}
       </ConnectionRow>
@@ -345,9 +345,9 @@ export function ConnectAds({
           onOpenChange={(open) => {
             if (!open) cancel();
           }}
-          title={`Watch ${step.to.name ?? step.to.customerId} instead of ${currentName}?`}
-          description={`Madison stops watching ${currentName}. Its target, limits and competitors are removed from Madison’s settings.`}
-          confirmLabel="Change ad account"
+          title={`Monitorar ${step.to.name ?? step.to.customerId} em vez de ${currentName}?`}
+          description={`O Madison deixa de monitorar ${currentName}. A meta, os limites e os concorrentes dessa conta serão removidos das configurações.`}
+          confirmLabel="Trocar conta de anúncio"
           onConfirm={() => void choose(step.to)}
         />
       ) : null}
@@ -356,9 +356,9 @@ export function ConnectAds({
         onOpenChange={(open) => {
           if (!open) cancel();
         }}
-        title={`Stop the work on ${customerId}?`}
-        description="Madison stops watching this ad account. Its target, limits and competitors are removed from Madison’s settings. The connection in Zernio stays."
-        confirmLabel="Remove"
+        title={`Parar de monitorar ${customerId}?`}
+        description="O Madison deixa de monitorar esta conta de anúncio. A meta, os limites e os concorrentes serão removidos das configurações. A conexão no Zernio permanece."
+        confirmLabel="Remover"
         onConfirm={() => void forget()}
       />
     </>

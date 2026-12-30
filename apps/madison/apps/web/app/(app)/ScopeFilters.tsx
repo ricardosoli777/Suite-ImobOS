@@ -7,17 +7,17 @@ import { ALL } from './paged-list';
 import { usePlatform } from './platform';
 
 const WINDOW_OPTIONS: FilterOption[] = [
-  { value: '1', label: 'Today' },
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-  { value: ALL, label: 'All time' },
+  { value: '1', label: 'Hoje' },
+  { value: '7', label: 'Últimos 7 dias' },
+  { value: '30', label: 'Últimos 30 dias' },
+  { value: '90', label: 'Últimos 90 dias' },
+  { value: ALL, label: 'Todo o período' },
 ];
 
 /** What each ad platform calls its levels; with both platforms in view the filters keep Google's words. */
 const PLATFORM_TERMS: Record<'google' | 'meta', { adGroup: string; adGroups: string }> = {
-  google: { adGroup: 'Ad group', adGroups: 'ad groups' },
-  meta: { adGroup: 'Ad set', adGroups: 'ad sets' },
+  google: { adGroup: 'Grupo de anúncios', adGroups: 'grupos de anúncios' },
+  meta: { adGroup: 'Conjunto de anúncios', adGroups: 'conjuntos de anúncios' },
 };
 
 export interface Scope {
@@ -53,11 +53,11 @@ export function ScopeFields({
 }) {
   const terms = PLATFORM_TERMS[usePlatform() === 'meta' ? 'meta' : 'google'];
   const campaignOptions: FilterOption[] = [
-    { value: ALL, label: 'All campaigns' },
+    { value: ALL, label: 'Todas as campanhas' },
     ...(scopes?.campaigns ?? []).map(({ id, name }) => ({ value: id, label: name })),
   ];
   const adGroupOptions: FilterOption[] = [
-    { value: ALL, label: `All ${terms.adGroups}` },
+    { value: ALL, label: `Todos os ${terms.adGroups}` },
     ...(scopes?.adGroups ?? [])
       .filter((adGroup) => value.campaignId === ALL || adGroup.campaignId === value.campaignId)
       .map(({ id, name }) => ({ value: id, label: name })),
@@ -65,10 +65,10 @@ export function ScopeFields({
   return (
     <>
       <FilterField
-        label="Campaign"
+        label="Campanha"
         value={value.campaignId}
         options={campaignOptions}
-        searchPlaceholder="Find a campaign..."
+        searchPlaceholder="Buscar campanha..."
         onChange={(campaignId) => onChange({ campaignId, ...(adGroups ? { adGroupId: ALL } : {}) })}
       />
       {adGroups ? (
@@ -76,7 +76,7 @@ export function ScopeFields({
           label={terms.adGroup}
           value={value.adGroupId ?? ALL}
           options={adGroupOptions}
-          searchPlaceholder={`Find an ${terms.adGroup.toLowerCase()}...`}
+          searchPlaceholder={`Buscar ${terms.adGroup.toLowerCase()}...`}
           onChange={(adGroupId) => onChange({ adGroupId })}
         />
       ) : null}

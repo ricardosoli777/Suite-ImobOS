@@ -138,7 +138,7 @@ function CampaignPicker({
   const picked = value.filter((campaign) => accounts.includes(campaign.customerId));
   const missing = picked.filter((campaign) => !offered.some((item) => campaignKey(item) === campaignKey(campaign)));
   const all: CampaignRef[] = [
-    ...offered.map(({ customerId, campaignId, name }) => ({ customerId, campaignId, name: name ?? 'Unnamed campaign' })),
+    ...offered.map(({ customerId, campaignId, name }) => ({ customerId, campaignId, name: name ?? 'Campanha sem nome' })),
     ...missing,
   ];
   const options: FilterOption[] = all.map((campaign) => {
@@ -151,7 +151,7 @@ function CampaignPicker({
         : {}),
     };
   });
-  const emptyText = catalog.isPending ? 'Loading campaigns…' : 'No campaigns have scorecards yet.';
+  const emptyText = catalog.isPending ? 'Carregando campanhas…' : 'Nenhuma campanha tem placar ainda.';
   const choose = (keys: string[]) => onChange(keys.flatMap((key) => all.filter((campaign) => campaignKey(campaign) === key)));
   const remove = (campaign: CampaignRef) => onChange(picked.filter((one) => campaignKey(one) !== campaignKey(campaign)));
 
@@ -161,9 +161,9 @@ function CampaignPicker({
         id={id}
         multiple
         searchable
-        searchPlaceholder="Search campaigns"
-        label="All campaigns"
-        countLabel={(count) => `${count} campaigns`}
+        searchPlaceholder="Buscar campanhas"
+        label="Todas as campanhas"
+        countLabel={(count) => `${count} ${count === 1 ? 'campanha' : 'campanhas'}`}
         values={picked.map(campaignKey)}
         onValuesChange={choose}
         options={options}
@@ -172,7 +172,7 @@ function CampaignPicker({
         className="w-full justify-between text-sm"
       />
       {catalog.isError ? (
-        <RetryCallout onRetry={() => void catalog.refetch()}>Madison couldn&apos;t load the campaigns.</RetryCallout>
+        <RetryCallout onRetry={() => void catalog.refetch()}>A Madison não conseguiu carregar as campanhas.</RetryCallout>
       ) : null}
       {picked.length > 0 ? (
         <FitChips
@@ -183,7 +183,7 @@ function CampaignPicker({
               key: campaignKey(campaign),
               label: campaign.name,
               node: (
-                <Badge variant="outline" onRemove={() => remove(campaign)} removeLabel={`Remove ${campaign.name}`}>
+                <Badge variant="outline" onRemove={() => remove(campaign)} removeLabel={`Remover ${campaign.name}`}>
                   {own ? <PlatformTile platform={MADISON_PLATFORM_ICONS[own]} size="sm" /> : null}
                   {campaign.name}
                 </Badge>
@@ -249,7 +249,7 @@ export function RoutineDatesPicker({
       variant="field"
       presets={presets}
       selected={!value ? NO_DATES : 'preset' in value ? value.preset : null}
-      label={datesLabel({ dates: value, timeZone, noneLabel: noneLabel ?? 'Pick dates' })}
+      label={datesLabel({ dates: value, timeZone, noneLabel: noneLabel ?? 'Escolher datas' })}
       days={covered ? { from: covered.from, to: covered.to } : { from: null, to: null }}
       onChange={(choice) => {
         if (!('preset' in choice)) onChange(choice);
@@ -257,7 +257,7 @@ export function RoutineDatesPicker({
       }}
       maxDate={localDay(new Date())}
       rangeError={tooLong}
-      caption={`Days in ${timeZone}`}
+      caption={`Dias em ${timeZone}`}
     />
   );
 }
@@ -276,8 +276,8 @@ export function scopeFields<V extends ScopeValues>({
     {
       type: 'custom',
       name: 'platform',
-      label: 'Platform',
-      group: 'Scope',
+      label: 'Plataforma',
+      group: 'Escopo',
       render: ({ id, values, setValue, disabled }) => (
         <PlatformSelect id={id} value={values.platform} disabled={disabled} onChange={(platform) => scopeSetter(setValue)({ platform })} />
       ),
@@ -285,7 +285,7 @@ export function scopeFields<V extends ScopeValues>({
     {
       type: 'custom',
       name: 'campaigns',
-      label: 'Campaigns',
+      label: 'Campanhas',
       render: ({ id, values, setValue }) => (
         <CampaignPicker
           id={id}
@@ -298,7 +298,7 @@ export function scopeFields<V extends ScopeValues>({
     {
       type: 'custom',
       name: 'dates',
-      label: 'Dates',
+      label: 'Datas',
       help: datesHelp,
       render: ({ id, values, setValue, error }) => (
         <RoutineDatesPicker
@@ -347,28 +347,28 @@ export function scheduleOf({ values, timeZone }: { values: ScheduleValues; timeZ
 }
 
 export const CADENCE_OPTIONS: FilterOption[] = [
-  { value: 'off', label: 'Only when run by hand' },
-  { value: 'day', label: 'Every day' },
-  { value: 'weekday', label: 'Every weekday' },
-  { value: 'week', label: 'On specific days' },
+  { value: 'off', label: 'Apenas quando executada manualmente' },
+  { value: 'day', label: 'Todos os dias' },
+  { value: 'weekday', label: 'De segunda a sexta' },
+  { value: 'week', label: 'Em dias específicos' },
 ];
 
 /** Monday first; the value is the day's number in the schedule, where 0 is Sunday. */
 const DAYS = [
-  { value: 1, name: 'Monday', short: 'Mon' },
-  { value: 2, name: 'Tuesday', short: 'Tue' },
-  { value: 3, name: 'Wednesday', short: 'Wed' },
-  { value: 4, name: 'Thursday', short: 'Thu' },
-  { value: 5, name: 'Friday', short: 'Fri' },
-  { value: 6, name: 'Saturday', short: 'Sat' },
-  { value: 0, name: 'Sunday', short: 'Sun' },
+  { value: 1, name: 'Segunda-feira', short: 'Seg' },
+  { value: 2, name: 'Terça-feira', short: 'Ter' },
+  { value: 3, name: 'Quarta-feira', short: 'Qua' },
+  { value: 4, name: 'Quinta-feira', short: 'Qui' },
+  { value: 5, name: 'Sexta-feira', short: 'Sex' },
+  { value: 6, name: 'Sábado', short: 'Sáb' },
+  { value: 0, name: 'Domingo', short: 'Dom' },
 ];
 
 function DayPicker({ value, disabled, onChange }: { value: number[]; disabled: boolean; onChange: (days: number[]) => void }) {
   const toggle = (day: number) =>
     onChange(value.includes(day) ? value.filter((one) => one !== day) : [...value, day].sort((a, b) => a - b));
   return (
-    <div role="group" aria-label="Days" className="flex gap-1">
+    <div role="group" aria-label="Dias" className="flex gap-1">
       {DAYS.map((day) => (
         <Button
           key={day.value}
@@ -393,9 +393,9 @@ export function daysField<V extends ScheduleValues>(): FormViewField<V> {
   return {
     type: 'custom',
     name: 'weekdays',
-    label: 'Days',
+    label: 'Dias',
     hidden: (values) => values.every !== 'week',
-    validate: (values) => (values.weekdays.length === 0 ? 'Pick at least one day.' : null),
+    validate: (values) => (values.weekdays.length === 0 ? 'Escolha pelo menos um dia.' : null),
     render: ({ values, setValue, disabled }) => (
       <DayPicker
         value={values.weekdays}
@@ -451,10 +451,10 @@ export function timeField<V extends { time: string }>({
   return {
     type: 'custom',
     name: 'time',
-    label: 'Time',
+    label: 'Horário',
     help,
     hidden,
-    validate: (values) => (parseTime(values.time) ? null : 'Pick a time.'),
+    validate: (values) => (parseTime(values.time) ? null : 'Escolha um horário.'),
     render: ({ id, values, setValue, error, disabled }) => (
       <Input
         id={id}
@@ -474,5 +474,5 @@ export function nextRunCaption({ values, timeZone }: { values: ScheduleValues; t
   const schedule = scheduleOf({ values, timeZone });
   if (!schedule || (values.every === 'week' && values.weekdays.length === 0)) return timeZone;
   const next = values.enabled ? nextRunAt(schedule, new Date()) : null;
-  return next ? `Next run ${formatDateTime({ iso: next.toISOString(), timeZone })} · ${timeZone}` : `Paused · ${timeZone}`;
+  return next ? `Próxima execução ${formatDateTime({ iso: next.toISOString(), timeZone })} · ${timeZone}` : `Pausada · ${timeZone}`;
 }

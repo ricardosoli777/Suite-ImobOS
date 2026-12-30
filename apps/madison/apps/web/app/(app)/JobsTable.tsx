@@ -14,27 +14,27 @@ import { ALL_PLATFORMS, PlatformLogo, usePlatform, type PlatformView } from './p
 
 /** By kind; `proposals` names the old rows of the removed proposals job. */
 const KIND: Record<string, string> = {
-  'hourly-triage': 'Hourly triage',
-  'daily-review': 'Daily review',
-  'weekly-review': 'Weekly review',
-  'keyword-audit': 'Keyword audit',
-  proposals: 'Proposals',
+  'hourly-triage': 'Triagem horária',
+  'daily-review': 'Revisão diária',
+  'weekly-review': 'Revisão semanal',
+  'keyword-audit': 'Auditoria de palavras-chave',
+  proposals: 'Propostas',
 };
 const REASON: Record<JobSummary['reason'], string> = {
-  opened: 'New problem',
-  escalated: 'Escalated',
-  moved: 'Evidence moved',
-  stale: 'Not looked at lately',
-  requested: 'Asked for by staff',
-  scheduled: 'Scheduled',
+  opened: 'Novo problema',
+  escalated: 'Escalou',
+  moved: 'Evidência mudou',
+  stale: 'Sem revisão recente',
+  requested: 'Solicitado pela equipe',
+  scheduled: 'Agendada',
 };
 
 const STATUS_MEANING: Record<JobSummary['status'], string> = {
-  requested: 'Madison has the job and has not finished it yet.',
-  'not-accepted': 'The agent did not take the job, so it never ran. Later checks run as planned.',
-  succeeded: 'The job came back with a result and what it found was stored.',
-  failed: 'Madison started the job but did not finish it, so nothing was stored.',
-  'invalid-result': 'The job came back, but its result did not match what the app expects, so nothing was stored.',
+  requested: 'O Madison recebeu a tarefa e ainda não concluiu.',
+  'not-accepted': 'O agente não aceitou a tarefa, então ela não rodou. As próximas verificações continuam normalmente.',
+  succeeded: 'A tarefa retornou resultado e os achados foram salvos.',
+  failed: 'O Madison iniciou a tarefa, mas não concluiu. Nada foi salvo.',
+  'invalid-result': 'A tarefa terminou, mas o resultado não seguiu o formato esperado. Nada foi salvo.',
 };
 
 /** What the status means and, for a job that did not deliver, the reason it recorded. */
@@ -60,8 +60,8 @@ function took(job: JobSummary): string {
 /** A page of the jobs Madison was asked for, newest first: what triggered each, what it cost and how it ended; why one did not deliver is on its status. */
 /** The window the list reads, as the empty state says it. */
 function windowText(days: string): string {
-  if (days === ALL) return 'yet';
-  return days === '1' ? 'today' : `in the last ${days} days`;
+  if (days === ALL) return 'ainda';
+  return days === '1' ? 'hoje' : `nos últimos ${days} dias`;
 }
 
 /** What the columns that a phone has no room for say, under the job. */
@@ -69,7 +69,7 @@ const phoneDetail = (job: JobSummary, timeZone: string) =>
   [
     formatDateTime({ iso: job.requestedAt, timeZone }),
     REASON[job.reason],
-    job.candidates > 0 ? `${job.candidates} ${job.candidates === 1 ? 'finding' : 'findings'}` : null,
+    job.candidates > 0 ? `${job.candidates} ${job.candidates === 1 ? 'achado' : 'achados'}` : null,
     took(job),
     usd(job.costUsd),
   ]
@@ -81,7 +81,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
   return [
     {
       id: 'requested',
-      header: 'Requested',
+      header: 'Solicitada',
       hideBelow: 'sm',
       headerClassName: 'w-36',
       className: 'whitespace-nowrap text-muted-foreground',
@@ -89,7 +89,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
     },
     {
       id: 'job',
-      header: 'Job',
+      header: 'Tarefa',
       headerClassName: 'w-34 max-sm:w-[57%]',
       className: 'font-medium text-foreground look-v2:max-sm:whitespace-normal',
       cell: (job) => (
@@ -106,7 +106,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
     },
     {
       id: 'why',
-      header: 'Why',
+      header: 'Motivo',
       hideBelow: 'sm',
       headerClassName: 'w-25',
       className: 'text-muted-foreground look-v2:whitespace-normal',
@@ -114,7 +114,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
     },
     {
       id: 'findings',
-      header: 'Findings',
+      header: 'Achados',
       hideBelow: 'sm',
       headerClassName: 'w-19',
       align: 'right',
@@ -136,7 +136,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
     },
     {
       id: 'took',
-      header: 'Took',
+      header: 'Duração',
       hideBelow: 'sm',
       headerClassName: 'w-16',
       align: 'right',
@@ -145,7 +145,7 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
     },
     {
       id: 'cost',
-      header: 'Cost',
+      header: 'Custo',
       hideBelow: 'sm',
       headerClassName: 'w-16',
       align: 'right',
@@ -158,14 +158,14 @@ function columns({ timeZone, platform }: { timeZone: string; platform: PlatformV
 export function JobsTable({ page, pager, days }: { page: JobsPage; pager: Pager; days: string }) {
   const timeZone = useViewerTimeZone();
   const platform = usePlatform();
-  if (page.items.length === 0) return <EmptyState>No jobs {windowText(days)}.</EmptyState>;
+  if (page.items.length === 0) return <EmptyState>Nenhuma execução {windowText(days)}.</EmptyState>;
   return (
     <div>
       <DataTable
         columns={columns({ timeZone, platform })}
         rows={page.items}
         rowKey={(job) => job.id}
-        empty={{ icon: ListChecks, title: 'No jobs yet.' }}
+        empty={{ icon: ListChecks, title: 'Nenhuma execução ainda.' }}
         fitsPhone
         className={LIST_TABLE}
       />

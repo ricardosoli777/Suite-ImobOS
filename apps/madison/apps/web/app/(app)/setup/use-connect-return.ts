@@ -74,7 +74,7 @@ const SETTLES_MS = 20 * 1000;
 const ASK_EVERY_MS = 2500;
 /** As the word after a save on the row (use-connect-ads.ts). */
 const SAID_MS = 4 * 1000;
-const UNKNOWN = 'This login link is old or was already used. If your account is not listed below, connect it again.';
+const UNKNOWN = 'Este link de login é antigo ou já foi usado. Se sua conta não aparecer abaixo, conecte-a novamente.';
 
 const notFinished = (platform: MadisonPlatform, again?: boolean): LoginReturn => ({
   platform,
@@ -83,7 +83,7 @@ const notFinished = (platform: MadisonPlatform, again?: boolean): LoginReturn =>
   retry: 'connect',
   again,
   open: true,
-  text: `The ${MADISON_PLATFORM_LABELS[platform]} login was not finished.`,
+  text: `O login de ${MADISON_PLATFORM_LABELS[platform]} não foi concluído.`,
 });
 
 /** What a page says with no row to look at: not that a login has no result, because the platform can have a connected account. */
@@ -117,9 +117,9 @@ async function lookAgain(queryClient: QueryClient, platform: MadisonPlatform): P
 
 /** The login worked, and the ad account still has the one that ended. `ofChosen` as in ConnectOutcome. */
 function stillEnded(name: string, customerId: string | null, ofChosen: boolean | undefined): string {
-  if (ofChosen) return `Zernio still says that the ${name} connection has ended. Try again.`;
-  const needs = ofChosen === false ? 'still uses the one that ended' : 'still needs its own login';
-  return `The new login is connected, but ad account ${customerId} ${needs}. Try again with the login of this ad account.`;
+  if (ofChosen) return `O Zernio ainda informa que a conexão de ${name} foi encerrada. Tente novamente.`;
+  const needs = ofChosen === false ? 'ainda usa a conexão encerrada' : 'ainda precisa do próprio login';
+  return `O novo login foi conectado, mas a conta de anúncio ${customerId} ${needs}. Tente novamente com o login desta conta de anúncio.`;
 }
 
 /**
@@ -148,7 +148,7 @@ export function useConnectReturn(): ConnectReturnState {
       const known = ask.login?.platform ?? null;
       const again = ask.login?.again;
       const label = known ? `${MADISON_PLATFORM_LABELS[known]} ` : '';
-      const text = ask.cameBack ? 'Connecting your account…' : `Checking your ${label}login…`;
+      const text = ask.cameBack ? 'Conectando sua conta…' : `Verificando seu login ${label}…`;
       setUnfinished(null);
       show({ platform: known, kind: 'checking', text });
       let looked = false;
@@ -182,13 +182,13 @@ export function useConnectReturn(): ConnectReturnState {
           if (row?.state === 'reconnect') await lookForOtherConnection(queryClient, row);
           if (number !== asks.current) return;
           const problem = { platform, kind: 'problem', again } as const;
-          if (!row) show({ ...problem, tone: 'danger', retry: 'check', text: `Madison could not check the ${name} login. Try again.` });
+          if (!row) show({ ...problem, tone: 'danger', retry: 'check', text: `O Madison não conseguiu verificar o login de ${name}. Tente novamente.` });
           else if (row.state === 'reconnect') {
             const why = stillEnded(name, row.customerId, ofChosen);
             show({ ...problem, tone: 'danger', retry: 'connect', stillEnded: true, text: why });
           } else {
             show(null);
-            if (row.state === 'connected') toast.success(`${name} is connected again.`, { duration: SAID_MS });
+            if (row.state === 'connected') toast.success(`${name} reconectado.`, { duration: SAID_MS });
           }
         } else if (status === 'connected') {
           queryClient.setQueryData<SetupAnswer>(
@@ -200,20 +200,20 @@ export function useConnectReturn(): ConnectReturnState {
           show(notFinished(platform, again));
         } else {
           // The platform is connected already: only the new login is not.
-          const what = again ? `The new ${name} login` : name;
+          const what = again ? `O novo login de ${name}` : name;
           const why = denied
-            ? `${what} is not connected, because access was not allowed. Try again and allow access to your ad accounts.`
-            : [`${what} is not connected.`, message].filter(Boolean).join(' ');
+            ? `${what} não foi conectado porque o acesso não foi permitido. Tente novamente e permita acesso às suas contas de anúncio.`
+            : [`${what} não foi conectado.`, message].filter(Boolean).join(' ');
           show({ platform, kind: 'problem', tone: 'danger', retry: 'connect', again, text: why, page: zernioPageOf(zernioPage) });
         }
       } catch (error) {
-        const why = error instanceof Error ? error.message : 'Try again.';
+        const why = error instanceof Error ? error.message : 'Tente novamente.';
         show({
           platform: known,
           kind: 'problem',
           tone: 'danger',
           retry: 'check',
-          text: `Madison could not check the ${label}login. ${why}`,
+          text: `O Madison não conseguiu verificar o login ${label}. ${why}`,
           page: error instanceof DoInZernioFirst ? error.page : undefined,
         });
       } finally {

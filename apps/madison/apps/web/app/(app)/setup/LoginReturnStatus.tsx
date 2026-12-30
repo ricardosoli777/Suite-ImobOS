@@ -25,7 +25,7 @@ export function LoginReturnStatus({
   const { text, way } = useZernioWay(returned?.kind === 'problem' ? returned : null, zernioAgain);
   if (!returned) return null;
   if (returned.kind === 'checking') return <WaitStatus text={returned.text} />;
-  if (returned.kind === 'connected') return <WaitStatus text="Loading your ad accounts…" />;
+  if (returned.kind === 'connected') return <WaitStatus text="Carregando suas contas de anúncio…" />;
   return (
     <WaitProblem tone={returned.tone} onRetry={rowRetries ? undefined : returned.retry === 'check' ? checkAgain : onConnect} way={way}>
       {text}

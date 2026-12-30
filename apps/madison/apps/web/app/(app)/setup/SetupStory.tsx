@@ -32,14 +32,14 @@ import { SETUP_KEY } from './use-setup';
 
 /** The name of each step, and one short line that says what it is for. */
 const STEP_TEXT: Record<StoryStepId, { title: string; text: string | null }> = {
-  connect: { title: 'Connect your ads', text: 'Madison watches the ad accounts that you choose.' },
-  brain: { title: 'Teach Madison your company', text: 'From your website, Madison learns what you sell and to whom.' },
-  rules: { title: 'Choose your starter alerts', text: 'Madison tells you when one of these happens.' },
-  done: { title: 'Madison is ready', text: 'This is what happens next.' },
+  connect: { title: 'Conecte seus anúncios', text: 'O Madison monitora as contas de anúncio que você escolher.' },
+  brain: { title: 'Ensine sua empresa ao Madison', text: 'A partir do seu site, o Madison aprende o que você vende e para quem.' },
+  rules: { title: 'Escolha seus alertas iniciais', text: 'O Madison avisa quando qualquer uma dessas situações acontecer.' },
+  done: { title: 'O Madison está pronto', text: 'Veja o que acontece agora.' },
 };
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
+  new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
     new Date(iso),
   );
 
@@ -50,14 +50,14 @@ const when = (iso: string) =>
  */
 function NextRunsList({ nextRuns, first, noModel }: { nextRuns: NextRuns | null; first: boolean; noModel: boolean }) {
   if (!nextRuns) return null;
-  const next = (at: string | null) => (at === null ? 'Off' : when(at));
+  const next = (at: string | null) => (at === null ? 'Desativado' : when(at));
   const rows = [
-    first ? { label: 'First check', at: 'Now' } : { label: 'Next check', at: next(nextRuns.hourly) },
+    first ? { label: 'Primeira verificação', at: 'Agora' } : { label: 'Próxima verificação', at: next(nextRuns.hourly) },
     ...(noModel
       ? []
       : [
-          { label: 'Daily check', at: next(nextRuns.daily) },
-          { label: 'Weekly check', at: next(nextRuns.weekly) },
+          { label: 'Revisão diária', at: next(nextRuns.daily) },
+          { label: 'Revisão semanal', at: next(nextRuns.weekly) },
         ]),
   ];
   return <Rows rows={rows} />;
@@ -252,21 +252,21 @@ export function SetupStory({
   const waitsFor = !cloud || !hasWorkingAdAccount(setup.ads) ? null : !keys ? rights : readsOnly && !alerts.data ? alerts : null;
   // The person was at Zernio for the right, and came back without it.
   const still = useResult() === 'still-read-only';
-  const addZernio = asksKey ? 'Add your Zernio key first.' : 'Connect Zernio first.';
+  const addZernio = asksKey ? 'Adicione sua chave Zernio primeiro.' : 'Conecte o Zernio primeiro.';
 
   const connect = (
     <Button
       type="button"
       size="sm"
       variant="outline"
-      aria-label="Connect an ad account"
+      aria-label="Conectar conta de anúncio"
       disabled={busy}
       onClick={() => {
         done.reset();
         setViewing('connect');
       }}
     >
-      Connect
+      Conectar
     </Button>
   );
 
@@ -283,21 +283,21 @@ export function SetupStory({
           canContinue={(step.ready || returns || checking) && !held}
           waitFor={
             held
-              ? 'Wait for the save to finish.'
+              ? 'Aguarde o salvamento concluir.'
               : setup.zernio === 'unknown'
-                ? 'Wait for Zernio to answer.'
+                ? 'Aguarde a resposta do Zernio.'
                 : keyWorks
-                  ? 'Choose an ad account first.'
+                  ? 'Escolha uma conta de anúncio primeiro.'
                   : addZernio
           }
           {...(noAdAccount && !held
             ? {
                 onSkip: () => save.mutate({ step: 'connect', outcome: 'no_ad_account' }),
-                skipLabel: 'Continue without an ad account',
+                skipLabel: 'Continuar sem conta de anúncio',
                 waitFor: null,
               }
             : asksRight
-              ? { onSkip: next, skipLabel: 'Continue without alerts' }
+              ? { onSkip: next, skipLabel: 'Continuar sem alertas' }
               : {})}
         >
           <Connections
@@ -323,10 +323,10 @@ export function SetupStory({
       body = (
         <StoryStep
           {...frame}
-          text={filled ? text : `${text} You can also do this later on the Brain page.`}
+          text={filled ? text : `${text} Você também pode fazer isso depois na página Cérebro.`}
           onContinue={filled ? goOn('brain') : undefined}
           onSkip={filled || unread ? undefined : leave('brain')}
-          skipLabel={build === 'files' ? 'Continue without publishing' : 'Skip'}
+          skipLabel={build === 'files' ? 'Continuar sem publicar' : 'Pular'}
         >
           <BrainStep setup={setup} onBuild={setBuild} onPublished={goOn('brain')} onModel={() => setAsksModel(true)} />
           <ModelPanel open={asksModel} onClose={closeModel} onReady={closeModel} />
@@ -336,7 +336,7 @@ export function SetupStory({
     }
     case 'rules':
       body = (
-        <StoryStep {...frame} onContinue={goOn('rules')} continueLabel={leavesAlerts ? 'Continue without these alerts' : 'Continue'}>
+        <StoryStep {...frame} onContinue={goOn('rules')} continueLabel={leavesAlerts ? 'Continuar sem estes alertas' : 'Continuar'}>
           <RuleSuggestions hideWhenEmpty={false} quiet onAccepted={() => setAccepted(true)} />
           <NewRuleButton needs={modelNeedOf({ setup, owner: true })} />
         </StoryStep>
@@ -347,18 +347,18 @@ export function SetupStory({
         body = (
           <StoryStep
             {...frame}
-            title="The last step"
+            title="Última etapa"
             text={null}
-            continueLabel={opening ? 'Opening…' : 'Open Madison'}
+            continueLabel={opening ? 'Abrindo…' : 'Abrir Madison'}
             onContinue={() => done.mutate()}
             canContinue={!held}
-            waitFor="Wait for the save to finish."
+            waitFor="Aguarde o salvamento concluir."
           >
             {waitsFor.isPending ? (
-              <Skeleton className="h-24 w-full" aria-label="Loading the last step" />
+              <Skeleton className="h-24 w-full" aria-label="Carregando última etapa" />
             ) : (
               <RetryCallout onRetry={() => void waitsFor.refetch()}>
-                {keys ? 'Madison could not check its alerts.' : 'Madison could not check what it may do in Zernio.'}
+                {keys ? 'O Madison não conseguiu verificar os alertas.' : 'O Madison não conseguiu verificar as permissões no Zernio.'}
               </RetryCallout>
             )}
           </StoryStep>
@@ -369,11 +369,11 @@ export function SetupStory({
         body = (
           <StoryStep
             {...frame}
-            title="Your alerts are missing"
+            title="Seus alertas estão ausentes"
             text={VIEWS_ONLY}
             busy={busy || held}
             onSkip={() => done.mutate()}
-            skipLabel={opening ? 'Opening…' : 'Open Madison'}
+            skipLabel={opening ? 'Abrindo…' : 'Abrir Madison'}
           >
             <AllowChanges from="setup" size="lg" disabled={busy || held} />
           </StoryStep>
@@ -383,17 +383,17 @@ export function SetupStory({
       body = (
         <StoryStep
           {...frame}
-          text={hasWorkingAdAccount(setup.ads) ? text : 'One thing is still missing.'}
-          continueLabel={opening ? 'Opening…' : 'Open Madison'}
+          text={hasWorkingAdAccount(setup.ads) ? text : 'Ainda falta uma etapa.'}
+          continueLabel={opening ? 'Abrindo…' : 'Abrir Madison'}
           onContinue={() => done.mutate()}
           canContinue={!held}
-          waitFor="Wait for the save to finish."
+          waitFor="Aguarde o salvamento concluir."
         >
           {hasWorkingAdAccount(setup.ads) ? (
             <NextRunsList nextRuns={setup.nextRuns} first={firstRun && !setup.checked} noModel={setup.modelNone === true} />
           ) : (
             // Nothing runs yet. An ad account is the one thing that can be missing here: with no Zernio, the story shows that step.
-            <Rows rows={[{ label: 'Ad account', at: connect }]} />
+            <Rows rows={[{ label: 'Conta de anúncio', at: connect }]} />
           )}
         </StoryStep>
       );

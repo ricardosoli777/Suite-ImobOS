@@ -20,7 +20,7 @@ export function SeverityLegend({
   const tiers = severityTiers(live);
   if (tiers.length === 0) return null;
   return (
-    <ul aria-label="Open problems by severity" className="flex flex-wrap items-center justify-center gap-x-1 sm:max-xl:justify-start">
+    <ul aria-label="Problemas abertos por severidade" className="flex flex-wrap items-center justify-center gap-x-1 sm:max-xl:justify-start">
       {tiers.map(({ key, label, color, value }) => (
         <li key={key}>
           <button
@@ -31,7 +31,7 @@ export function SeverityLegend({
             onFocus={() => onActive(key)}
             onBlur={() => onActive(null)}
             aria-pressed={picked === key}
-            aria-label={`List the ${label} problems (${value})`}
+            aria-label={`Listar problemas (${label}: ${value})`}
             className="flex h-7 items-center gap-1.5 px-1.5 text-sm whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-foreground"
           >
             <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />

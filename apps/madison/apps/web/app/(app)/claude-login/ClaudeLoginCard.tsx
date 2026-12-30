@@ -38,14 +38,14 @@ export function ClaudeLoginCard({
   };
   const { login: now, command, works } = useSignInWatch({ enabled: !past, follow: !past, proof: true, onSignedIn: send });
   return (
-    <Card padding="md" className={className} role="group" aria-label="Log in to Claude">
-      <p className="text-sm font-medium text-foreground">Log in to Claude</p>
+    <Card padding="md" className={className} role="group" aria-label="Entrar no Claude">
+      <p className="text-sm font-medium text-foreground">Entrar no Claude</p>
       {past ? null : (
         <div className="mt-3">
           {works ? (
             onSignedIn ? (
               <Button type="button" size="sm" loading={sending} onClick={() => void send({ auto: false })}>
-                Send again
+                Enviar novamente
               </Button>
             ) : null
           ) : (

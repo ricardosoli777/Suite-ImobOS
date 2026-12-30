@@ -7,7 +7,7 @@ import { ErrorMark } from '@/components/ui/marks';
 import { useStop, useStopsRules, WhatIsLeft } from '../rules/StopAutomatic';
 import { useRulesOn } from './cloud-keys-api';
 
-const GO_ON = 'Alerts and rules that are on stay on in Zernio.';
+const GO_ON = 'Alertas e regras ativos continuam ativos na Zernio.';
 
 /**
  * In the question before Zernio is disconnected, or its key is removed: how many rules go on in Zernio, and the way to stop the ones that change ads without
@@ -22,28 +22,28 @@ export function RulesStayOn({ ended }: { ended: boolean }) {
   const data = isFetching && stop.isSuccess ? undefined : counted;
   return (
     <div className="w-full space-y-2 text-sm">
-      {isFetching && !data ? <WaitStatus text={`Checking which rules are on… ${GO_ON}`} /> : null}
+      {isFetching && !data ? <WaitStatus text={`Verificando quais regras estão ativas… ${GO_ON}`} /> : null}
       {error && !isFetching ? (
         <p className="text-foreground">
           <ErrorMark />
-          {`Madison cannot read which rules are on. ${GO_ON}`}
+          {`A Madison não conseguiu ler quais regras estão ativas. ${GO_ON}`}
         </p>
       ) : null}
       {data && !error && !data.complete ? (
         <p className="text-foreground">
           <ErrorMark />
-          {`Madison cannot read all rules. ${GO_ON}`}
+          {`A Madison não conseguiu ler todas as regras. ${GO_ON}`}
         </p>
       ) : null}
       {data && !error && data.on > 0 ? (
         <p className="text-foreground">
-          {`${data.on === 1 ? '1 alert or rule stays' : `${data.on} alerts and rules stay`} on in Zernio.`}
+          {`${data.on === 1 ? '1 alerta ou regra continua' : `${data.on} alertas e regras continuam`} ativos na Zernio.`}
           {data.automatic > 0
-            ? ` ${data.on === 1 ? 'It changes your ads by itself' : data.automatic === 1 ? '1 of them changes your ads by itself' : `${data.automatic} of them change your ads by themselves`}.`
+            ? ` ${data.on === 1 ? 'Ela altera seus anúncios sozinha' : data.automatic === 1 ? '1 deles altera seus anúncios sozinho' : `${data.automatic} deles alteram seus anúncios sozinhos`}.`
             : null}
         </p>
       ) : null}
-      <p className="text-foreground">Automatic post boosts in Zernio stay on.</p>
+      <p className="text-foreground">Impulsionamentos automáticos de publicações na Zernio continuam ativos.</p>
       {left ? (
         <p className="text-foreground">
           <ErrorMark />
@@ -52,7 +52,7 @@ export function RulesStayOn({ ended }: { ended: boolean }) {
       ) : null}
       {stopping || left || (error && !isFetching && !ended) || (data && !error && (data.automatic > 0 || !data.complete)) ? (
         <Button type="button" size="sm" variant="outline" loading={stopping} onClick={() => stop.mutate()}>
-          {left ? 'Try again' : 'Stop all automatic rules'}
+          {left ? 'Tentar novamente' : 'Parar todas as regras automáticas'}
         </Button>
       ) : null}
     </div>

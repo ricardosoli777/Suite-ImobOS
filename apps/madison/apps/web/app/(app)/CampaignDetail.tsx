@@ -35,11 +35,11 @@ function StaffNote({ notes, saving, onSave }: { notes: CampaignNotes; saving: bo
   const [draft, setDraft] = useState(notes.staffNote ?? '');
   const changed = draft.trim() !== (notes.staffNote ?? '');
   return (
-    <Section title="Staff note">
+    <Section title="Nota da equipe">
       <Textarea
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder="What the team should know about this campaign"
+        placeholder="O que a equipe deve saber sobre esta campanha"
         maxLength={NOTE_MAX_LENGTH}
         className="min-h-[72px] text-sm"
       />
@@ -52,11 +52,11 @@ function StaffNote({ notes, saving, onSave }: { notes: CampaignNotes; saving: bo
           onClick={() => onSave(draft.trim() || null)}
         >
           {saving ? <Spinner className="h-3.5 w-3.5" /> : null}
-          Save note
+          Salvar nota
         </Button>
         {notes.staffNoteBy && notes.staffNoteAt ? (
           <span className="text-xs text-muted-foreground">
-            Saved by {whoIs(notes.staffNoteBy)}, {moment(notes.staffNoteAt)}
+            Salvo por {whoIs(notes.staffNoteBy)}, {moment(notes.staffNoteAt)}
           </span>
         ) : null}
       </div>
@@ -82,9 +82,9 @@ export function CampaignDetail({
   const labels = new Map(checks.map((check) => [check.key, check.label]));
   const { notes } = detail;
   return (
-    <article className="space-y-5 pt-6" aria-label={detail.campaignName ?? `Campaign ${detail.campaignId}`}>
+    <article className="space-y-5 pt-6" aria-label={detail.campaignName ?? `Campanha ${detail.campaignId}`}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-base font-medium text-foreground">{detail.campaignName ?? `Campaign ${detail.campaignId}`}</h3>
+        <h3 className="text-base font-medium text-foreground">{detail.campaignName ?? `Campanha ${detail.campaignId}`}</h3>
         {adsDashboardUrl ? (
           <a
             href={adsDashboardUrl}
@@ -92,26 +92,26 @@ export function CampaignDetail({
             rel="noreferrer"
             className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
           >
-            Numbers in the ads dashboard
+            Números no painel de anúncios
           </a>
         ) : null}
       </header>
       <div className="space-y-5">
         <StaffNote key={`${notes.staffNoteAt ?? ''}:${notes.staffNote ?? ''}`} notes={notes} saving={saving} onSave={onSaveNote} />
-        <Section title="Madison's note">
+        <Section title="Nota do Madison">
           {notes.madisonNote ? (
             <>
               <p className="whitespace-pre-wrap text-sm text-foreground">{notes.madisonNote}</p>
-              {notes.madisonNoteAt ? <p className="text-xs text-muted-foreground">Written {moment(notes.madisonNoteAt)}</p> : null}
+              {notes.madisonNoteAt ? <p className="text-xs text-muted-foreground">Escrito {moment(notes.madisonNoteAt)}</p> : null}
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Madison has not written about this campaign yet.</p>
+            <p className="text-sm text-muted-foreground">O Madison ainda não escreveu sobre esta campanha.</p>
           )}
         </Section>
       </div>
-      <Section title="Open signals">
+      <Section title="Alertas em aberto">
         {detail.signals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing open on this campaign.</p>
+          <p className="text-sm text-muted-foreground">Nenhum alerta aberto nesta campanha.</p>
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
             {detail.signals.map((problem) => (
@@ -128,9 +128,9 @@ export function CampaignDetail({
           </p>
         ) : null}
       </Section>
-      <Section title="From Madison">
+      <Section title="Do Madison">
         {detail.feedItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing from Madison about this campaign yet.</p>
+          <p className="text-sm text-muted-foreground">Nada do Madison sobre esta campanha ainda.</p>
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
             {detail.feedItems.slice(0, LATEST_FROM_MADISON).map((item) => (
@@ -168,7 +168,7 @@ async function patchNote({
     body: JSON.stringify({ staffNote: note, ...scope }),
   });
   leaveWhenSignedOut(response);
-  if (!response.ok) throw new Error(await readError(response, 'The note is not saved. Try again.'));
+  if (!response.ok) throw new Error(await readError(response, 'A nota não foi salva. Tente novamente.'));
   return response.json() as Promise<{ notes: CampaignNotes }>;
 }
 
@@ -198,7 +198,7 @@ export function CampaignDetailPanel({
     mutationFn: (note: string | null) => patchNote({ campaignId, platform, note }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
-      toast.success('Note saved');
+      toast.success('Nota salva');
     },
     onError: (err: Error) => toast.error(err.message, { duration: 6000 }),
   });

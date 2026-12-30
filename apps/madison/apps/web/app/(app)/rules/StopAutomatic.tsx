@@ -16,7 +16,7 @@ const STOP_KEY = [...MADISON_QUERY_KEY, 'stop-automatic-rules'];
 /** Whether a stop runs. A disconnect in that time would end it, and hide the names of the rules that are still on. */
 export const useStopsRules = () => useIsMutating({ mutationKey: STOP_KEY }) > 0;
 
-const rulesWord = (count: number) => (count === 1 ? '1 automatic rule' : `${count} automatic rules`);
+const rulesWord = (count: number) => (count === 1 ? '1 regra automática' : `${count} regras automáticas`);
 
 const canStillBeOn = ({ failed, unsure }: StoppedRules) => failed.length > 0 || unsure !== null;
 
@@ -29,13 +29,13 @@ type Left = StoppedRules & { error?: string };
 export const WhatIsLeft = ({ stopped, failed, unsure, error }: Left) => (
   <>
     {(error
-      ? [error, failed.length > 0 ? `These rules${unsure ? ', and maybe others,' : ''} can still change your ads:` : null]
+      ? [error, failed.length > 0 ? `Estas regras${unsure ? ', e talvez outras,' : ''} ainda podem alterar seus anúncios:` : null]
       : [
-          stopped.length > 0 ? `Paused ${rulesWord(stopped.length)}.` : null,
+          stopped.length > 0 ? `${rulesWord(stopped.length)} ${stopped.length === 1 ? 'pausada' : 'pausadas'}.` : null,
           unsure,
           failed.length > 0
-            ? 'These rules can still change your ads. Try again, or pause them in Zernio:'
-            : 'Try again, or pause your rules in Zernio.',
+            ? 'Estas regras ainda podem alterar seus anúncios. Tente novamente ou pause-as na Zernio:'
+            : 'Tente novamente ou pause suas regras na Zernio.',
         ]
     )
       .filter(Boolean)
@@ -82,7 +82,7 @@ export function StopAutomatic({ refresh }: { refresh: () => Promise<unknown> }) 
     refresh,
     onStopped: (stopped) => {
       setAsking(false);
-      toast.success(stopped.length === 0 ? 'Madison found no automatic rule that was on' : `Paused ${rulesWord(stopped.length)}`);
+      toast.success(stopped.length === 0 ? 'A Madison não encontrou nenhuma regra automática ativa' : `${rulesWord(stopped.length)} ${stopped.length === 1 ? 'pausada' : 'pausadas'}`);
     },
   });
   return (
@@ -95,14 +95,14 @@ export function StopAutomatic({ refresh }: { refresh: () => Promise<unknown> }) 
           setAsking(true);
         }}
       >
-        Stop all automatic rules
+        Parar todas as regras automáticas
       </Button>
       <ConfirmDialog
         open={asking}
         onOpenChange={(open) => {
           if (!open && !stop.isPending) setAsking(false);
         }}
-        title={left ? 'Automatic rules can still be on' : 'Stop all automatic rules?'}
+        title={left ? 'Regras automáticas ainda podem estar ativas' : 'Parar todas as regras automáticas?'}
         description={
           <>
             {left ? (
@@ -111,12 +111,12 @@ export function StopAutomatic({ refresh }: { refresh: () => Promise<unknown> }) 
                 <WhatIsLeft {...left} />
               </span>
             ) : (
-              'Pauses every rule that changes ads without asking. Post automations and rules that ask first or only alert stay on.'
+              'Pausa todas as regras que alteram anúncios sem perguntar. Automações de publicações e regras que pedem aprovação ou apenas alertam continuam ativas.'
             )}
           </>
         }
-        confirmLabel={left ? 'Try again' : 'Stop them all'}
-        cancelLabel={left ? 'Close' : 'Cancel'}
+        confirmLabel={left ? 'Tentar novamente' : 'Parar todas'}
+        cancelLabel={left ? 'Fechar' : 'Cancelar'}
         loading={stop.isPending}
         onConfirm={() => stop.mutate()}
       />

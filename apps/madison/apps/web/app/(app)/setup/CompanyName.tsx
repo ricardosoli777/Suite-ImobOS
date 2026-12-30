@@ -33,16 +33,16 @@ export function CompanyName() {
       await lookAgain();
       // The layout has the name at the top.
       router.refresh();
-    }, 'The name is not saved. Try again.');
+    }, 'O nome não foi salvo. Tente novamente.');
     // A save with no answer can still be done.
     if (!saved) void lookAgain();
   }
 
   return (
-    <div role="group" aria-label="Your company">
+    <div role="group" aria-label="Sua empresa">
       <form onSubmit={save} className="space-y-2">
         {problem ? <Callout tone="danger">{problem}</Callout> : null}
-        <Label htmlFor="company-name">Company name</Label>
+        <Label htmlFor="company-name">Nome da empresa</Label>
         <div className="flex flex-wrap gap-2">
           <Input
             id="company-name"
@@ -54,7 +54,7 @@ export function CompanyName() {
             className="min-w-0 flex-1"
           />
           <Button type="submit" loading={saving}>
-            {saving ? 'Saving…' : 'Save name'}
+            {saving ? 'Salvando…' : 'Salvar nome'}
           </Button>
         </div>
         {saving ? <WaitStatus /> : null}

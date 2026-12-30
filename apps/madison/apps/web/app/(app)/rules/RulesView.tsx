@@ -39,7 +39,7 @@ const canEdit = (rule: UserRule) => rule.draft !== null;
 
 /** A copy keeps what the form holds. A hold or critical condition is not in the form, so a copy would lose it: such a rule has no copy. */
 const copyOf = (rule: UserRule): RuleDraft | null =>
-  rule.draft && !rule.diagram.view.hold && !rule.diagram.view.critical ? { ...rule.draft, name: `${rule.name} (copy)` } : null;
+  rule.draft && !rule.diagram.view.hold && !rule.diagram.view.critical ? { ...rule.draft, name: `${rule.name} (cópia)` } : null;
 
 type Tab = 'rules' | 'checks' | 'changes';
 
@@ -86,7 +86,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
   const refreshChanges = () => Promise.all([APPROVALS_KEY, LOG_KEY].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
   const status = useMutation({
     mutationFn: setRuleActive,
-    onSuccess: (rule) => toast.success(rule.active ? 'Rule turned on' : 'Rule paused'),
+    onSuccess: (rule) => toast.success(rule.active ? 'Regra ativada' : 'Regra pausada'),
     onError: (error: Error) => toast.error(error.message, { duration: 6000 }),
     onSettled: refresh,
   });
@@ -95,8 +95,8 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
     onSuccess: ({ follows, closed }) =>
       toast.success(
         follows
-          ? 'Madison follows this rule again'
-          : `Madison stops following this rule${closed > 0 ? `: ${closed === 1 ? '1 open problem' : `${closed} open problems`} closed` : ''}`,
+          ? 'A Madison voltou a acompanhar esta regra'
+          : `A Madison parou de acompanhar esta regra${closed > 0 ? `: ${closed === 1 ? '1 problema aberto fechado' : `${closed} problemas abertos fechados`}` : ''}`,
       ),
     onError: (error: Error) => toast.error(error.message, { duration: 6000 }),
     // Switched off, the rule's open problems close: every list of Madison's data is read again, not only the rules. Not the review of
@@ -139,7 +139,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
   }, [finding, wasFinding, queryClient]);
 
   // Not `isPending`: that is true again at each new read of a set-up that failed, and the page would lose what the person typed.
-  if (!setupQuery.isFetched) return <Skeleton className="h-40 w-full" aria-label="Loading the rules" />;
+  if (!setupQuery.isFetched) return <Skeleton className="h-40 w-full" aria-label="Carregando as regras" />;
   if (noKey) return <RulesNeed what="key" cloud={setup?.cloud === true} />;
   if (noAccount) return <RulesNeed what="account" cloud={setup?.cloud === true} />;
 
@@ -147,7 +147,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
   const switchFor = (rule: UserRule) => (
     <label className="flex items-center gap-2 text-sm">
       <Switch
-        aria-label={`${rule.name}: on`}
+        aria-label={`${rule.name}: ativa`}
         checked={rule.active}
         disabled={!(rule.active ? canPause : canWrite) || switchLocked(rule) || (!rule.active && ownersOnly(rule)) || status.isPending}
         onCheckedChange={(active) => {
@@ -156,7 +156,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
         }}
       />
       <span className={rule.active ? 'font-medium' : 'text-muted-foreground'}>
-        {rule.active ? 'Rule on in Zernio' : 'Rule paused in Zernio'}
+        {rule.active ? 'Regra ativa na Zernio' : 'Regra pausada na Zernio'}
       </span>
     </label>
   );
@@ -167,9 +167,9 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
   const hidesRules =
     rules.data !== undefined && (rules.data.notShown !== null || rules.data.unchecked.some((account) => account.rules > 0));
   const tabs: SubNavItem<Tab>[] = [
-    { value: 'rules', label: 'Rules', count: hidesRules && rules.data?.items.length === 0 ? undefined : rules.data?.items.length },
-    ...(own.length ? [{ value: 'checks' as const, label: "Madison's checks", count: own.length }] : []),
-    ...(readOnly ? [] : [{ value: 'changes' as const, label: 'Changes' }]),
+    { value: 'rules', label: 'Regras', count: hidesRules && rules.data?.items.length === 0 ? undefined : rules.data?.items.length },
+    ...(own.length ? [{ value: 'checks' as const, label: 'Verificações da Madison', count: own.length }] : []),
+    ...(readOnly ? [] : [{ value: 'changes' as const, label: 'Alterações' }]),
   ];
   const shown = tab === 'checks' && !own.length ? 'rules' : tab;
 
@@ -187,7 +187,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
     <>
       {formError ? <WaitProblem onRetry={() => void readAgain()}>{formError}</WaitProblem> : null}
       {!readOnly && editing && options.data?.accounts.length === 0 ? (
-        <Callout>No ad account is switched on, so there is nothing to make a rule on.</Callout>
+        <Callout>Nenhuma conta de anúncio está ativa, então não há onde criar uma regra.</Callout>
       ) : null}
     </>
   );
@@ -238,7 +238,7 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
             }
             note={
               ownersOnly(detail)
-                ? `${OWNERS_RULE}${detail.active && canPause ? ' You can pause it.' : ''}`
+                ? `${OWNERS_RULE}${detail.active && canPause ? ' Você pode pausá-la.' : ''}`
                 : detail.draft === null
                   ? zernioOnly(detail)
                   : null
@@ -283,15 +283,15 @@ export function RulesView({ readOnly = false }: { readOnly?: boolean }) {
           {readOnly || (rules.data && !canPause) ? null : <StopAutomatic refresh={refresh} />}
           {hasNewRule ? (
             <Button size="sm" loading={editing !== null && options.isFetching && !options.data} onClick={() => open(null)}>
-              <Plus aria-hidden /> New rule
+              <Plus aria-hidden /> Nova regra
             </Button>
           ) : null}
           {rules.data && !hasNewRule ? (
             <Button variant="outline" size="sm" asChild>
               <a href={rules.data.newRuleUrl} target="_blank" rel="noreferrer">
-                {readOnly ? 'Create a rule' : 'Create in Zernio'}
+                {readOnly ? 'Criar uma regra' : 'Criar na Zernio'}
                 <ExternalLink aria-hidden />
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> (abre em nova aba)</span>
               </a>
             </Button>
           ) : null}
@@ -358,9 +358,9 @@ function MissingRule({
   if (loading) return <Skeleton className="h-40 w-full rounded-lg" aria-busy="true" />;
   return (
     <div className="flex flex-col items-start gap-3">
-      {problem ?? <Callout>{notShown ?? 'This rule is not in the list. It may have been deleted in Zernio.'}</Callout>}
+      {problem ?? <Callout>{notShown ?? 'Esta regra não está na lista. Ela pode ter sido excluída na Zernio.'}</Callout>}
       <Button variant="ghost" size="sm" onClick={onBack}>
-        Back to the rules
+        Voltar para as regras
       </Button>
     </div>
   );
@@ -393,7 +393,7 @@ function RuleList({
     );
   if (rules.length === 0) {
     if (incomplete) return null;
-    return <EmptyState size="section" icon={ListChecks} title="No rules yet" message={empty} />;
+    return <EmptyState size="section" icon={ListChecks} title="Nenhuma regra ainda" message={empty} />;
   }
   return (
     <ul className="flex flex-col gap-2">

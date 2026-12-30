@@ -9,7 +9,7 @@ import { parseUnifiedDiff, type DiffLine } from './diff';
 import { ShownText } from './ShownText';
 import type { StagedFile } from './transcript';
 
-const STATUS_LABEL: Record<StagedFile['status'], string> = { modified: 'Modified', added: 'Added', deleted: 'Deleted' };
+const STATUS_LABEL: Record<StagedFile['status'], string> = { modified: 'Modificado', added: 'Adicionado', deleted: 'Excluído' };
 
 const LINE_STYLE: Record<DiffLine['kind'], { row: string; marker: string; sign: string }> = {
   add: { row: 'bg-success-subtle', marker: 'text-success', sign: '+' },
@@ -20,7 +20,7 @@ const LINE_STYLE: Record<DiffLine['kind'], { row: string; marker: string; sign: 
 /** The file's unified diff as rows: the line's number in the file after the change (none on a removed line), a sign, the text, wrapped so nothing scrolls sideways. */
 function Diff({ diff }: { diff: string }) {
   const hunks = parseUnifiedDiff(diff);
-  if (hunks.length === 0) return <p className="px-3 py-2 type-caption text-muted-foreground">No diff to show.</p>;
+  if (hunks.length === 0) return <p className="px-3 py-2 type-caption text-muted-foreground">Sem diff para exibir.</p>;
   return (
     <div className="type-mono-12 leading-4.5 text-foreground" role="table" aria-label="Diff">
       {hunks.map((hunk, h) => (
@@ -83,18 +83,18 @@ export function StagedFileRow({ file, defaultOpen, note = null }: { file: Staged
 
 /** What a publish over one changed file does, when the diff does not say it all. */
 function changedNote(file: ChangedStagedFile): string | null {
-  if (file.now === null) return 'This file is not in the brain any more. Your version adds it again.';
+  if (file.now === null) return 'Este arquivo não está mais no cérebro. Sua versão o adiciona novamente.';
   const removes = file.status === 'deleted';
   if (!file.whole) {
     const cut = file.diff.startsWith('--- ');
     const what = cut
-      ? 'Only the first part of the change is shown here.'
-      : 'This file is too big, or not text, so the change is not shown here.';
-    return `${what} Publishing ${removes ? 'removes the newer file' : 'replaces the newer file with your version'}.`;
+      ? 'Apenas a primeira parte da alteração é exibida aqui.'
+      : 'Este arquivo é grande demais ou não é texto, então a alteração não é exibida aqui.';
+    return `${what} Publicar ${removes ? 'remove o arquivo mais recente' : 'substitui o arquivo mais recente pela sua versão'}.`;
   }
-  if (removes) return 'Your version removes this file, with the newer text in it.';
-  if (file.diff === '') return 'Your version is the same as the file in the brain now.';
-  return file.diff.includes('\n@@ ') ? null : 'The two differ only in the end of the last line, or in characters that do not show.';
+  if (removes) return 'Sua versão remove este arquivo, incluindo o texto mais recente.';
+  if (file.diff === '') return 'Sua versão é igual ao arquivo que está no cérebro agora.';
+  return file.diff.includes('\n@@ ') ? null : 'Os dois diferem apenas no final da última linha ou em caracteres invisíveis.';
 }
 
 /**
@@ -106,12 +106,12 @@ export function ChangedFiles({ conflict, again = false }: { conflict: StagedConf
   return (
     <div className="space-y-1.5">
       <Callout tone="warning">
-        {many ? `${conflict.files.length} files` : 'This file'} changed in the brain{' '}
-        {again ? 'again since you looked' : `after Madison started ${many ? 'these edits' : 'this edit'}`}, so nothing was published. Below
-        is {many ? 'each file' : 'the file'} as it is now against your version: publishing takes out the lines with − and adds the lines
-        with +.
+        {many ? `${conflict.files.length} arquivos mudaram` : 'Este arquivo mudou'} no cérebro{' '}
+        {again ? 'novamente desde a última visualização' : `depois que a Madison iniciou ${many ? 'estas edições' : 'esta edição'}`}, então nada foi publicado. Abaixo
+        está {many ? 'cada arquivo' : 'o arquivo'} como está agora em comparação com sua versão: publicar remove as linhas com − e adiciona as linhas
+        com +.
       </Callout>
-      <ul className="space-y-1.5" aria-label="Files that changed in the brain">
+      <ul className="space-y-1.5" aria-label="Arquivos alterados no cérebro">
         {conflict.files.map((file) => (
           <StagedFileRow key={file.path} file={file} defaultOpen={conflict.files.length <= 3} note={changedNote(file)} />
         ))}

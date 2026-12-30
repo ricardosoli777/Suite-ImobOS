@@ -47,20 +47,20 @@ export function useBrain() {
 type Choice = 'import' | 'website';
 
 const RUN_TEXT: Record<string, string> = {
-  queued: 'Madison is building your brain.',
-  running: 'Madison is building your brain.',
-  waiting: 'Madison needs you in the chat.',
-  idle: 'Madison has finished.',
+  queued: 'O Madison está construindo o cérebro.',
+  running: 'O Madison está construindo o cérebro.',
+  waiting: 'O Madison precisa de você no chat.',
+  idle: 'O Madison concluiu.',
 };
 
 /** Said when a build has run for a while: it is not stuck, and nobody has to wait here. */
-const BUILD_TIME = 'A build takes several minutes. It goes on if you leave this page.';
+const BUILD_TIME = 'A construção leva alguns minutos. Ela continua mesmo se você sair desta página.';
 const BUILD_TIME_MS = 60 * 1000;
 
 /** Why the build failed. An owner does the set-up, and the button beside it opens the model: Settings is closed until the end. */
 const reasonHere = (text: string) => ownerText(withLocalMoments(text), { at: 'setup' });
 
-const STATUS_WORD: Record<StagedFile['status'], string> = { added: 'new', modified: 'changed', deleted: 'removed' };
+const STATUS_WORD: Record<StagedFile['status'], string> = { added: 'novo', modified: 'alterado', deleted: 'removido' };
 
 /**
  * A website run: its state while Madison works, then the brain files it wrote and one button that publishes them to the
@@ -160,7 +160,7 @@ function RunState({
         await lookAgain();
         published = decision === 'approve';
       },
-      decision === 'approve' ? 'The files are not published. They are still here.' : 'The files are not discarded. Try again.',
+      decision === 'approve' ? 'Os arquivos não foram publicados. Eles continuam aqui.' : 'Os arquivos não foram descartados. Tente novamente.',
     );
     // With no answer it can still be done.
     if (!answered) void lookAgain();
@@ -171,7 +171,7 @@ function RunState({
   /** Stops the build before the step forgets its chat: until the end of the set-up nobody could open that chat and stop it. */
   async function startOver() {
     setDeciding('over');
-    const stopped = run?.status === 'idle' || (await wait(() => interruptTurn(id), 'Madison did not stop the build. Try again.'));
+    const stopped = run?.status === 'idle' || (await wait(() => interruptTurn(id), 'O Madison não interrompeu a construção. Tente novamente.'));
     if (stopped) onGone();
   }
 
@@ -182,7 +182,7 @@ function RunState({
       if (!again) return;
       onAgain(again);
       await queryClient.invalidateQueries({ queryKey: brainRunQuery(id).queryKey });
-    }, 'Madison did not start again. Try again.');
+    }, 'O Madison não reiniciou. Tente novamente.');
   }
   const againButton = (main: boolean) => (
     <Button
@@ -192,28 +192,28 @@ function RunState({
       disabled={waiting}
       loading={waiting && deciding === 'again'}
     >
-      {waiting && deciding === 'again' ? 'Starting…' : 'Try again'}
+      {waiting && deciding === 'again' ? 'Iniciando…' : 'Tentar novamente'}
     </Button>
   );
 
   const filesLine =
     staged.length === 1
-      ? 'Madison wrote 1 brain file. Publish it to use it.'
-      : `Madison wrote ${staged.length} brain files. Publish them to use them.`;
+      ? 'O Madison escreveu 1 arquivo do cérebro. Publique para começar a usá-lo.'
+      : `O Madison escreveu ${staged.length} arquivos do cérebro. Publique para começar a usá-los.`;
   const line = error
-    ? 'Madison cannot see the build now. This page looks again by itself.'
+    ? 'O Madison não consegue consultar a construção agora. Esta página tentará novamente sozinha.'
     : !run
-      ? 'Starting…'
+      ? 'Iniciando…'
       : run.status === 'idle'
         ? failed
           ? NOT_FINISHED
           : stopped
-            ? 'The build was stopped.'
+            ? 'A construção foi interrompida.'
             : filesWait
               ? filesLine
               : discarded
-                ? 'You discarded these brain files. Start over, or ask Madison for others in the chat.'
-                : 'Madison has finished, with no brain file to publish.'
+                ? 'Você descartou estes arquivos. Recomece ou peça outros no chat.'
+                : 'O Madison concluiu, sem nenhum arquivo para publicar.'
         : (RUN_TEXT[run.status] ?? '');
   const works = !error && (!run || run.status === 'queued' || run.status === 'running');
   return (
@@ -228,7 +228,7 @@ function RunState({
         )}
         <Button asChild size="sm" variant="outline">
           {/* A full load: another window can have finished the set-up, and a move of the router would keep its frame. */}
-          <a href={`/chat?conversation=${id}`}>Open the chat</a>
+          <a href={`/chat?conversation=${id}`}>Abrir o chat</a>
         </Button>
       </div>
       {problem ? <Callout tone="danger">{problem}</Callout> : null}
@@ -238,7 +238,7 @@ function RunState({
           action={
             end.error ? (
               <Button size="sm" variant="outline" onClick={onModel}>
-                Check the model
+                Verificar modelo
               </Button>
             ) : undefined
           }
@@ -251,7 +251,7 @@ function RunState({
           tone="neutral"
           action={
             <Button size="sm" variant="outline" onClick={onModel}>
-              Check the model
+              Verificar modelo
             </Button>
           }
         >
@@ -265,7 +265,7 @@ function RunState({
         </div>
       ) : null}
       {staged.length > 0 ? (
-        <ul aria-label="Brain files to publish" className="max-h-96 space-y-1 overflow-y-auto rounded-md border border-border p-2">
+        <ul aria-label="Arquivos do cérebro para publicar" className="max-h-96 space-y-1 overflow-y-auto rounded-md border border-border p-2">
           {staged.map((file) =>
             file.diff ? (
               <StagedFileRow key={file.path} file={file} defaultOpen={false} />
@@ -283,12 +283,12 @@ function RunState({
           <StoryAction>
             <Button size="lg" onClick={() => void decide('approve')} disabled={waiting} loading={waiting && deciding === 'approve'}>
               {waiting && deciding === 'approve'
-                ? 'Publishing…'
+                ? 'Publicando…'
                 : conflict
-                  ? 'Publish my version'
+                  ? 'Publicar minha versão'
                   : refused
-                    ? 'Publish again'
-                    : 'Publish to the brain'}
+                    ? 'Publicar novamente'
+                    : 'Publicar no cérebro'}
             </Button>
           </StoryAction>
         ) : null}
@@ -300,12 +300,12 @@ function RunState({
             disabled={waiting}
             loading={waiting && deciding === 'reject'}
           >
-            {waiting && deciding === 'reject' ? 'Discarding…' : 'Discard'}
+            {waiting && deciding === 'reject' ? 'Descartando…' : 'Descartar'}
           </Button>
         ) : null}
         {failed || stopped ? filesWait ? againButton(false) : <StoryAction>{againButton(true)}</StoryAction> : null}
         <Button size="sm" variant="ghost" onClick={() => void startOver()} disabled={waiting} loading={waiting && deciding === 'over'}>
-          Start over
+          Recomeçar
         </Button>
       </div>
       {waiting ? <WaitStatus /> : null}
@@ -316,11 +316,11 @@ function RunState({
 /** The two choices, as two tiles: the chosen one has the dark frame. */
 function ChoiceToggle({ value, onChange }: { value: Choice; onChange: (choice: Choice) => void }) {
   const options: Array<{ choice: Choice; label: string; icon: typeof Upload }> = [
-    { choice: 'website', label: 'From a website', icon: Globe },
-    { choice: 'import', label: 'Import', icon: Upload },
+    { choice: 'website', label: 'A partir de um site', icon: Globe },
+    { choice: 'import', label: 'Importar', icon: Upload },
   ];
   return (
-    <div role="radiogroup" aria-label="How to fill the brain" className="grid grid-cols-2 gap-2">
+    <div role="radiogroup" aria-label="Como preencher o cérebro" className="grid grid-cols-2 gap-2">
       {options.map(({ choice, label, icon: Icon }) => {
         const chosen = choice === value;
         return (
@@ -362,7 +362,7 @@ function ImportChoice({ cloud }: { cloud: boolean }) {
     try {
       await choose(await zipPickedFolder(list), name);
     } catch (error) {
-      toast.error("This folder can't be imported", {
+      toast.error('Esta pasta não pode ser importada', {
         description: error instanceof FolderZipError ? error.message : error instanceof Error ? error.message : undefined,
       });
     } finally {
@@ -373,24 +373,24 @@ function ImportChoice({ cloud }: { cloud: boolean }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="outline" disabled={busy} loading={reading !== null && !packing} onClick={() => zipInput.current?.click()}>
-        {reading && !packing ? null : <Upload aria-hidden />} {reading && !packing ? reading : 'Choose a zip'}
+        {reading && !packing ? null : <Upload aria-hidden />} {reading && !packing ? reading : 'Escolher arquivo zip'}
       </Button>
       <Button size="sm" variant="outline" disabled={busy} loading={packing} onClick={() => folderInput.current?.click()}>
-        {packing ? null : <Folder aria-hidden />} {packing ? 'Reading…' : 'Choose a folder'}
+        {packing ? null : <Folder aria-hidden />} {packing ? 'Lendo…' : 'Escolher pasta'}
       </Button>
       <input
         ref={zipInput}
         type="file"
         accept=".zip,application/zip"
         className="hidden"
-        aria-label="Zip of a brain to import"
+        aria-label="Arquivo zip do cérebro para importar"
         onChange={(event) => pickZip(event.target.files?.[0])}
       />
       <input
         ref={folderInput}
         type="file"
         className="hidden"
-        aria-label="Folder of a brain to import"
+        aria-label="Pasta do cérebro para importar"
         // The browser picks a folder, and gives its files with their paths inside it.
         webkitdirectory=""
         multiple
@@ -432,11 +432,11 @@ function WebsiteChoice({
         postJson<{ sessionId: string }>(
           '/api/setup/brain',
           { brand, website },
-          { next: 'The build can still start: look in the chat before you try again.' },
+          { next: 'A construção ainda pode iniciar: verifique no chat antes de tentar novamente.' },
         ),
       ).catch(noModel);
       if (started) onStarted(started.sessionId);
-    }, 'Madison could not start the build. Try again.');
+    }, 'O Madison não conseguiu iniciar a construção. Tente novamente.');
   }
 
   return (
@@ -444,7 +444,7 @@ function WebsiteChoice({
       {problem ? <Callout tone="danger">{problem}</Callout> : null}
       <div className="grid gap-2 @md:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="brain-brand">Brand name</Label>
+          <Label htmlFor="brain-brand">Nome da marca</Label>
           <Input
             id="brain-brand"
             name="brand"
@@ -456,13 +456,13 @@ function WebsiteChoice({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="brain-website">Website</Label>
+          <Label htmlFor="brain-website">Site</Label>
           <Input
             id="brain-website"
             name="website"
             value={website}
             onChange={(event) => onType({ website: event.target.value })}
-            placeholder="yourbrand.com"
+            placeholder="suaempresa.com.br"
             required
             inputMode="url"
             disabled={starting}
@@ -471,7 +471,7 @@ function WebsiteChoice({
       </div>
       <StoryAction>
         <Button type="submit" form="brain-website-form" size="lg" loading={starting}>
-          {starting ? 'Starting…' : 'Build my brain'}
+          {starting ? 'Iniciando…' : 'Construir meu cérebro'}
         </Button>
       </StoryAction>
       {starting ? <WaitStatus /> : null}
@@ -528,11 +528,11 @@ export function BrainStep({
   // keeps the last answer.
   if (!brain.data)
     return brain.isPending ? (
-      <Skeleton className="h-24 w-full" aria-label="Loading the brain" />
+      <Skeleton className="h-24 w-full" aria-label="Carregando o cérebro" />
     ) : (
-      <p className="type-body text-muted-foreground">The brain can't be read now. Skip this step, and fill it later on the Brain page.</p>
+      <p className="type-body text-muted-foreground">Não foi possível ler o cérebro agora. Pule esta etapa e preencha depois na página Cérebro.</p>
     );
-  if (!brain.data.starter) return <SetupStep title="Your brain" state="done" line="Madison knows your company." />;
+  if (!brain.data.starter) return <SetupStep title="Seu cérebro" state="done" line="O Madison conhece sua empresa." />;
   if (run)
     return (
       <RunState key={run} id={run} onGone={forgetRun} onBuild={onBuild} onAgain={keepRun} onPublished={onPublished} onModel={onModel} />

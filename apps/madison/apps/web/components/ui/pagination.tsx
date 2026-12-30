@@ -64,15 +64,15 @@ export function Pagination({ page, pages, total, limit, loading, onPageChange, p
       <div className="flex items-center justify-center gap-3 sm:justify-start">
         {/* A note may wrap under the range on a phone, never inside either part. */}
         <p className="text-sm text-muted-foreground look-v2:text-sm tabular-nums">
-          <span className="whitespace-nowrap">{from.toLocaleString("en-US")}&ndash;{to.toLocaleString("en-US")} of {total.toLocaleString("en-US")}{noun && ` ${noun}`}</span>
+          <span className="whitespace-nowrap">{from.toLocaleString("pt-BR")}&ndash;{to.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}{noun && ` ${noun}`}</span>
           {note && <span className="whitespace-nowrap"> · {note}</span>}
         </p>
         {sizes && onLimitChange && (
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             {/* Under xl the number alone does: the label would squeeze a pager that shares its row with tabs. */}
-            <span className="hidden whitespace-nowrap xl:inline">Rows per page</span>
+            <span className="hidden whitespace-nowrap xl:inline">Linhas por página</span>
             <Select value={String(limit)} onValueChange={(value) => onLimitChange(Number(value))} disabled={loading}>
-              <SelectTrigger aria-label="Rows per page" className="h-8 w-auto gap-1 px-2 text-xs tabular-nums">
+              <SelectTrigger aria-label="Linhas por página" className="h-8 w-auto gap-1 px-2 text-xs tabular-nums">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -90,7 +90,7 @@ export function Pagination({ page, pages, total, limit, loading, onPageChange, p
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Previous page"
+            aria-label="Página anterior"
             onClick={() => onPageChange(page - 1)}
             disabled={page === 1 || loading}
           >
@@ -110,7 +110,7 @@ export function Pagination({ page, pages, total, limit, loading, onPageChange, p
                 size="icon-sm"
                 className={cn("text-xs", item === page && "pointer-events-none")}
                 aria-current={item === page ? "page" : undefined}
-                aria-label={`Page ${item}`}
+                aria-label={`Página ${item}`}
                 onClick={() => { if (item !== page) onPageChange(item); }}
                 disabled={loading}
               >
@@ -122,7 +122,7 @@ export function Pagination({ page, pages, total, limit, loading, onPageChange, p
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Next page"
+            aria-label="Próxima página"
             onClick={() => onPageChange(page + 1)}
             disabled={page === pages || loading}
           >

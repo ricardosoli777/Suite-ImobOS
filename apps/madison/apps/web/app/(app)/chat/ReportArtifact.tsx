@@ -28,7 +28,7 @@ export const reportViewOf = ({ reportId, ...report }: ReportEvent): ReportView =
 
 const reportPath = (id: string) => `/reports/${id}`;
 
-const revisionLabel = (revision: number) => `Revision ${revision}`;
+const revisionLabel = (revision: number) => `Revisão ${revision}`;
 
 function ChartBlock({ chart }: { chart: Extract<ReportBlock, { type: 'chart' }>['chart'] }) {
   const input = useMemo(() => ({ ...chart }), [chart]);
@@ -49,10 +49,10 @@ export function ReportBody({ report, bodyRef }: { report: ReportView; bodyRef: R
 }
 
 function copied(what: string): void {
-  toast.success(`${what} copied`);
+  toast.success(`${what} copiado`);
 }
 function notCopied(): void {
-  toast.error('Could not copy the report');
+  toast.error('Não foi possível copiar o relatório');
 }
 
 /** Copy link and Copy stay in view as icons; markdown and the PDF fold into "More actions". */
@@ -69,28 +69,28 @@ export function reportActions({
   return {
     icons: [
       {
-        label: 'Copy link',
+        label: 'Copiar link',
         icon: Link,
         onClick: () =>
           navigator.clipboard.writeText(`${window.location.origin}${reportPath(report.id)}`).then(() => copied('Link'), notCopied),
       },
       {
-        label: 'Copy',
+        label: 'Copiar',
         icon: Copy,
         onClick: () => {
           const node = bodyRef.current;
-          const html = node ? reportHtml({ report, node }) : Promise.reject(new Error('Report not rendered'));
-          return copyRichText({ html, text: markdown() }).then(() => copied('Report'), notCopied);
+          const html = node ? reportHtml({ report, node }) : Promise.reject(new Error('Relatório não renderizado'));
+          return copyRichText({ html, text: markdown() }).then(() => copied('Relatório'), notCopied);
         },
       },
     ],
     more: [
       {
-        label: 'Copy as markdown',
+        label: 'Copiar como Markdown',
         icon: FileText,
         onClick: () => navigator.clipboard.writeText(markdown()).then(() => copied('Markdown'), notCopied),
       },
-      { label: 'Download PDF', icon: Download, onClick: onPdf },
+      { label: 'Baixar PDF', icon: Download, onClick: onPdf },
     ],
   };
 }
@@ -106,7 +106,7 @@ export function ReportActionBar({ icons, more }: ReturnType<typeof reportActions
           </Button>
         </Tooltip>
       ))}
-      <RowActionsMenu label="More actions" actions={more.map(({ label, icon, onClick }) => ({ label, icon, onClick }))} />
+      <RowActionsMenu label="Mais ações" actions={more.map(({ label, icon, onClick }) => ({ label, icon, onClick }))} />
     </>
   );
 }
@@ -129,9 +129,9 @@ export function ReportArtifactCard({
     <>
       <span className="flex items-center gap-2 border-b border-border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
         <ScrollText className="size-3.5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate font-medium">Report</span>
+        <span className="min-w-0 flex-1 truncate font-medium">Relatório</span>
         {publishing ? (
-          <span role="status" aria-label="Publishing">
+          <span role="status" aria-label="Publicando">
             <Spinner />
           </span>
         ) : null}
@@ -149,7 +149,7 @@ export function ReportArtifactCard({
     <Button
       variant="ghost"
       onClick={onOpen}
-      aria-label={`Open report ${title}`}
+      aria-label={`Abrir relatório ${title}`}
       className={`${frame} h-auto whitespace-normal p-0 font-normal hover:bg-accent look-v2:p-0`}
     >
       {body}

@@ -42,10 +42,10 @@ type Tab = 'feed' | 'keywords' | MonitorView;
 
 const TABS: SubNavItem<Tab>[] = [
   { value: 'feed', label: 'Feed' },
-  { value: 'keywords', label: 'Keywords' },
-  { value: 'signals', label: 'Signals' },
-  { value: 'changes', label: 'Changes' },
-  { value: 'runs', label: 'Runs' },
+  { value: 'keywords', label: 'Palavras-chave' },
+  { value: 'signals', label: 'Alertas' },
+  { value: 'changes', label: 'Alterações' },
+  { value: 'runs', label: 'Execuções' },
 ];
 
 const FEED_KEY = [...MADISON_QUERY_KEY, 'feed'];
@@ -70,7 +70,7 @@ const hasEnded = (before: FeedResponse | undefined, now: FeedResponse) =>
 
 function Loading() {
   return (
-    <div className="space-y-(--size-page-gutter)" aria-label="Loading Madison">
+    <div className="space-y-(--size-page-gutter)" aria-label="Carregando Madison">
       <Skeleton className="h-7 w-64 max-w-full" />
       <div className={FOCUS_GRID}>
         <OverviewSkeleton />
@@ -114,7 +114,7 @@ export function MadisonDashboard({ cloud = false }: { cloud?: boolean }) {
       if (answer.since) return endOfChecks(kind, answer.since, { cloud });
       const checked = answer.accounts ?? [];
       if (checked.some(({ status }) => status === 'parked'))
-        throw new NoDataError(`The ${kind} check got no data from Zernio.${nextByItself(feed.data?.status.kinds[kind].nextAt ?? null)}`, {
+        throw new NoDataError(`A verificação (${kind}) não recebeu dados do Zernio.${nextByItself(feed.data?.status.kinds[kind].nextAt ?? null)}`, {
           again: true,
         });
       // An account whose check ran already was skipped: its end is still to come.
@@ -127,10 +127,10 @@ export function MadisonDashboard({ cloud = false }: { cloud?: boolean }) {
       if (!end) return;
       const at = localMoment(new Date(end.endedAt));
       const found = {
-        description: end.opened === null ? undefined : `${end.opened || 'No'} new ${end.opened === 1 ? 'problem' : 'problems'}`,
+        description: end.opened === null ? undefined : `${end.opened || 'Nenhum'} novo${end.opened === 1 ? ' problema' : 's problemas'}`,
       };
-      if (end.before) toast.info(`The ${kind} check ran already. It ended ${at}.`, found);
-      else toast.success(`The ${kind} check ended ${at}.`, found);
+      if (end.before) toast.info(`A verificação (${kind}) já foi executada. Concluída ${at}.`, found);
+      else toast.success(`Verificação (${kind}) concluída ${at}.`, found);
     },
     onError: (err: Error, kind) => {
       if (err instanceof NoModelGiven) return;
@@ -209,7 +209,7 @@ export function MadisonDashboard({ cloud = false }: { cloud?: boolean }) {
   const tabs = <PlatformTabs value={platform} onChange={setPlatform} />;
   const controls = (
     <div className="flex items-center gap-2 sm:ml-auto">
-      {data ? <span className="text-xs text-muted-foreground">Updated {formatClock({ iso: data.generatedAt, timeZone })}</span> : null}
+      {data ? <span className="text-xs text-muted-foreground">Atualizado às {formatClock({ iso: data.generatedAt, timeZone })}</span> : null}
       {data ? (
         <Button variant="outline" size="sm" onClick={openChecks}>
           {sweeping ? (
@@ -228,21 +228,21 @@ export function MadisonDashboard({ cloud = false }: { cloud?: boolean }) {
               ))}
             </span>
           )}
-          {sweeping ? 'Checks running' : notRun === 0 ? 'Checks' : notRun === 1 ? '1 check did not run' : `${notRun} checks did not run`}
+          {sweeping ? 'Verificando…' : notRun === 0 ? 'Verificações' : notRun === 1 ? '1 verificação pendente' : `${notRun} verificações pendentes`}
           {sweeping || missedOn.length === 0 ? null : (
             <>
               {' '}
-              <span className="sr-only">on {missedOn.map((one) => MADISON_PLATFORM_LABELS[one]).join(' and ')}</span>
+              <span className="sr-only">em {missedOn.map((one) => MADISON_PLATFORM_LABELS[one]).join(' e ')}</span>
             </>
           )}
         </Button>
       ) : null}
-      <Tooltip content="Refresh">
+      <Tooltip content="Atualizar">
         <Button
           variant="outline"
           size="icon-sm"
           className="disabled:opacity-100"
-          aria-label="Refresh"
+          aria-label="Atualizar"
           onClick={() => refresh.mutate()}
           disabled={refresh.isPending}
         >

@@ -7,7 +7,7 @@ import { chatReportParamsSchema } from '@/libs/reports/params';
 
 import { ReportPage } from './ReportPage';
 
-export const metadata: Metadata = { title: 'Report' };
+export const metadata: Metadata = { title: 'Relatório' };
 
 /** A report Madison published in a chat, on its own page: the link staff share and the page the PDF prints from. */
 export default async function MadisonReportPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ print?: string }> }) {

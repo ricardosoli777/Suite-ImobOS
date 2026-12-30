@@ -35,8 +35,8 @@ interface RoutineForm extends ScopeValues, ScheduleValues {
 }
 
 const THREAD_OPTIONS: FilterOption[] = [
-  { value: 'new', label: 'A new chat each run' },
-  { value: 'same', label: 'The same chat every run' },
+  { value: 'new', label: 'Uma nova conversa a cada execução' },
+  { value: 'same', label: 'A mesma conversa em todas as execuções' },
 ];
 
 function initialForm({ routine, watched }: { routine: ChatRoutine | null; watched: readonly WatchedAccount[] }): RoutineForm {
@@ -56,7 +56,7 @@ function initialForm({ routine, watched }: { routine: ChatRoutine | null; watche
  */
 export function runtimeLine(runtimes: ChatRuntimes | undefined): string | null {
   if (!runtimes?.runtime || !runtimes.newChats || runtimes.runtime === runtimes.newChats) return null;
-  return `This chat runs on ${PROVIDER_LABELS[runtimes.runtime]}. New chats run on ${PROVIDER_LABELS[runtimes.newChats]}.`;
+  return `Esta conversa roda em ${PROVIDER_LABELS[runtimes.runtime]}. Novas conversas rodam em ${PROVIDER_LABELS[runtimes.newChats]}.`;
 }
 
 const isFixedRange = (values: RoutineForm) => values.every !== 'off' && values.dates !== null && 'from' in values.dates;
@@ -90,32 +90,32 @@ export function RoutineDialog({
   const off = (values: RoutineForm) => values.every === 'off';
 
   const fields: FormViewField<RoutineForm>[] = [
-    { type: 'text', name: 'name', label: 'Name', required: true, maxLength: 80, autoFocus: true, placeholder: 'Weekly CPA report' },
-    promptField<RoutineForm, 'prompt'>({ name: 'prompt', label: 'Prompt', required: true, rows: 6, placeholder: 'What Madison should do' }),
+    { type: 'text', name: 'name', label: 'Nome', required: true, maxLength: 80, autoFocus: true, placeholder: 'Relatório semanal de CPA' },
+    promptField<RoutineForm, 'prompt'>({ name: 'prompt', label: 'Instrução', required: true, rows: 6, placeholder: 'O que a Madison deve fazer' }),
     ...scopeFields<RoutineForm>({
       timeZone,
-      noneLabel: 'As the prompt says',
+      noneLabel: 'Conforme a instrução',
       datesHelp: (values) =>
         isFixedRange(values) ? (
           <span className="text-foreground">
-            <WarningMark />A fixed range covers the same days on every scheduled run.
+            <WarningMark />Um período fixo cobre os mesmos dias em toda execução agendada.
           </span>
         ) : null,
     }),
-    { type: 'select', name: 'every', label: 'Repeat', required: true, group: 'Schedule', options: CADENCE_OPTIONS },
+    { type: 'select', name: 'every', label: 'Repetir', required: true, group: 'Agendamento', options: CADENCE_OPTIONS },
     daysField<RoutineForm>(),
     timeField<RoutineForm>({ hidden: off, help: (values) => nextRunCaption({ values, timeZone }) }),
     {
       type: 'switch',
       name: 'enabled',
-      label: 'Run on this schedule',
+      label: 'Executar neste agendamento',
       hidden: off,
-      help: 'Nobody watches a scheduled run. To keep what it learned, open its chat.',
+      help: 'Ninguém acompanha uma execução agendada. Para salvar o que ela aprendeu, abra a conversa.',
     },
     {
       type: 'select',
       name: 'thread',
-      label: 'Runs go to',
+      label: 'Destino das execuções',
       required: true,
       options: THREAD_OPTIONS,
       help: (values, setValue) =>
@@ -128,12 +128,12 @@ export function RoutineDialog({
                   {otherRuntime}
                 </span>
                 <Button type="button" variant="outline" size="sm" onClick={() => setValue('thread', 'new')}>
-                  A new chat each run
+                  Uma nova conversa a cada execução
                 </Button>
               </>
             ) : null}
             <Button asChild variant="link" size="inline" className="type-caption">
-              <a href={`/chat?conversation=${threadSessionId}`}>Open the current chat</a>
+              <a href={`/chat?conversation=${threadSessionId}`}>Abrir a conversa atual</a>
             </Button>
           </span>
         ) : null,
@@ -152,7 +152,7 @@ export function RoutineDialog({
     return saveOrExplain({
       save: () => onSave(draft),
       values,
-      gone: 'This routine was deleted. Restore it from Deleted routines, then edit it.',
+      gone: 'Esta rotina foi excluída. Restaure-a em Rotinas excluídas para editar.',
     });
   };
 
@@ -163,11 +163,11 @@ export function RoutineDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={routine ? 'Edit routine' : 'New routine'}
+      title={routine ? 'Editar rotina' : 'Nova rotina'}
       initialValues={initialForm({ routine, watched })}
       fields={fields}
       onSubmit={save}
-      submitDisabledReason={(values) => (!values.name.trim() || !values.prompt.trim() ? 'Add a name and a prompt first.' : null)}
+      submitDisabledReason={(values) => (!values.name.trim() || !values.prompt.trim() ? 'Adicione um nome e uma instrução primeiro.' : null)}
     />
   );
 }

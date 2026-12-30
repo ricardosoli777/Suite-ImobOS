@@ -51,11 +51,11 @@ function statusOf({ result, permission }: { result: ToolResult; permission: Perm
 const languageOf = (path: string): BundledLanguage | undefined => LANGUAGES[path.split('.').pop()?.toLowerCase() ?? ''];
 
 const STATUS: Record<Status, { label: string; icon: ReactNode }> = {
-  running: { label: 'Running', icon: <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> },
-  waiting: { label: 'Waiting for approval', icon: <ShieldQuestion className="size-3.5 text-muted-foreground" /> },
-  done: { label: 'Completed', icon: <Check className="size-3.5 text-foreground" /> },
-  failed: { label: 'Failed', icon: <ErrorMark className="mr-0 size-3.5" /> },
-  denied: { label: 'Denied', icon: <ErrorMark className="mr-0 size-3.5" /> },
+  running: { label: 'Executando', icon: <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> },
+  waiting: { label: 'Aguardando aprovação', icon: <ShieldQuestion className="size-3.5 text-muted-foreground" /> },
+  done: { label: 'Concluído', icon: <Check className="size-3.5 text-foreground" /> },
+  failed: { label: 'Falhou', icon: <ErrorMark className="mr-0 size-3.5" /> },
+  denied: { label: 'Recusado', icon: <ErrorMark className="mr-0 size-3.5" /> },
 };
 /** Shown as words, not just an icon: the card is closed and the permission card below holds the details. */
 const SPOKEN: ReadonlySet<Status> = new Set(['waiting', 'denied']);
@@ -132,8 +132,8 @@ type Exact = { exact: boolean };
 
 function Diff({ oldText, newText, path, exact }: { oldText: string; newText: string; path: string } & Exact) {
   const lines = [...oldText.split('\n').map((line) => `-${line}`), ...newText.split('\n').map((line) => `+${line}`)];
-  if (exact) return <PlainText text={lines.join('\n')} label={`Changes to ${path}`} />;
-  return <CodeBlock code={lines.join('\n')} language="diff" className="max-h-80 overflow-auto text-xs" aria-label={`Changes to ${path}`} />;
+  if (exact) return <PlainText text={lines.join('\n')} label={`Alterações em ${path}`} />;
+  return <CodeBlock code={lines.join('\n')} language="diff" className="max-h-80 overflow-auto text-xs" aria-label={`Alterações em ${path}`} />;
 }
 
 function FileContent({ content, path, exact }: { content: string; path: string } & Exact) {
@@ -174,9 +174,9 @@ const TODO_ICONS: Record<string, ReactNode> = {
 function Todos({ input }: { input: Record<string, unknown> }) {
   const todos = Array.isArray(input.todos) ? (input.todos as Array<Record<string, unknown>>) : [];
   return (
-    <section aria-label="Todos" className="not-prose w-full overflow-hidden rounded-md border border-border">
+    <section aria-label="Tarefas" className="not-prose w-full overflow-hidden rounded-md border border-border">
       <p className="flex items-center gap-2 bg-muted/60 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-        <ListTodo className="size-3.5" /> Todos
+        <ListTodo className="size-3.5" /> Tarefas
       </p>
       <ul className="space-y-1 bg-card p-3 text-xs">
         {todos.map((todo, index) => (
@@ -218,7 +218,7 @@ const inlineJson = (value: unknown) => JSON.stringify(value);
 export function ArgumentList({ values, exact = false }: { values: Record<string, unknown>; exact?: boolean }) {
   const entries = Object.entries(values);
   const spaces = exact ? 'whitespace-pre-wrap ' : '';
-  if (entries.length === 0) return <p className="text-xs text-muted-foreground">No arguments</p>;
+  if (entries.length === 0) return <p className="text-xs text-muted-foreground">Sem argumentos</p>;
   return (
     <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
       {entries.map(([key, value]) => (
@@ -254,10 +254,10 @@ function RowsOutput({ rows, json }: { rows: Row[]; json: unknown }) {
         onClick={() => setRaw(!raw)}
         className="rounded-md border border-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
       >
-        Raw
+        Bruto
       </button>
       {raw ? (
-        <CodeBlock code={JSON.stringify(json, null, 2)} language="json" className="text-xs" aria-label="Raw output" />
+        <CodeBlock code={JSON.stringify(json, null, 2)} language="json" className="text-xs" aria-label="Saída bruta" />
       ) : (
         <RowsTable rows={rows} />
       )}
@@ -278,7 +278,7 @@ function McpOutput({ result }: { result: ToolResult }) {
   const rows = rowsOf(json);
   if (rows) return <RowsOutput rows={rows} json={json} />;
   if (isRow(json)) return <ArgumentList values={json} />;
-  return <CodeBlock code={JSON.stringify(json, null, 2)} language="json" className="text-xs" aria-label="Output" />;
+  return <CodeBlock code={JSON.stringify(json, null, 2)} language="json" className="text-xs" aria-label="Saída" />;
 }
 
 const JSON_BLOCK = 'max-h-80 overflow-auto text-xs';
@@ -299,9 +299,9 @@ function GenericTool({ block, result, status }: { block: ToolUse; result: ToolRe
   const output = result && !result.isError ? jsonOf(result.content) : undefined;
   return (
     <Step icon={Wrench} title={block.name} status={status}>
-      <CodeBlock code={JSON.stringify(block.input, null, 2)} language="json" className={JSON_BLOCK} aria-label="Input" />
+      <CodeBlock code={JSON.stringify(block.input, null, 2)} language="json" className={JSON_BLOCK} aria-label="Entrada" />
       {output && typeof output === 'object' ? (
-        <CodeBlock code={JSON.stringify(output, null, 2)} language="json" className={JSON_BLOCK} aria-label="Output" />
+        <CodeBlock code={JSON.stringify(output, null, 2)} language="json" className={JSON_BLOCK} aria-label="Saída" />
       ) : (
         <Output result={result} />
       )}
@@ -317,7 +317,7 @@ function PublishedReport({ input, result }: { input: Record<string, unknown>; re
   const latest = published ? reports?.reports[published.reportId] : undefined;
   return (
     <ReportArtifactCard
-      title={latest?.title ?? (str(input.title) || 'Report')}
+      title={latest?.title ?? (str(input.title) || 'Relatório')}
       summary={latest ? latest.summary : str(input.summary) || undefined}
       revision={published?.revision ?? null}
       publishing={!result}
@@ -350,11 +350,11 @@ export function ToolSteps({
     <Collapsible open={open ?? active} onOpenChange={setOpen} className="group/steps not-prose w-full">
       <CollapsibleTrigger className="flex w-full items-center gap-2 py-1 text-left text-xs text-muted-foreground hover:text-foreground">
         {active ? <Loader2 className="size-3.5 shrink-0 animate-spin" /> : <Check className="size-3.5 shrink-0" />}
-        <span>{active ? `Running ${blocks.length} steps` : `Ran ${blocks.length} steps`}</span>
+        <span>{active ? `Executando ${blocks.length} etapas` : `${blocks.length} etapas executadas`}</span>
         {failed > 0 ? (
           <span className="text-foreground">
             <ErrorMark />
-            {failed} failed
+            {failed} {failed === 1 ? 'falhou' : 'falharam'}
           </span>
         ) : null}
         <ChevronDown className="size-3.5 shrink-0 transition-transform group-data-[state=open]/steps:rotate-180" />
@@ -385,8 +385,8 @@ export function ToolCall({ block, result: stored, permissions }: { block: ToolUs
       return (
         <Step
           icon={SquareTerminal}
-          title={str(input.description) || 'Run command'}
-          tag={input.run_in_background === true ? 'background' : undefined}
+          title={str(input.description) || 'Executar comando'}
+          tag={input.run_in_background === true ? 'segundo plano' : undefined}
           status={status}
         >
           {toolPreview({ name, input })}
@@ -395,7 +395,7 @@ export function ToolCall({ block, result: stored, permissions }: { block: ToolUs
       );
     case 'Read':
       return (
-        <Step icon={FileText} title={`Read ${filePath(input)}`} status={status}>
+        <Step icon={FileText} title={`Ler ${filePath(input)}`} status={status}>
           <Output result={result} />
         </Step>
       );
@@ -404,16 +404,16 @@ export function ToolCall({ block, result: stored, permissions }: { block: ToolUs
     case 'Write':
     case 'NotebookEdit':
       return (
-        <Step icon={FilePen} title={`${name === 'Write' ? 'Write' : 'Edit'} ${filePath(input)}`} status={status}>
+        <Step icon={FilePen} title={`${name === 'Write' ? 'Escrever' : 'Editar'} ${filePath(input)}`} status={status}>
           {toolPreview({ name, input })}
           {result?.isError ? <Output result={result} /> : null}
         </Step>
       );
     case 'Grep':
     case 'Glob': {
-      const where = str(input.path) ? ` in ${str(input.path)}` : '';
+      const where = str(input.path) ? ` em ${str(input.path)}` : '';
       return (
-        <Step icon={Search} title={`${name === 'Grep' ? 'Search' : 'Find'} ${str(input.pattern)}${where}`} status={status}>
+        <Step icon={Search} title={`${name === 'Grep' ? 'Buscar' : 'Encontrar'} ${str(input.pattern)}${where}`} status={status}>
           <Output result={result} />
         </Step>
       );
@@ -428,13 +428,13 @@ export function ToolCall({ block, result: stored, permissions }: { block: ToolUs
     case 'Task':
     case 'Agent':
       return (
-        <Step icon={Bot} title={str(input.description) || 'Subagent'} status={status}>
+        <Step icon={Bot} title={str(input.description) || 'Subagente'} status={status}>
           <Output result={result} markdown />
         </Step>
       );
     case 'Skill':
       return (
-        <Step icon={Sparkles} title={`Skill ${str(input.skill) || str(input.command)}`} status={status}>
+        <Step icon={Sparkles} title={`Habilidade ${str(input.skill) || str(input.command)}`} status={status}>
           <Output result={result} markdown />
         </Step>
       );

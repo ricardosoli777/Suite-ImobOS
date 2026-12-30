@@ -15,13 +15,13 @@ import { EmptyState } from '../paged-list';
 import { useDeletedConversations } from './use-conversations';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UNTITLED = 'New chat';
+const UNTITLED = 'Nova conversa';
 
 /** "today" on the last day, so a chat is never shown as gone while it is still listed. */
 export function daysLeft({ purgeAt, now }: { purgeAt: string; now: Date }): string {
   const days = Math.floor((new Date(purgeAt).getTime() - now.getTime()) / DAY_MS);
-  if (days < 1) return 'Removed for good today';
-  return `Removed for good in ${days} day${days === 1 ? '' : 's'}`;
+  if (days < 1) return 'Removida definitivamente hoje';
+  return `Removida definitivamente em ${days} dia${days === 1 ? '' : 's'}`;
 }
 
 function DeletedRow({
@@ -41,17 +41,17 @@ function DeletedRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-foreground">{title}</p>
         <p className="truncate text-xs text-muted-foreground">
-          Deleted {formatDateTime({ iso: chat.deletedAt, timeZone: browserTimeZone() })} ·{' '}
+          Excluída em {formatDateTime({ iso: chat.deletedAt, timeZone: browserTimeZone() })} ·{' '}
           {daysLeft({ purgeAt: chat.purgeAt, now: new Date() })}
         </p>
       </div>
       {busy ? <Spinner /> : null}
-      <Button variant="outline" size="sm" disabled={busy} aria-label={`Restore ${title}`} onClick={onRestore}>
-        <RotateCcw /> Restore
+      <Button variant="outline" size="sm" disabled={busy} aria-label={`Restaurar ${title}`} onClick={onRestore}>
+        <RotateCcw /> Restaurar
       </Button>
       {chat.canPurge ? (
-        <Button variant="ghost" size="sm" disabled={busy} aria-label={`Delete ${title} forever`} onClick={onPurge}>
-          <Trash2 /> Delete forever
+        <Button variant="ghost" size="sm" disabled={busy} aria-label={`Excluir ${title} definitivamente`} onClick={onPurge}>
+          <Trash2 /> Excluir definitivamente
         </Button>
       ) : null}
     </li>
@@ -65,13 +65,13 @@ export function DeletedChatsDialog({ onClose }: { onClose: () => void }) {
   const titleOf = (chat: DeletedChatSession) => chat.title ?? UNTITLED;
   const restore = (chat: DeletedChatSession) => {
     deleted.restore(chat.id).then(
-      () => toast.success(`"${titleOf(chat)}" restored`),
+      () => toast.success(`"${titleOf(chat)}" restaurada`),
       (error: Error) => toast.error(error.message),
     );
   };
   const purge = (chat: DeletedChatSession) => {
     deleted.purge(chat.id).then(
-      () => toast.success(`"${titleOf(chat)}" deleted for good`),
+      () => toast.success(`"${titleOf(chat)}" excluída definitivamente`),
       (error: Error) => toast.error(error.message),
     );
   };
@@ -82,23 +82,23 @@ export function DeletedChatsDialog({ onClose }: { onClose: () => void }) {
         if (!open) onClose();
       }}
       size="lg"
-      title="Deleted conversations"
+      title="Conversas excluídas"
       description={
         <span className="sr-only">
-          A deleted conversation stays here for 30 days. Restore it to get back its messages, reports and staged edits.
+          Uma conversa excluída permanece aqui por 30 dias. Restaure-a para recuperar mensagens, relatórios e edições preparadas.
         </span>
       }
     >
       <DrawerBody>
-        {deleted.failed ? <RetryCallout onRetry={deleted.retry}>Madison couldn&apos;t load the deleted conversations.</RetryCallout> : null}
+        {deleted.failed ? <RetryCallout onRetry={deleted.retry}>A Madison não conseguiu carregar as conversas excluídas.</RetryCallout> : null}
         {!deleted.failed && !deleted.items ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner /> Loading…
+            <Spinner /> Carregando…
           </p>
         ) : null}
-        {deleted.items?.length === 0 ? <EmptyState>No deleted conversations.</EmptyState> : null}
+        {deleted.items?.length === 0 ? <EmptyState>Nenhuma conversa excluída.</EmptyState> : null}
         {deleted.items && deleted.items.length > 0 ? (
-          <ul aria-label="Deleted conversations" className="divide-y divide-border">
+          <ul aria-label="Conversas excluídas" className="divide-y divide-border">
             {deleted.items.map((chat) => (
               <DeletedRow
                 key={chat.id}
@@ -115,13 +115,13 @@ export function DeletedChatsDialog({ onClose }: { onClose: () => void }) {
           onOpenChange={(open) => {
             if (!open) setPurging(null);
           }}
-          title="Delete forever?"
+          title="Excluir definitivamente?"
           description={
             purging
-              ? `"${titleOf(purging)}" is removed for good, with its messages, reports and staged edits. You cannot restore it.`
+              ? `"${titleOf(purging)}" será removida definitivamente, com suas mensagens, relatórios e edições preparadas. Não será possível restaurá-la.`
               : undefined
           }
-          confirmLabel="Delete forever"
+          confirmLabel="Excluir definitivamente"
           onConfirm={() => {
             if (purging) purge(purging);
             setPurging(null);

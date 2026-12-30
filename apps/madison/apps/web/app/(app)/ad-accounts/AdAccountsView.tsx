@@ -47,22 +47,22 @@ function ZernioProblem({
     return waiting ? (
       <WaitStatus text="Asking Zernio again…" />
     ) : (
-      <WaitProblem onRetry={() => void run(onRetry, 'Zernio does not answer.')}>
-        Zernio does not answer, so the state of your ad accounts is not known now.
+      <WaitProblem onRetry={() => void run(onRetry, 'O Zernio não responde.')}>
+        O Zernio não respondeu, então o status das contas de anúncio está indisponível agora.
       </WaitProblem>
     );
   const missing = zernio === 'no_key';
   // A self-hosted install has a key or the owner's Zernio login, and `login` is the connection of a hosted workspace.
   const [none, refused] = cloud
-    ? ['Madison has no Zernio key yet.', 'Zernio refuses the key of this Madison.']
-    : ['Madison is not connected to Zernio.', 'Zernio does not accept this Madison any more.'];
+    ? ['O Madison ainda não tem uma chave Zernio.', 'O Zernio recusou a chave deste Madison.']
+    : ['O Madison não está conectado ao Zernio.', 'O Zernio não aceita mais este Madison.'];
   const loginText =
-    login?.state === 'none' ? 'Madison is not connected to Zernio yet.' : 'Madison’s connection to Zernio does not work any more.';
+    login?.state === 'none' ? 'O Madison ainda não está conectado ao Zernio.' : 'A conexão do Madison com o Zernio não funciona mais.';
   const text = login ? loginText : missing ? none : refused;
   if (!canChange)
     return (
       <NoticeBar tone="warning" title={text}>
-        An owner of the workspace can change that.
+        O proprietário do workspace pode alterar isso.
       </NoticeBar>
     );
   return (
@@ -72,9 +72,9 @@ function ZernioProblem({
       action={
         <Button asChild size="sm" variant="outline">
           {missing && (!login || login.state === 'none') ? (
-            <Link href="/setup">Open the set-up</Link>
+            <Link href="/setup">Abrir configuração inicial</Link>
           ) : (
-            <Link href={login ? '/settings#zernio-login' : cloud ? '/settings#key-zernio' : '/settings'}>Open Settings</Link>
+            <Link href={login ? '/settings#zernio-login' : cloud ? '/settings#key-zernio' : '/settings'}>Abrir Configurações</Link>
           )}
         </Button>
       }
@@ -100,15 +100,15 @@ export function AdAccountsView({ canChange }: { canChange: boolean }) {
   if (loading)
     return (
       <div className="space-y-3">
-        {forPage(login.returned) ? <LoginReturnStatus login={login} /> : <WaitStatus text="Loading your ad accounts…" />}
-        <Skeleton className="h-40 w-full" aria-label="Loading the ad accounts" />
+        {forPage(login.returned) ? <LoginReturnStatus login={login} /> : <WaitStatus text="Carregando suas contas de anúncio…" />}
+        <Skeleton className="h-40 w-full" aria-label="Carregando contas de anúncio" />
       </div>
     );
   if (!accounts)
     return (
       <div className="space-y-3">
         {login.returned?.kind === 'connected' ? null : <LoginReturnStatus login={login} />}
-        <WaitProblem onRetry={() => void refetch()}>{`Madison could not load your ad accounts. ${reasonOf(error)}`.trim()}</WaitProblem>
+        <WaitProblem onRetry={() => void refetch()}>{`O Madison não conseguiu carregar suas contas de anúncio. ${reasonOf(error)}`.trim()}</WaitProblem>
       </div>
     );
 
@@ -130,12 +130,12 @@ export function AdAccountsView({ canChange }: { canChange: boolean }) {
       {login.returned?.platform === null ? <LoginReturnStatus login={login} /> : null}
       {detailsProblem && chosen > 0 ? (
         <WaitProblem onRetry={() => void details.refetch()}>
-          {`The last checks and the spend are missing here now. ${reasonOf(detailsProblem)}`.trim()}
+          {`As últimas verificações e o investimento estão indisponíveis agora. ${reasonOf(detailsProblem)}`.trim()}
         </WaitProblem>
       ) : null}
       {connected.length === 0 && zernio === 'connected' ? (
         <p className="text-sm text-foreground">
-          {canChange ? 'No ad account is connected yet.' : 'No ad account is connected yet. An owner of the workspace connects them.'}
+          {canChange ? 'Nenhuma conta de anúncio conectada ainda.' : 'Nenhuma conta de anúncio conectada ainda. O proprietário do workspace pode conectá-las.'}
         </p>
       ) : null}
       {connected.length + others.length > 0 ? (

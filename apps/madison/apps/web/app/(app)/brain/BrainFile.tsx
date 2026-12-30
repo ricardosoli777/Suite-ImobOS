@@ -14,7 +14,7 @@ import { formatBytes } from './brain-look';
 async function fetchFile(from: 'file' | 'text', path: string): Promise<CompanyFile> {
   const response = await timedFetch(`/api/brain/${from}?path=${encodeURIComponent(path)}`, { cache: 'no-store' });
   leaveWhenSignedOut(response);
-  if (!response.ok) throw new Error(`File answered ${response.status}`);
+  if (!response.ok) throw new Error(`O arquivo respondeu ${response.status}`);
   return response.json() as Promise<CompanyFile>;
 }
 
@@ -33,7 +33,7 @@ export function BrainFile({ path, from, heading = false }: { path: string; from:
   if (file.error)
     return (
       <RetryCallout onRetry={() => void file.refetch()}>
-        This file did not load. It may have moved: reload the page, or try again.
+        Este arquivo não carregou. Ele pode ter sido movido: recarregue a página ou tente novamente.
       </RetryCallout>
     );
   const { data } = file;
@@ -47,10 +47,10 @@ export function BrainFile({ path, from, heading = false }: { path: string; from:
       ) : null}
       {data.kind === 'too_big' ? (
         <p className="text-sm text-muted-foreground">
-          This file is {formatBytes(data.size)}. Files over {MAX_FILE_BYTES / 1024 / 1024} MB are not shown.
+          Este arquivo tem {formatBytes(data.size)}. Arquivos acima de {MAX_FILE_BYTES / 1024 / 1024} MB não são exibidos.
         </p>
       ) : data.kind === 'binary' ? (
-        <p className="text-sm text-muted-foreground">This file is not text, so it is not shown.</p>
+        <p className="text-sm text-muted-foreground">Este arquivo não é texto, por isso não é exibido.</p>
       ) : data.markdown ? (
         <Markdown>{readableMarkdown(data.content)}</Markdown>
       ) : (

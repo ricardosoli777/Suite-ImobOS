@@ -11,7 +11,7 @@ export type ShownRule = Pick<UserRule, 'id' | 'name' | 'platform' | 'active' | '
 
 /** "Checked 16 Dec, 10:00", or that the rule has not run yet. */
 export const checkedText = ({ lastCheckAt }: Pick<ShownRule, 'lastCheckAt'>, timeZone: string) =>
-  lastCheckAt ? `Checked ${formatDateTime({ iso: lastCheckAt, timeZone })}` : 'Not checked yet';
+  lastCheckAt ? `Verificada ${formatDateTime({ iso: lastCheckAt, timeZone })}` : 'Ainda não verificada';
 
 /** A rule that changes ads and asks nobody: a person should see it in the list, not only after opening it. */
 const changesAlone = ({ diagram }: Pick<ShownRule, 'diagram'>) => diagram.changes.length > 0 && !diagram.approval;
@@ -53,21 +53,21 @@ export function RuleRow({
         {hidesMore(rule) ? (
           <span className="whitespace-nowrap text-xs font-medium text-foreground">
             <WarningMark />
-            More in Zernio
+            Mais na Zernio
           </span>
         ) : null}
         {changesAlone(rule) ? (
           <span className="whitespace-nowrap text-xs font-medium text-foreground">
             <WarningMark />
-            Changes ads alone
+            Altera anúncios sozinha
           </span>
         ) : null}
         {rule.follows === false ? (
           <span title={followText(false)} className="whitespace-nowrap text-xs text-muted-foreground">
-            Not followed
+            Não acompanhada
           </span>
         ) : null}
-        <span className={rule.active ? 'font-medium' : 'text-muted-foreground'}>{rule.active ? 'On' : 'Paused'}</span>
+        <span className={rule.active ? 'font-medium' : 'text-muted-foreground'}>{rule.active ? 'Ativa' : 'Pausada'}</span>
       </button>
     </li>
   );

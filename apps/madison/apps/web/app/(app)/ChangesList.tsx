@@ -20,16 +20,16 @@ export const NO_CHANGE_FILTERS = { actor: ALL, origin: ALL, resourceType: ALL, o
 export type ChangeNarrowing = typeof NO_CHANGE_FILTERS;
 
 const OPERATION_OPTIONS = [
-  { value: ALL, label: 'Any action' },
-  { value: 'CREATE', label: 'Created' },
-  { value: 'UPDATE', label: 'Changed' },
-  { value: 'REMOVE', label: 'Removed' },
+  { value: ALL, label: 'Qualquer ação' },
+  { value: 'CREATE', label: 'Criado' },
+  { value: 'UPDATE', label: 'Alterado' },
+  { value: 'REMOVE', label: 'Removido' },
 ];
 const ORIGIN_OPTIONS = [
-  { value: ALL, label: 'Made by anyone' },
-  { value: 'staff', label: 'Made by staff' },
-  { value: 'platform', label: 'Made by the platform' },
-  { value: 'automation', label: 'Automation and tests' },
+  { value: ALL, label: 'Feito por qualquer pessoa' },
+  { value: 'staff', label: 'Feito pela equipe' },
+  { value: 'platform', label: 'Feito pela plataforma' },
+  { value: 'automation', label: 'Automação e testes' },
 ];
 const CLIENT_LABELS: Record<string, string> = {
   GOOGLE_ADS_API: 'Google Ads API',
@@ -80,30 +80,30 @@ export function ChangeFilters({
   const detailsSet = DETAIL_FIELDS.filter((field) => value[field] !== ALL).length;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter changes">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar alterações">
         {days}
         <FilterButton count={detailsSet + scopeSet} onReset={onReset}>
           {scope}
-          <FilterField label="Made by" value={value.origin} options={ORIGIN_OPTIONS} onChange={pick('origin')} />
+          <FilterField label="Feito por" value={value.origin} options={ORIGIN_OPTIONS} onChange={pick('origin')} />
           <FilterField
-            label="Changed by"
+            label="Alterado por"
             value={value.actor}
-            options={menu({ all: 'Anyone', values: options?.actors ?? [], picked: value.actor, label: (person) => person })}
-            searchPlaceholder="Find a person..."
+            options={menu({ all: 'Qualquer pessoa', values: options?.actors ?? [], picked: value.actor, label: (person) => person })}
+            searchPlaceholder="Buscar pessoa..."
             onChange={pick('actor')}
           />
           <FilterField
-            label="What changed"
+            label="O que mudou"
             value={value.resourceType}
-            options={menu({ all: 'Anything', values: options?.resourceTypes ?? [], picked: value.resourceType, label: sentenceEnum })}
+            options={menu({ all: 'Tudo', values: options?.resourceTypes ?? [], picked: value.resourceType, label: sentenceEnum })}
             onChange={pick('resourceType')}
           />
-          <FilterField label="Action" value={value.operation} options={OPERATION_OPTIONS} onChange={pick('operation')} />
+          <FilterField label="Ação" value={value.operation} options={OPERATION_OPTIONS} onChange={pick('operation')} />
           <FilterField
-            label="Made in"
+            label="Feito em"
             value={value.client}
             options={menu({
-              all: 'Anywhere',
+              all: 'Qualquer lugar',
               values: options?.clients ?? [],
               picked: value.client,
               label: (client) => CLIENT_LABELS[client] ?? sentenceEnum(client),
@@ -111,7 +111,7 @@ export function ChangeFilters({
             onChange={pick('client')}
           />
           <FilterToggle
-            label="Budget or bidding only"
+            label="Somente orçamento ou lances"
             checked={value.movesSpend !== ALL}
             onCheckedChange={(only) => pick('movesSpend')(only ? 'true' : ALL)}
           />
@@ -119,7 +119,7 @@ export function ChangeFilters({
       </div>
       <Button asChild variant="outline" size="sm">
         <a href={`/api/changes/export?${filterParams({ ...filters, platform, timeZone })}`} download>
-          <Download className="h-3.5 w-3.5" /> Download CSV
+          <Download className="h-3.5 w-3.5" /> Baixar CSV
         </a>
       </Button>
     </>
@@ -170,7 +170,7 @@ function changeColumns({
   return [
     {
       id: 'when',
-      header: 'When',
+      header: 'Quando',
       hideBelow: 'sm',
       headerClassName: 'w-60',
       className: 'tabular-nums text-muted-foreground',
@@ -178,7 +178,7 @@ function changeColumns({
     },
     {
       id: 'change',
-      header: 'Change',
+      header: 'Alteração',
       className: 'look-v2:max-sm:whitespace-normal',
       cell: (change) => (
         <span className="flex min-w-0 items-center gap-3">
@@ -191,7 +191,7 @@ function changeColumns({
     },
     {
       id: 'where',
-      header: 'Where',
+      header: 'Onde',
       hideBelow: 'lg',
       headerClassName: 'w-52',
       className: 'text-muted-foreground',
@@ -202,10 +202,10 @@ function changeColumns({
     },
     {
       id: 'affects',
-      header: 'Affects',
+      header: 'Impacto',
       hideBelow: 'lg',
       headerClassName: 'w-36',
-      cell: (change) => (change.movesSpend ? <Tag tone="neutral">Budget or bidding</Tag> : null),
+      cell: (change) => (change.movesSpend ? <Tag tone="neutral">Orçamento ou lance</Tag> : null),
     },
     {
       id: 'actions',
@@ -214,14 +214,14 @@ function changeColumns({
       className: 'w-28',
       cell: (change) => (
         <span className="flex items-center justify-end gap-1">
-          <Button variant="ghost" size="icon-xs" aria-label={`Ask Madison about ${change.text}`} onClick={() => onAsk(change)}>
+          <Button variant="ghost" size="icon-xs" aria-label={`Perguntar ao Madison sobre ${change.text}`} onClick={() => onAsk(change)}>
             <MessageSquareText aria-hidden />
           </Button>
           {hasDetails(change) ? (
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`Show what changed: ${change.text}`}
+              aria-label={`Mostrar o que mudou: ${change.text}`}
               aria-expanded={opened === change.id}
               onClick={() => onToggle(change)}
             >
@@ -242,7 +242,7 @@ export function ChangesList({ changes, pager, filtered }: { changes: ChangesPage
   const moment = useMoment();
   const [opened, setOpened] = useState<string | null>(null);
   if (changes.items.length === 0) {
-    return <EmptyState>{filtered ? 'No account change matches these filters.' : 'Nobody has changed the ad account yet.'}</EmptyState>;
+    return <EmptyState>{filtered ? 'Nenhuma alteração corresponde a estes filtros.' : 'Nenhuma alteração registrada ainda.'}</EmptyState>;
   }
   const toggle = (change: ChangeItem) => setOpened((before) => (before === change.id ? null : change.id));
   return (
@@ -255,7 +255,7 @@ export function ChangesList({ changes, pager, filtered }: { changes: ChangesPage
         rowOpens={hasDetails}
         expandedRow={(change) => (opened === change.id ? <ChangeDetails change={change} /> : null)}
         fitsPhone
-        empty={{ icon: History, title: 'No change yet.' }}
+        empty={{ icon: History, title: 'Nenhuma alteração ainda.' }}
         className={LIST_TABLE}
       />
       <ListPager pager={pager} total={changes.total} />

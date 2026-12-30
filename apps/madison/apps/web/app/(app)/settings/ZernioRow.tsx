@@ -26,10 +26,10 @@ import { NOT_CONNECTED, NOT_TAKEN, ONLY_WHEN, TO_ALLOW, useZernioConnection } fr
 
 /** What an owner needs to know to do the next step, in place of the help that every member reads. */
 function helpFor(login: CloudZernioLogin, { label, help }: StateText, { canChange, byKey }: { canChange: boolean; byKey: boolean }) {
-  if (label === 'No answer' && login.state !== 'none')
-    return help && `${help} If this stays for an hour, ${canChange ? 'connect again' : 'tell an owner'}.`;
+  if (label === 'Sem resposta' && login.state !== 'none')
+    return help && `${help} Se isso continuar por uma hora, ${canChange ? 'conecte novamente' : 'avise um proprietário'}.`;
   if (byKey) return null;
-  if (label === 'Not working') help = NOT_TAKEN;
+  if (label === 'Não está funcionando') help = NOT_TAKEN;
   if (!canChange) return help;
   if (login.state === 'none') return NOT_CONNECTED;
   // With "View only" chosen, the button asks for no more.
@@ -37,7 +37,7 @@ function helpFor(login: CloudZernioLogin, { label, help }: StateText, { canChang
   return help;
 }
 
-const ADS_RIGHT = 'What Madison can do with your ads';
+const ADS_RIGHT = 'O que a Madison pode fazer com seus anúncios';
 
 /**
  * What Madison may do to the ads, as Zernio gave it, and the way to change it: up at once, down after a question. Madison can stop no rule
@@ -63,35 +63,35 @@ function AdsRight({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-56 text-sm text-foreground">
           <p className="font-medium">{ADS_RIGHT}</p>
-          <p>{login.mayWrite ? 'View and change' : 'View only'}</p>
+          <p>{login.mayWrite ? 'Ver e alterar' : 'Somente visualizar'}</p>
         </div>
         {!canChange || open ? null : login.mayWrite ? (
           <Button ref={button} type="button" size="sm" variant="outline" disabled={busy} onClick={() => setAsks(true)}>
-            Change to view only
+            Mudar para somente visualizar
           </Button>
         ) : (
           <Button type="button" size="sm" disabled={busy} onClick={() => void connect('allow')}>
-            Allow changes
+            Permitir alterações
           </Button>
         )}
       </div>
       {canChange && !login.mayWrite && !login.readOnlyChosen ? (
         <p className="text-sm text-foreground">
-          Madison can’t create alerts or change anything. {TO_ALLOW} {ONLY_WHEN}
+          A Madison não pode criar alertas nem alterar nada. {TO_ALLOW} {ONLY_WHEN}
         </p>
       ) : null}
       {open ? (
-        <div ref={part} tabIndex={-1} role="group" aria-label="Change to view only?" className="space-y-3 outline-none">
+        <div ref={part} tabIndex={-1} role="group" aria-label="Mudar para somente visualizar?" className="space-y-3 outline-none">
           <p className="text-sm text-foreground">
-            Change to view only? Madison can then only view your ads, and can’t create, change or stop alerts and rules.
+            Mudar para somente visualizar? A Madison poderá apenas ver seus anúncios e não poderá criar, alterar ou parar alertas e regras.
           </p>
           <RulesStayOn ended={false} />
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" loading={busy} disabled={stopsRules} onClick={() => void connect('read-only')}>
-              Change to view only
+              Mudar para somente visualizar
             </Button>
             <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAsks(false)}>
-              Cancel
+              Cancelar
             </Button>
           </div>
         </div>
@@ -125,29 +125,29 @@ export function ZernioRow({
   const { canChange } = keys;
   const byKey = usesZernioKey(keys);
   // The row of the ads says that it may only read.
-  const said = state.label === 'View only' ? ({ label: 'Connected', variant: 'success', help: null } as const) : state;
-  const text = busy && !asksDisconnect ? ({ label: 'Connecting', variant: 'neutral', help: null } as const) : said;
+  const said = state.label === 'Somente visualização' ? ({ label: 'Conectado', variant: 'success', help: null } as const) : state;
+  const text = busy && !asksDisconnect ? ({ label: 'Conectando', variant: 'neutral', help: null } as const) : said;
   const connected = login.state === 'connected';
   const connectButton = useRef<HTMLButtonElement>(null);
   const { part: question, button: disconnectButton } = useOpenFocus<HTMLDivElement>(canChange && asksDisconnect, connectButton);
   // What the button does now, and whether it is the next step or only a way that is there.
   const [action, next] = byKey
-    ? ['Connect Zernio', false]
+    ? ['Conectar Zernio', false]
     : login.state === 'none'
-      ? ['Connect', true]
+      ? ['Conectar', true]
       : orphan
-        ? ['Connect yours', true]
-        : ['Connect again', !connected || needsFix(said)];
+        ? ['Conectar a minha', true]
+        : ['Conectar novamente', !connected || needsFix(said)];
 
   return (
     <div id="zernio-login" className="scroll-mt-4">
       <ConnectionRow
         icon={<PlatformTile platform="zernio" glyph={ZernioMark} />}
         title="Zernio"
-        label="Zernio connection"
+        label="Conexão Zernio"
         tight={!canChange || asksDisconnect}
         name={login.workspaceName}
-        detail={byKey ? 'API key' : null}
+        detail={byKey ? 'API Key' : null}
         text={{ ...text, help: helpFor(login, text, { canChange, byKey }) }}
         actions={
           canChange && !asksDisconnect ? (
@@ -157,7 +157,7 @@ export function ZernioRow({
                 type="button"
                 size="sm"
                 variant={next ? 'outline' : 'ghost'}
-                aria-label={action === 'Connect' ? 'Connect Zernio' : undefined}
+                aria-label={action === 'Conectar' ? 'Conectar Zernio' : undefined}
                 loading={busy}
                 onClick={() => (setNote(null), void connect())}
               >
@@ -172,25 +172,25 @@ export function ZernioRow({
                   disabled={busy}
                   onClick={() => (setNote(null), setAsksDisconnect(true))}
                 >
-                  Disconnect
+                  Desconectar
                 </Button>
               )}
               {onUseKey ? (
                 <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onUseKey}>
-                  Use an API key instead
+                  Usar uma API Key em vez disso
                 </Button>
               ) : null}
             </>
           ) : null
         }
       >
-        {connected && !asksDisconnect && !['Not working', 'No answer'].includes(said.label) ? (
+        {connected && !asksDisconnect && !['Não está funcionando', 'Sem resposta'].includes(said.label) ? (
           <AdsRight login={login} canChange={canChange} busy={busy} connect={connect} />
         ) : null}
         {orphan ? (
           <Callout className="look-v2:text-foreground">
-            The person who connected Zernio is no owner of this workspace any more.{' '}
-            {canChange ? 'Connect yours' : 'An owner must connect theirs'}, or checks stop when that person removes Madison at Zernio.
+            A pessoa que conectou a Zernio não é mais proprietária deste espaço.{' '}
+            {canChange ? 'Conecte a sua' : 'Um proprietário precisa conectar a própria conta'}, ou as verificações param quando ela remover a Madison na Zernio.
             {canChange && login.mayWrite ? ` ${ZERNIO_FOR_ALERTS}` : null}
           </Callout>
         ) : null}
@@ -201,20 +201,20 @@ export function ZernioRow({
             ref={question}
             tabIndex={-1}
             role="group"
-            aria-label="Disconnect Zernio?"
+            aria-label="Desconectar Zernio?"
             className="outline-none flex flex-wrap items-center gap-2"
           >
             <p className="text-sm text-foreground">
               {hasKey
-                ? 'Disconnect Zernio? Madison then works with your API key, if it is of the same Zernio workspace.'
-                : 'Disconnect Zernio? Chats and checks then stop.'}
+                ? 'Desconectar a Zernio? A Madison passa a usar sua API Key, se ela for do mesmo espaço da Zernio.'
+                : 'Desconectar a Zernio? Conversas e verificações param.'}
             </p>
             <RulesStayOn ended={login.state === 'reconnect'} />
             <Button type="button" size="sm" loading={busy} disabled={stopsRules} onClick={() => void disconnect()}>
-              {busy ? 'Disconnecting…' : 'Disconnect'}
+              {busy ? 'Desconectando…' : 'Desconectar'}
             </Button>
             <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAsksDisconnect(false)}>
-              Cancel
+              Cancelar
             </Button>
           </div>
         ) : null}

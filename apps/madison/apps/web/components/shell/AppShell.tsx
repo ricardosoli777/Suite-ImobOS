@@ -24,18 +24,18 @@ import { cn } from '@/libs/utils/cn';
 
 import { NoticeSlotProvider } from './NoticeBar';
 import { CatMark } from './MadisonMark';
-import { ACCOUNTS_NAV, APP_NAV, appTrail, isNavActive, SETUP_NAV, type AppNavLabel } from './nav';
+import { ACCOUNTS_NAV, APP_NAV, appTrail, isNavActive, SETUP_NAV, type AppNavHref } from './nav';
 import { SetupFrame } from './SetupFrame';
 import { Breadcrumb, TopBarFrame } from './TopBar';
 import { UserMenu, type ShellUser } from './UserMenu';
 
-const NAV_ICONS: Record<AppNavLabel, typeof Activity> = {
-  Monitoring: Activity,
-  Rules: ListChecks,
-  Chat: MessageSquare,
-  Brain: BookOpen,
-  'Ad accounts': Megaphone,
-  'Set up': Rocket,
+const NAV_ICONS: Record<AppNavHref, typeof Activity> = {
+  '/': Activity,
+  '/rules': ListChecks,
+  '/chat': MessageSquare,
+  '/brain': BookOpen,
+  '/ad-accounts': Megaphone,
+  '/setup': Rocket,
 };
 
 // Row styles from Zernio's app shell, so the sidebar reads the same as in Zernio's app.
@@ -171,7 +171,7 @@ export function AppShell({
               <SidebarGroup className="overflow-x-hidden p-0">
                 <SidebarMenu>
                   {[...(setupTab ? [SETUP_NAV] : []), ...APP_NAV, ...(accountsTab ? [ACCOUNTS_NAV] : [])].map(({ href, label }) => {
-                    const Icon = NAV_ICONS[label];
+                    const Icon = NAV_ICONS[href];
                     const active = isNavActive(pathname, href);
                     return (
                       <SidebarMenuItem key={href}>

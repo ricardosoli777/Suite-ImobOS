@@ -43,7 +43,7 @@ export const BLACK_AND_WHITE = {
 } as CSSProperties;
 
 type Runtime = 'claude' | 'codex' | 'gemini';
-const NOT_KNOWN: StateText = { label: 'Not known', variant: 'neutral', help: null };
+const NOT_KNOWN: StateText = { label: 'Desconhecido', variant: 'neutral', help: null };
 
 /** Claude runs on an API key, or needs another one: the row of its login is the one of the key. */
 export const runsOnKey = (login: SetupAnswer['claude']) => login?.kind === 'api_key' && login.loginSource !== null;
@@ -52,22 +52,22 @@ export const runsOnKey = (login: SetupAnswer['claude']) => login?.kind === 'api_
 function ownClaudeText(setup: Pick<SetupAnswer, 'claude' | 'agentDown' | 'model'>): StateText {
   const text = claudeText(setup);
   if (!runsOnKey(setup.claude)) return text;
-  if (text.variant === 'warning') return { ...text, label: 'Key refused' };
+  if (text.variant === 'warning') return { ...text, label: 'Chave recusada' };
   if (text.variant !== 'success') return text;
-  return { ...text, label: setup.claude?.loginSource === 'settings' ? 'Set in .env' : 'Key saved' };
+  return { ...text, label: setup.claude?.loginSource === 'settings' ? 'Definida no .env' : 'Chave salva' };
 }
 
-const SAVED: StateText = { label: 'Key saved', variant: 'success', help: null };
-const NOT_TAKEN: StateText = { label: 'Not in use', variant: 'warning', help: "Madison's agent does not have this key yet." };
-const IN_ENV: StateText = { label: 'Set in .env', variant: 'success', help: null };
+const SAVED: StateText = { label: 'Chave salva', variant: 'success', help: null };
+const NOT_TAKEN: StateText = { label: 'Não está em uso', variant: 'warning', help: 'O agente do Madison ainda não recebeu esta chave.' };
+const IN_ENV: StateText = { label: 'Definida no .env', variant: 'success', help: null };
 type Login = { title: string; text: StateText };
 
 const CODEX_TITLES: Record<CodexUses, string> = {
-  openai: 'OpenAI API key',
-  endpoint: 'Endpoint key',
-  chatgpt: 'ChatGPT login',
-  codex_login: 'Codex login',
-  unknown: 'OpenAI login',
+  openai: 'API Key OpenAI',
+  endpoint: 'Chave do endpoint',
+  chatgpt: 'Login ChatGPT',
+  codex_login: 'Login Codex',
+  unknown: 'Login OpenAI',
 };
 
 /**
@@ -88,7 +88,7 @@ function otherLogin(
     if (source === 'unreadable') return { ...KEY_TEXT.unreadable, help: null };
     return silent ? NOT_KNOWN : KEY_TEXT.none;
   };
-  if (provider === 'gemini') return { title: 'Gemini API key', text: keyText('gemini', Boolean(status.agent?.keysInSettings.gemini)) };
+  if (provider === 'gemini') return { title: 'API Key Gemini', text: keyText('gemini', Boolean(status.agent?.keysInSettings.gemini)) };
   const { uses, envKey, keyRefused, loginKeyRefused, endpointKeyless } = codexLoginOf(status);
   const title = CODEX_TITLES[uses];
   const wrong = (refused: 'key' | 'login' | 'login_key' | null): Login => {
@@ -105,7 +105,7 @@ function otherLogin(
       text: {
         label,
         variant,
-        help: fields || (refused === 'key' && envKey) ? (line?.replaceAll('in the panel above', 'below') ?? null) : null,
+        help: fields || (refused === 'key' && envKey) ? (line?.replaceAll('no painel acima', 'abaixo') ?? null) : null,
       },
     };
   };
@@ -113,7 +113,7 @@ function otherLogin(
   switch (uses) {
     case 'chatgpt':
       if (status.codexLogin === 'refused') return wrong('login');
-      return { title, text: silent ? NOT_KNOWN : { label: 'Logged in', variant: 'success', help: null } };
+      return { title, text: silent ? NOT_KNOWN : { label: 'Conectado', variant: 'success', help: null } };
     case 'codex_login':
       if (loginKeyRefused) return wrong('login_key');
       return { title, text: silent ? NOT_KNOWN : SAVED };
@@ -181,10 +181,10 @@ export function OwnModel({
         <ConnectionRow
           icon={<ProviderTile provider={runs} />}
           title={PROVIDER_LABELS[runs]}
-          label="Model in use"
+          label="Modelo em uso"
           tight
           // With no answer of the agent nobody knows whether its settings name a model.
-          detail={id ?? (status?.agent ? 'Default model' : null)}
+          detail={id ?? (status?.agent ? 'Modelo padrão' : null)}
           // No key says this: the agent itself does not answer.
           text={setup.agentDown ? claudeText(setup) : null}
           actions={
@@ -194,16 +194,16 @@ export function OwnModel({
                 size="sm"
                 variant="outline"
                 aria-expanded={open}
-                aria-label={open ? 'Close the model' : 'Change the model'}
+                aria-label={open ? 'Fechar modelo' : 'Trocar modelo'}
                 onClick={() => setOpen(!open)}
               >
-                {open ? 'Close' : 'Change'}
+                {open ? 'Fechar' : 'Trocar'}
               </Button>
             )
           }
         />
         {open ? (
-          <div className="space-y-3 px-4 pb-3" role="group" aria-label="Model provider">
+          <div className="space-y-3 px-4 pb-3" role="group" aria-label="Provedor de modelo">
             {instead ?? choice}
           </div>
         ) : null}
@@ -215,8 +215,8 @@ export function OwnModel({
             key={provider}
             tight
             icon={<ProviderTile provider={provider} />}
-            title={row?.title ?? `${PROVIDER_LABELS[provider]} login`}
-            label={`${PROVIDER_LABELS[provider]} login`}
+            title={row?.title ?? `Login ${PROVIDER_LABELS[provider]}`}
+            label={`Login ${PROVIDER_LABELS[provider]}`}
             text={row?.text ?? null}
           >
             {/* What the page could not read is said once: under the model while its choice is open. */}
@@ -228,8 +228,8 @@ export function OwnModel({
         key="claude"
         tight
         icon={<ProviderTile provider="claude" />}
-        title={claudeOnKey ? 'Anthropic API key' : 'Claude login'}
-        label="Claude login"
+        title={claudeOnKey ? 'API Key Anthropic' : 'Login Claude'}
+        label="Login Claude"
         text={setup.agentDown ? NOT_KNOWN : ownClaudeText(setup)}
       >
         {children}
@@ -267,7 +267,7 @@ function ZernioState({
       title="Zernio"
       detail={describeKey(status)}
       // The pill says the state, and the button beside it what to do.
-      text={status?.source === 'reconnect' ? { ...text, label: 'Connection ended' } : text}
+      text={status?.source === 'reconnect' ? { ...text, label: 'Conexão encerrada' } : text}
       actions={actions}
     >
       {children}
@@ -292,7 +292,7 @@ function ZernioWays({ status, text }: { status: ZernioKeyStatus; text: StateText
       onClick={startTyping}
     >
       <KeyRound />
-      {stored ? 'Change' : 'Use an API key'}
+      {stored ? 'Trocar' : 'Usar uma API Key'}
     </Button>
   );
   const login = words ? (

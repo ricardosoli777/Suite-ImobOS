@@ -4,19 +4,19 @@ import type { AdChangeDiffEntry, AdChangeType, StagedChangeSummary } from '@/com
 type ChangeLevel = 1 | 2 | 3;
 
 const CHANGE_KINDS: Record<Exclude<AdChangeType, 'operation'>, { verb: string; level: ChangeLevel; suffix?: string }> = {
-  campaign_status: { verb: 'Change', level: 1, suffix: 'status' },
-  ad_set_status: { verb: 'Change', level: 2, suffix: 'status' },
-  ad_status: { verb: 'Change', level: 3, suffix: 'status' },
-  campaign_update: { verb: 'Update', level: 1 },
-  ad_set_update: { verb: 'Update', level: 2 },
-  ad_update: { verb: 'Update', level: 3 },
-  campaign_targeting: { verb: 'Update', level: 1, suffix: 'targeting' },
-  campaign_create: { verb: 'Create', level: 1 },
-  ad_set_create: { verb: 'Create', level: 2 },
-  ad_create: { verb: 'Create', level: 3 },
+  campaign_status: { verb: 'Alterar status de', level: 1 },
+  ad_set_status: { verb: 'Alterar status de', level: 2 },
+  ad_status: { verb: 'Alterar status de', level: 3 },
+  campaign_update: { verb: 'Atualizar', level: 1 },
+  ad_set_update: { verb: 'Atualizar', level: 2 },
+  ad_update: { verb: 'Atualizar', level: 3 },
+  campaign_targeting: { verb: 'Atualizar segmentação de', level: 1 },
+  campaign_create: { verb: 'Criar', level: 1 },
+  ad_set_create: { verb: 'Criar', level: 2 },
+  ad_create: { verb: 'Criar', level: 3 },
 };
 
-const STATUS_VERBS: Record<string, string> = { paused: 'Pause', active: 'Resume' };
+const STATUS_VERBS: Record<string, string> = { paused: 'Pausar', active: 'Retomar' };
 
 type LabelledChange = Pick<StagedChangeSummary, 'type' | 'platform' | 'request'>;
 type TypedChange = LabelledChange & { type: Exclude<AdChangeType, 'operation'> };
@@ -43,7 +43,7 @@ function operationLabel({ operation, platform }: { operation: string; platform: 
 
 /** "Update ad set", "Create campaign": what the list can say from the change's type alone. */
 export function changeLabel(change: LabelledChange): string {
-  if (!isTyped(change)) return change.request ? operationLabel({ operation: change.request.operation, platform: change.platform }) : 'Change';
+  if (!isTyped(change)) return change.request ? operationLabel({ operation: change.request.operation, platform: change.platform }) : 'Alteração';
   const { verb, suffix } = CHANGE_KINDS[change.type];
   return [verb, levelName(change), suffix].filter(Boolean).join(' ');
 }

@@ -32,7 +32,7 @@ function HostedModel({ only, onSaved }: { only: CloudProvider | null; onSaved: (
       // The page follows the set-up: until it is read again, the button waits.
       await queryClient.invalidateQueries({ queryKey: SETUP_KEY }, { cancelRefetch: false });
       onSaved();
-    }, 'The key is not saved. Try again.');
+    }, 'A chave não foi salva. Tente novamente.');
   };
   return (
     <>
@@ -44,7 +44,7 @@ function HostedModel({ only, onSaved }: { only: CloudProvider | null; onSaved: (
       </DrawerBody>
       <DrawerFooter>
         <Button type="submit" form="model-form" loading={waiting}>
-          {waiting ? 'Saving…' : 'Save'}
+          {waiting ? 'Salvando…' : 'Salvar'}
         </Button>
       </DrawerFooter>
     </>
@@ -57,13 +57,13 @@ function HostedPanel({ only, onSaved }: { only: CloudProvider | null; onSaved: (
   if (isLoadingError)
     return (
       <DrawerBody>
-        <WaitProblem onRetry={() => void refetch()}>The model cannot be read now.</WaitProblem>
+        <WaitProblem onRetry={() => void refetch()}>Não foi possível ler o modelo agora.</WaitProblem>
       </DrawerBody>
     );
   if (!keys)
     return (
       <DrawerBody>
-        <Skeleton className="h-40 w-full" aria-label="Loading the model" />
+        <Skeleton className="h-40 w-full" aria-label="Carregando modelo" />
       </DrawerBody>
     );
   if (keys.canChange) return <HostedModel only={only} onSaved={onSaved} />;
@@ -103,7 +103,7 @@ export function ModelPanel({
         if (!next) onClose();
       }}
       confirmClose={confirmClose}
-      title={only ? `Add your ${CLOUD_KEY_LABELS[CLOUD_PROVIDER_KEYS[only]]}` : 'Choose your model'}
+      title={only ? `Adicionar ${CLOUD_KEY_LABELS[CLOUD_PROVIDER_KEYS[only]]}` : 'Escolher modelo'}
     >
       {open ? (
         // Opened from a form, as the one of a new rule: React hands the submit of a key to that form too, which must not save.
@@ -136,13 +136,13 @@ function PanelContent({ only, onReady }: { only: CloudProvider | null; onReady: 
   if (isLoadingError)
     return (
       <DrawerBody>
-        <WaitProblem onRetry={() => void refetch()}>The model cannot be read now.</WaitProblem>
+        <WaitProblem onRetry={() => void refetch()}>Não foi possível ler o modelo agora.</WaitProblem>
       </DrawerBody>
     );
   if (!setup)
     return (
       <DrawerBody>
-        <Skeleton className="h-40 w-full" aria-label="Loading the model" />
+        <Skeleton className="h-40 w-full" aria-label="Carregando modelo" />
       </DrawerBody>
     );
   if (setup.cloud) return <HostedPanel only={only} onSaved={tell} />;

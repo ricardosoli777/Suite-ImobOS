@@ -6,7 +6,7 @@ import { hasSetup } from '@/libs/setup/self-hosted';
 
 import { AdAccountsView } from './AdAccountsView';
 
-export const metadata = { title: 'Ad accounts' };
+export const metadata = { title: 'Contas de anúncio' };
 
 /** The ad accounts that Madison works on: of a self-hosted Madison, or of the workspace in the cloud. A company's own hosted Madison has no such page. */
 export default async function AdAccountsPage() {

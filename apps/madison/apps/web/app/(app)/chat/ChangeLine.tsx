@@ -58,22 +58,22 @@ const SUMMARY_LINES = 3;
 
 /** The keyword writes in the words staff use; what `updateAdKeyword` does is read from its status. */
 const KEYWORD_TITLES: Record<string, string> = {
-  addAdKeywords: 'Add keywords',
-  updateAdKeyword: 'Update keyword',
-  removeAdKeyword: 'Remove keyword',
-  editCampaignNegativeKeywords: 'Edit negative keywords',
-  replaceCampaignNegativeKeywords: 'Replace negative keywords',
-  createAdNegativeKeywordList: 'Create negative keyword list',
-  editAdNegativeKeywordListKeywords: 'Edit negative keyword list',
-  replaceAdNegativeKeywordListKeywords: 'Replace negative keyword list',
+  addAdKeywords: 'Adicionar palavras-chave',
+  updateAdKeyword: 'Atualizar palavra-chave',
+  removeAdKeyword: 'Remover palavra-chave',
+  editCampaignNegativeKeywords: 'Editar palavras-chave negativas',
+  replaceCampaignNegativeKeywords: 'Substituir palavras-chave negativas',
+  createAdNegativeKeywordList: 'Criar lista de palavras-chave negativas',
+  editAdNegativeKeywordListKeywords: 'Editar lista de palavras-chave negativas',
+  replaceAdNegativeKeywordListKeywords: 'Substituir lista de palavras-chave negativas',
 };
 
 function keywordTitle(change: StagedAdChange): string | null {
   const operation = change.request?.operation;
   if (!operation || !Object.hasOwn(KEYWORD_TITLES, operation)) return null;
   const action = actionOfChange(change);
-  if (operation === 'updateAdKeyword' && action !== 'edit' && action !== 'create') return `${ACTION_PILLS[action].label} keyword`;
-  if (operation === 'addAdKeywords' && keywordWriteOf(change) === 'negative_keyword') return 'Add negative keywords';
+  if (operation === 'updateAdKeyword' && action !== 'edit' && action !== 'create') return `${ACTION_PILLS[action].label} palavra-chave`;
+  if (operation === 'addAdKeywords' && keywordWriteOf(change) === 'negative_keyword') return 'Adicionar palavras-chave negativas';
   return KEYWORD_TITLES[operation];
 }
 
@@ -86,10 +86,10 @@ export const titleOf = (change: StagedAdChange) =>
   });
 
 const ACTION_PILLS: Record<Exclude<ChangeAction, 'edit'>, { label: string; variant: PillVariant }> = {
-  create: { label: 'Create', variant: 'info' },
-  pause: { label: 'Pause', variant: 'info' },
-  resume: { label: 'Resume', variant: 'info' },
-  delete: { label: 'Delete', variant: 'danger' },
+  create: { label: 'Criar', variant: 'info' },
+  pause: { label: 'Pausar', variant: 'info' },
+  resume: { label: 'Retomar', variant: 'info' },
+  delete: { label: 'Excluir', variant: 'danger' },
 };
 
 /** What the change does, in one word coloured by what it does to delivery; the same action the summary counts and the tag shows. */
@@ -105,7 +105,7 @@ function actionOf(change: StagedAdChange): { label: string; variant: PillVariant
     return { label: said, variant: ACTION_PILLS[action].variant };
   }
   if (action !== 'edit') return ACTION_PILLS[action];
-  return { label: change.type === 'campaign_targeting' ? 'Update targeting' : 'Update', variant: 'info' };
+  return { label: change.type === 'campaign_targeting' ? 'Atualizar segmentação' : 'Atualizar', variant: 'info' };
 }
 
 /** Whether the tree shows this object by name over the change; its id is then in the tooltip of its kind. */
@@ -123,8 +123,8 @@ function subjectOf(change: StagedAdChange): ChangeField | null {
   const base = { kind: 'value', key: 'target', before: null, after: targetName, beforeUnknown: false } as const;
   const oneKeyword = change.request?.operation === 'updateAdKeyword' || change.request?.operation === 'removeAdKeyword';
   return oneKeyword
-    ? { ...base, label: 'Keyword', note: 'Zernio does not give its match type or ad group' }
-    : { ...base, label: isKeywordWrite(change) ? 'List' : copies ? 'Copy of' : 'On' };
+    ? { ...base, label: 'Palavra-chave', note: 'A Zernio não informa o tipo de correspondência nem o grupo de anúncios' }
+    : { ...base, label: isKeywordWrite(change) ? 'Lista' : copies ? 'Cópia de' : 'Em' };
 }
 
 /** The entries worth a row: a new object's name is its heading, and a delete is all in its pill. */
@@ -192,7 +192,7 @@ function readChange(change: StagedAdChange): ReadChange {
 /** Why a change has no values to show. Null for one that says it all with its name: a delete, a pause. */
 function emptyText(change: StagedAdChange): string | null {
   if (change.diff.length > 0 || change.creates || actionOfChange(change) === 'delete') return null;
-  return change.type === 'operation' ? 'This change sends no values.' : 'The object already holds every value of this change.';
+  return change.type === 'operation' ? 'Esta alteração não envia valores.' : 'O objeto já possui todos os valores desta alteração.';
 }
 
 /** The ad as it will show, then its copy line by line with the characters each line takes. */
@@ -215,12 +215,12 @@ function PreviewCard({ preview, copy }: { preview: CreatePreview; copy: AdCopyMo
   const [all, setAll] = useState(false);
   return (
     <section
-      aria-label={`New ${preview.word.toLowerCase()} ${preview.name}`}
+      aria-label={`Novo ${preview.word.toLowerCase()} ${preview.name}`}
       className="space-y-2 rounded-md border border-border bg-background p-2"
     >
       <div className="min-w-0">
         <p className="break-words type-caption text-muted-foreground">
-          New {preview.word.toLowerCase()}
+          Novo {preview.word.toLowerCase()}
           {preview.where ? ` · ${preview.where}` : ''}
         </p>
         <p className="break-words type-label-14 text-foreground">{preview.name}</p>
@@ -242,10 +242,10 @@ function PreviewCard({ preview, copy }: { preview: CreatePreview; copy: AdCopyMo
         <Collapsible open={all} onOpenChange={setAll}>
           <CollapsibleTrigger className="group/all flex items-center gap-1 rounded-sm type-body-14 text-muted-foreground hover:text-foreground">
             <ChevronDown className="size-3.5 shrink-0 -rotate-90 transition-transform group-data-[state=open]/all:rotate-0" />
-            {all ? 'Hide other values' : `${preview.rest.length} other ${preview.rest.length === 1 ? 'value' : 'values'}`}
+            {all ? 'Ocultar outros valores' : `${preview.rest.length} ${preview.rest.length === 1 ? 'outro valor' : 'outros valores'}`}
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-1.5">
-            <ChangeFieldList fields={preview.rest} label="Other values" />
+            <ChangeFieldList fields={preview.rest} label="Outros valores" />
           </CollapsibleContent>
         </Collapsible>
       ) : null}
@@ -257,8 +257,8 @@ function ChangeBody({ change, read, onAsk }: { change: StagedAdChange; read: Rea
   if (change.unread) {
     const said = change.diff[0]?.after;
     return (
-      <Callout tone="warning" title="Zernio did not give the values of this change">
-        {typeof said === 'string' ? said : 'Reload before you publish.'}
+      <Callout tone="warning" title="A Zernio não informou os valores desta alteração">
+        {typeof said === 'string' ? said : 'Recarregue antes de publicar.'}
         {change.alsoIn?.length ? <p>{alsoInText(change)}</p> : null}
       </Callout>
     );
@@ -277,12 +277,12 @@ function ChangeBody({ change, read, onAsk }: { change: StagedAdChange; read: Rea
       {empty ? <p className="type-body-14 text-muted-foreground">{empty}</p> : null}
       {read.copy && !preview ? <Copy model={read.copy} /> : null}
       {read.creatives.length > 0 ? (
-        <ol aria-label="Ads this change makes" className="space-y-4">
+        <ol aria-label="Anúncios criados por esta alteração" className="space-y-4">
           {read.creatives.map((creative, index) => (
             <li key={`${index}:${creative.name}`} className="space-y-2">
               <h4 className="break-words type-label-14 text-foreground">{creative.name}</h4>
               {creative.model ? <Copy model={creative.model} /> : null}
-              <ChangeFieldList fields={creative.fields} label={`Values of ${creative.name}`} />
+              <ChangeFieldList fields={creative.fields} label={`Valores de ${creative.name}`} />
               <Ids ids={creative.ids} />
             </li>
           ))}
@@ -291,13 +291,13 @@ function ChangeBody({ change, read, onAsk }: { change: StagedAdChange; read: Rea
       {preview ? (
         <PreviewCard preview={preview} copy={read.copy} />
       ) : (
-        <ChangeFieldList fields={read.fields} label={change.creates ? 'Values' : 'Changed values'} />
+        <ChangeFieldList fields={read.fields} label={change.creates ? 'Valores' : 'Valores alterados'} />
       )}
       <Ids ids={read.ids} />
       {onAsk ? (
         <Button variant="outline" size="sm" onClick={onAsk}>
           <MessageSquare />
-          Ask Madison to change this
+          Pedir à Madison para alterar isto
         </Button>
       ) : null}
     </div>
@@ -306,7 +306,7 @@ function ChangeBody({ change, read, onAsk }: { change: StagedAdChange; read: Rea
 
 /** The heading of a failed change: what this panel tried, or that Zernio itself says the change failed. */
 const failedTitle = (state: RowState | undefined) =>
-  state?.kind === 'failed' ? (state.decision === 'reject' ? 'Not discarded' : 'Problem') : 'Failed in Zernio';
+  state?.kind === 'failed' ? (state.decision === 'reject' ? 'Não descartada' : 'Problema') : 'Falhou na Zernio';
 
 /** Where the change stands: staged, then confirming and confirmed (or failed) once someone decides it. */
 function StateChip({ chip }: { chip: Chip }) {
@@ -322,13 +322,13 @@ function StateChip({ chip }: { chip: Chip }) {
 /** One value on one line. It says an unknown old value as plainly as the open change does. */
 const lineOf = (field: ChangeField) =>
   field.kind === 'value' && field.before === null && field.beforeUnknown
-    ? `${field.label}: before unknown → ${field.after}`
+    ? `${field.label}: anterior desconhecido → ${field.after}`
     : fieldSummary(field);
 
 /** A folded change: its first values, one line each, and how many more it has. */
 function FoldedLines({ read, unread }: { read: ReadChange; unread: boolean }) {
   const lines = unread
-    ? ['Zernio did not give its values']
+    ? ['A Zernio não informou os valores']
     : [...(read.copy?.groups.map(copyChangeSummary) ?? []), ...read.creatives.map(({ name }) => name), ...read.fields.map(lineOf)];
   if (lines.length === 0) return null;
   const hidden = lines.length - SUMMARY_LINES;
@@ -341,7 +341,7 @@ function FoldedLines({ read, unread }: { read: ReadChange; unread: boolean }) {
       ))}
       {hidden > 0 ? (
         <li>
-          and {hidden} other {hidden === 1 ? 'value' : 'values'}
+          e {hidden} {hidden === 1 ? 'outro valor' : 'outros valores'}
         </li>
       ) : null}
     </ul>
@@ -353,7 +353,7 @@ function FoldedWarnings({ read, indent }: { read: ReadChange; indent: boolean })
   const warnings = [...read.shared, ...read.fields.flatMap((field) => ('warning' in field && field.warning ? [field.warning] : []))];
   if (warnings.length === 0) return null;
   return (
-    <ul aria-label="Warnings" className={cn('break-words pb-1 pr-1 type-body-14 text-foreground', indent ? 'pl-12' : 'pl-6')}>
+    <ul aria-label="Avisos" className={cn('break-words pb-1 pr-1 type-body-14 text-foreground', indent ? 'pl-12' : 'pl-6')}>
       {warnings.map((warning) => (
         <li key={warning}>
           <WarningText>{warning}</WarningText>
@@ -395,7 +395,7 @@ export function ChangeLine({
                 <Checkbox
                   checked={selected.has(change.id)}
                   onCheckedChange={(on) => onSelect(change, on === true)}
-                  aria-label={`Select ${title}`}
+                  aria-label={`Selecionar ${title}`}
                 />
               ) : null}
             </span>
@@ -425,8 +425,8 @@ export function ChangeLine({
                 size="icon-sm"
                 variant="ghost"
                 onClick={() => onDiscard(change)}
-                aria-label={`Discard ${title}`}
-                title="Discard this change"
+                aria-label={`Descartar ${title}`}
+                title="Descartar esta alteração"
               >
                 <Trash2 />
               </Button>
@@ -480,7 +480,7 @@ export function changeSummaryLine(change: StagedAdChange): string {
   const { fields, copy, creatives } = readChange(change);
   const shown = fields.filter((field, at) => at === 0 || isAlwaysShown(field)).map(lineOf);
   const more = fields.length - shown.length + (copy?.groups.length ?? 0) + creatives.length;
-  const rest = more > 0 ? `${more} other ${more === 1 ? 'value' : 'values'}` : null;
+  const rest = more > 0 ? `${more} ${more === 1 ? 'outro valor' : 'outros valores'}` : null;
   if (shown.length === 0) return rest ? `${titleOf(change)}: ${rest}` : titleOf(change);
-  return `${titleOf(change)}: ${shown.join('; ')}${rest ? `, and ${rest}` : ''}`;
+  return `${titleOf(change)}: ${shown.join('; ')}${rest ? `, e ${rest}` : ''}`;
 }

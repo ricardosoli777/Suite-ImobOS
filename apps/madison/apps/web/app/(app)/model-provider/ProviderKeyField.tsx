@@ -18,10 +18,10 @@ import { useWait } from '@/hooks/use-wait';
 
 import { MODEL_KEY, type ModelStatus, providerKeyProblem, removeProviderKey, saveProviderKey } from './model-api';
 
-const PLACEHOLDERS: Record<ProviderKeyName, string> = { openai: 'sk-…', gemini: 'AIza…', endpoint: 'The key of the endpoint' };
+const PLACEHOLDERS: Record<ProviderKeyName, string> = { openai: 'sk-…', gemini: 'AIza…', endpoint: 'Chave do endpoint' };
 
 /** Shown as text. The other messages are for a screen reader: the check mark, or the empty field, shows the rest. */
-const UNCHECKED = 'Saved. Madison could not check this key. The first chat shows if it works.';
+const UNCHECKED = 'Salvo. O Madison não conseguiu validar esta chave agora. O primeiro chat confirmará se funciona.';
 
 /**
  * One key of a provider (`openai`, `gemini` or the custom `endpoint`), as AnthropicKeyPanel does it: a hidden field, read from the
@@ -75,8 +75,8 @@ export function ProviderKeyField({
       const answer = await saveProviderKey(name, typed);
       onChange(answer.model);
       setTyping(false);
-      setDone(answer.checked ? 'Saved. The key works.' : UNCHECKED);
-    }, 'The key is not saved. Try again.');
+      setDone(answer.checked ? 'Salvo. A chave funciona.' : UNCHECKED);
+    }, 'A chave não foi salva. Tente novamente.');
     // With no answer the key can still be saved: the page looks again.
     if (!saved) void queryClient.invalidateQueries({ queryKey: MODEL_KEY });
   };
@@ -86,8 +86,8 @@ export function ProviderKeyField({
     const removed = await run(async () => {
       onChange(await removeProviderKey(name));
       setAsksRemove(false);
-      setDone('Removed.');
-    }, 'The key is not removed. Try again.');
+      setDone('Removida.');
+    }, 'A chave não foi removida. Tente novamente.');
     if (!removed) void queryClient.invalidateQueries({ queryKey: MODEL_KEY });
   };
 
@@ -97,12 +97,12 @@ export function ProviderKeyField({
         {titled ? (
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
             {label}
-            <StatusPill label="Set in .env" variant={marked ? 'success' : 'neutral'} />
+            <StatusPill label="Definida no .env" variant={marked ? 'success' : 'neutral'} />
           </p>
         ) : null}
         {status.source === 'none' ? null : (
           <Button type="button" size="sm" variant="ghost" loading={busy} onClick={() => void remove()}>
-            {busy ? 'Removing…' : 'Remove saved key'}
+            {busy ? 'Removendo…' : 'Remover chave salva'}
           </Button>
         )}
         {problem ? <Callout tone="danger">{problem}</Callout> : null}
@@ -121,14 +121,14 @@ export function ProviderKeyField({
           </p>
         ) : null}
         <Button type="button" size="sm" variant="outline" className="w-fit" onClick={() => setAsked(true)}>
-          Use an {label}
+          Usar {label}
         </Button>
       </>
     );
   return (
     <div className="space-y-2" role="group" aria-label={label}>
       {status.source === 'unreadable' ? (
-        <p className="text-sm text-muted-foreground">Madison cannot open the saved key. Paste it again.</p>
+        <p className="text-sm text-muted-foreground">O Madison não conseguiu abrir a chave salva. Cole-a novamente.</p>
       ) : null}
       {done && !problem ? (
         <p role="status" className={done === UNCHECKED ? 'text-sm text-muted-foreground' : 'sr-only'}>
@@ -156,18 +156,18 @@ export function ProviderKeyField({
               className="min-w-0 flex-1 basis-40"
             />
             <Button type="submit" loading={busy} disabled={!status.canStore}>
-              {busy ? 'Checking…' : 'Save'}
+              {busy ? 'Verificando…' : 'Salvar'}
             </Button>
             {typing && stored ? (
               <Button type="button" variant="ghost" disabled={busy} onClick={() => (setProblem(null), setTyping(false))}>
-                Cancel
+                Cancelar
               </Button>
             ) : null}
           </div>
           {status.canStore ? null : (
             <p className="text-sm text-foreground">
               <ErrorMark />
-              Madison can store no key: MADISON_SECRET_KEY is not set.
+              O Madison não consegue salvar chaves: MADISON_SECRET_KEY não está definida.
             </p>
           )}
         </form>
@@ -181,21 +181,21 @@ export function ProviderKeyField({
           ) : null}
           {asksRemove ? (
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm text-foreground">Remove the key?</p>
+              <p className="text-sm text-foreground">Remover a chave?</p>
               <Button type="button" size="sm" variant="destructive" loading={busy} onClick={() => void remove()}>
-                {busy ? 'Removing…' : 'Remove'}
+                {busy ? 'Removendo…' : 'Remover'}
               </Button>
               <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAsksRemove(false)}>
-                Cancel
+                Cancelar
               </Button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => (setDone(null), setProblem(null), setTyping(true))}>
-                Change
+                Trocar
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={() => setAsksRemove(true)}>
-                Remove
+                Remover
               </Button>
             </div>
           )}

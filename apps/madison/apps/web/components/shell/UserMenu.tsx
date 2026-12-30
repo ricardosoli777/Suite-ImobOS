@@ -97,14 +97,14 @@ export function UserMenu({
           disabled={!runs}
           aria-busy={!runs || undefined}
           id={`${id}-button`}
-          aria-label={`Account of ${user.name || user.email}`}
+          aria-label={`Conta de ${user.name || user.email}`}
           // Its own name, then the name of the mark when there is one.
           aria-labelledby={`${id}-button ${id}-badge`}
           title={[user.name, user.email].filter(Boolean).join(' · ')}
           className="flex min-w-0 items-center gap-2 rounded-md px-0.5 py-1 text-left outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           {placement === 'setup' ? (
-            <span className="text-sm text-muted-foreground">Account</span>
+            <span className="text-sm text-muted-foreground">Conta</span>
           ) : (
             <>
               <span className="relative inline-flex shrink-0">
@@ -160,19 +160,19 @@ export function UserMenu({
             }}
           >
             <LifeBuoy aria-hidden />
-            Chat with support
+            Falar com o suporte
           </DropdownMenuItem>
         ) : support ? (
           <DropdownMenuItem asChild>
             <a href={ZERNIO_SUPPORT} target="_blank" rel="noopener noreferrer">
               <LifeBuoy aria-hidden />
-              Contact support
+              Contatar suporte
             </a>
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem disabled={signingOut} onSelect={onSignOut}>
           <LogOut aria-hidden />
-          Log out
+          Sair
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

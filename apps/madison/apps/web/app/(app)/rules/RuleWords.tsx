@@ -12,9 +12,9 @@ import { ModelPanel } from '../model-provider/ModelPanel';
 export type ModelNeed = { text: string; action: { label: string } | null };
 
 const LOG_IN = {
-  claude: { text: 'Log in to Claude to describe a rule.', label: 'Log in to Claude' },
-  codex: { text: 'Log in to OpenAI to describe a rule.', label: 'Log in to OpenAI' },
-  gemini: { text: 'Add a Gemini key to describe a rule.', label: 'Add a Gemini key' },
+  claude: { text: 'Entre no Claude para descrever uma regra.', label: 'Entrar no Claude' },
+  codex: { text: 'Entre na OpenAI para descrever uma regra.', label: 'Entrar na OpenAI' },
+  gemini: { text: 'Adicione uma chave Gemini para descrever uma regra.', label: 'Adicionar chave Gemini' },
 } as const;
 
 /**
@@ -31,8 +31,8 @@ export function modelNeedOf({ setup, owner }: { setup: SetupAnswer | undefined; 
   const key = CLOUD_PROVIDER_KEYS[runtime];
   const name = CLOUD_KEY_LABELS[key];
   return owner
-    ? { text: `Madison needs your ${name} to write a rule.`, action: { label: 'Add the key' } }
-    : { text: `Madison needs the ${name} of an owner of the workspace to write a rule.`, action: null };
+    ? { text: `A Madison precisa da sua ${name} para escrever uma regra.`, action: { label: 'Adicionar a chave' } }
+    : { text: `A Madison precisa da ${name} de um proprietário do espaço para escrever uma regra.`, action: null };
 }
 
 /**
@@ -76,7 +76,7 @@ export function WriteRule({
   }, [arrived, onArrive]);
   return (
     <Button type="button" disabled={!ready} loading={writing} onClick={onWrite}>
-      {writing ? 'Writing the rule…' : 'Write the rule'}
+      {writing ? 'Escrevendo a regra…' : 'Escrever a regra'}
     </Button>
   );
 }

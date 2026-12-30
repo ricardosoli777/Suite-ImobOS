@@ -10,7 +10,7 @@ import { readWorkspaceExit } from '@/libs/workspace-exit';
 import { CloudSettingsView } from './CloudSettingsView';
 import { SettingsView } from './SettingsView';
 
-export const metadata = { title: 'Settings' };
+export const metadata = { title: 'Configurações' };
 
 /** The export and the delete, for an owner. A read that fails shows the page without them, not an error in place of the page. */
 const exitOf = (staff: StaffSession) =>

@@ -11,7 +11,7 @@ function columnsOf(rows: Row[]): string[] {
 
 export const cellText = (value: unknown) => (value === null || value === undefined ? '' : String(value));
 
-export function RowsTable({ rows, label = 'Output' }: { rows: Row[]; label?: string }) {
+export function RowsTable({ rows, label = 'Saída' }: { rows: Row[]; label?: string }) {
   const columns = columnsOf(rows);
   const hidden = rows.length - MAX_ROWS;
   return (
@@ -38,7 +38,7 @@ export function RowsTable({ rows, label = 'Output' }: { rows: Row[]; label?: str
           ))}
         </tbody>
       </table>
-      {hidden > 0 ? <p className="pt-1 text-[11px] text-muted-foreground">+{hidden} more rows</p> : null}
+      {hidden > 0 ? <p className="pt-1 text-[11px] text-muted-foreground">+{hidden} {hidden === 1 ? 'linha' : 'linhas'}</p> : null}
     </div>
   );
 }

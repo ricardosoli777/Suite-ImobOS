@@ -15,33 +15,33 @@ import { SettingsPanel } from './SettingsPanel';
 /** The model and the Zernio key of this Madison, with their health; the way back to the set-up steps. The ad accounts have their own page. */
 export function SettingsView() {
   const { data: setup, isPending, isFetching, refetch } = useSetup({ showsSteps: true });
-  if (isPending) return <Skeleton className="h-64 w-full" aria-label="Loading the connections" />;
+  if (isPending) return <Skeleton className="h-64 w-full" aria-label="Carregando conexões" />;
   return (
     <div className="space-y-3">
       {setup ? (
         <SettingsPanel
-          title="Connections"
+          title="Conexões"
           action={
             <Button type="button" size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
               <RefreshCw />
-              {isFetching ? 'Checking…' : 'Check again'}
+              {isFetching ? 'Verificando…' : 'Verificar novamente'}
             </Button>
           }
         >
           <Connections setup={setup} />
         </SettingsPanel>
       ) : (
-        <SettingsPanel title="Connections">
+        <SettingsPanel title="Conexões">
           <div className="px-4 py-3">
-            <Problem onRetry={() => void refetch()}>Madison couldn&apos;t read its connections.</Problem>
+            <Problem onRetry={() => void refetch()}>O Madison não conseguiu ler suas conexões.</Problem>
           </div>
         </SettingsPanel>
       )}
       <SettingsPanel
-        title="Set up"
+        title="Configuração inicial"
         action={
           <Button asChild size="sm" variant="outline">
-            <Link href="/setup">Open the set-up</Link>
+            <Link href="/setup">Abrir configuração inicial</Link>
           </Button>
         }
       />

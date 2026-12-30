@@ -60,21 +60,21 @@ export function actionCall({ name, input }: { name: string; input: Record<string
   return parsed.success ? ({ tool: name.slice('mcp__madison__'.length), input: parsed.data } as ActionCall) : null;
 }
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const twoDigits = (value: number) => String(value).padStart(2, '0');
-const listed = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? ''));
+const listed = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} e ${words.at(-1)}` : (words[0] ?? ''));
 
 /** `Europe/Madrid` is `Madrid time`; a zone with no city keeps its name. */
 const zoneWords = (timeZone: string): string =>
-  timeZone.includes('/') && !timeZone.startsWith('Etc/') ? `${timeZone.split('/').at(-1)!.replaceAll('_', ' ')} time` : timeZone;
+  timeZone.includes('/') && !timeZone.startsWith('Etc/') ? `horário de ${timeZone.split('/').at(-1)!.replaceAll('_', ' ')}` : timeZone;
 
 /** `Every Monday at 08:00 (Madrid time)`; the days of a week start on Monday. */
 export function scheduleWords(schedule: ChatRoutineSchedule | null): string {
-  if (!schedule) return 'Only when a person runs it';
-  if ('at' in schedule) return `Once, ${schedule.at} (${zoneWords(schedule.timeZone)})`;
+  if (!schedule) return 'Apenas quando uma pessoa executar';
+  if ('at' in schedule) return `Uma vez, ${schedule.at} (${zoneWords(schedule.timeZone)})`;
   const days = [...new Set(routineWeekdays(schedule))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((day) => DAYS[day]!);
-  const every = { day: 'Every day', weekday: 'Every weekday', week: `Every ${listed(days)}` }[schedule.every];
-  return `${every} at ${twoDigits(schedule.hour)}:${twoDigits(schedule.minute ?? 0)} (${zoneWords(schedule.timeZone)})`;
+  const every = { day: 'Todos os dias', weekday: 'De segunda a sexta', week: `Toda ${listed(days)}` }[schedule.every];
+  return `${every} às ${twoDigits(schedule.hour)}:${twoDigits(schedule.minute ?? 0)} (${zoneWords(schedule.timeZone)})`;
 }
 
 export interface ActionLine {
@@ -87,18 +87,18 @@ export interface ActionLine {
 function scopeLines(scope: ChatRoutineScope | null, accountName: (customerId: string) => string): ActionLine[] {
   const { accounts = [], campaigns = [], dates } = scope ?? {};
   return [
-    { label: 'Ad accounts', value: accounts.length > 0 ? listed(accounts.map(accountName)) : 'All' },
+    { label: 'Contas de anúncio', value: accounts.length > 0 ? listed(accounts.map(accountName)) : 'Todas' },
     // With the account and the id: the name comes from the call, and the run goes by the id.
     {
-      label: 'Campaigns',
+      label: 'Campanhas',
       value:
         campaigns.length > 0
           ? listed(campaigns.map(({ name, customerId, campaignId }) => `${name} (${accountName(customerId)}, ${campaignId})`))
-          : 'All',
+          : 'Todas',
     },
     {
-      label: 'Dates',
-      value: !dates ? 'As the text says' : 'preset' in dates ? ROUTINE_DATE_PRESET_LABELS[dates.preset] : `${dates.from} to ${dates.to}`,
+      label: 'Datas',
+      value: !dates ? 'Conforme o texto' : 'preset' in dates ? ROUTINE_DATE_PRESET_LABELS[dates.preset] : `${dates.from} a ${dates.to}`,
     },
   ];
 }
@@ -107,12 +107,12 @@ function scopeLines(scope: ChatRoutineScope | null, accountName: (customerId: st
 function routineLines(fields: RoutineFields, accountName: (customerId: string) => string): ActionLine[] {
   const { name, prompt, scope, schedule, thread, enabled } = fields;
   return [
-    ...(name === undefined ? [] : [{ label: 'Name', value: name }]),
-    ...(schedule === undefined ? [] : [{ label: 'When', value: scheduleWords(schedule) }]),
-    ...(enabled === undefined ? [] : [{ label: 'Schedule', value: enabled ? 'On' : 'Paused' }]),
+    ...(name === undefined ? [] : [{ label: 'Nome', value: name }]),
+    ...(schedule === undefined ? [] : [{ label: 'Quando', value: scheduleWords(schedule) }]),
+    ...(enabled === undefined ? [] : [{ label: 'Agendamento', value: enabled ? 'Ativo' : 'Pausado' }]),
     ...(scope === undefined ? [] : scopeLines(scope, accountName)),
-    ...(thread === undefined ? [] : [{ label: 'Chat', value: thread === 'same' ? 'All runs in one chat' : 'A new chat for each run' }]),
-    ...(prompt === undefined ? [] : [{ label: 'Text', value: prompt }]),
+    ...(thread === undefined ? [] : [{ label: 'Conversa', value: thread === 'same' ? 'Todas as execuções na mesma conversa' : 'Uma nova conversa por execução' }]),
+    ...(prompt === undefined ? [] : [{ label: 'Texto', value: prompt }]),
   ];
 }
 
@@ -156,7 +156,7 @@ export function changedRoutineLines({
   });
   // A new scope has three lines: those that stay as they are say nothing.
   const same = ({ label, before }: ActionLine) =>
-    !whole && now !== null && before === undefined && ['Ad accounts', 'Campaigns', 'Dates'].includes(label);
+    !whole && now !== null && before === undefined && ['Contas de anúncio', 'Campanhas', 'Datas'].includes(label);
   const told = lines.filter((line) => !same(line));
   return told.length > 0 ? told : lines;
 }
@@ -166,23 +166,23 @@ export function actionTitle(call: ActionCall, subject: string | null = null): st
   const of = (words: string, alone: string) => (subject ? `${words}: ${subject}` : alone);
   switch (call.tool) {
     case 'create_routine':
-      return `Create a routine: ${call.input.name}`;
+      return `Criar rotina: ${call.input.name}`;
     case 'edit_routine':
-      return of('Change the routine', 'Change a routine');
+      return of('Alterar a rotina', 'Alterar rotina');
     case 'delete_routine':
-      return `Delete the routine: ${call.input.name}`;
+      return `Excluir a rotina: ${call.input.name}`;
     case 'delete_chat':
-      return of('Delete the chat', 'Delete a chat');
+      return of('Excluir a conversa', 'Excluir conversa');
     case 'launch_chat':
-      return call.input.title ? `Start a chat: ${call.input.title}` : 'Start a chat';
+      return call.input.title ? `Iniciar conversa: ${call.input.title}` : 'Iniciar conversa';
     case 'delete_alert':
-      return of('Clear the alert', 'Clear an alert');
+      return of('Limpar o alerta', 'Limpar alerta');
     case 'edit_alert':
-      if (call.input.action === 'clear') return of('Clear the alert', 'Clear an alert');
-      if (call.input.action === 'restore') return of('Bring back the alert', 'Bring back an alert');
-      if (call.input.action === 'review') return of('Review the alert again', 'Review an alert again');
+      if (call.input.action === 'clear') return of('Limpar o alerta', 'Limpar alerta');
+      if (call.input.action === 'restore') return of('Restaurar o alerta', 'Restaurar alerta');
+      if (call.input.action === 'review') return of('Revisar o alerta novamente', 'Revisar alerta novamente');
       return call.input.feedback === 'agree'
-        ? of('Agree with the alert', 'Agree with an alert')
-        : of('Disagree with the alert', 'Disagree with an alert');
+        ? of('Concordar com o alerta', 'Concordar com alerta')
+        : of('Discordar do alerta', 'Discordar de alerta');
   }
 }

@@ -22,7 +22,7 @@ import { keepDraft, takeDraft } from '@/libs/auth/signed-out';
 import { CatalogMenu } from './CatalogMenu';
 
 /** One line: the full list of what `@` reaches lives in the menu itself and in the routine prompt's help. */
-const COMPOSER_PLACEHOLDER = '/ for skills, @ for products, alerts, assets…';
+const COMPOSER_PLACEHOLDER = '/ para habilidades, @ para produtos, alertas, arquivos…';
 import type { MessageDraft } from './chat-api';
 import { CustomTools } from './CustomTools';
 import { McpStatus } from './McpStatus';
@@ -37,19 +37,19 @@ const MAX_IMAGES = 5;
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 
 const REFUSALS: Record<Parameters<NonNullable<PromptInputProps['onError']>>[0]['code'], string> = {
-  accept: 'Madison reads images only: PNG, JPEG, GIF or WebP',
-  max_files: `A message takes at most ${MAX_IMAGES} images`,
-  max_file_size: 'The images of one message can total at most 4 MB',
+  accept: 'A Madison lê apenas imagens: PNG, JPEG, GIF ou WebP',
+  max_files: `Uma mensagem aceita no máximo ${MAX_IMAGES} imagens`,
+  max_file_size: 'As imagens de uma mensagem podem somar no máximo 4 MB',
 };
 
 async function toFile(part: FileUIPart): Promise<File> {
   const blob = await (await fetch(part.url)).blob();
-  return new File([blob], part.filename ?? 'image', { type: part.mediaType });
+  return new File([blob], part.filename ?? 'imagem', { type: part.mediaType });
 }
 
 function tooLarge(images: File[]): string | null {
   const total = images.reduce((sum, image) => sum + image.size, 0);
-  return total > MAX_TOTAL_BYTES ? `${REFUSALS.max_file_size}; these come to ${(total / (1024 * 1024)).toFixed(1)} MB` : null;
+  return total > MAX_TOTAL_BYTES ? `${REFUSALS.max_file_size}; estas somam ${(total / (1024 * 1024)).toFixed(1)} MB` : null;
 }
 
 interface DraftImages {
@@ -62,7 +62,7 @@ function AttachedAssets({ onRemoved, ref }: { onRemoved: () => void; ref: Ref<Dr
   if (files.length === 0) return null;
   return (
     <PromptInputHeader>
-      <Attachments variant="inline" role="group" aria-label="Assets">
+      <Attachments variant="inline" role="group" aria-label="Anexos">
         {files.map((file) => (
           <Attachment
             key={file.id}
@@ -74,7 +74,7 @@ function AttachedAssets({ onRemoved, ref }: { onRemoved: () => void; ref: Ref<Dr
           >
             <AttachmentPreview />
             <AttachmentInfo className="max-w-[14rem]" />
-            <AttachmentRemove label={`Remove ${file.filename}`} />
+            <AttachmentRemove label={`Remover ${file.filename}`} />
           </Attachment>
         ))}
       </Attachments>
@@ -85,7 +85,7 @@ function AttachedAssets({ onRemoved, ref }: { onRemoved: () => void; ref: Ref<Dr
 function AddAssetsButton() {
   const { openFileDialog } = usePromptInputAttachments();
   return (
-    <PromptInputButton aria-label="Add assets" onClick={openFileDialog}>
+    <PromptInputButton aria-label="Adicionar anexos" onClick={openFileDialog}>
       <Plus className="size-4" />
     </PromptInputButton>
   );
@@ -133,13 +133,13 @@ function SendOrInterrupt({
   const { files } = usePromptInputAttachments();
   const hasDraft = hasText || files.length > 0;
   const stop = (
-    <PromptInputSubmit status="streaming" onStop={onInterrupt} aria-label="Interrupt Madison" variant="outline" className="rounded-full" />
+    <PromptInputSubmit status="streaming" onStop={onInterrupt} aria-label="Interromper Madison" variant="outline" className="rounded-full" />
   );
   if (busy && !hasDraft) return stop;
   const submit = (
     <PromptInputSubmit
       status={sending && !hasDraft ? 'submitted' : undefined}
-      aria-label={busy ? 'Queue message' : 'Send'}
+      aria-label={busy ? 'Colocar mensagem na fila' : 'Enviar'}
       className="rounded-full"
       disabled={!hasDraft}
     />
@@ -243,7 +243,7 @@ export function Composer({
    */
   const refusedText = useRef<string | null>(null);
   const submit = async ({ files }: PromptInputMessage) => {
-    if (!text.trim() && files.length === 0) throw new Error('Nothing to send');
+    if (!text.trim() && files.length === 0) throw new Error('Nada para enviar');
     const images = await Promise.all(files.map(toFile));
     const refusal = tooLarge(images);
     setAssetError(refusal);
@@ -289,7 +289,7 @@ export function Composer({
         >
           <AttachedAssets ref={draftImages} onRemoved={() => setAssetError(null)} />
           <PromptInputBody>
-            <DraftField {...catalog.field} value={text} placeholder={COMPOSER_PLACEHOLDER} aria-label="Message Madison" />
+            <DraftField {...catalog.field} value={text} placeholder={COMPOSER_PLACEHOLDER} aria-label="Mensagem para Madison" />
           </PromptInputBody>
           <PromptInputFooter>
             <PromptInputTools>
@@ -304,12 +304,12 @@ export function Composer({
                       : undefined
                   }
                 >
-                  <ListChecks className="size-4" /> <span className="max-sm:sr-only">Plan</span>
+                  <ListChecks className="size-4" /> <span className="max-sm:sr-only">Planejar</span>
                 </PromptInputButton>
               ) : null}
               {onFollowUp ? (
                 <PromptInputButton onClick={onFollowUp}>
-                  <CalendarClock className="size-4" /> <span className="max-sm:sr-only">Follow up</span>
+                  <CalendarClock className="size-4" /> <span className="max-sm:sr-only">Acompanhamento</span>
                 </PromptInputButton>
               ) : null}
               <CustomTools tools={customTools} />
@@ -324,7 +324,7 @@ export function Composer({
               {dictation.supported ? (
                 <PromptInputButton
                   aria-pressed={dictation.listening}
-                  aria-label={dictation.listening ? 'Stop dictating' : 'Dictate'}
+                  aria-label={dictation.listening ? 'Parar ditado' : 'Ditar'}
                   onClick={dictation.toggle}
                   className={
                     dictation.listening

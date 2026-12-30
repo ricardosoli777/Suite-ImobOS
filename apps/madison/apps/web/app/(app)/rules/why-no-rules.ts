@@ -11,12 +11,12 @@ export function whyNoRules({ own, elsewhere }: Pick<UserRulesPage, 'own' | 'else
   const parts = [
     ...(own.length
       ? [
-          `Madison has ${plural(own.length, 'check', 'checks')} of its own on your ad accounts. ${own.length === 1 ? 'It is' : 'They are'} under Madison's checks, not here.`,
+          `A Madison tem ${plural(own.length, 'verificação própria', 'verificações próprias')} nas suas contas de anúncio. ${own.length === 1 ? 'Ela fica' : 'Elas ficam'} em Verificações da Madison, não aqui.`,
         ]
       : []),
     ...elsewhere.map(
       ({ count, platform, customerId }) =>
-        `${plural(count, 'rule', 'rules')} on another connection of the ${MADISON_PLATFORM_LABELS[platform]} account ${customerId} ${count === 1 ? 'is' : 'are'} not shown: Madison reads its ad accounts through its own connection only.`,
+        `${plural(count, 'regra', 'regras')} em outra conexão da conta ${MADISON_PLATFORM_LABELS[platform]} ${customerId} não ${count === 1 ? 'é exibida' : 'são exibidas'}: a Madison lê as contas apenas pela própria conexão.`,
     ),
   ];
   return parts.length ? parts.join(' ') : null;

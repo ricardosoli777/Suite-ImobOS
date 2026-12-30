@@ -24,21 +24,21 @@ const FIELD_OF_PARAM: Array<[RegExp, RoutineField]> = [
 
 /** Said when the server's own words are a validator's default, which reads like code. */
 const FIELD_FALLBACK: Record<RoutineField, string> = {
-  name: 'Use a name of up to 80 characters.',
-  prompt: 'The prompt is too long for Madison.',
-  note: 'The note is too long for Madison.',
+  name: 'Use um nome de até 80 caracteres.',
+  prompt: 'A instrução é longa demais para a Madison.',
+  note: 'A nota é longa demais para a Madison.',
   when: ROUTINE_ISSUES.timeInPast,
   platform: ROUTINE_ISSUES.unknownAccount,
   campaigns: ROUTINE_ISSUES.campaignOutsideAccounts,
-  dates: 'Pick a range that has already started.',
-  every: 'Pick how often the routine runs.',
-  weekdays: 'Pick at least one day.',
-  time: 'Pick a time.',
+  dates: 'Escolha um período que já tenha começado.',
+  every: 'Escolha a frequência da rotina.',
+  weekdays: 'Escolha pelo menos um dia.',
+  time: 'Escolha um horário.',
 };
 
 const NOT_THE_FIELDS = new Set([401, 403, 409, 429]);
 
-const UNREACHABLE = "Madison couldn't be reached. Try again.";
+const UNREACHABLE = 'Não foi possível alcançar a Madison. Tente novamente.';
 
 type RoutineIssue = { field: RoutineField; message: string } | { field: null; message: string };
 
@@ -55,7 +55,7 @@ function routineIssue({ error, gone }: { error: unknown; gone: string }): Routin
   if (field) return { field, message: known ?? FIELD_FALLBACK[field] };
   // Not about what the person typed: the login, the workspace, the set-up, a limit.
   if (NOT_THE_FIELDS.has(error.status)) return { field: null, message: error.message };
-  return { field: null, message: known ?? "Madison couldn't save this. Check the fields and try again." };
+  return { field: null, message: known ?? 'A Madison não conseguiu salvar isso. Verifique os campos e tente novamente.' };
 }
 
 /** Runs a dialog's save and turns a refusal into what FormView shows: an error under the field at fault, or a sentence above the buttons. */

@@ -4,10 +4,10 @@ import type { ChatSession } from '@madison/core/madison';
 export type ChatState = 'working' | 'waiting' | 'failed' | 'stopped' | null;
 
 export const STATE_LABELS: Record<NonNullable<ChatState>, string> = {
-  working: 'Working',
-  waiting: 'Waiting for you',
-  failed: 'Failed',
-  stopped: 'Stopped',
+  working: 'Trabalhando',
+  waiting: 'Aguardando você',
+  failed: 'Falhou',
+  stopped: 'Parada',
 };
 
 export type LastTurn = NonNullable<ChatSession['lastTurn']> | null;

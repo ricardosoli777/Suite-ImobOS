@@ -12,21 +12,21 @@ export function ModelLine({ cloud, onOpen }: { cloud: boolean; onOpen: () => voi
   const adds = !cloud || keys?.canChange !== false;
   return (
     <section
-      aria-label="No model"
+      aria-label="Sem modelo"
       className="flex min-h-10 items-center gap-2 rounded-lg border border-border bg-muted/40 py-1 pl-3 pr-1 text-sm"
     >
       <span className="min-w-0 flex-1">
-        {cloud ? 'Madison needs an AI key to answer.' : 'Madison needs a model to answer.'}
+        {cloud ? 'A Madison precisa de uma chave de IA para responder.' : 'A Madison precisa de um modelo para responder.'}
         {adds ? null : (
           <>
             {' '}
-            <AskOwner to="add it" />
+            <AskOwner to="adicionar" />
           </>
         )}
       </span>
       {adds ? (
         <Button type="button" variant="outline" size="sm" onClick={onOpen} className="shrink-0">
-          {cloud ? 'Add AI key' : 'Choose a model'}
+          {cloud ? 'Adicionar chave de IA' : 'Escolher modelo'}
         </Button>
       ) : null}
     </section>

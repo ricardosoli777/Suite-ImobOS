@@ -28,14 +28,14 @@ export function RunWithDatesDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={`Run ${routine.name} once for a different period`}
-      description={`It usually covers: ${datesLabel({ dates: routine.scope?.dates ?? null, timeZone, noneLabel: 'whatever its prompt says' })}.`}
+      title={`Executar ${routine.name} uma vez para outro período`}
+      description={`Normalmente cobre: ${datesLabel({ dates: routine.scope?.dates ?? null, timeZone, noneLabel: 'conforme a instrução' })}.`}
       initialValues={{ dates: routine.scope?.dates ?? { preset: 'last_7_days' } }}
       fields={[
         {
           type: 'custom',
           name: 'dates',
-          label: 'Period for this run',
+          label: 'Período desta execução',
           render: ({ id, values, setValue, error }) => (
             <RoutineDatesPicker
               id={id}
@@ -53,10 +53,10 @@ export function RunWithDatesDialog({
         saveOrExplain({
           save: () => onRun(values.dates),
           values,
-          gone: 'This routine was deleted. Restore it from Deleted routines to run it.',
+          gone: 'Esta rotina foi excluída. Restaure-a em Rotinas excluídas para executá-la.',
         })
       }
-      submitLabel="Run now"
+      submitLabel="Executar agora"
     />
   );
 }

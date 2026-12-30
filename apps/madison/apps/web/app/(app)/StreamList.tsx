@@ -21,23 +21,23 @@ import { revealMotion } from '@/components/ui/motion';
 import { useMoment } from './use-moment';
 
 const KIND: Record<FeedItem['kind'], string> = {
-  alert: 'Alert',
-  brief: 'Daily brief',
-  digest: 'Google changes',
-  weekly: 'Weekly review',
+  alert: 'Alerta',
+  brief: 'Resumo diário',
+  digest: 'Alterações Google',
+  weekly: 'Revisão semanal',
 };
 const IMPORTANCE_OPTIONS = [
-  { value: ALL, label: 'Any importance' },
-  { value: 'high', label: 'High' },
+  { value: ALL, label: 'Qualquer importância' },
+  { value: 'high', label: 'Alta' },
   { value: 'normal', label: 'Normal' },
-  { value: 'low', label: 'Low' },
+  { value: 'low', label: 'Baixa' },
 ];
 
 const KIND_OPTIONS = [
-  { value: ALL, label: 'Alerts and reports' },
-  { value: 'alert', label: 'Alerts' },
-  { value: 'brief', label: 'Daily reports' },
-  { value: 'weekly', label: 'Weekly reports' },
+  { value: ALL, label: 'Alertas e relatórios' },
+  { value: 'alert', label: 'Alertas' },
+  { value: 'brief', label: 'Relatórios diários' },
+  { value: 'weekly', label: 'Relatórios semanais' },
 ];
 
 export function FeedFilters({
@@ -57,8 +57,8 @@ export function FeedFilters({
 }) {
   return (
     <>
-      <FilterField label="Show" value={kind} options={KIND_OPTIONS} onChange={onKind} />
-      <FilterField label="Importance" value={importance} options={IMPORTANCE_OPTIONS} onChange={onImportance} />
+      <FilterField label="Mostrar" value={kind} options={KIND_OPTIONS} onChange={onKind} />
+      <FilterField label="Importância" value={importance} options={IMPORTANCE_OPTIONS} onChange={onImportance} />
       <ShowClearedToggle shown={showCleared} onChange={onShowCleared} />
     </>
   );
@@ -92,7 +92,7 @@ function CardFooter({
   const [noteOpen, setNoteOpen] = useState(false);
   const cleared = item.dismissedAt !== null;
   const reviewing = reviewSent || item.review?.status === 'running';
-  const clearLabel = cleared ? 'Restore' : 'Clear';
+  const clearLabel = cleared ? 'Restaurar' : 'Limpar';
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-1">
@@ -108,18 +108,18 @@ function CardFooter({
         />
         <div className="ml-auto flex flex-wrap items-center gap-1">
           {item.review?.status === 'done' && item.review.finishedAt && !reviewing ? (
-            <span className="px-2 text-xs text-muted-foreground">Reviewed {moment(item.review.finishedAt, item.platform)}</span>
+            <span className="px-2 text-xs text-muted-foreground">Revisado {moment(item.review.finishedAt, item.platform)}</span>
           ) : null}
           {onReview ? (
             <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={reviewing} onClick={onReview}>
-              <RefreshCw className={reviewing ? 'animate-spin' : undefined} aria-hidden /> {reviewing ? 'Reviewing...' : 'Review'}
+              <RefreshCw className={reviewing ? 'animate-spin' : undefined} aria-hidden /> {reviewing ? 'Revisando...' : 'Revisar'}
             </Button>
           ) : null}
           <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => onDismiss(!cleared)}>
             {cleared ? <Undo2 aria-hidden /> : <Eraser aria-hidden />} {clearLabel}
           </Button>
           <Button size="sm" variant="outline" className="ml-1" onClick={() => askMadison(feedItemAsk(item))}>
-            <MessageSquareText aria-hidden /> Ask Madison
+            <MessageSquareText aria-hidden /> Perguntar à Madison
           </Button>
         </div>
       </div>
@@ -135,7 +135,7 @@ function CardFooter({
         }}
       />
       {item.review?.status === 'failed' ? (
-        <ErrorBanner message={`Review failed: ${withLocalMoments(item.review.error ?? 'Madison could not review it')}`} />
+        <ErrorBanner message={`Falha na revisão: ${withLocalMoments(item.review.error ?? 'A Madison não conseguiu revisar')}`} />
       ) : null}
     </div>
   );
@@ -159,7 +159,7 @@ function Body({ children }: { children: string }) {
           onClick={() => setOpen((shown) => !shown)}
           className="mt-1 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
-          {open ? 'Show less' : 'Read more'}
+          {open ? 'Mostrar menos' : 'Ler mais'}
         </button>
       ) : null}
     </div>
@@ -168,9 +168,9 @@ function Body({ children }: { children: string }) {
 
 const IMPORTANCE_TONE: Record<FeedItem['importance'], Tone> = { high: 'danger', normal: 'warning', low: 'neutral' };
 const IMPORTANCE_LABEL: Record<FeedItem['importance'], string> = {
-  high: 'High',
+  high: 'Alta',
   normal: 'Normal',
-  low: 'Low',
+  low: 'Baixa',
 };
 
 type FeedAction = FeedItem['actions'][number];
@@ -190,17 +190,17 @@ function Assessment({ assessment, campaignName }: { assessment: AlertAssessment;
     <div className="max-w-prose space-y-4">
       {reason ? (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Cause</p>
+          <p className="text-sm text-muted-foreground">Causa</p>
           <Markdown className="text-base leading-relaxed text-foreground">{reason}</Markdown>
         </div>
       ) : null}
       {recommendation ? (
         <div className="space-y-2 border-l-2 border-foreground pl-4">
-          <p className="text-sm text-muted-foreground">Recommendation</p>
+          <p className="text-sm text-muted-foreground">Recomendação</p>
           <p className="text-base font-medium text-foreground">
             <span>{recommendation.action}</span>
             {isCampaign(recommendation.target, campaignName) ? null : (
-              <span className="font-normal text-muted-foreground"> on {recommendation.target}</span>
+              <span className="font-normal text-muted-foreground"> em {recommendation.target}</span>
             )}
           </p>
           {recommendation.rationale ? <p className="text-sm leading-relaxed text-muted-foreground">{recommendation.rationale}</p> : null}
@@ -239,7 +239,7 @@ function Details({ explanation, body, otherActions }: { explanation: string | nu
         onClick={() => setOpen((shown) => !shown)}
         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden /> Details
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden /> Detalhes
       </button>
       {open ? (
         <div className={`mt-4 space-y-4 ${revealMotion}`}>
@@ -249,7 +249,7 @@ function Details({ explanation, body, otherActions }: { explanation: string | nu
               <Markdown className="text-sm text-foreground">{body}</Markdown>
             </div>
           ) : null}
-          {otherActions.length > 0 ? <ActionList actions={otherActions} label="Other options" /> : null}
+          {otherActions.length > 0 ? <ActionList actions={otherActions} label="Outras opções" /> : null}
         </div>
       ) : null}
     </div>
@@ -300,7 +300,7 @@ function FeedItemCard({
                   className="underline-offset-2 hover:text-foreground hover:underline"
                   onClick={() => onOpenCampaign(item.campaignId as string, item.platform)}
                 >
-                  {item.campaignName ?? `Campaign ${item.campaignId}`}
+                  {item.campaignName ?? `Campanha ${item.campaignId}`}
                 </button>
                 <span aria-hidden>·</span>
               </>
@@ -309,11 +309,11 @@ function FeedItemCard({
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-          {assessment?.escalated ? <Tag tone="strong">Escalated</Tag> : null}
+          {assessment?.escalated ? <Tag tone="strong">Escalado</Tag> : null}
           {isAlert ? (
             <Tag tone={tone}>
               {IMPORTANCE_LABEL[item.importance]}
-              <span className="max-sm:sr-only">&nbsp;importance</span>
+              <span className="max-sm:sr-only">&nbsp;prioridade</span>
             </Tag>
           ) : (
             <Tag tone="neutral">{kind}</Tag>
@@ -334,7 +334,7 @@ function FeedItemCard({
           ) : (
             <>
               <Body>{item.body}</Body>
-              {item.actions.length > 0 ? <ActionList actions={item.actions} label="Proposed actions" /> : null}
+              {item.actions.length > 0 ? <ActionList actions={item.actions} label="Ações propostas" /> : null}
             </>
           )}
         </div>
@@ -358,7 +358,7 @@ function FeedItemCard({
 function UsefulnessLine({ usefulness }: { usefulness: NonNullable<StreamPage['usefulness']> }) {
   return (
     <p className="text-xs text-muted-foreground">
-      Rated by staff: {usefulness.useful} useful · {usefulness.notUseful} not useful · {usefulness.unrated} not rated yet
+      Avaliado pela equipe: {usefulness.useful} úteis · {usefulness.notUseful} não úteis · {usefulness.unrated} ainda não avaliados
     </p>
   );
 }
@@ -404,7 +404,7 @@ export function StreamList({
   onReview: (itemId: string) => void;
   onOpenCampaign: (campaignId: string, platform: MadisonPlatform) => void;
 }) {
-  if (page.items.length === 0 && filtered) return <EmptyState>Nothing matches these filters.</EmptyState>;
+  if (page.items.length === 0 && filtered) return <EmptyState>Nada corresponde a estes filtros.</EmptyState>;
   if (page.items.length === 0) return <EmptyState>{empty}</EmptyState>;
   const comparisonFor = (item: FeedItem) => {
     const problem = problems.find(({ id }) => item.findingIds.includes(id));

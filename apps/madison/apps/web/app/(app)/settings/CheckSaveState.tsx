@@ -7,7 +7,7 @@ import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { plainRuleName } from '../rules/RuleName';
 import type { CheckSave } from './check-settings-api';
 
-const alertsOf = (count: number) => (count === 1 ? '1 alert' : `${count} alerts`);
+const alertsOf = (count: number) => (count === 1 ? '1 alerta' : `${count} alertas`);
 
 const NETWORK = /^\d+ - \((Google|Meta)\) /;
 
@@ -40,7 +40,7 @@ export function CheckSaveState({ save }: { save: CheckSave }) {
     <>
       {saved && !problem ? (
         <p role="status" className="text-sm text-foreground">
-          Saved.
+          Salvo.
         </p>
       ) : null}
       {problem ? <Callout tone="danger">{problem}</Callout> : null}
@@ -50,12 +50,12 @@ export function CheckSaveState({ save }: { save: CheckSave }) {
           title={stopped.problem ?? undefined}
           action={
             <Button type="button" size="sm" variant="outline" loading={waiting} onClick={() => void save.retry()}>
-              Try again
+              Tentar novamente
             </Button>
           }
         >
           {stopped.old.length > 0 ? (
-            <AlertList intro={`${alertsOf(stopped.changed)} changed. Still as before:`} names={stopped.old} />
+            <AlertList intro={`${alertsOf(stopped.changed)} ${stopped.changed === 1 ? 'alterado' : 'alterados'}. Ainda como antes:`} names={stopped.old} />
           ) : null}
         </Callout>
       ) : null}
@@ -64,29 +64,29 @@ export function CheckSaveState({ save }: { save: CheckSave }) {
         onOpenChange={(open) => {
           if (!open && !waiting) save.cancel();
         }}
-        title={change.length > 0 ? `Save, and change ${alertsOf(change.length)} in Zernio?` : 'Save this change?'}
+        title={change.length > 0 ? `Salvar e alterar ${alertsOf(change.length)} na Zernio?` : 'Salvar esta alteração?'}
         consequences={
           change.length > 0 && asked?.alerts.closes
-            ? ['The open alerts of these close. The next check opens them again if the problem is still there.']
+            ? ['Os alertas abertos destes serão fechados. A próxima verificação os abre novamente se o problema continuar.']
             : undefined
         }
         extra={
           <div
             role="group"
-            aria-label="Alerts"
+            aria-label="Alertas"
             // Reached with the keyboard too: a long list scrolls in here, and the buttons stay in view.
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
             className="max-h-[40dvh] space-y-3 overflow-y-auto rounded-lg border border-border p-3 text-sm text-foreground"
           >
-            {change.length > 0 ? <AlertList intro="Madison changes its own alerts:" names={change} /> : null}
-            {kept.length > 0 ? <AlertList intro="A person changed these, so they stay as they are:" names={kept} /> : null}
+            {change.length > 0 ? <AlertList intro="A Madison altera seus próprios alertas:" names={change} /> : null}
+            {kept.length > 0 ? <AlertList intro="Uma pessoa alterou estes, então permanecem como estão:" names={kept} /> : null}
             {refused.length > 0 ? (
-              <AlertList intro="Zernio keeps no hourly numbers for this ad account now, so these stay as they are:" names={refused} />
+              <AlertList intro="A Zernio não mantém dados por hora para esta conta agora, então estes permanecem como estão:" names={refused} />
             ) : null}
           </div>
         }
-        confirmLabel="Save"
+        confirmLabel="Salvar"
         destructive={false}
         loading={waiting}
         onConfirm={save.confirm}

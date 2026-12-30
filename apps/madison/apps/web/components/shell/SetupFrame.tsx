@@ -29,7 +29,7 @@ export function SetupFrame({
         <main id="app-content" className="min-h-0 flex-1 overflow-y-auto px-4 pt-12 pb-8 sm:px-6 sm:pt-[10vh] lg:px-8">
           <div className="mx-auto mb-6 flex w-full max-w-lg items-center justify-center gap-3 lg:justify-start">
             {/* A full load: another window can have finished the set-up, and a move of the router would keep this frame. */}
-            <a href="/" aria-label="Madison" className="shrink-0 rounded-sm">
+            <a href="/" aria-label="imobOS · Anúncios" className="shrink-0 rounded-sm">
               <MadisonLogo className="h-4" />
             </a>
             {companyName ? (
@@ -49,7 +49,7 @@ export function SetupFrame({
         </footer>
         {closes ? (
           <Button asChild size="icon" variant="ghost" className="absolute top-3 right-3">
-            <Link href="/" aria-label="Close the set-up">
+            <Link href="/" aria-label="Fechar configuração inicial">
               <X aria-hidden />
             </Link>
           </Button>

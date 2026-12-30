@@ -8,21 +8,21 @@ import { useWorkspacePeople } from '../settings/workspace-people';
 
 const NEEDS = {
   key: {
-    title: 'Rules need your Zernio API key',
-    byOwner: 'An owner of the workspace adds it in the set-up.',
-    action: 'Open the set-up',
+    title: 'Regras precisam da sua API Key da Zernio',
+    byOwner: 'Um proprietário do espaço adiciona na configuração inicial.',
+    action: 'Abrir configuração inicial',
     href: '/setup',
   },
   connection: {
-    title: 'Rules need Zernio',
-    byOwner: 'An owner of the workspace connects it in the set-up.',
-    action: 'Open the set-up',
+    title: 'Regras precisam da Zernio',
+    byOwner: 'Um proprietário do espaço conecta na configuração inicial.',
+    action: 'Abrir configuração inicial',
     href: '/setup',
   },
   account: {
-    title: 'No ad account is connected yet',
-    byOwner: 'An owner of the workspace connects one.',
-    action: 'Connect an ad account',
+    title: 'Nenhuma conta de anúncio conectada ainda',
+    byOwner: 'Um proprietário do espaço conecta uma.',
+    action: 'Conectar conta de anúncio',
     href: '/ad-accounts',
   },
 } as const;

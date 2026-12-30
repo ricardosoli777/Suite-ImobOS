@@ -24,12 +24,12 @@ export function BrokenPage({ error }: { error: { digest?: string; message?: stri
       <EmptyState
         icon={ErrorCircle}
         tone="danger"
-        title={errorId ? 'Madison could not show this page' : 'This page stopped working'}
-        message={errorId ? `Something went wrong. Try again in a minute. (Error ID: ${errorId})` : 'Reload the page to go on.'}
+        title={errorId ? 'O Madison não conseguiu exibir esta página' : 'Esta página parou de funcionar'}
+        message={errorId ? `Algo deu errado. Tente novamente em um minuto. (ID do erro: ${errorId})` : 'Recarregue a página para continuar.'}
         // Not the boundary's `reset`: that draws the same failed answer of the server again.
-        action={{ label: 'Reload', icon: RefreshCw, onClick: () => window.location.reload() }}
+        action={{ label: 'Recarregar', icon: RefreshCw, onClick: () => window.location.reload() }}
         secondaryAction={
-          openChat ? { label: 'Contact support', onClick: () => openChat({ errorId }) } : { label: 'Contact support', href: ZERNIO_SUPPORT }
+          openChat ? { label: 'Contatar suporte', onClick: () => openChat({ errorId }) } : { label: 'Contatar suporte', href: ZERNIO_SUPPORT }
         }
       />
     </div>
@@ -40,9 +40,9 @@ export function BrokenPage({ error }: { error: { digest?: string; message?: stri
 export function MissingPage() {
   return (
     <EmptyState
-      title="There is nothing at this address"
-      message="The link is wrong, or what was here is deleted."
-      action={{ label: 'Open Madison', href: '/' }}
+      title="Nada encontrado neste endereço"
+      message="O link está incorreto ou o conteúdo foi excluído."
+      action={{ label: 'Abrir Madison', href: '/' }}
     />
   );
 }

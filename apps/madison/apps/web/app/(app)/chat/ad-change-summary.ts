@@ -409,22 +409,22 @@ export function summarizeAdChanges(changes: StagedAdChange[]): AdChangeBatchSumm
   };
 }
 
-const VERBS: Record<ChangeAction, string> = { create: 'Creates', edit: 'Edits', pause: 'Pauses', resume: 'Resumes', delete: 'Deletes' };
+const VERBS: Record<ChangeAction, string> = { create: 'Cria', edit: 'Edita', pause: 'Pausa', resume: 'Retoma', delete: 'Exclui' };
 const KEYWORD_VERBS: Record<ChangeAction, string> = {
-  create: 'Adds',
-  edit: 'Edits',
-  pause: 'Pauses',
-  resume: 'Resumes',
-  delete: 'Removes',
+  create: 'Adiciona',
+  edit: 'Edita',
+  pause: 'Pausa',
+  resume: 'Retoma',
+  delete: 'Remove',
 };
 
 const keywordNoun = (kind: 'keyword' | 'negative_keyword', count: number) =>
-  `${kind === 'keyword' ? 'keyword' : 'negative keyword'}${count === 1 ? '' : 's'}`;
+  `${kind === 'keyword' ? (count === 1 ? 'palavra-chave' : 'palavras-chave') : count === 1 ? 'palavra-chave negativa' : 'palavras-chave negativas'}`;
 
 /** "a, b and c". */
 export function joinWords(words: string[]): string {
   if (words.length <= 1) return words.join('');
-  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+  return `${words.slice(0, -1).join(', ')} e ${words[words.length - 1]}`;
 }
 
 /**
@@ -453,9 +453,9 @@ export function countSentences({
     if (parts.length > 0) sentences.push(`${KEYWORD_VERBS[action]} ${joinWords(parts)}.`);
   }
   const other = countOfKind(counts, 'other');
-  const changes = other === 1 ? 'change' : 'changes';
-  const levels = `${noun('campaign', 1)}, ${noun('ad_group', 1)} or ${noun('ad', 1)}`;
+  const changes = other === 1 ? 'alteração' : 'alterações';
+  const levels = `${noun('campaign', 1)}, ${noun('ad_group', 1)} ou ${noun('ad', 1)}`;
   if (other > 0)
-    sentences.push(sentences.length > 0 ? `Plus ${other} other ${changes}.` : `Makes ${other} ${changes}, none to a whole ${levels}.`);
+    sentences.push(sentences.length > 0 ? `Mais ${other} ${other === 1 ? 'outra alteração' : 'outras alterações'}.` : `Faz ${other} ${changes}, nenhuma em um item inteiro de ${levels}.`);
   return sentences;
 }

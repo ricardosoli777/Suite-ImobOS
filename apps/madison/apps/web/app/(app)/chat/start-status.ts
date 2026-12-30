@@ -18,22 +18,22 @@ const PAUSED_CAMPAIGN_TYPE = /^(?:pmax|performance_max|demand_gen)$/i;
 const PAUSED_CAMPAIGN_FIELD = /^(?:assetGroup|demandGen)(?:\.|$)/;
 
 /** What each create does with no status in its request, as Zernio's API document says it. `ad`: by the network. */
-const STARTS: Record<string, 'Paused' | 'ad'> = {
-  campaign_create: 'Paused',
-  ad_set_create: 'Paused',
+const STARTS: Record<string, 'Pausado' | 'ad'> = {
+  campaign_create: 'Pausado',
+  ad_set_create: 'Pausado',
   ad_create: 'ad',
   boostPost: 'ad',
   createAdAccountBoost: 'ad',
   createMessagingAd: 'ad',
   createCtwaAd: 'ad',
   createCallAd: 'ad',
-  createGoogleAssetGroup: 'Paused',
-  duplicateAd: 'Paused',
-  duplicateAdSet: 'Paused',
-  duplicateAdCampaign: 'Paused',
-  createAdCopy: 'Paused',
-  createAdSetCopy: 'Paused',
-  createCampaignCopy: 'Paused',
+  createGoogleAssetGroup: 'Pausado',
+  duplicateAd: 'Pausado',
+  duplicateAdSet: 'Pausado',
+  duplicateAdCampaign: 'Pausado',
+  createAdCopy: 'Pausado',
+  createAdSetCopy: 'Pausado',
+  createCampaignCopy: 'Pausado',
 };
 
 function adStartOf({ platform, diff }: StagedAdChange): string {
@@ -42,8 +42,8 @@ function adStartOf({ platform, diff }: StagedAdChange): string {
     ({ field, after }) =>
       PAUSED_CAMPAIGN_FIELD.test(field) || (field === 'campaignType' && typeof after === 'string' && PAUSED_CAMPAIGN_TYPE.test(after)),
   );
-  if (ALWAYS_PAUSED.test(network) || (network.startsWith('google') && pausedType)) return 'Paused';
-  return ADS_START_ACTIVE.test(network) ? 'Active' : 'Not set, it can go live';
+  if (ALWAYS_PAUSED.test(network) || (network.startsWith('google') && pausedType)) return 'Pausado';
+  return ADS_START_ACTIVE.test(network) ? 'Ativo' : 'Não definido, pode entrar no ar';
 }
 
 /**

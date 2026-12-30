@@ -20,9 +20,9 @@ export const ACTIVE_FILTER =
   'border-ring bg-muted text-foreground hover:bg-accent hover:text-foreground look-v2:border-ring look-v2:bg-muted look-v2:text-foreground look-v2:hover:border-ring look-v2:hover:bg-accent look-v2:data-[state=open]:bg-accent';
 
 const SEVERITY_OPTIONS: FilterOption[] = [
-  { value: ALL, label: 'All severities' },
-  { value: 'critical', label: 'Critical', dot: '#ef4444' },
-  { value: 'warn', label: 'Warning', dot: '#f59e0b' },
+  { value: ALL, label: 'Todas as severidades' },
+  { value: 'critical', label: 'Crítico', dot: '#ef4444' },
+  { value: 'warn', label: 'Aviso', dot: '#f59e0b' },
   { value: 'info', label: 'Info', dot: '#0ea5e9' },
 ];
 
@@ -63,12 +63,12 @@ export function FilterField({
 }
 
 export function SeverityFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return <FilterField label="Severity" value={value} options={SEVERITY_OPTIONS} onChange={onChange} />;
+  return <FilterField label="Severidade" value={value} options={SEVERITY_OPTIONS} onChange={onChange} />;
 }
 
 /** Swaps a list to only what staff cleared, where each item can be restored. */
 export function ShowClearedToggle({ shown, onChange }: { shown: boolean; onChange: (shown: boolean) => void }) {
-  return <FilterToggle label="Show cleared" checked={shown} onCheckedChange={onChange} />;
+  return <FilterToggle label="Mostrar resolvidos" checked={shown} onCheckedChange={onChange} />;
 }
 
 /** Every filter of a list behind one button, which counts the ones that are set and offers to reset them. */
@@ -78,7 +78,7 @@ export function FilterButton({ count, onReset, children }: { count: number; onRe
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="outline" size="sm" className={count > 0 ? ACTIVE_FILTER : undefined}>
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> Filters{count > 0 ? ` · ${count}` : ''}
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> Filtros{count > 0 ? ` · ${count}` : ''}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80 space-y-3">
@@ -87,7 +87,7 @@ export function FilterButton({ count, onReset, children }: { count: number; onRe
       </Popover>
       {count > 0 ? (
         <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onReset}>
-          Reset
+          Limpar
         </Button>
       ) : null}
     </div>
@@ -102,7 +102,7 @@ export interface ListAction {
 
 /** Puts away every item on the page that can be; `Show cleared` lists them again. */
 export const clearAllAction = ({ count, onClear }: { count: number; onClear: () => void }): ListAction => ({
-  label: count > 0 ? `Clear all (${count})` : 'Clear all',
+  label: count > 0 ? `Limpar tudo (${count})` : 'Limpar tudo',
   disabled: count === 0,
   onSelect: onClear,
 });
@@ -112,7 +112,7 @@ export function ListActions({ actions }: { actions: ListAction[] }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" aria-label="More on this list">
+        <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" aria-label="Mais opções desta lista">
           <MoreHorizontal className="size-4" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
@@ -133,13 +133,13 @@ export function PlatformTabs({ value, onChange }: { value: PlatformView; onChang
   if (platforms.length < 2) return null;
   return (
     <SubNav<PlatformView>
-      aria-label="Ad platform"
+      aria-label="Plataforma de anúncios"
       variant="pill"
       size="sm"
       value={value}
       onChange={onChange}
       items={[
-        { value: ALL_PLATFORMS, label: 'All' },
+        { value: ALL_PLATFORMS, label: 'Todas' },
         ...platforms.map((platform) => ({
           value: platform,
           label: MADISON_PLATFORM_LABELS[platform],

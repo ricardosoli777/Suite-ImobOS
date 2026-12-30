@@ -53,7 +53,7 @@ export function ReportPage({ report, print }: { report: ChatReport; print: boole
             <Button asChild variant="ghost" size="sm" className="-ml-1.5">
               <Link href={`/chat?conversation=${report.sessionId}`}>
                 <ChevronLeft />
-                Conversation
+                Conversa
               </Link>
             </Button>
           }
@@ -64,7 +64,7 @@ export function ReportPage({ report, print }: { report: ChatReport; print: boole
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="type-heading-24">{report.title}</h1>
                 <Badge variant="outline" data-export="skip">
-                  Revision {report.revision}
+                  Revisão {report.revision}
                 </Badge>
               </div>
               {report.summary ? <p className="type-body-14 text-muted-foreground">{report.summary}</p> : null}

@@ -42,7 +42,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 // Always Zernio's product look (`data-look="v2"`), which Zernio sets per page with a pre-paint script.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-look="v2" data-imobos-adapter="madison" className={`font-sans ${FONT_CLASS_NAME}`} suppressHydrationWarning>
+    <html lang="pt-BR" data-look="v2" data-imobos-adapter="madison" className={`font-sans ${FONT_CLASS_NAME}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOAD_AGAIN_SCRIPT }} />
       </head>

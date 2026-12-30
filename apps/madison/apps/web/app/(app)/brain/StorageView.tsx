@@ -34,11 +34,11 @@ const LINKS_SHOWN = 5;
 /** In MB of 1,024 × 1,024 bytes, as the limit counts them. */
 export function storageSize(bytes: number): string {
   const mb = bytes / 1024 / 1024;
-  if (mb >= 1) return `${mb.toLocaleString('en-US', { maximumFractionDigits: mb < 100 ? 1 : 0 })} MB`;
+  if (mb >= 1) return `${mb.toLocaleString('pt-BR', { maximumFractionDigits: mb < 100 ? 1 : 0 })} MB`;
   return bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`;
 }
-const count = (n: number) => n.toLocaleString('en-US');
-const filesText = (n: number) => `${count(n)} ${n === 1 ? 'file' : 'files'}`;
+const count = (n: number) => n.toLocaleString('pt-BR');
+const filesText = (n: number) => `${count(n)} ${n === 1 ? 'arquivo' : 'arquivos'}`;
 
 async function fetchStorage(): Promise<StorageAnswer> {
   const response = await timedFetch(STORAGE_URL, { cache: 'no-store' });
@@ -80,21 +80,21 @@ export function StorageCallout({ storage, onOpen }: { storage: StorageAnswer; on
   const share = byFiles ? shareOf(files, maxFiles) : shareOf(bytes, maxBytes);
   if (!(share >= NEAR_LIMIT)) return null;
   const full = share >= 1;
-  const used = byFiles ? `${count(files)} of ${filesText(maxFiles)}` : `${storageSize(bytes)} of ${storageSize(maxBytes)}`;
+  const used = byFiles ? `${count(files)} de ${filesText(maxFiles)}` : `${storageSize(bytes)} de ${storageSize(maxBytes)}`;
   return (
     <NoticeBar
       tone={full ? 'danger' : 'warning'}
-      title={full ? `The brain is full: ${used}.` : `The brain is ${Math.floor(share * 100)}% full: ${used}.`}
+      title={full ? `O cérebro está cheio: ${used}.` : `O cérebro está ${Math.floor(share * 100)}% cheio: ${used}.`}
       action={
         onOpen ? (
           <Button size="sm" variant="outline" onClick={onOpen}>
-            See the largest files
+            Ver os maiores arquivos
           </Button>
         ) : undefined
       }
     >
-      {full ? 'Nothing new can be saved in it. ' : null}
-      {owner ? "Delete files that you don't need." : 'Ask an owner of the workspace to delete files.'}
+      {full ? 'Nada novo pode ser salvo nele. ' : null}
+      {owner ? 'Exclua arquivos que você não precisa mais.' : 'Peça a um proprietário do workspace para excluir arquivos.'}
     </NoticeBar>
   );
 }
@@ -109,24 +109,24 @@ export function ImportCallout({ importing: { id, done, total, running } }: { imp
       await endImport(id);
       await queryClient.invalidateQueries({ queryKey: MADISON_QUERY_KEY });
     } catch (error) {
-      toast.error('Try again', { description: error instanceof Error ? error.message : undefined });
+      toast.error('Tente novamente', { description: error instanceof Error ? error.message : undefined });
     } finally {
       setBusy(false);
     }
   };
-  const files = `${count(done)} of ${filesText(total)} are in the brain.`;
-  if (running && !stoppedHere.has(id)) return <NoticeBar tone="info" title={`An import is running: ${files}`} />;
+  const files = `${count(done)} de ${filesText(total)} estão no cérebro.`;
+  if (running && !stoppedHere.has(id)) return <NoticeBar tone="info" title={`Uma importação está em andamento: ${files}`} />;
   return (
     <NoticeBar
       tone="warning"
-      title={`An import is not finished: ${files}`}
+      title={`Uma importação não foi concluída: ${files}`}
       action={
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void keep()}>
-          Keep the brain as it is
+          Manter o cérebro como está
         </Button>
       }
     >
-      Import the same zip again to add the rest.
+      Importe o mesmo arquivo zip novamente para adicionar o restante.
     </NoticeBar>
   );
 }
@@ -183,15 +183,15 @@ function DeleteDialog({
     <ConfirmDialog
       open
       onOpenChange={(open) => (open ? undefined : onCancel())}
-      title={`Delete ${filesText(files.length)}?`}
-      description={`This frees ${storageSize(files.reduce((sum, { size }) => sum + size, 0))}. You can undo it only until the brain changes again.`}
-      confirmLabel="Delete"
+      title={`Excluir ${filesText(files.length)}?`}
+      description={`Isso libera ${storageSize(files.reduce((sum, { size }) => sum + size, 0))}. Você só pode desfazer até que o cérebro mude novamente.`}
+      confirmLabel="Excluir"
       loading={busy}
       confirmDisabled={brainPending}
       onConfirm={onDelete}
       extra={
         <>
-          <ul aria-label="Files to delete" className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-border p-3 text-sm">
+          <ul aria-label="Arquivos para excluir" className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-border p-3 text-sm">
             {files.map(({ path, size }) => {
               const links = brain ? linksTo(path, brain, going) : [];
               const skill = skillOf(path);
@@ -204,20 +204,20 @@ function DeleteDialog({
                   {links.length > 0 ? (
                     <span className="block break-words text-foreground">
                       <WarningMark />
-                      Linked from {links.slice(0, LINKS_SHOWN).join(', ')}
-                      {links.length > LINKS_SHOWN ? ` and ${filesText(links.length - LINKS_SHOWN)} more` : ''}
+                      Vinculado a partir de {links.slice(0, LINKS_SHOWN).join(', ')}
+                      {links.length > LINKS_SHOWN ? ` e mais ${filesText(links.length - LINKS_SHOWN)}` : ''}
                     </span>
                   ) : null}
                   {skill ? (
                     <span className="block break-words text-foreground">
                       <WarningMark />
-                      Part of the skill {skill}
+                      Parte da habilidade {skill}
                     </span>
                   ) : null}
                   {brain && !FOUND_IN_TEXTS.test(path) ? (
                     <span className="block text-foreground">
                       <WarningMark />
-                      Links to this file are not known
+                      Não foi possível verificar links para este arquivo
                     </span>
                   ) : null}
                 </li>
@@ -226,17 +226,17 @@ function DeleteDialog({
           </ul>
           {brainPending ? (
             <p role="status" className="text-sm">
-              Looking for links to these files…
+              Procurando links para estes arquivos…
             </p>
           ) : !brain ? (
-            <Callout tone="warning">The links between the files could not be read. Another file can link to one of these.</Callout>
+            <Callout tone="warning">Não foi possível ler os links entre os arquivos. Outro arquivo pode apontar para um destes.</Callout>
           ) : (
             <>
               {brain.textsUnread ? (
-                <Callout tone="warning">Not every file was searched for links. Another file can link to one of these.</Callout>
+                <Callout tone="warning">Nem todos os arquivos foram verificados. Outro arquivo pode apontar para um destes.</Callout>
               ) : null}
               {brain.partial ? (
-                <Callout tone="warning">This brain has more than its map can show. Another file can link to one of these.</Callout>
+                <Callout tone="warning">Este cérebro tem mais arquivos do que o mapa exibe. Outro arquivo pode apontar para um destes.</Callout>
               ) : null}
             </>
           )}
@@ -266,7 +266,7 @@ export function StorageView({
   const selected = useMemo(() => data?.largest.filter(({ path }) => chosen.has(path)) ?? [], [data, chosen]);
 
   if (storage.isPending) return <Skeleton className="h-40 w-full" />;
-  if (!data) return <RetryCallout onRetry={() => void storage.refetch()}>The storage of the brain did not load.</RetryCallout>;
+  if (!data) return <RetryCallout onRetry={() => void storage.refetch()}>O armazenamento do cérebro não carregou.</RetryCallout>;
 
   const change = async (work: () => Promise<void>, failed: string, unsure: string) => {
     setBusy(true);
@@ -286,23 +286,23 @@ export function StorageView({
     change(
       async () => {
         const { added } = await changeStorage({ undo: id });
-        toast.success(`Undone: ${filesText(added)} back in the brain`);
+        toast.success(`Desfeito: ${filesText(added)} de volta ao cérebro`);
       },
-      "The delete wasn't undone",
-      'The undo may not have finished. Look at the list',
+      'Não foi possível desfazer a exclusão',
+      'A ação pode não ter terminado. Verifique a lista',
     );
   const remove = (files: LargeFile[]) =>
     change(
       async () => {
         const { id, removed } = await changeStorage({ files: files.map(({ path, version }) => ({ path, version })) });
         setChosen(new Set());
-        toast.success(`Deleted ${filesText(removed)}`, {
+        toast.success(`Excluídos ${filesText(removed)}`, {
           duration: 15_000,
-          action: id ? { label: 'Undo', onClick: () => void undo(id) } : undefined,
+          action: id ? { label: 'Desfazer', onClick: () => void undo(id) } : undefined,
         });
       },
-      'Nothing was deleted',
-      'The delete may not have finished. Look at the list',
+      'Nada foi excluído',
+      'A exclusão pode não ter terminado. Verifique a lista',
     );
   const toggle = (path: string) =>
     setChosen((now) => {
@@ -312,38 +312,38 @@ export function StorageView({
     });
 
   return (
-    <section aria-label="Storage" className="flex flex-col gap-3">
+    <section aria-label="Armazenamento" className="flex flex-col gap-3">
       <StorageCallout storage={data} />
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Meter
-            label="Storage used"
+            label="Armazenamento usado"
             share={shareOf(data.bytes, data.maxBytes)}
-            text={`${storageSize(data.bytes)} of ${storageSize(data.maxBytes)}`}
+            text={`${storageSize(data.bytes)} de ${storageSize(data.maxBytes)}`}
           />
           <span className="text-sm tabular-nums">
-            {count(data.files)} of {filesText(data.maxFiles)}
+            {count(data.files)} de {filesText(data.maxFiles)}
           </span>
         </div>
         {data.owner ? (
           <div className="flex items-center gap-2">
             {data.undo ? (
               <Button variant="outline" size="sm" disabled={busy} onClick={() => void undo(data.undo!.id)}>
-                <Undo2 aria-hidden /> Undo the delete of {filesText(data.undo.files)}
+                <Undo2 aria-hidden /> Desfazer exclusão de {filesText(data.undo.files)}
               </Button>
             ) : null}
             {selected.length > 0 ? (
               <Button variant="destructive" size="sm" disabled={busy} onClick={() => setAsking(selected)}>
-                <Trash2 aria-hidden /> Delete {filesText(selected.length)}
+                <Trash2 aria-hidden /> Excluir {filesText(selected.length)}
               </Button>
             ) : null}
           </div>
         ) : null}
       </div>
       {data.largest.length === 0 ? (
-        <EmptyState icon={Folder} title="No files yet" />
+        <EmptyState icon={Folder} title="Nenhum arquivo ainda" />
       ) : (
-        <ul aria-label="Largest files" className="divide-y divide-border rounded-lg border border-border bg-card">
+        <ul aria-label="Maiores arquivos" className="divide-y divide-border rounded-lg border border-border bg-card">
           {data.largest.map(({ path, size }) => {
             const row = (
               <>

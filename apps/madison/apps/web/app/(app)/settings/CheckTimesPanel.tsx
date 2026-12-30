@@ -17,7 +17,7 @@ import { useCheckSave, useCheckSettings } from './check-settings-api';
 import { CheckSaveState } from './CheckSaveState';
 import { SettingsPanel } from './SettingsPanel';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 /** The week as the person reads it: Monday first. */
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const hourText = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
@@ -64,7 +64,7 @@ function Choice({
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: hourText(hour) }));
 const DAY_OPTIONS = WEEK.map((day) => ({ value: day, label: DAYS[day]! }));
-const emptyText = (time: DailyTime | WeeklyTime) => (time === 'off' ? 'Off' : 'Own schedule');
+const emptyText = (time: DailyTime | WeeklyTime) => (time === 'off' ? 'Desativado' : 'Agenda própria');
 
 interface Draft {
   timeZone?: string;
@@ -83,15 +83,15 @@ function weeklyText(weekly: WeeklyTime): string {
 function NextRuns({ runs }: { runs: CheckSettingsAnswer['nextRuns'] }) {
   const moment = useMoment();
   const rows = [
-    { name: 'Next daily check', at: runs.daily },
-    { name: 'Next weekly check', at: runs.weekly },
+    { name: 'Próxima revisão diária', at: runs.daily },
+    { name: 'Próxima revisão semanal', at: runs.weekly },
   ];
   return (
     <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-foreground">
       {rows.map(({ name, at }) => (
         <div key={name}>
           <dt className="font-medium">{name}</dt>
-          <dd>{at ? moment(at) : 'Off'}</dd>
+          <dd>{at ? moment(at) : 'Desativado'}</dd>
         </div>
       ))}
     </dl>
@@ -132,11 +132,11 @@ function TimesForm({ settings }: { settings: CheckSettingsAnswer }) {
     <form onSubmit={submit} className="space-y-4 px-4 py-3">
       <div className="grid gap-3 @md:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="checks-zone">Time zone</Label>
+          <Label htmlFor="checks-zone">Fuso horário</Label>
           <FilterDropdown
             id="checks-zone"
             searchable
-            searchPlaceholder="Search time zones"
+            searchPlaceholder="Buscar fusos horários"
             value={timeZone}
             onChange={(zone) => edit({ timeZone: zone })}
             options={zones}
@@ -146,7 +146,7 @@ function TimesForm({ settings }: { settings: CheckSettingsAnswer }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="checks-daily">Daily check</Label>
+          <Label htmlFor="checks-daily">Revisão diária</Label>
           <Choice
             id="checks-daily"
             value={dailyHour}
@@ -157,7 +157,7 @@ function TimesForm({ settings }: { settings: CheckSettingsAnswer }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="checks-day">Weekly check: day</Label>
+          <Label htmlFor="checks-day">Revisão semanal: dia</Label>
           <Choice
             id="checks-day"
             value={day}
@@ -168,7 +168,7 @@ function TimesForm({ settings }: { settings: CheckSettingsAnswer }) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="checks-hour">Weekly check: time</Label>
+          <Label htmlFor="checks-hour">Revisão semanal: horário</Label>
           <Choice
             id="checks-hour"
             value={hour}
@@ -182,7 +182,7 @@ function TimesForm({ settings }: { settings: CheckSettingsAnswer }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <NextRuns runs={nextRuns} />
         <Button type="submit" size="sm" className="ml-auto" loading={save.waiting} disabled={!changed}>
-          {save.waiting ? 'Saving…' : 'Save'}
+          {save.waiting ? 'Salvando…' : 'Salvar'}
         </Button>
       </div>
       <CheckSaveState save={save} />
@@ -195,16 +195,16 @@ export function CheckTimesPanel() {
   const { data: settings, isPending, refetch } = useCheckSettings();
   if (isPending)
     return (
-      <SettingsPanel title="Times of the checks">
+      <SettingsPanel title="Horários das verificações">
         <div className="px-4 py-3">
-          <Skeleton className="h-24 w-full" aria-label="Loading the times of the checks" />
+          <Skeleton className="h-24 w-full" aria-label="Carregando horários das verificações" />
         </div>
       </SettingsPanel>
     );
-  if (!settings) return <RetryCallout onRetry={() => void refetch()}>Madison couldn&apos;t read the times of the checks.</RetryCallout>;
+  if (!settings) return <RetryCallout onRetry={() => void refetch()}>O Madison não conseguiu ler os horários das verificações.</RetryCallout>;
   const { times, nextRuns, canChange } = settings;
   return (
-    <SettingsPanel title="Times of the checks">
+    <SettingsPanel title="Horários das verificações">
       <div className="@container">
         {canChange ? (
           <TimesForm settings={settings} />
@@ -212,9 +212,9 @@ export function CheckTimesPanel() {
           <div className="space-y-3 px-4 py-3">
             <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-foreground">
               {[
-                { name: 'Time zone', value: zoneName(times.timeZone) },
-                { name: 'Daily check', value: dailyText(times.daily) },
-                { name: 'Weekly check', value: weeklyText(times.weekly) },
+                { name: 'Fuso horário', value: zoneName(times.timeZone) },
+                { name: 'Revisão diária', value: dailyText(times.daily) },
+                { name: 'Revisão semanal', value: weeklyText(times.weekly) },
               ].map(({ name, value }) => (
                 <div key={name}>
                   <dt className="font-medium">{name}</dt>

@@ -82,26 +82,24 @@ function CustomEndpoint({
   if (!open)
     return (
       <Button type="button" size="sm" variant="outline" className="w-fit" onClick={() => setOpen(true)}>
-        Use a custom endpoint (optional)
+        Usar endpoint personalizado (opcional)
       </Button>
     );
   return (
-    <Section title="Custom endpoint (optional)">
+    <Section title="Endpoint personalizado (opcional)">
       {inSettings ? (
         <p className="text-sm text-muted-foreground">
-          <span className="font-mono">{PROVIDER_KEY_SETTINGS.endpoint}</span> in Madison&apos;s .env is used: it wins over an address typed
-          here.
+          <span className="font-mono">{PROVIDER_KEY_SETTINGS.endpoint}</span> no .env do Madison está em uso e tem prioridade sobre um endereço digitado aqui.
         </p>
       ) : null}
       {keyTurnsItOff ? (
         <p className="text-sm text-muted-foreground">
-          <span className="font-mono">OPENAI_API_KEY</span> in Madison&apos;s .env is used, with OpenAI itself: an address typed here is not
-          used. Set <span className="font-mono">OPENAI_BASE_URL</span> next to it, or take the key out of .env.
+          <span className="font-mono">OPENAI_API_KEY</span> no .env do Madison está em uso com a OpenAI: um endereço digitado aqui não será usado. Defina <span className="font-mono">OPENAI_BASE_URL</span> junto com ela ou remova a chave do .env.
         </p>
       ) : null}
       <form onSubmit={submit} className="space-y-2">
         <span className="flex items-center gap-1">
-          <Label htmlFor="endpoint-url">Endpoint address</Label>
+          <Label htmlFor="endpoint-url">Endereço do endpoint</Label>
           {current ? <SavedMark /> : null}
         </span>
         <div className="flex flex-wrap gap-2">
@@ -119,11 +117,11 @@ function CustomEndpoint({
             className="min-w-0 flex-1 basis-40"
           />
           <Button type="submit" variant="outline" disabled={busy}>
-            Save address
+            Salvar endereço
           </Button>
           {current ? (
             <Button type="button" variant="ghost" disabled={busy} onClick={() => void save(null)}>
-              Remove
+              Remover
             </Button>
           ) : null}
         </div>
@@ -154,7 +152,7 @@ export function ModelProviderPanel() {
   const { instead, choice, login } = useModelPanel();
   if (instead) return instead;
   return (
-    <Card padding="none" className="space-y-3 border-0 bg-transparent" role="group" aria-label="Model provider">
+    <Card padding="none" className="space-y-3 border-0 bg-transparent" role="group" aria-label="Provedor de modelo">
       {choice}
       {login ? <div className="space-y-3 border-t border-border pt-3">{login}</div> : null}
     </Card>
@@ -252,7 +250,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
   }, [runningNow, queryClient]);
 
   const nothing = { model, silent, choice: null, login: null };
-  if (isPending) return { ...nothing, instead: <Skeleton className="h-24 w-full" aria-label="Loading the model provider" /> };
+  if (isPending) return { ...nothing, instead: <Skeleton className="h-24 w-full" aria-label="Carregando provedor de modelo" /> };
   // A later read that fails changes nothing: a key that is typed here stays.
   if (!model)
     return {
@@ -262,11 +260,11 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
           tone="danger"
           action={
             <Button size="sm" variant="outline" onClick={() => void refetch()}>
-              Try again
+              Tentar novamente
             </Button>
           }
         >
-          Madison could not read its model provider.
+          O Madison não conseguiu ler o provedor de modelo.
         </Callout>
       ),
     };
@@ -315,7 +313,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
       setNote({ tone: 'ok', text: said });
       return true;
     } catch (error) {
-      setNote({ tone: 'danger', text: error instanceof Error ? error.message : 'The choice is not saved. Try again.' });
+      setNote({ tone: 'danger', text: error instanceof Error ? error.message : 'A escolha não foi salva. Tente novamente.' });
       return false;
     } finally {
       setBusy(false);
@@ -326,7 +324,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
     if (provider === model.choice.provider) return;
     setCatalog(null);
     // A model and an endpoint belong to their provider.
-    void save({ provider, model: null, endpointUrl: null }, `Saved: ${PROVIDER_LABELS[provider]}.`).then((saved) => {
+    void save({ provider, model: null, endpointUrl: null }, `Salvo: ${PROVIDER_LABELS[provider]}.`).then((saved) => {
       if (saved && provider !== 'claude') setLookUntil(Date.now() + LOOK_FOR_MS);
     });
   };
@@ -340,7 +338,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
     } catch (error) {
       setNote({
         tone: 'danger',
-        text: error instanceof Error ? error.message : 'Madison could not load the provider catalog. Try again.',
+        text: error instanceof Error ? error.message : 'Não foi possível carregar o catálogo do provedor. Tente novamente.',
       });
     } finally {
       setLoadingCatalog(false);
@@ -363,17 +361,17 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
     event.preventDefault();
     const typed = String(new FormData(event.currentTarget).get('model') ?? '').trim();
     if (typed && !MODEL_ID_PATTERN.test(typed)) {
-      setNote({ tone: 'danger', text: 'A model id has only letters, digits and . _ : / -, and at most 100 characters.' });
+      setNote({ tone: 'danger', text: 'O ID do modelo aceita apenas letras, dígitos e . _ : / -, com até 100 caracteres.' });
       return;
     }
-    void save({ model: typed || null }, typed ? `Saved: model ${typed}.` : 'Saved: the default model.');
+    void save({ model: typed || null }, typed ? `Salvo: modelo ${typed}.` : 'Salvo: modelo padrão.');
   };
 
   const choice = (
     <>
-      {guided ? null : <p className="text-sm font-medium text-foreground">Model provider</p>}
+      {guided ? null : <p className="text-sm font-medium text-foreground">Provedor de modelo</p>}
 
-      <div role="radiogroup" aria-label="Provider" className={guided ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-2'}>
+      <div role="radiogroup" aria-label="Provedor" className={guided ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-2'}>
         {MODEL_PROVIDERS.map((provider) => (
           <Button
             key={provider}
@@ -395,13 +393,13 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
             {/* The provider's mark, beside its name: aria-hidden (no title), so the name alone names the radio. */}
             <ProviderLogo provider={provider} />
             {PROVIDER_LABELS[provider]}
-            {provider === DEFAULT_PROVIDER && !guided ? <span className="text-muted-foreground"> (default)</span> : null}
+            {provider === DEFAULT_PROVIDER && !guided ? <span className="text-muted-foreground"> (padrão)</span> : null}
           </Button>
         ))}
       </div>
       {providerInSettings ? (
         <p className="text-sm text-muted-foreground">
-          <span className="font-mono">MADISON_PROVIDER</span> in Madison&apos;s .env sets the provider. Change it there.
+          <span className="font-mono">MADISON_PROVIDER</span> no .env do Madison define o provedor. Altere por lá.
         </p>
       ) : null}
       {cannotSwitch && agent?.switchNeeds ? (
@@ -412,23 +410,22 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
       {model.canStore ? null : (
         <p className="text-sm text-foreground">
           <ErrorMark />
-          Madison can store no choice: MADISON_SECRET_KEY is not set.
+          O Madison não consegue salvar escolhas: MADISON_SECRET_KEY não está definida.
         </p>
       )}
       {starting ? (
         <Callout tone="info">
-          {PROVIDER_LABELS[starting]} is starting: Madison checks it first. Until then, {PROVIDER_LABELS[running]} runs.
+          {PROVIDER_LABELS[starting]} está iniciando: o Madison verifica antes. Até lá, {PROVIDER_LABELS[running]} continua ativo.
         </Callout>
       ) : null}
       {startFailed ? <Callout tone="warning">{startFailed}</Callout> : null}
       {standsIn ? (
         <Callout tone="warning">
-          {PROVIDER_LABELS[chosen]} does not run in this Madison now, so Madison keeps {PROVIDER_LABELS[running]}.
-          {cannotSwitch && agent?.switchNeeds ? ' The line above says why.' : ' The agent service log says why.'} Your choice and your keys
-          are kept.
+          {PROVIDER_LABELS[chosen]} não está rodando agora, então o Madison mantém {PROVIDER_LABELS[running]}.
+          {cannotSwitch && agent?.switchNeeds ? ' A linha acima explica o motivo.' : ' Os logs do serviço do agente explicam o motivo.'} Sua escolha e suas chaves foram mantidas.
         </Callout>
       ) : null}
-      {busy ? <WaitStatus text="Saving…" /> : null}
+      {busy ? <WaitStatus text="Salvando…" /> : null}
       {note ? (
         note.tone === 'danger' ? (
           <Callout tone="danger">{note.text}</Callout>
@@ -443,7 +440,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
       {picksModel || model.choice.model || agent?.modelFrom === 'settings' ? (
         <form onSubmit={saveModel} className="space-y-2">
           <span className="flex items-center gap-1">
-            <Label htmlFor="model-id">Model</Label>
+            <Label htmlFor="model-id">Modelo</Label>
             {model.choice.provider === chosen && model.choice.model ? <SavedMark /> : null}
           </span>
           <div className="flex flex-wrap gap-2">
@@ -453,7 +450,7 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
               list="model-suggestions"
               autoComplete="off"
               spellCheck={false}
-              placeholder={`${PROVIDER_LABELS[chosen]}'s default`}
+              placeholder={`Padrão de ${PROVIDER_LABELS[chosen]}`}
               defaultValue={model.choice.provider === chosen ? (model.choice.model ?? '') : ''}
               key={`${chosen}:${model.choice.model ?? ''}`}
               disabled={busy || !model.canStore || providerInSettings}
@@ -465,16 +462,15 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
               ))}
             </datalist>
             <Button type="submit" variant="outline" disabled={busy || !model.canStore || providerInSettings}>
-              Save model
+              Salvar modelo
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy || loadingCatalog} onClick={() => void refreshCatalog()}>
-              {loadingCatalog ? 'Refreshing…' : 'Refresh models'}
+              {loadingCatalog ? 'Atualizando…' : 'Atualizar modelos'}
             </Button>
           </div>
           {activeCatalog?.status === 'ok' ? (
             <p className="text-xs text-muted-foreground">
-              {activeCatalog.compatibleCount} compatible model(s) loaded ({activeCatalog.pagesFetched} page(s)). Availability in the CLI
-              depends on the pinned runtime version.
+              {activeCatalog.compatibleCount} modelo(s) compatível(is) carregado(s) ({activeCatalog.pagesFetched} página(s)). A disponibilidade no CLI depende da versão fixada.
             </p>
           ) : null}
           {activeCatalog && activeCatalog.status !== 'ok' ? (
@@ -488,22 +484,21 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
                   : 'warning'
               }
             >
-              {activeCatalog.error ?? 'No compatible models were returned for this account.'}
+              {activeCatalog.error ?? 'Nenhum modelo compatível foi retornado para esta conta.'}
             </Callout>
           ) : null}
           {savedModelMissing ? (
             <Callout tone="warning">
-              Saved model <span className="font-mono">{model.choice.model}</span> was not returned by {PROVIDER_LABELS[chosen]} for this
-              key. Your selection is preserved until you pick another model.
+              O modelo salvo <span className="font-mono">{model.choice.model}</span> não foi retornado por {PROVIDER_LABELS[chosen]} para esta chave. Sua seleção foi mantida até escolher outro modelo.
             </Callout>
           ) : null}
           {incompatibleItems.length > 0 ? (
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Other account models ({incompatibleItems.length} incompatible)</summary>
+              <summary className="cursor-pointer">Outros modelos da conta ({incompatibleItems.length} incompatíveis)</summary>
               <ul className="mt-1 space-y-1 pl-4">
                 {incompatibleItems.map((item) => (
                   <li key={item.id}>
-                    <span className="font-mono">{item.id}</span> ({item.modality}: {item.incompatibilityReason ?? 'incompatible'})
+                    <span className="font-mono">{item.id}</span> ({item.modality}: {item.incompatibilityReason ?? 'incompatível'})
                   </li>
                 ))}
               </ul>
@@ -511,13 +506,13 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
           ) : null}
           {agent?.modelFrom === 'settings' ? (
             <p className="text-sm text-muted-foreground">
-              <span className="font-mono">{MODEL_SETTINGS[chosen]}</span> in Madison&apos;s .env sets the model, and it wins.
+              <span className="font-mono">{MODEL_SETTINGS[chosen]}</span> no .env do Madison define o modelo e tem prioridade.
             </p>
           ) : null}
         </form>
       ) : (
         <Button type="button" size="sm" variant="ghost" className="-ml-2 text-muted-foreground" onClick={() => setPicksModel(true)}>
-          Choose a model
+          Escolher modelo
         </Button>
       )}
     </>
@@ -570,14 +565,14 @@ export function useModelPanel({ inRow = false }: { inRow?: boolean } = {}): Mode
             )
           }
         />
-        <SubscriptionWay label="Use your ChatGPT subscription" startsOpen={codex.onChatGpt && !codex.hasKey}>
+        <SubscriptionWay label="Usar sua assinatura do ChatGPT" startsOpen={codex.onChatGpt && !codex.hasKey}>
           {codex.hasKey ? (
             <p className="text-sm text-foreground">
               {agent?.keysInSettings.openai || agent?.keysInSettings.endpoint
-                ? 'The OpenAI settings in .env are used. Take them out to use your subscription.'
+                ? 'As configurações OpenAI do .env estão em uso. Remova-as para usar sua assinatura.'
                 : codex.onEndpoint
-                  ? 'Your endpoint is used. Remove it to use your subscription.'
-                  : 'Your API key is used. Remove it to use your subscription.'}
+                  ? 'Seu endpoint está em uso. Remova-o para usar sua assinatura.'
+                  : 'Sua API Key está em uso. Remova-a para usar sua assinatura.'}
             </p>
           ) : null}
           <DeviceSignIn model={model} stated={inRow && (codex.uses === 'chatgpt' || codex.uses === 'codex_login')} onChange={show} />

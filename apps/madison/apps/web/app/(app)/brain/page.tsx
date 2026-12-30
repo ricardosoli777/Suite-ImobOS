@@ -8,7 +8,7 @@ import { isSelfHosted } from '@/libs/setup/self-hosted';
 import { isDemo, type SearchParams } from '../legacy-view';
 import { BrainView } from './BrainView';
 
-export const metadata = { title: 'Brain' };
+export const metadata = { title: 'Cérebro' };
 
 /**
  * Madison's knowledge base as a map. `?view=storage` opens what it takes of its limit (the cloud). `?demo=1` draws a made-up brain without madison-agentd. A self-hosted Madison has Export and

@@ -31,7 +31,7 @@ export function MessageEditor({
   };
   return (
     <form
-      aria-label="Edit message"
+      aria-label="Editar mensagem"
       className="ml-auto flex w-full max-w-xl flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
@@ -39,7 +39,7 @@ export function MessageEditor({
       }}
     >
       <Textarea
-        aria-label="Message text"
+        aria-label="Texto da mensagem"
         value={text}
         autoFocus
         rows={Math.min(10, Math.max(3, text.split('\n').length))}
@@ -54,15 +54,15 @@ export function MessageEditor({
         }}
       />
       <p className="text-[11px] text-muted-foreground">
-        Saving removes this message and every message below it, then sends the new text.
-        {imageCount > 0 ? ` ${imageCount === 1 ? 'Its image is' : 'Its images are'} not sent again.` : ''}
+        Salvar remove esta mensagem e todas as mensagens abaixo dela, e envia o novo texto.
+        {imageCount > 0 ? ` ${imageCount === 1 ? 'A imagem não é enviada novamente.' : 'As imagens não são enviadas novamente.'}` : ''}
       </p>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
-          Cancel
+          Cancelar
         </Button>
         <Button type="submit" size="sm" disabled={!ready || saving}>
-          {saving ? 'Saving…' : 'Save and send'}
+          {saving ? 'Salvando…' : 'Salvar e enviar'}
         </Button>
       </div>
     </form>

@@ -15,7 +15,7 @@ export function ZernioReturn() {
     if (!result) return;
     url.searchParams.delete('zernio');
     window.history.replaceState(window.history.state, '', url);
-    if (result === 'connected') toast.success('Zernio connected.');
+    if (result === 'connected') toast.success('Zernio conectado.');
     else setProblem(signInErrorMessage(result));
   }, []);
   return problem ? <Callout tone="danger">{problem}</Callout> : null;

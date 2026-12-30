@@ -33,8 +33,8 @@ function MadisonReview({ problem }: { problem: Problem }) {
   if (!review) {
     return (
       <section aria-label="Madison" className="space-y-2">
-        <SectionTitle icon={Lightbulb}>Madison&apos;s read</SectionTitle>
-        <p className="max-w-prose text-sm text-muted-foreground">Madison has not looked at this one yet.</p>
+        <SectionTitle icon={Lightbulb}>Análise do Madison</SectionTitle>
+        <p className="max-w-prose text-sm text-muted-foreground">O Madison ainda não analisou este item.</p>
       </section>
     );
   }
@@ -48,21 +48,21 @@ function MadisonReview({ problem }: { problem: Problem }) {
           aside={
             <>
               <Tag tone={verdict.tone}>{verdict.label}</Tag>
-              <span className="text-xs font-normal text-muted-foreground">{Math.round(review.confidence * 100)}% sure</span>
+              <span className="text-xs font-normal text-muted-foreground">{Math.round(review.confidence * 100)}% de certeza</span>
             </>
           }
         >
-          Madison&apos;s read
+          Análise do Madison
         </SectionTitle>
         <p className="max-w-prose text-base font-medium leading-snug text-foreground">{review.cause}</p>
         <p className="max-w-prose text-sm leading-relaxed text-foreground">{review.explanation}</p>
       </section>
       {fix ? (
-        <section aria-label="Suggested fix" className="space-y-3">
-          <SectionTitle icon={Wrench}>Suggested fix</SectionTitle>
+        <section aria-label="Correção sugerida" className="space-y-3">
+          <SectionTitle icon={Wrench}>Correção sugerida</SectionTitle>
           <div className="max-w-prose space-y-2 rounded-md bg-muted/40 px-4 py-3">
             <p className="text-sm text-foreground">
-              <span className="font-medium">{fix.action}</span> <span className="text-muted-foreground">on {fix.target}</span>
+              <span className="font-medium">{fix.action}</span> <span className="text-muted-foreground">em {fix.target}</span>
             </p>
             <p className="text-sm leading-relaxed text-foreground">{fix.rationale}</p>
           </div>
@@ -92,11 +92,11 @@ export function ProblemDetail({ problem, checkLabel }: { problem: Problem; check
         <Tag tone={verdict ? 'neutral' : tag.tone}>{tag.label}</Tag>
         <span className="text-sm text-muted-foreground">
           {checkLabel}
-          {verdict ? '. Madison does not think it needs a fix.' : ''}
+          {verdict ? '. O Madison não considera que precise de ajuste.' : ''}
         </span>
         <div className="ml-auto flex items-center gap-2">
           {request?.status === 'done' && request.finishedAt && !signalReview.reviewing ? (
-            <span className="text-xs text-muted-foreground">Reviewed {moment(request.finishedAt, problem.platform)}</span>
+            <span className="text-xs text-muted-foreground">Revisado {moment(request.finishedAt, problem.platform)}</span>
           ) : null}
           {problem.state !== 'resolved' ? (
             <Button
@@ -107,11 +107,11 @@ export function ProblemDetail({ problem, checkLabel }: { problem: Problem; check
               onClick={signalReview.ask}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${signalReview.reviewing ? 'animate-spin' : ''}`} aria-hidden />{' '}
-              {signalReview.reviewing ? 'Reviewing...' : 'Review'}
+              {signalReview.reviewing ? 'Revisando...' : 'Revisar'}
             </Button>
           ) : null}
           <Button size="sm" variant="outline" onClick={() => askMadison(problemAsk(problem))}>
-            <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> Ask Madison
+            <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> Perguntar ao Madison
           </Button>
           {problem.state !== 'resolved' ? (
             <Button
@@ -122,13 +122,13 @@ export function ProblemDetail({ problem, checkLabel }: { problem: Problem; check
               onClick={() => clearing.setCleared(problem.id, !cleared)}
             >
               {cleared ? <Undo2 className="h-3.5 w-3.5" aria-hidden /> : <Eraser className="h-3.5 w-3.5" aria-hidden />}{' '}
-              {cleared ? 'Restore' : 'Clear'}
+              {cleared ? 'Restaurar' : 'Resolver'}
             </Button>
           ) : null}
         </div>
       </div>
       {request?.status === 'failed' ? (
-        <ErrorBanner message={`Review failed: ${withLocalMoments(request.error ?? 'Madison could not review it')}`} />
+        <ErrorBanner message={`Revisão falhou: ${withLocalMoments(request.error ?? 'O Madison não conseguiu revisar este item')}`} />
       ) : null}
       <div className="space-y-2">
         <h3 className="text-xl font-medium leading-snug text-foreground">{words.headline}</h3>
@@ -136,8 +136,8 @@ export function ProblemDetail({ problem, checkLabel }: { problem: Problem; check
       </div>
       {comparison ? <ComparisonBars comparison={comparison} tone={verdict ? 'neutral' : tag.tone} /> : null}
       {words.detail ? (
-        <section aria-label="What happened" className="space-y-3">
-          <SectionTitle icon={Activity}>What happened</SectionTitle>
+        <section aria-label="O que aconteceu" className="space-y-3">
+          <SectionTitle icon={Activity}>O que aconteceu</SectionTitle>
           <p className="max-w-prose text-sm leading-relaxed text-foreground">{words.detail}</p>
         </section>
       ) : null}

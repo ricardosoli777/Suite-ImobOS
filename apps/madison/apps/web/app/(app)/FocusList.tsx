@@ -53,7 +53,7 @@ function Row({
         {signal ? (
           <Tag tone={SEVERITY_TAG[row.problem.severity].tone}>{SEVERITY_TAG[row.problem.severity].label}</Tag>
         ) : (
-          <Tag tone="neutral">Daily report</Tag>
+          <Tag tone="neutral">Relatório diário</Tag>
         )}
         <time
           className="text-xs tabular-nums text-muted-foreground sm:w-8 sm:text-right"
@@ -66,10 +66,10 @@ function Row({
           size="sm"
           variant="outline"
           className="relative ml-auto sm:w-36"
-          aria-label={`${signal && row.hasFix ? 'Fix with Madison' : 'Ask Madison'}: ${row.title}`}
+          aria-label={`${signal && row.hasFix ? 'Corrigir com Madison' : 'Perguntar ao Madison'}: ${row.title}`}
           onClick={() => askMadison(signal ? problemAsk(row.problem) : feedItemAsk(row.item))}
         >
-          <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> {signal && row.hasFix ? 'Fix with Madison' : 'Ask Madison'}
+          <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> {signal && row.hasFix ? 'Corrigir com Madison' : 'Perguntar ao Madison'}
         </Button>
       </div>
     </li>
@@ -78,7 +78,7 @@ function Row({
 
 function FocusSkeleton() {
   return (
-    <ul className="divide-y divide-border border-t border-border" role="status" aria-label="Loading">
+    <ul className="divide-y divide-border border-t border-border" role="status" aria-label="Carregando">
       {[0, 1, 2].map((row) => (
         <li key={row} className="flex items-center gap-4 px-4 py-3">
           <Skeleton className="size-8" />
@@ -128,20 +128,20 @@ export function FocusList({
   const count = severity ? total : (rows?.length ?? 0);
   return (
     <Widget
-      title={severity ? `${SEVERITY_TAG[severity].label} problems` : 'Recommended actions'}
+      title={severity ? `Problemas: ${SEVERITY_TAG[severity].label}` : 'Ações recomendadas'}
       info={
         severity
           ? undefined
-          : 'The problems that need a fix, the most serious first, then what the last daily report proposes. Madison prepares a change with you in a chat; nothing changes in your ads until you approve it.'
+          : 'Os problemas que precisam de ajuste, do mais grave ao mais leve, seguidos das propostas do último relatório diário. O Madison prepara a alteração com você no chat; nada muda nos anúncios sem sua aprovação.'
       }
       badge={rows && count > 0 ? <Count count={count} tone="outline" /> : null}
       aside={
         severity ? (
           <>
             <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => onOpenSignals(severity)}>
-              Open in Signals
+              Abrir em Alertas
             </Button>
-            <Button size="icon-sm" variant="outline" aria-label="Show all actions" title="Show all actions" onClick={onClearSeverity}>
+            <Button size="icon-sm" variant="outline" aria-label="Mostrar todas as ações" title="Mostrar todas as ações" onClick={onClearSeverity}>
               <X aria-hidden />
             </Button>
           </>
@@ -155,8 +155,8 @@ export function FocusList({
         <div className="flex flex-1 flex-col items-center justify-center gap-2 border-t border-border p-8 text-center text-sm text-muted-foreground">
           {empty.checked && !empty.soFar ? <CheckCircle2 className="size-6 text-foreground" aria-hidden /> : null}
           {empty.checked || empty.only
-            ? `Nothing to fix${empty.only ? ` on ${empty.only}` : ''} ${empty.soFar ? 'so far' : 'right now'}.`
-            : 'No results yet.'}
+            ? `Nada para corrigir${empty.only ? ` em ${empty.only}` : ''} ${empty.soFar ? 'até agora' : 'no momento'}.`
+            : 'Nenhum resultado ainda.'}
         </div>
       ) : (
         <ul className="divide-y divide-border border-t border-border">

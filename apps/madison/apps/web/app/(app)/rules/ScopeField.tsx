@@ -71,10 +71,10 @@ function Picker({
         searchable
         align="start"
         label={label}
-        countLabel={(count) => `${count} ${noun}${count === 1 ? '' : 's'}`}
-        searchPlaceholder={`Search ${noun}s`}
+        countLabel={(count) => `${count} ${count === 1 ? noun : noun === 'campanha' ? 'campanhas' : noun === 'anúncio' ? 'anúncios' : 'conjuntos de anúncios'}`}
+        searchPlaceholder={`Buscar ${noun === 'campanha' ? 'campanhas' : noun === 'anúncio' ? 'anúncios' : 'conjuntos de anúncios'}`}
         contentClassName="w-80 max-w-[calc(100vw-32px)]"
-        emptyText={list.isPending ? 'Loading…' : `No ${noun}s found.`}
+        emptyText={list.isPending ? 'Carregando…' : `Nenhum item encontrado.`}
         options={optionsOf({ data: list.data, picked: values, level })}
         values={values}
         onValuesChange={onChange}
@@ -84,10 +84,10 @@ function Picker({
       {list.error ? (
         <p role="alert" className="type-caption text-foreground">
           <ErrorMark />
-          Could not read the {noun}s from Zernio: {list.error.message}
+          Não foi possível ler da Zernio: {list.error.message}
         </p>
       ) : list.data?.cut ? (
-        <p className="type-caption text-muted-foreground">This ad account has more {noun}s than are listed. Search by name or id.</p>
+        <p className="type-caption text-muted-foreground">Esta conta tem mais itens do que os listados. Busque pelo nome ou ID.</p>
       ) : null}
     </div>
   );
@@ -116,9 +116,9 @@ export function ScopeField({
       <Picker
         customerId={customerId}
         level="campaign"
-        label="All campaigns"
-        caption="Only these campaigns"
-        noun="campaign"
+        label="Todas as campanhas"
+        caption="Apenas estas campanhas"
+        noun="campanha"
         values={value.campaignIds}
         onChange={(campaignIds) => set({ campaignIds })}
         disabled={disabled}
@@ -126,9 +126,9 @@ export function ScopeField({
       <Picker
         customerId={customerId}
         level="campaign"
-        label="No campaign left out"
-        caption="Leave out these campaigns"
-        noun="campaign"
+        label="Nenhuma campanha excluída"
+        caption="Excluir estas campanhas"
+        noun="campanha"
         values={value.excludedCampaignIds}
         onChange={(excludedCampaignIds) => set({ excludedCampaignIds })}
         disabled={disabled}
@@ -137,9 +137,9 @@ export function ScopeField({
         <Picker
           customerId={customerId}
           level="adSet"
-          label="All ad sets"
-          caption="Only these ad sets"
-          noun="ad set"
+          label="Todos os conjuntos"
+          caption="Apenas estes conjuntos de anúncios"
+          noun="conjunto de anúncios"
           values={value.adSetIds}
           onChange={(adSetIds) => set({ adSetIds })}
           disabled={disabled}
@@ -149,9 +149,9 @@ export function ScopeField({
         <Picker
           customerId={customerId}
           level="ad"
-          label="All ads"
-          caption="Only these ads"
-          noun="ad"
+          label="Todos os anúncios"
+          caption="Apenas estes anúncios"
+          noun="anúncio"
           values={value.adIds}
           onChange={(adIds) => set({ adIds })}
           disabled={disabled}

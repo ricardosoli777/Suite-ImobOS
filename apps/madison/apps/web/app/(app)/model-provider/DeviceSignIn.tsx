@@ -16,19 +16,19 @@ import { checkCodexLogin, type ModelStatus } from './model-api';
 export const DEVICE_POLL_MS = 3_000;
 
 const CODEX_STATE: Record<CodexLogin, { label: string; variant: PillVariant }> = {
-  chatgpt: { label: 'Logged in with ChatGPT', variant: 'success' },
-  api_key: { label: 'Codex has an API key', variant: 'info' },
-  none: { label: 'Not logged in', variant: 'neutral' },
-  refused: { label: 'Login expired', variant: 'warning' },
-  missing: { label: 'Codex not installed yet', variant: 'neutral' },
-  unknown: { label: 'Not checked', variant: 'neutral' },
+  chatgpt: { label: 'Conectado com ChatGPT', variant: 'success' },
+  api_key: { label: 'Codex possui uma API Key', variant: 'info' },
+  none: { label: 'Não conectado', variant: 'neutral' },
+  refused: { label: 'Login expirado', variant: 'warning' },
+  missing: { label: 'Codex ainda não instalado', variant: 'neutral' },
+  unknown: { label: 'Não verificado', variant: 'neutral' },
 };
 
 const FAILED: Record<Extract<CodexDeviceSignIn, { state: 'failed' }>['reason'], string> = {
-  missing: 'Codex is not installed in this Madison yet. Update Madison, then try again.',
-  no_code: 'Codex gave no login code. Try again, or use one of the other ways below.',
-  ended: 'The login did not finish, or its code ran out. Try again.',
-  expired: 'The code ran out. Try again to get a new one.',
+  missing: 'O Codex ainda não está instalado nesta Madison. Atualize a Madison e tente novamente.',
+  no_code: 'O Codex não retornou um código de login. Tente novamente ou use uma das outras formas abaixo.',
+  ended: 'O login não foi concluído ou o código expirou. Tente novamente.',
+  expired: 'O código expirou. Tente novamente para gerar um novo.',
 };
 
 const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
@@ -48,13 +48,13 @@ function CodeToType({ code }: { code: string }) {
     <div className="flex flex-wrap items-center gap-2">
       <code
         className="rounded-sm bg-muted px-3 py-1.5 font-mono text-lg font-semibold tracking-widest text-foreground"
-        aria-label="One-time code"
+        aria-label="Código de uso único"
       >
         {code}
       </code>
       <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
         {copied ? <SquareCheck aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-        {copied ? 'Copied' : 'Copy code'}
+        {copied ? 'Copiado' : 'Copiar código'}
       </Button>
     </div>
   );
@@ -70,16 +70,16 @@ function OtherWays({ model, onChange }: { model: ModelStatus; onChange: (model: 
     try {
       onChange(await checkCodexLogin());
     } catch (error) {
-      setProblem(errorText(error, 'Madison could not check the login. Try again.'));
+      setProblem(errorText(error, 'A Madison não conseguiu verificar o login. Tente novamente.'));
     } finally {
       setBusy(false);
     }
   };
   return (
     <details className="text-sm text-muted-foreground">
-      <summary className="cursor-pointer font-medium text-foreground hover:text-muted-foreground">Other ways</summary>
+      <summary className="cursor-pointer font-medium text-foreground hover:text-muted-foreground">Outras formas</summary>
       <div className="mt-2 space-y-2">
-        <p>Run this in a terminal, in Madison&apos;s folder, and follow the steps that it prints:</p>
+        <p>Execute isto em um terminal, na pasta da Madison, e siga as etapas exibidas:</p>
         {model.codexSignIn ? (
           // The command wraps inside its box: on a phone it is longer than the screen, and it must not make the box wider.
           <code className="block w-fit max-w-full rounded-sm bg-muted px-2 py-1 font-mono text-xs whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
@@ -87,12 +87,11 @@ function OtherWays({ model, onChange }: { model: ModelStatus; onChange: (model: 
           </code>
         ) : (
           <Callout tone="warning">
-            The agent service gives no command now: it does not answer, or it is older than this page. Start or update it, then reload this
-            page.
+            O serviço do agente não fornece o comando agora: ele não responde ou é mais antigo que esta página. Inicie ou atualize-o e recarregue esta página.
           </Callout>
         )}
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void check()}>
-          {busy ? 'Checking…' : 'Check again'}
+          {busy ? 'Verificando…' : 'Verificar novamente'}
         </Button>
         {problem ? <Callout tone="danger">{problem}</Callout> : null}
       </div>
@@ -182,9 +181,9 @@ export function DeviceSignIn({
 
   // A refused key that `codex login` saved is no ChatGPT sign-in that expired.
   const keyOfLogin = model.codexLogin === 'refused' && model.codexLoginRefused === 'api_key';
-  const state = keyOfLogin ? { label: 'Key refused', variant: 'danger' as const } : CODEX_STATE[model.codexLogin ?? 'unknown'];
+  const state = keyOfLogin ? { label: 'Chave recusada', variant: 'danger' as const } : CODEX_STATE[model.codexLogin ?? 'unknown'];
   return (
-    <div className="space-y-2" role="group" aria-label="ChatGPT login">
+    <div className="space-y-2" role="group" aria-label="Login do ChatGPT">
       {stated || model.codexLogin === 'none' ? null : (
         <div className="flex">
           <StatusPill label={state.label} variant={state.variant} />
@@ -193,15 +192,15 @@ export function DeviceSignIn({
       {model.codexLogin === 'refused' && !stated ? (
         <p className="text-sm text-foreground">
           {keyOfLogin
-            ? 'OpenAI refused the API key that Codex logged in with (codex login). Log in with ChatGPT, or use an API key.'
-            : 'Your ChatGPT login has expired. Log in again.'}
+            ? 'A OpenAI recusou a API Key salva pelo Codex (codex login). Entre com ChatGPT ou use uma API Key.'
+            : 'Seu login do ChatGPT expirou. Entre novamente.'}
         </p>
       ) : null}
 
       {signIn?.state === 'waiting' ? (
         <div className="space-y-3 rounded-md border border-border p-3" aria-live="polite">
           <div className="space-y-1">
-            <p className="text-sm text-foreground">1. Open OpenAI&apos;s page and log in to ChatGPT:</p>
+            <p className="text-sm text-foreground">1. Abra a página da OpenAI e entre no ChatGPT:</p>
             <a
               href={signIn.url}
               target="_blank"
@@ -213,24 +212,24 @@ export function DeviceSignIn({
             </a>
           </div>
           <div className="space-y-1">
-            <p className="text-sm text-foreground">2. Enter this code there:</p>
+            <p className="text-sm text-foreground">2. Digite este código lá:</p>
             <CodeToType code={signIn.code} />
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <Loader2 aria-hidden className="size-4 animate-spin" />
             <span>
               {away
-                ? 'Madison does not answer now. This page asks again by itself.'
-                : 'Waiting for you to finish. The code works for 15 minutes.'}
+                ? 'A Madison não responde agora. Esta página verifica novamente sozinha.'
+                : 'Aguardando você concluir. O código vale por 15 minutos.'}
             </span>
             <Button
               type="button"
               size="sm"
               variant="ghost"
               disabled={busy}
-              onClick={() => void run(cancelDeviceSignIn, 'Madison could not stop the login. Try again.')}
+              onClick={() => void run(cancelDeviceSignIn, 'A Madison não conseguiu interromper o login. Tente novamente.')}
             >
-              Cancel
+              Cancelar
             </Button>
           </div>
         </div>
@@ -240,18 +239,18 @@ export function DeviceSignIn({
           size="sm"
           variant={model.codexLogin === 'chatgpt' ? 'outline' : 'default'}
           disabled={busy}
-          onClick={() => void run(startDeviceSignIn, 'Madison could not start the login. Try again.')}
+          onClick={() => void run(startDeviceSignIn, 'A Madison não conseguiu iniciar o login. Tente novamente.')}
         >
-          {busy ? 'Starting…' : model.codexLogin === 'chatgpt' ? 'Log in again' : 'Log in with ChatGPT'}
+          {busy ? 'Iniciando…' : model.codexLogin === 'chatgpt' ? 'Entrar novamente' : 'Entrar com ChatGPT'}
         </Button>
       ) : (
-        <Callout tone="warning">This Madison cannot start the login from the page now. Use one of the other ways below.</Callout>
+        <Callout tone="warning">Esta Madison não consegue iniciar o login pela página agora. Use uma das outras formas abaixo.</Callout>
       )}
 
       {done && signIn?.state === 'signed_in' ? (
         // For a screen reader: the badge above shows it.
         <p role="status" className="sr-only">
-          Logged in with ChatGPT.
+          Conectado com ChatGPT.
         </p>
       ) : null}
       {signIn?.state === 'failed' ? <Callout tone="danger">{FAILED[signIn.reason]}</Callout> : null}

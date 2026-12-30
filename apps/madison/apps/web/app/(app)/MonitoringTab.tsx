@@ -110,7 +110,7 @@ export function MonitoringTab({
     <div className="space-y-(--size-page-gutter)">
       {view === 'signals' ? (
         <div className={`flex flex-wrap items-center justify-between gap-2 ${mediumControlsInRow}`}>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
             {days}
             {state.showHistory ? (
               <FilterButton
@@ -147,12 +147,12 @@ export function MonitoringTab({
           </div>
           {state.showHistory ? (
             <Button variant="outline" size="sm" onClick={() => onChange({ showHistory: false })}>
-              Back to signals
+              Voltar para alertas
             </Button>
           ) : (
             <ListActions
               actions={[
-                { label: 'History', onSelect: () => onChange({ showHistory: true }) },
+                { label: 'Histórico', onSelect: () => onChange({ showHistory: true }) },
                 ...(state.showCleared === ALL
                   ? [clearAllAction({ count: clearing.pending ? 0 : clearable.length, onClear: () => clearing.clearMany(clearable) })]
                   : []),

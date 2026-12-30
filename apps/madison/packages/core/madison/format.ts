@@ -1,6 +1,6 @@
 export function formatMoney({ value, currency }: { value: number; currency: string }): string {
   const decimals = value >= 1000 || Number.isInteger(value) ? 0 : 2;
-  return new Intl.NumberFormat('en-GB', {
+  return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency,
     minimumFractionDigits: decimals,
@@ -13,7 +13,7 @@ export function formatMoney({ value, currency }: { value: number; currency: stri
  * decimals, and the account's currency code after it. One form on every line of those pages, whatever the currency.
  */
 export function formatAmount({ value, currency }: { value: number; currency: string }): string {
-  const number = new Intl.NumberFormat('en-GB', {
+  const number = new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -22,12 +22,12 @@ export function formatAmount({ value, currency }: { value: number; currency: str
 
 /** The same for a limit that a person sets (a rule's condition or bid cap): every decimal it has, `0.125 USD`, so nobody approves a rounded one. */
 export function formatExactAmount({ value, currency }: { value: number; currency: string }): string {
-  const number = new Intl.NumberFormat('en-GB', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 20 });
+  const number = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 20 });
   return `${number.format(value)} ${currency}`;
 }
 
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value);
 }
 
 /** `NOT_ELIGIBLE` -> `not eligible`, `CAMPAIGN_BUDGET` -> `campaign budget`. */
@@ -51,12 +51,12 @@ export function humanizeFieldPath(path: string): string {
 }
 
 export function formatClock({ iso, timeZone }: { iso: string; timeZone: string }): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
 
 /** `withYear` is for lists that reach back past the current year, where `Tue 2 Dec` alone does not say which one. */
 export function formatDateTime({ iso, timeZone, withYear = false }: { iso: string; timeZone: string; withYear?: boolean }): string {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat('pt-BR', {
     timeZone,
     weekday: 'short',
     day: 'numeric',
@@ -87,12 +87,12 @@ export function formatMoment({
   const here = said(timeZone);
   const moment = formatDateTime({ iso, timeZone, withYear });
   if (accountTimeZones.every((zone) => said(zone) === here)) return moment;
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: 'short' }).formatToParts(new Date(iso));
+  const parts = new Intl.DateTimeFormat('pt-BR', { timeZone, timeZoneName: 'short' }).formatToParts(new Date(iso));
   return `${moment} ${parts.find(({ type }) => type === 'timeZoneName')?.value ?? timeZone}`;
 }
 
 export function formatDate({ iso, timeZone }: { iso: string; timeZone: string }): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('pt-BR', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
 }
 
 /** A calendar day (`2026-10-06`) as `Mon 6 Oct`, with no time zone shift. */
@@ -101,9 +101,9 @@ export function formatDay(day: string): string {
 }
 
 const MATCH_SOURCE_LABELS: Record<string, string> = {
-  ADVERTISER_PROVIDED_KEYWORD: 'your keywords',
-  AI_MAX_BROAD_MATCH: 'AI Max broad match',
-  AI_MAX_KEYWORDLESS: 'AI Max keywordless',
+  ADVERTISER_PROVIDED_KEYWORD: 'suas palavras-chave',
+  AI_MAX_BROAD_MATCH: 'AI Max correspondência ampla',
+  AI_MAX_KEYWORDLESS: 'AI Max sem palavras-chave',
 };
 
 /** `AI_MAX_KEYWORDLESS` -> `AI Max keywordless`; an unknown source reads as its words. */

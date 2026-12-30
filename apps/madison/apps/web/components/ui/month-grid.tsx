@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/libs/design-system';
 
-const WEEKDAY_HEADERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
+const WEEKDAY_HEADERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] as const;
 
 /** A day key, YYYY-MM-DD in UTC. */
 export const ymd = (date: Date) => date.toISOString().slice(0, 10);
@@ -17,10 +17,10 @@ const utcDate = (day: string) => {
 
 /** "Jun 29, 2026", in UTC like the day keys themselves. */
 export const formatDay = (day: string) =>
-  utcDate(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  utcDate(day).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 const monthTitle = (month: string) =>
-  utcDate(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  utcDate(month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** The YYYY-MM-01 key of the month holding `day`. */
 export const monthOf = (day: string) => `${day.slice(0, 7)}-01`;
@@ -45,15 +45,17 @@ function addMonths(month: string, delta: number): string {
 const lastDayOf = (month: string) => ymd(new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)));
 
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) =>
-  new Date(Date.UTC(2000, index, 1)).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }));
+  new Date(Date.UTC(2000, index, 1)).toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }));
+
+const UNIT_LABELS = { month: 'mês', year: 'ano', years: 'anos' } as const;
 
 function ArrowButtons({ onPrevious, onNext, unit }: { onPrevious: () => void; onNext: () => void; unit: 'month' | 'year' | 'years' }) {
   return (
     <span className="flex items-center gap-1">
-      <Button type="button" variant="ghost" size="icon-xs" onClick={onPrevious} className="text-muted-foreground hover:text-foreground" aria-label={`Previous ${unit}`}>
+      <Button type="button" variant="ghost" size="icon-xs" onClick={onPrevious} className="text-muted-foreground hover:text-foreground" aria-label={`Anterior (${UNIT_LABELS[unit]})`}>
         <ChevronLeft />
       </Button>
-      <Button type="button" variant="ghost" size="icon-xs" onClick={onNext} className="text-muted-foreground hover:text-foreground" aria-label={`Next ${unit}`}>
+      <Button type="button" variant="ghost" size="icon-xs" onClick={onNext} className="text-muted-foreground hover:text-foreground" aria-label={`Próximo (${UNIT_LABELS[unit]})`}>
         <ChevronRight />
       </Button>
     </span>
@@ -120,7 +122,7 @@ function MonthList({ month, onPick, isDisabled }: { month: string; onPick: (mont
           type="button"
           onClick={() => setChoosingYear(true)}
           className="-ml-1.5 flex items-center gap-1 rounded-md px-1.5 py-0.5 type-section-title tabular-nums hover:bg-muted"
-          aria-label={`${year}, pick another year`}
+          aria-label={`${year}, escolher outro ano`}
         >
           {year}
           <ChevronDown className="size-4 text-muted-foreground" />
@@ -179,7 +181,7 @@ export function MonthGrid({ month, onMonthChange, onPick, isDisabled, dayClassNa
           type="button"
           onClick={() => setChoosingMonth(true)}
           className="-ml-1.5 flex items-center gap-1 rounded-md px-1.5 py-0.5 type-section-title hover:bg-muted"
-          aria-label={`${monthTitle(month)}, pick another month`}
+          aria-label={`${monthTitle(month)}, escolher outro mês`}
         >
           {monthTitle(month)}
           <ChevronDown className="size-4 text-muted-foreground" />

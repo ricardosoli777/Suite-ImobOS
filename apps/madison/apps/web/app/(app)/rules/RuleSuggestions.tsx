@@ -16,9 +16,9 @@ import { DraftConditions } from './DraftConditions';
 import { ruleSubject } from './rule-words';
 import { decideSuggestion, OPTIONS_QUERY, RULES_KEY, SUGGESTIONS_KEY, SUGGESTIONS_QUERY } from './rules-api';
 
-const rules = (count: number) => (count === 1 ? '1 rule' : `${count} rules`);
-const alerts = (count: number) => (count === 1 ? '1 alert' : `${count} alerts`);
-const suggestionsLine = (count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`);
+const rules = (count: number) => (count === 1 ? '1 regra' : `${count} regras`);
+const alerts = (count: number) => (count === 1 ? '1 alerta' : `${count} alertas`);
+const suggestionsLine = (count: number) => (count === 1 ? '1 sugestão' : `${count} sugestões`);
 
 /** The suggestions by ad account, in the order of the answer's accounts: each titled with the account's name, or its platform and id. */
 function groupsOf({ items, accounts = [] }: Pick<Page, 'items'> & { accounts?: SuggestionAccount[] }) {
@@ -92,7 +92,7 @@ export function RuleSuggestions({
     },
     onMutate: ({ items, decision }) => mark(items, decision),
     onSuccess: ({ done, failed }, { decision }) => {
-      const what = decision === 'accept' ? `${rules(done)} saved and turned on` : `${rules(done)} hidden`;
+      const what = decision === 'accept' ? `${rules(done)} ${done === 1 ? 'salva e ativada' : 'salvas e ativadas'}` : `${rules(done)} ${done === 1 ? 'oculta' : 'ocultas'}`;
       if (decision === 'accept' && done > 0) onAccepted?.();
       if (failed.length === 0) toast.success(what);
       else toast.error(`${what}. ${failed.join('. ')}`, { duration: 10_000 });
@@ -104,7 +104,7 @@ export function RuleSuggestions({
   });
 
   const data = suggestions.data;
-  if (suggestions.isFetching && !data) return folded ? null : <WaitStatus text="Loading the suggested rules…" />;
+  if (suggestions.isFetching && !data) return folded ? null : <WaitStatus text="Carregando as regras sugeridas…" />;
   if (suggestions.error && sameProblem(suggestions.error.message, shownError)) return null;
   if (suggestions.error) {
     const readAgain = () => {
@@ -121,7 +121,7 @@ export function RuleSuggestions({
   if (!data) return null;
   const { items, canWrite, readOnlyBecause } = data;
   if (items.length === 0)
-    return hideWhenEmpty ? null : <Callout>No suggestions right now. Madison suggests rules that fit your ad accounts.</Callout>;
+    return hideWhenEmpty ? null : <Callout>Nenhuma sugestão no momento. A Madison sugere regras adequadas às suas contas de anúncio.</Callout>;
   const send = (chosen: RuleSuggestion[], decision: 'accept' | 'deny') => decide.mutate({ items: chosen, decision });
   // No button that cannot be pressed: the page or the line over the list says why Madison saves no rule now.
   const acceptAll = canWrite ? (
@@ -132,7 +132,7 @@ export function RuleSuggestions({
       disabled={busy.size > 0}
       onClick={() => send(items, 'accept')}
     >
-      Accept all
+      Aceitar todas
     </Button>
   ) : null;
   const groups = groupsOf(data);
@@ -172,7 +172,7 @@ export function RuleSuggestions({
                       loading={busy.get(suggestion.id) === 'deny'}
                       onClick={() => send([suggestion], 'deny')}
                     >
-                      Deny
+                      Recusar
                     </Button>
                     {canWrite ? (
                       <Button
@@ -182,7 +182,7 @@ export function RuleSuggestions({
                         loading={busy.get(suggestion.id) === 'accept'}
                         onClick={() => send([suggestion], 'accept')}
                       >
-                        Accept
+                        Aceitar
                       </Button>
                     ) : null}
                   </div>
@@ -198,7 +198,7 @@ export function RuleSuggestions({
     return (
       // The section keeps its name, folded or not: the line says how many there are.
       <Collapsible asChild open={open} onOpenChange={setOpen}>
-        <section aria-label="Suggested for your account" className="overflow-hidden rounded-lg border border-border bg-card">
+        <section aria-label="Sugeridas para sua conta" className="overflow-hidden rounded-lg border border-border bg-card">
           <header className={cn('flex h-12 items-center gap-2 px-4', open && 'border-b border-border')}>
             <h2 className="text-sm font-medium">
               <CollapsibleTrigger className="group/fold flex items-center gap-1.5 rounded-sm hover:text-foreground">
@@ -219,7 +219,7 @@ export function RuleSuggestions({
     <section aria-labelledby="rule-suggestions" className="overflow-hidden rounded-lg border border-border bg-card">
       <header className="flex h-12 items-center gap-2 border-b border-border px-4">
         <h2 id="rule-suggestions" className={cn('text-sm font-medium', quiet && 'sr-only')}>
-          Suggested for your account
+          Sugeridas para sua conta
         </h2>
         <span className="text-sm text-muted-foreground tabular-nums">{quiet ? alerts(items.length) : items.length}</span>
         {acceptAll}

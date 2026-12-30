@@ -18,8 +18,8 @@ const searchText = ({ name, customerId, businessName }: AdAccountChoice) =>
   [name, customerId, businessName].filter(Boolean).join(' ').toLowerCase();
 
 function detailOf(account: AdAccountChoice): string {
-  const known = isUsable(account) ? `${account.currency} · ${account.timeZone}` : 'Its currency or time zone is not known yet';
-  return [account.loginEnded && 'Connection ended', account.customerId, account.businessName, known].filter(Boolean).join(' · ');
+  const known = isUsable(account) ? `${account.currency} · ${account.timeZone}` : 'Moeda ou fuso horário ainda desconhecidos';
+  return [account.loginEnded && 'Conexão encerrada', account.customerId, account.businessName, known].filter(Boolean).join(' · ');
 }
 
 /** What the list says when it has no rows: it stands in the middle of the list. */
@@ -115,8 +115,8 @@ export function AdAccountPicker({
         event.preventDefault();
         search.current?.focus();
       }}
-      title={`Choose a ${platformLabel} account`}
-      description={<span className="sr-only">Search by name or id. Use the arrow keys and Enter to choose.</span>}
+      title={`Escolher conta de ${platformLabel}`}
+      description={<span className="sr-only">Busque por nome ou ID. Use as setas e Enter para escolher.</span>}
     >
       <DrawerBody layout="fill" className="gap-(--sheet-gap)">
         <SearchInput
@@ -126,7 +126,7 @@ export function AdAccountPicker({
             setQuery(value);
             setActive(0);
           }}
-          placeholder="Search by name or id"
+          placeholder="Buscar por nome ou ID"
           disabled={accounts === null || accounts.length === 0}
           role="combobox"
           aria-expanded={!problem}
@@ -137,7 +137,7 @@ export function AdAccountPicker({
         />
         {accounts && missing === 'some' ? (
           <WaitProblem tone="info" onRetry={onReload} leave={onCancel}>
-            Zernio did not give all your ad accounts.
+            O Zernio não retornou todas as suas contas de anúncio.
           </WaitProblem>
         ) : null}
         {accounts && missing === 'ended' ? (
@@ -145,11 +145,11 @@ export function AdAccountPicker({
             role="status"
             action={
               <Button type="button" size="sm" variant="outline" onClick={onConnect}>
-                Connect again
+                Conectar novamente
               </Button>
             }
           >
-            The ad accounts of a login that ended are not in this list.
+            As contas de anúncio de um login encerrado não aparecem nesta lista.
           </Callout>
         ) : null}
         <div
@@ -157,7 +157,7 @@ export function AdAccountPicker({
           id={listId}
           // With no list there are no options, only why and what to do.
           role={problem ? undefined : 'listbox'}
-          aria-label={problem ? undefined : 'Ad accounts'}
+          aria-label={problem ? undefined : 'Contas de anúncio'}
           aria-busy={accounts === null && !problem}
           className="min-h-0 min-w-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden"
         >
@@ -168,7 +168,7 @@ export function AdAccountPicker({
           ) : null}
           {accounts === null && !problem ? (
             <div className="space-y-1">
-              <WaitStatus text="Loading your ad accounts…" className="pb-2" />
+              <WaitStatus text="Carregando suas contas de anúncio…" className="pb-2" />
               {[0, 1, 2, 3].map((row) => (
                 <Skeleton key={row} className="h-14 w-full rounded-md" />
               ))}
@@ -176,12 +176,12 @@ export function AdAccountPicker({
           ) : null}
           {accounts?.length === 0 ? (
             <ListMessage>
-              <p>{`Your ${platformLabel} login has no ad account. A new one can take a few minutes to show.`}</p>
+              <p>{`Seu login ${platformLabel} não possui contas de anúncio. Uma conta nova pode levar alguns minutos para aparecer.`}</p>
             </ListMessage>
           ) : null}
           {accounts && accounts.length > 0 && shown.length === 0 ? (
             <ListMessage>
-              <p>No ad account matches your search.</p>
+              <p>Nenhuma conta de anúncio corresponde à busca.</p>
             </ListMessage>
           ) : null}
           {shown.map((account, index) => {
@@ -208,7 +208,7 @@ export function AdAccountPicker({
                 <div className="flex items-start justify-between gap-2">
                   <p className="break-words text-sm text-foreground [overflow-wrap:anywhere]">{account.name ?? account.customerId}</p>
                   {account.customerId === currentId ? (
-                    <Check aria-label="Chosen now" role="img" className="mt-0.5 size-4 shrink-0 text-foreground" />
+                    <Check aria-label="Selecionada agora" role="img" className="mt-0.5 size-4 shrink-0 text-foreground" />
                   ) : null}
                 </div>
                 <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{detailOf(account)}</p>
@@ -221,11 +221,11 @@ export function AdAccountPicker({
         <DrawerFooter wrap>
           <Button type="button" variant="outline" onClick={onReload}>
             <RefreshCw />
-            Look again
+            Buscar novamente
           </Button>
           <Button type="button" onClick={onConnect}>
             <Plug />
-            Connect another account
+            Conectar outra conta
           </Button>
         </DrawerFooter>
       ) : null}

@@ -21,9 +21,9 @@ const hasSpendLimit = (group: ViewGroup | null): boolean =>
 
 /** About all of Madison's checks, and not this one alone: a person can have changed the limit in this rule. */
 const TEXT: Record<UsualSpend['from'], (amount: string) => string> = {
-  default: (amount) => `Madison sets the money limits of its checks for a spend of ${amount}, until it knows your usual spend.`,
-  account: (amount) => `Madison sets the money limits of its checks for your usual spend: ${amount}.`,
-  person: (amount) => `Madison sets the money limits of its checks for a spend of ${amount}, set by hand.`,
+  default: (amount) => `A Madison define os limites financeiros das verificações para um gasto de ${amount}, até conhecer seu gasto habitual.`,
+  account: (amount) => `A Madison define os limites financeiros das verificações para o seu gasto habitual: ${amount}.`,
+  person: (amount) => `A Madison define os limites financeiros das verificações para um gasto de ${amount}, definido manualmente.`,
 };
 
 /**
@@ -37,23 +37,23 @@ export function UsualSpendRow({ rule }: { rule: Pick<UserRule, 'customerId' | 'd
     mutationFn: clearUsualSpend,
     onSuccess: (answer) => {
       keepCheckSettings(queryClient, answer);
-      toast.success('Madison works it out from now on');
+      toast.success('A Madison passa a calcular automaticamente');
     },
     onError: (error: Error) => toast.error(error.message, { duration: 6000 }),
   });
   const spend = settings?.spend.find(({ customerId }) => customerId === rule.customerId);
   const { view } = rule.diagram;
   if (!spend || !settings || ![view.conditions, view.hold, view.critical].some(hasSpendLimit)) return null;
-  const amount = `${formatAmount({ value: spend.amount, currency: spend.currency })} a day`;
+  const amount = `${formatAmount({ value: spend.amount, currency: spend.currency })} por dia`;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-3 py-2 text-sm">
       <span>
         {TEXT[spend.from](amount)}
-        {spend.waits ? ' Some checks still have older limits, such as one with an open alert.' : ''}
+        {spend.waits ? ' Algumas verificações ainda têm limites antigos, como uma com alerta aberto.' : ''}
       </span>
       {spend.from === 'person' && settings.canChange ? (
         <Button variant="outline" size="sm" loading={clear.isPending} onClick={() => clear.mutate(spend.customerId)}>
-          Clear
+          Limpar
         </Button>
       ) : null}
     </div>

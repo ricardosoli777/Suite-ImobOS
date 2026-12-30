@@ -19,14 +19,14 @@ function numberFormat({
 }): (value: number) => string {
   const notation = compact ? 'compact' : 'standard';
   if (format === 'currency') {
-    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency, notation, maximumFractionDigits: 2 });
+    const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency, notation, maximumFractionDigits: 2 });
     return (value) => money.format(value);
   }
-  const plain = new Intl.NumberFormat('en-US', { notation, maximumFractionDigits: compact ? 1 : 2 });
+  const plain = new Intl.NumberFormat('pt-BR', { notation, maximumFractionDigits: compact ? 1 : 2 });
   return format === 'percent' ? (value) => `${plain.format(value)}%` : (value) => plain.format(value);
 }
 
-const dates = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options });
+const dates = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...options });
 const DAY = dates({ month: 'short', day: 'numeric' });
 const MONTH = dates({ month: 'short', year: 'numeric' });
 const FULL = dates({ month: 'short', day: 'numeric', year: 'numeric' });
@@ -52,7 +52,7 @@ export function viewOf(spec: ChartSpec) {
   const xTick = (value: Cell) =>
     time && value ? (span > SPAN_IN_MONTHS_MS ? MONTH : DAY).format(new Date(String(value))) : cellText(value);
   const xName = spec.x.label ?? spec.x.key;
-  const range = xs.length > 1 ? `${xText(xs[0])} to ${xText(xs.at(-1))}` : xText(xs[0]);
+  const range = xs.length > 1 ? `${xText(xs[0])} a ${xText(xs.at(-1))}` : xText(xs[0]);
   return {
     spec,
     rows,
@@ -62,7 +62,7 @@ export function viewOf(spec: ChartSpec) {
     xText,
     xTick,
     xName,
-    summary: `${spec.title}. ${spec.type.charAt(0).toUpperCase()}${spec.type.slice(1)} chart of ${spec.series.map((series) => series.label).join(', ')} by ${xName}, ${range}.`,
+    summary: `${spec.title}. Gráfico de ${spec.type} de ${spec.series.map((series) => series.label).join(', ')} por ${xName}, ${range}.`,
   };
 }
 export type View = ReturnType<typeof viewOf>;

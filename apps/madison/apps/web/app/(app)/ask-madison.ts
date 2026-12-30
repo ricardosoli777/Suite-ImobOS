@@ -50,7 +50,7 @@ export function brainNodeAsk({ title, ref }: { title: string; ref: string }): As
 
 /** The company-brain skill, as its command: the person sends it, and the skill asks its first questions. */
 export function buildBrainAsk(): Ask {
-  return { title: 'Build my brain', text: '/company-brain ' };
+  return { title: 'Construir meu cérebro', text: '/company-brain ' };
 }
 
 export function changeAsk(change: ChangeItem): Ask {

@@ -31,17 +31,17 @@ function DeletedRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-foreground">{routine.name}</p>
         <p className="truncate text-xs text-muted-foreground">
-          Deleted {formatDateTime({ iso: routine.deletedAt, timeZone: browserTimeZone() })} ·{' '}
+          Excluída em {formatDateTime({ iso: routine.deletedAt, timeZone: browserTimeZone() })} ·{' '}
           {daysLeft({ purgeAt: routine.purgeAt, now: new Date() })}
         </p>
       </div>
       {busy ? <Spinner /> : null}
-      <Button variant="outline" size="sm" disabled={busy} aria-label={`Restore ${routine.name}`} onClick={onRestore}>
-        <RotateCcw /> Restore
+      <Button variant="outline" size="sm" disabled={busy} aria-label={`Restaurar ${routine.name}`} onClick={onRestore}>
+        <RotateCcw /> Restaurar
       </Button>
       {routine.canPurge ? (
-        <Button variant="ghost" size="sm" disabled={busy} aria-label={`Delete ${routine.name} forever`} onClick={onPurge}>
-          <Trash2 /> Delete forever
+        <Button variant="ghost" size="sm" disabled={busy} aria-label={`Excluir ${routine.name} definitivamente`} onClick={onPurge}>
+          <Trash2 /> Excluir definitivamente
         </Button>
       ) : null}
     </li>
@@ -54,13 +54,13 @@ export function DeletedRoutinesDialog({ onClose }: { onClose: () => void }) {
   const [purging, setPurging] = useState<DeletedChatRoutine | null>(null);
   const restore = (routine: DeletedChatRoutine) => {
     deleted.restore(routine.id).then(
-      () => toast.success(`"${routine.name}" restored, paused`),
+      () => toast.success(`"${routine.name}" restaurada, pausada`),
       (error: Error) => toast.error(error.message),
     );
   };
   const purge = (routine: DeletedChatRoutine) => {
     deleted.purge(routine.id).then(
-      () => toast.success(`"${routine.name}" deleted for good`),
+      () => toast.success(`"${routine.name}" excluída definitivamente`),
       (error: Error) => toast.error(error.message),
     );
   };
@@ -71,24 +71,23 @@ export function DeletedRoutinesDialog({ onClose }: { onClose: () => void }) {
         if (!open) onClose();
       }}
       size="lg"
-      title="Deleted routines"
+      title="Rotinas excluídas"
       description={
         <span className="sr-only">
-          A deleted routine stays here for 30 days and does not run. A restored routine comes back paused: resume it to run it on its
-          schedule again.
+          Uma rotina excluída permanece aqui por 30 dias e não é executada. Uma rotina restaurada volta pausada: retome-a para executá-la no agendamento novamente.
         </span>
       }
     >
       <DrawerBody>
-        {deleted.failed ? <RetryCallout onRetry={deleted.retry}>Madison couldn&apos;t load the deleted routines.</RetryCallout> : null}
+        {deleted.failed ? <RetryCallout onRetry={deleted.retry}>A Madison não conseguiu carregar as rotinas excluídas.</RetryCallout> : null}
         {!deleted.failed && !deleted.items ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner /> Loading…
+            <Spinner /> Carregando…
           </p>
         ) : null}
-        {deleted.items?.length === 0 ? <EmptyState>No deleted routines.</EmptyState> : null}
+        {deleted.items?.length === 0 ? <EmptyState>Nenhuma rotina excluída.</EmptyState> : null}
         {deleted.items && deleted.items.length > 0 ? (
-          <ul aria-label="Deleted routines" className="divide-y divide-border">
+          <ul aria-label="Rotinas excluídas" className="divide-y divide-border">
             {deleted.items.map((routine) => (
               <DeletedRow
                 key={routine.id}
@@ -105,9 +104,9 @@ export function DeletedRoutinesDialog({ onClose }: { onClose: () => void }) {
           onOpenChange={(open) => {
             if (!open) setPurging(null);
           }}
-          title="Delete forever?"
-          description={purging ? `"${purging.name}" is removed for good. You cannot restore it. Conversations it started stay.` : undefined}
-          confirmLabel="Delete forever"
+          title="Excluir definitivamente?"
+          description={purging ? `"${purging.name}" será removida definitivamente. Não será possível restaurá-la. As conversas iniciadas por ela permanecem.` : undefined}
+          confirmLabel="Excluir definitivamente"
           onConfirm={() => {
             if (purging) purge(purging);
             setPurging(null);

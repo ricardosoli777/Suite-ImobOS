@@ -14,7 +14,7 @@ export function Problem({ children, onRetry }: { children: ReactNode; onRetry?: 
       action={
         onRetry ? (
           <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-            Try again
+            Tentar novamente
           </Button>
         ) : undefined
       }

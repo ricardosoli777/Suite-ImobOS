@@ -24,8 +24,8 @@ export const IMPORTANT = 'true';
 
 export const OPEN_ONLY = 'true';
 const STATUS_OPTIONS = [
-  { value: OPEN_ONLY, label: 'Open now' },
-  { value: ALL, label: 'Include back to normal' },
+  { value: OPEN_ONLY, label: 'Abertos agora' },
+  { value: ALL, label: 'Incluir normalizados' },
 ];
 
 /** The fields of the Signals list; `ProblemsPanel` draws what they let through. */
@@ -51,7 +51,7 @@ export function ProblemFilters({
   onShowCleared: (shown: boolean) => void;
 }) {
   const typeOptions = [
-    { value: ALL, label: 'All types' },
+    { value: ALL, label: 'Todos os tipos' },
     ...sortRules(
       checks.map((check) => ({ value: check.key, label: check.label })),
       (option) => ({ name: option.label }),
@@ -60,7 +60,7 @@ export function ProblemFilters({
   return (
     <>
       <SeverityFilter value={severity} onChange={onSeverity} />
-      <FilterField label="Type" value={checkKey} options={typeOptions} onChange={onCheckKey} />
+      <FilterField label="Tipo" value={checkKey} options={typeOptions} onChange={onCheckKey} />
       {showCleared ? null : (
         <FilterField label="Status" value={openOnly} unset={OPEN_ONLY} options={STATUS_OPTIONS} onChange={onOpenOnly} />
       )}
@@ -98,7 +98,7 @@ export function ProblemRow({ problem, onSelect }: { problem: Problem; onSelect: 
 
 /** How long it has been going on, or how it ended. */
 const sinceOf = (problem: Problem, now: string) =>
-  problem.state === 'resolved' ? endedLabel(problem) : problem.state === 'acked' ? 'Cleared' : age({ iso: problem.firstSeenAt, now });
+  problem.state === 'resolved' ? endedLabel(problem) : problem.state === 'acked' ? 'Resolvido' : age({ iso: problem.firstSeenAt, now });
 
 function problemColumns({
   numbers,
@@ -122,7 +122,7 @@ function problemColumns({
     },
     {
       id: 'problem',
-      header: 'Problem',
+      header: 'Problema',
       className: 'look-v2:max-sm:whitespace-normal',
       cell: (problem) => (
         <span className="flex min-w-0 items-center gap-3">
@@ -145,7 +145,7 @@ function problemColumns({
     },
     {
       id: 'campaign',
-      header: 'Campaign',
+      header: 'Campanha',
       hideBelow: 'lg',
       headerClassName: 'w-60',
       className: 'text-muted-foreground',
@@ -153,7 +153,7 @@ function problemColumns({
     },
     {
       id: 'type',
-      header: 'Type',
+      header: 'Tipo',
       hideBelow: 'xl',
       headerClassName: 'w-40',
       className: 'text-muted-foreground',
@@ -161,7 +161,7 @@ function problemColumns({
     },
     {
       id: 'severity',
-      header: 'Severity',
+      header: 'Severidade',
       headerClassName: 'w-28',
       cell: (problem) => {
         const tag = ruledOut(problem) ?? SEVERITY_TAG[problem.severity];
@@ -170,7 +170,7 @@ function problemColumns({
     },
     {
       id: 'since',
-      header: 'Since',
+      header: 'Desde',
       hideBelow: 'sm',
       headerClassName: 'w-32',
       className: 'tabular-nums text-muted-foreground',
@@ -216,24 +216,24 @@ function ProblemsList({
   // What Madison ruled out goes last, whatever the check rated it, so the list starts with something to fix.
   const problems = page.items.toSorted((a, b) => Number(ruledOut(a) !== null) - Number(ruledOut(b) !== null));
   if (problems.length === 0 && showingCleared) {
-    return <EmptyState>Nothing cleared here.</EmptyState>;
+    return <EmptyState>Nenhum item resolvido aqui.</EmptyState>;
   }
   if (problems.length === 0 && filtered) {
-    return <EmptyState>No problems match these filters.</EmptyState>;
+    return <EmptyState>Nenhum problema corresponde a estes filtros.</EmptyState>;
   }
   // `live` counts every live problem under the other filters, so it still sees the ones Madison judged unimportant.
   const unimportant = page.live.reduce((sum, count) => sum + count.count, 0);
   if (problems.length === 0 && unimportant > 0) {
     return (
-      <EmptyState title={empty.checked ? <AllClear>Nothing important right now</AllClear> : 'Nothing important right now'}>
-        Madison judged the {unimportant === 1 ? 'one live problem' : `${unimportant} live problems`} not important.
+      <EmptyState title={empty.checked ? <AllClear>Nada importante agora</AllClear> : 'Nada importante agora'}>
+        O Madison classificou {unimportant === 1 ? '1 alerta ativo' : `${unimportant} alertas ativos`} como não relevante.
       </EmptyState>
     );
   }
   if (problems.length === 0) {
-    if (empty.checked && !empty.soFar) return <EmptyState title={<AllClear>No open problems</AllClear>} />;
-    if (!empty.checked && !empty.only) return <EmptyState>No results yet.</EmptyState>;
-    return <EmptyState>{`No open problems${empty.only ? ` on ${empty.only}` : ''}${empty.soFar ? ' so far' : ''}.`}</EmptyState>;
+    if (empty.checked && !empty.soFar) return <EmptyState title={<AllClear>Nenhum problema em aberto</AllClear>} />;
+    if (!empty.checked && !empty.only) return <EmptyState>Nenhum resultado ainda.</EmptyState>;
+    return <EmptyState>{`Nenhum problema em aberto${empty.only ? ` em ${empty.only}` : ''}${empty.soFar ? ' até agora' : ''}.`}</EmptyState>;
   }
   const labels = new Map(checks.map((check) => [check.key, check.label]));
   const firstNumber = (pager.page - 1) * pager.limit + 1;
@@ -248,7 +248,7 @@ function ProblemsList({
         activeRowKey={openId}
         fitsPhone
         rowClassName={(problem) => (problem.state === 'resolved' || problem.state === 'acked' ? 'opacity-70' : undefined)}
-        empty={{ icon: CheckCircle2, title: 'No open problems' }}
+        empty={{ icon: CheckCircle2, title: 'Nenhum problema em aberto' }}
         className={LIST_TABLE}
       />
       <ListPager pager={pager} total={page.total} />

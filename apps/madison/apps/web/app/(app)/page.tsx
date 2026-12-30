@@ -10,7 +10,7 @@ import { MadisonDemo } from './MadisonDemo';
 import { CloudKeysNotice } from './settings/CloudKeysNotice';
 import { AppNotices } from './setup/AppNotices';
 
-export const metadata = { title: 'Monitoring' };
+export const metadata = { title: 'Monitoramento' };
 
 /**
  * Monitoring: Madison's feed, keywords, signals, account changes and runs. `?demo=1` shows a made-up alert and report.

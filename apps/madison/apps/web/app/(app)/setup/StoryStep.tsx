@@ -20,9 +20,9 @@ export function StoryStep({
   text,
   onBack,
   onSkip,
-  skipLabel = 'Skip',
+  skipLabel = 'Pular',
   onContinue,
-  continueLabel = 'Continue',
+  continueLabel = 'Continuar',
   canContinue = true,
   waitFor,
   busy = false,
@@ -53,7 +53,7 @@ export function StoryStep({
   }, []);
   const place = useMemo(() => ({ slot, take }), [slot, take]);
   const showsContinue = onContinue !== undefined && taken === 0;
-  const progress = `Step ${number} of ${total}`;
+  const progress = `Etapa ${number} de ${total}`;
   return (
     <section aria-label={`${progress}: ${title}`} className="space-y-6 @container">
       <div className="space-y-6 text-center lg:text-left">
@@ -78,7 +78,7 @@ export function StoryStep({
       <div className="flex flex-col-reverse gap-2 lg:flex-row lg:items-center">
         {onBack ? (
           <Button type="button" size="lg" variant="ghost" className="text-muted-foreground lg:-ml-3" disabled={busy} onClick={onBack}>
-            <ArrowLeft aria-hidden /> Back
+            <ArrowLeft aria-hidden /> Voltar
           </Button>
         ) : null}
         <div className="flex flex-col-reverse gap-x-3 gap-y-2 lg:ml-auto lg:flex-row lg:items-center">

@@ -40,7 +40,7 @@ export const chosenPlatforms = (ads: AdsConnection[]): MadisonPlatform[] =>
   ads.filter(({ customerId, state }) => customerId !== null && WORKS.has(state)).map(({ platform }) => platform);
 
 /** Claude, signed in, on the first-run page: a done row. */
-const ClaudeDone = () => <SetupStep title="Claude" state="done" pill={{ label: 'Connected', variant: 'success' }} />;
+const ClaudeDone = () => <SetupStep title="Claude" state="done" pill={{ label: 'Conectado', variant: 'success' }} />;
 
 /** The Codex sign-in of a Codex install, which runs everything on Codex: the row in place of Claude and Claude Code. */
 function CodexRow({ model }: { model: Extract<NonNullable<SetupAnswer['model']>, { runtime: 'codex' }> }) {
@@ -68,8 +68,8 @@ function ClaudeCodeRow({ claudeCode }: { claudeCode: SetupAnswer['claudeCode'] }
     <SetupStep
       title="Claude Code"
       state="waiting"
-      pill={{ label: 'Not ready', variant: 'warning' }}
-      line="Madison installs it when it starts. If this stays, start Madison again."
+      pill={{ label: 'Não está pronto', variant: 'warning' }}
+      line="O Madison instala isso ao iniciar. Se continuar assim, reinicie o serviço."
     />
   );
 }
@@ -188,7 +188,7 @@ export function Connections({
   const plainSignIn = setup.cloud !== true && !otherRuns && known?.state === 'needed' && showsSignIn;
   const showsConnect = part === 'connect';
   const showsClaude = part === 'claude';
-  const zernioTitle = cloud && !connects ? 'Zernio key' : 'Zernio';
+  const zernioTitle = cloud && !connects ? 'Chave Zernio' : 'Zernio';
   // Zernio does not work yet, and nothing is wrong: its buttons are the one thing to do on the step.
   const zernioAlone = !keyWorks && !keyText.help;
   const zernioFields = cloud ? (
@@ -211,7 +211,7 @@ export function Connections({
     cloud && zernio === 'connected' && cloudKeys.data?.canChange && zernioLogin?.state === 'connected' ? zernioLogin : null;
   const mayPick = ads.every(({ customerId }) => customerId === null);
   // The button of ZernioWorkspaceRow, or the main one of the step (`asksRight`).
-  const zernioAgain = picksZernio && !picksZernio.mayWrite ? 'Allow changes' : picksZernio && mayPick ? 'Change' : undefined;
+  const zernioAgain = picksZernio && !picksZernio.mayWrite ? 'Permitir alterações' : picksZernio && mayPick ? 'Trocar' : undefined;
 
   // Settings of a self-hosted Madison: a row for the model, one for each login or key of a model, and Zernio.
   if (!guided)
@@ -273,7 +273,7 @@ export function Connections({
           )}
 
           {keyWorks || held ? (
-            <div role="group" aria-label="Choose your ad accounts" className="space-y-3">
+            <div role="group" aria-label="Escolha suas contas de anúncio" className="space-y-3">
               {picksZernio && !asksRight ? (
                 <ZernioWorkspaceRow
                   login={picksZernio}

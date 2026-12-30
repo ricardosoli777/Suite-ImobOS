@@ -46,5 +46,5 @@ export function weekOfRuns({ routines, monday, timeZone }: { routines: ChatRouti
 }
 
 function timeOf({ at, timeZone }: { at: Date; timeZone: string }): string {
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(at);
+  return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(at);
 }

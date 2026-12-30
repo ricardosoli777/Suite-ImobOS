@@ -34,16 +34,16 @@ export function ModelNotice() {
       {shown ? (
         <NoticeBar
           tone="neutral"
-          title="Madison’s reviews need a model."
+          title="As revisões do Madison precisam de um modelo."
           action={
             adds ? (
               <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
-                Choose a model
+                Escolher modelo
               </Button>
             ) : undefined
           }
         >
-          {adds ? null : <AskOwner to="add it" />}
+          {adds ? null : <AskOwner to="adicioná-lo" />}
         </NoticeBar>
       ) : null}
       <ModelPanel open={open} onClose={close} onReady={close} />

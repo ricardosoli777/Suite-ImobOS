@@ -76,7 +76,7 @@ export interface ChangeFields {
 }
 
 /** The old side of a value that was empty: nothing to strike through. */
-export const NOT_SET = 'Not set';
+export const NOT_SET = 'Não definido';
 
 type Json = Record<string, unknown>;
 
@@ -92,15 +92,15 @@ const MAX_DECIMALS = 6;
 export function formatMoney(amount: number, currency: string | null): string {
   if (currency) {
     try {
-      return new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: MAX_DECIMALS }).format(amount);
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: MAX_DECIMALS }).format(amount);
     } catch {
-      return `${amount.toLocaleString('en', { maximumFractionDigits: MAX_DECIMALS })} ${currency}`;
+      return `${amount.toLocaleString('pt-BR', { maximumFractionDigits: MAX_DECIMALS })} ${currency}`;
     }
   }
-  return amount.toLocaleString('en', { maximumFractionDigits: MAX_DECIMALS });
+  return amount.toLocaleString('pt-BR', { maximumFractionDigits: MAX_DECIMALS });
 }
 
-const decimal = (value: number) => value.toLocaleString('en', { maximumFractionDigits: MAX_DECIMALS });
+const decimal = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: MAX_DECIMALS });
 
 const ACRONYMS: Record<string, string> = {
   roas: 'ROAS', cpa: 'CPA', cpc: 'CPC', cpm: 'CPM', cta: 'CTA', id: 'ID', ids: 'IDs', url: 'URL', urls: 'URLs', utm: 'UTM', os: 'OS', ai: 'AI', api: 'API', dsa: 'DSA', sms: 'SMS', pmax: 'Performance Max',
@@ -130,7 +130,7 @@ const META_AMOUNT_LABELS: Record<string, string> = { COST_CAP: 'Cost per result 
 const MONEY_KEYS = new Set(['bidAmount', 'cpcBid', 'maxCpc', 'budgetAmount', 'amount', 'defaultBid', 'targetCpa', 'spendCap', 'lifetimeBudgetCap', 'dailyMinSpendTarget', 'lifetimeMinSpendTarget', 'dailyBudget', 'minBudget', 'maxBudget', 'spendingLimit', 'bid', 'unitCost', 'costPerOrder', 'dailyRaiseLimit']);
 /** True for a field that sets an amount of money: a budget, a bid or a cap. */
 export const isMoneyField = (field: string): boolean => MONEY_KEYS.has(field.split('.').at(-1)!);
-const STATUS_WORDS: Record<string, string> = { active: 'Active', enabled: 'Active', paused: 'Paused', removed: 'Removed', deleted: 'Deleted', archived: 'Archived' };
+const STATUS_WORDS: Record<string, string> = { active: 'Ativo', enabled: 'Ativo', paused: 'Pausado', removed: 'Removido', deleted: 'Excluído', archived: 'Arquivado' };
 const COUNTRY_KEYS = new Set(['countries', 'locations', 'excludedLocations', 'specialAdCategoryCountry']);
 /** Settings that read as a switch, not as an answer. */
 const SWITCH_KEYS = new Set(['searchPartners', 'displayNetwork', 'targetSearchNetwork', 'targetContentNetwork', 'targetGoogleSearch', 'advantageAudience', 'campaignBudgetOptimization']);
@@ -142,7 +142,7 @@ const CHOICE_KEYS = new Set(['campaignType', 'goal', 'devices', 'gender', 'gende
 
 function codeName(type: 'region' | 'language', code: string): string | null {
   try {
-    const name = new Intl.DisplayNames(['en'], { type }).of(code);
+    const name = new Intl.DisplayNames(['pt-BR'], { type }).of(code);
     return name && name !== code ? name : null;
   } catch {
     return null;
@@ -150,7 +150,7 @@ function codeName(type: 'region' | 'language', code: string): string | null {
 }
 
 const DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
-const dayText = (at: Date) => at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dayText = (at: Date) => at.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /**
  * A date as staff read it. A time with an offset shows in UTC; one without shows as it was written, since the ad account's
@@ -172,7 +172,7 @@ function numberText({ key, value, context }: { key: string; value: number; conte
   // Meta's high demand periods: Unix seconds.
   if ((key === 'timeStart' || key === 'timeEnd') && value > 1e9) return dateText(new Date(value * 1000).toISOString()) ?? String(value);
   if (key === 'roasAverageFloor' || key === 'targetRoas') return isGoogle(context.platform) ? `${decimal(value * 100)}%` : `${decimal(value)}×`;
-  if (key === 'bidModifier') return value === 0 ? 'Off' : value === 1 ? 'No adjustment' : `${value > 1 ? '+' : '−'}${decimal(Math.abs(value - 1) * 100)}%`;
+  if (key === 'bidModifier') return value === 0 ? 'Desativado' : value === 1 ? 'Sem ajuste' : `${value > 1 ? '+' : '−'}${decimal(Math.abs(value - 1) * 100)}%`;
   return String(value);
 }
 
@@ -195,8 +195,8 @@ export const valueWords = ({ key, value, platform }: { key: string; value: strin
 
 /** A plain value as text; null when it is a list or an object. */
 function plainText({ key, value, context }: { key: string; value: unknown; context: FieldContext }): string | null {
-  if (value === null || value === undefined || value === '') return 'None';
-  if (typeof value === 'boolean') return SWITCH_KEYS.has(key) ? (value ? 'On' : 'Off') : value ? 'Yes' : 'No';
+  if (value === null || value === undefined || value === '') return 'Nenhum';
+  if (typeof value === 'boolean') return SWITCH_KEYS.has(key) ? (value ? 'Ativado' : 'Desativado') : value ? 'Sim' : 'Não';
   if (typeof value === 'number') return numberText({ key, value, context });
   if (typeof value === 'string') return textValue({ key, value, context });
   return null;

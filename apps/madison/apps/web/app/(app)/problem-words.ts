@@ -39,7 +39,7 @@ interface Reading {
 
 const text = (value: unknown): string | null => (typeof value === 'string' && value.length > 0 ? value : null);
 /** Two decimals, as they are saved: a return of 0.02 is not 0. */
-const number = (value: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value);
+const number = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value);
 const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 
 /** The saved reading of a rule, `roas 8_to_2_days_ago 0.02; usual spend last_3d 120.46`, each one once; null when a part of it is in another form. */
@@ -69,57 +69,53 @@ function readingsOf(saved: string | null, { comparedTo, metReadings }: Problem['
 }
 
 const day = (date: string, parts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
-  new Intl.DateTimeFormat('en-GB', { ...parts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  new Intl.DateTimeFormat('pt-BR', { ...parts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /**
- * The time of a reading: `on 21 Dec`, `from 14 to 20 Dec`, `in December`. An alert can stay open for days with the reading that it has, so
- * `yesterday` would be another day then. An alert saved before the day was kept has the words of its rule.
+ * The time of a reading: `em 21 dez.`, `de 14 a 20 dez.`, `em dezembro`.
  */
 function timeWords(window: string, readOn: string | null): string {
   if (readOn === null) return windowPhrase(window);
   // The newest hour that Zernio has can be one of the day before.
-  if (window === 'last_complete_hour') return 'in one hour';
-  if (window === 'last_3h') return 'in 3 hours';
-  if (window === 'today_so_far') return `on ${day(readOn)}`;
-  if (window === 'this_month') return `in ${day(readOn, { month: 'long' })}`;
-  if (window === 'last_month') return `in ${day(shiftDate(`${readOn.slice(0, 7)}-01`, -1), { month: 'long' })}`;
+  if (window === 'last_complete_hour') return 'em uma hora';
+  if (window === 'last_3h') return 'em 3 horas';
+  if (window === 'today_so_far') return `em ${day(readOn)}`;
+  if (window === 'this_month') return `em ${day(readOn, { month: 'long' })}`;
+  if (window === 'last_month') return `em ${day(shiftDate(`${readOn.slice(0, 7)}-01`, -1), { month: 'long' })}`;
   const days = windowDaysBack(window);
   if (!days) return windowPhrase(window);
   const [from, to] = [shiftDate(readOn, -days.from), shiftDate(readOn, -days.to)];
-  if (from === to) return `on ${day(to)}`;
-  return `from ${from.slice(0, 7) === to.slice(0, 7) ? day(from, { day: 'numeric' }) : day(from)} to ${day(to)}`;
+  if (from === to) return `em ${day(to)}`;
+  return `de ${from.slice(0, 7) === to.slice(0, 7) ? day(from, { day: 'numeric' }) : day(from)} a ${day(to)}`;
 }
 
 /**
- * `ROAS was 0.02 on 21 Dec`, `spend was €120.46`, `12 clicks`, `usual CTR was 1.2%`, `spend on 21 Dec was 2.15 × its usual`. `when`: its
- * time, or none.
+ * `ROAS foi 0,02 em 21 dez.`, `investimento foi R$ 120,46`, `12 cliques`.
  */
 function valueWords({ metric, value, usual, comparedTo }: Reading, currency: string, readOn: string | null, when = ''): string {
   const isResult = isResultMetric(metric);
   const label = metricLabel(metric.replace(/^result:/, ''));
   const percent = label.endsWith(' %');
   const name = inSentence(percent ? label.slice(0, -2) : label);
-  const verb = PLURAL_METRICS.has(metric) ? 'were' : 'was';
+  const verb = PLURAL_METRICS.has(metric) ? 'foram' : 'foi';
   if (comparedTo) {
     const otherTime = comparesWithWindow(comparedTo);
-    const multiple = otherTime ? `× its value ${timeWords(comparedTo, readOn)}` : comparedToLabel(comparedTo);
-    // Zernio compares what adds up as the average of a day when the other side is a time of its own: 3 days against 7.
-    const perDay = otherTime && ADDS_UP.has(metric) ? ' per day' : '';
+    const multiple = otherTime ? `× seu valor ${timeWords(comparedTo, readOn)}` : comparedToLabel(comparedTo);
+    const perDay = otherTime && ADDS_UP.has(metric) ? ' por dia' : '';
     return `${name}${perDay}${when} ${isResult ? '' : `${verb} `}${number(value)} ${multiple}`;
   }
-  // Zernio does not say what a result of the customer counts in, and an old alert not whether its number is a multiple: the number alone.
-  if (comparedTo === null || isResult) return `${usual ? 'usual ' : ''}${name} ${number(value)}${when}`;
+  if (comparedTo === null || isResult) return `${usual ? 'habitual ' : ''}${name} ${number(value)}${when}`;
   if (PLURAL_METRICS.has(metric) && !usual) return `${number(value)} ${value === 1 ? metric.slice(0, -1) : metric}${when}`;
   const amount = MONEY_METRICS.has(metric) ? formatMoney({ value, currency }) : `${number(value)}${percent ? '%' : ''}`;
-  return `${usual ? 'usual ' : ''}${name} ${verb} ${amount}${when}`;
+  return `${usual ? 'habitual ' : ''}${name} ${verb} ${amount}${when}`;
 }
 
-/** The alert of a rule that a person made. The rule's own name says what the person looks for; the reading says what it saw. */
+/** The alert of a rule that a person made. */
 function userRuleWords({ scope, evidence, currency }: Problem): ProblemWords {
   const rule = text(evidence.ruleName);
   const objects = typeof evidence.objects === 'number' ? evidence.objects : 1;
   const names = text(evidence.names);
-  const campaign = scope.campaignName ?? (scope.campaignId ? `Campaign ${scope.campaignId}` : null);
+  const campaign = scope.campaignName ?? (scope.campaignId ? `Campanha ${scope.campaignId}` : null);
   const saved = text(evidence.readings);
   const readings = readingsOf(saved, evidence);
   const readOn = text(evidence.readOn);
@@ -127,14 +123,13 @@ function userRuleWords({ scope, evidence, currency }: Problem): ProblemWords {
 
   const onCampaign = evidence.level === 'campaign';
   const inCampaign = !onCampaign && evidence.allInCampaign === true ? campaign : null;
-  const things = objects === 1 ? names : `${objects} ${levelLabel(text(evidence.level) ?? '').toLowerCase() || 'objects'}`;
-  const ruleName = rule ? `the rule "${rule}"` : 'a rule';
+  const things = objects === 1 ? names : `${objects} ${levelLabel(text(evidence.level) ?? '').toLowerCase() || 'itens'}`;
+  const ruleName = rule ? `a regra "${rule}"` : 'uma regra';
 
-  // The value that is wrong now comes before what is usual, and before a condition on the day of the month.
   const rank = ({ metric, usual, met }: Reading) => Number(usual) + 2 * Number(isCalendarMetric(metric)) + 4 * Number(!met);
   const [first, ...others] = (readings ?? []).toSorted((a, b) => rank(a) - rank(b));
   const shownNames =
-    objects > 1 && names ? `${names.replaceAll('; ', ', ')}${objects > NAMES_SHOWN ? ` and ${objects - NAMES_SHOWN} more` : ''}` : null;
+    objects > 1 && names ? `${names.replaceAll('; ', ', ')}${objects > NAMES_SHOWN ? ` e mais ${objects - NAMES_SHOWN}` : ''}` : null;
   const numbers = others
     .filter(({ metric }) => !isCalendarMetric(metric))
     .map((reading) => capital(reading.window === first?.window ? valueWords(reading, currency, readOn) : said(reading)));
@@ -142,20 +137,20 @@ function userRuleWords({ scope, evidence, currency }: Problem): ProblemWords {
   const headline = first
     ? [onCampaign ? (campaign ?? things) : inCampaign, onCampaign ? null : things, capital(said(first))]
     : onCampaign || !things
-      ? [campaign ?? things, `Alert of ${ruleName}`]
-      : [inCampaign, `${things} ${objects === 1 ? 'matches' : 'match'} ${ruleName}`];
+      ? [campaign ?? things, `Alerta de ${ruleName}`]
+      : [inCampaign, `${things} ${objects === 1 ? 'corresponde a' : 'correspondem a'} ${ruleName}`];
   return {
     headline: headline.filter(Boolean).join(': '),
-    why: [...numbers, first && rule ? `Rule: ${rule}` : null, shownNames].filter(Boolean).join(' · '),
+    why: [...numbers, first && rule ? `Regra: ${rule}` : null, shownNames].filter(Boolean).join(' · '),
     detail: [
-      readings ? readings.map((reading) => `${capital(said(reading))}.`).join(' ') : saved && `Last reading: ${saved.replace(/_/g, ' ')}.`,
-      rule && `Rule: ${rule}.`,
+      readings ? readings.map((reading) => `${capital(said(reading))}.`).join(' ') : saved && `Última leitura: ${saved.replace(/_/g, ' ')}.`,
+      rule && `Regra: ${rule}.`,
       changes &&
-        `The rule can also change ads: ${changes
+        `A regra também pode alterar anúncios: ${changes
           .split(', ')
           .map((change) => humanizeEnum(change).toLowerCase())
           .join(', ')}.`,
-      shownNames && `Matched: ${shownNames}.`,
+      shownNames && `Correspondências: ${shownNames}.`,
     ]
       .filter(Boolean)
       .join(' '),

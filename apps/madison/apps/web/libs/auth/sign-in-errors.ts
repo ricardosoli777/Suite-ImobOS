@@ -94,115 +94,115 @@ export const SIGN_IN_NOT_STARTED = 'sign_in_not_started';
 export const ZERNIO_NOT_FINISHED = 'zernio_not_finished';
 
 /** Also for better-auth's own codes when it cannot read the state of a sign-in on the way back, or finds none. */
-const BROKE = 'Madison could not finish the login. Try again in a minute.';
-const OPEN_INVITE = 'If you have an invite link, open it again first.';
-const OURS = 'The login worked, but Madison could not finish it. This is on our side. Try again in a minute.';
-const NOT_FINISHED = 'The login was not finished. Try again.';
+const BROKE = 'O Madison não conseguiu concluir o login. Tente novamente em um minuto.';
+const OPEN_INVITE = 'Se você tiver um link de convite, abra-o novamente primeiro.';
+const OURS = 'O login funcionou, mas o Madison não conseguiu finalizá-lo. Isso ocorreu do nosso lado. Tente novamente em um minuto.';
+const NOT_FINISHED = 'O login não foi concluído. Tente novamente.';
 
 /** A restart in Docker keeps the old settings, so the texts about .env name the command that reads them again. */
-const READ_ENV = 'restart Madison (docker compose up -d in its folder)';
+const READ_ENV = 'reinicie o Madison (docker compose up -d na pasta do módulo)';
 
 const MESSAGES: Record<string, string> = {
-  [OTHER_ZERNIO_ACCOUNT]: 'This email is in use in Madison with another Zernio account. Log in with that account.',
-  [SIGNED_OUT]: 'You are logged out. Log in to continue.',
-  [NOT_STAFF]: 'This account is not on this Madison’s list. Log in with another account, or ask its admin.',
-  [EMAIL_NOT_VERIFIED]: 'Your email is not verified in Zernio yet. Verify it in Zernio, then log in again.',
+  [OTHER_ZERNIO_ACCOUNT]: 'Este e-mail já está em uso no Madison com outra conta Zernio. Entre com essa conta.',
+  [SIGNED_OUT]: 'Você saiu da sua conta. Entre novamente para continuar.',
+  [NOT_STAFF]: 'Esta conta não está na lista autorizada deste Madison. Entre com outra conta ou fale com o administrador.',
+  [EMAIL_NOT_VERIFIED]: 'Seu e-mail ainda não foi verificado no Zernio. Verifique-o no Zernio e tente entrar novamente.',
   // better-auth's code when Zernio's userinfo has no email: the token was granted without the `email` scope.
   email_not_found:
-    'Zernio did not share this account’s email, so Madison cannot check if you may log in. Ask an admin to check Madison’s Zernio client.',
+    'O Zernio não compartilhou o e-mail desta conta, então o Madison não consegue confirmar seu acesso. Peça ao administrador para revisar o cliente Zernio do Madison.',
   // Zernio's authorize page: Madison's OAuth client is not registered for `accounts:read email`.
-  invalid_scope: 'Madison’s Zernio client is not set up for email login yet. Ask an admin to add the email scope.',
-  [NOT_LOCAL]: 'Local login works only on this computer. Open Madison at 127.0.0.1 or localhost.',
+  invalid_scope: 'O cliente Zernio do Madison ainda não está configurado para login por e-mail. Peça ao administrador para adicionar o escopo email.',
+  [NOT_LOCAL]: 'O login local funciona apenas neste computador. Abra o Madison em 127.0.0.1 ou localhost.',
   [OPEN_TO_NETWORK]:
-    'Other machines may reach Madison’s port, so local login is off. Start Madison with -H 127.0.0.1. The terminal it runs in names the address.',
-  [TOO_MANY_TRIES]: 'Too many tries. Wait a minute and try again.',
-  [WRONG_KEY]: 'This key was not accepted. Check it, or make a new one.',
-  [KEY_ENDED]: 'Zernio no longer accepts this key. Go back and log in with Zernio. Then change the key in Settings.',
-  [NOT_THE_KEY_IN_ENV]: `This key was not accepted: Madison uses the one in .env. If you do not have that key any more, put a new one in .env in its place, and ${READ_ENV}.`,
-  [NOT_THE_KEY_ON_FILE]: 'This key was not accepted: Madison uses another one. Go back and log in with Zernio.',
-  [NO_KEY_ON_FILE]: `Madison has no key on file to compare this with. Set ZERNIO_API_KEY in .env, and ${READ_ENV}.`,
-  [OTHER_COMPANY_FOLDER]: `Madison’s data is of another company folder. Copy the company folder of the Madison that made it here, or set MADISON_COMPANY_DIR in .env to it. Then ${READ_ENV}.`,
-  [KEY_NOT_CHECKED]: 'Madison cannot reach Zernio. Try again in a moment.',
-  [NOT_OWNER]: 'Not the owner. Log in with the owner’s key.',
+    'Outras máquinas podem acessar a porta do Madison, então o login local está desativado. Inicie o Madison com -H 127.0.0.1.',
+  [TOO_MANY_TRIES]: 'Muitas tentativas. Aguarde um minuto e tente novamente.',
+  [WRONG_KEY]: 'Esta chave não foi aceita. Verifique-a ou gere uma nova.',
+  [KEY_ENDED]: 'O Zernio não aceita mais esta chave. Volte e entre com o Zernio. Depois troque a chave em Configurações.',
+  [NOT_THE_KEY_IN_ENV]: `Esta chave não foi aceita: o Madison usa a que está no .env. Se você não tem mais essa chave, coloque uma nova no .env e ${READ_ENV}.`,
+  [NOT_THE_KEY_ON_FILE]: 'Esta chave não foi aceita: o Madison usa outra chave. Volte e entre com o Zernio.',
+  [NO_KEY_ON_FILE]: `O Madison não tem nenhuma chave salva para comparar. Defina ZERNIO_API_KEY no .env e ${READ_ENV}.`,
+  [OTHER_COMPANY_FOLDER]: `Os dados do Madison pertencem a outra pasta de empresa. Copie a pasta original para cá ou defina MADISON_COMPANY_DIR no .env. Depois ${READ_ENV}.`,
+  [KEY_NOT_CHECKED]: 'O Madison não conseguiu acessar o Zernio. Tente novamente em instantes.',
+  [NOT_OWNER]: 'Você não é o proprietário. Entre com a chave do proprietário.',
   [LOCAL_SIGN_IN_FAILED]:
-    'Madison could not finish the login. Try again. If it fails again, docker compose logs web in Madison’s folder has the reason.',
+    'O Madison não conseguiu concluir o login. Tente novamente. Se o erro continuar, verifique docker compose logs web na pasta do Madison.',
   [NOT_OWNER_ACCOUNT]:
-    'This Madison belongs to another Zernio account. Log in with that account. To change the owner, run scripts/new-owner in Madison’s folder.',
+    'Este Madison pertence a outra conta Zernio. Entre com essa conta. Para trocar o proprietário, execute scripts/new-owner na pasta do Madison.',
   [OTHER_LOCAL_ADDRESS]:
-    'Zernio sends you back to the port that Madison runs on. Open Madison at http://127.0.0.1 with that port, and try again.',
-  [NOT_A_FULL_KEY]: 'This key may not do everything. Use a key with read and write access to all of Zernio.',
-  [SETTINGS_KEY_NOT_OWNER]: `The Zernio key in Madison’s settings is of another Zernio account than its owner. Put a key of the owner in .env, and ${READ_ENV}.`,
-  [OTHER_ZERNIO_WORKSPACE]: 'This Madison works with another Zernio workspace. Choose that workspace in Zernio, and try again.',
-  [OWNER_NOT_KNOWN]: `Madison has data, and cannot tell who owns it. Set ZERNIO_API_KEY in .env, and ${READ_ENV}.`,
-  [STORED_KEY_REFUSED]: `Zernio no longer accepts this Madison’s API key. Log in with that key once more, then connect Zernio in Settings. If you do not have it any more, put a new one in .env as ZERNIO_API_KEY, and ${READ_ENV}.`,
-  [LOGIN_TIMED_OUT]: 'This login was not finished in time. Try again.',
-  [LOGIN_KEPT]: `Zernio gave read only access, so nothing changed. Try again: ${ZERNIO_NEEDS_WRITE}.`,
-  [LOGIN_NO_ADS]: `Zernio gave no access to your ads, so nothing changed. Try again, and on Zernio’s page ${ZERNIO_KEEPS_ALL}.`,
-  [LOGIN_NOT_STORED]: `Madison cannot store a login: set MADISON_SECRET_KEY in .env (64 characters, 0-9 and a-f), and ${READ_ENV}.`,
-  [ZERNIO_KEY_IN_SETTINGS]: 'Madison uses the Zernio key in .env. Log in with that key.',
-  [ZERNIO_CANCELLED]: 'You did not finish at Zernio. Nothing changed. Try again when you are ready.',
+    'O Zernio redireciona de volta para a porta em que o Madison está rodando. Abra o Madison em http://127.0.0.1 nessa porta e tente novamente.',
+  [NOT_A_FULL_KEY]: 'Esta chave não tem permissão total. Use uma chave com leitura e escrita completas no Zernio.',
+  [SETTINGS_KEY_NOT_OWNER]: `A chave Zernio nas configurações pertence a outra conta Zernio que não é a do proprietário. Coloque uma chave do proprietário no .env e ${READ_ENV}.`,
+  [OTHER_ZERNIO_WORKSPACE]: 'Este Madison trabalha com outro workspace do Zernio. Escolha esse workspace no Zernio e tente novamente.',
+  [OWNER_NOT_KNOWN]: `O Madison tem dados, mas não consegue identificar o proprietário. Defina ZERNIO_API_KEY no .env e ${READ_ENV}.`,
+  [STORED_KEY_REFUSED]: `O Zernio não aceita mais a API Key deste Madison. Entre com essa chave mais uma vez e reconecte o Zernio em Configurações. Se não a tiver mais, defina ZERNIO_API_KEY no .env e ${READ_ENV}.`,
+  [LOGIN_TIMED_OUT]: 'O login expirou antes de ser concluído. Tente novamente.',
+  [LOGIN_KEPT]: `O Zernio concedeu apenas leitura, então nada foi alterado. Tente novamente: ${ZERNIO_NEEDS_WRITE}.`,
+  [LOGIN_NO_ADS]: `O Zernio não concedeu acesso aos seus anúncios, então nada foi alterado. Tente novamente e, na página do Zernio, ${ZERNIO_KEEPS_ALL}.`,
+  [LOGIN_NOT_STORED]: `O Madison não conseguiu salvar o login: defina MADISON_SECRET_KEY no .env (64 caracteres hexadecimais 0-9 e a-f) e ${READ_ENV}.`,
+  [ZERNIO_KEY_IN_SETTINGS]: 'O Madison usa a chave Zernio do .env. Entre com essa chave.',
+  [ZERNIO_CANCELLED]: 'Você cancelou a etapa no Zernio. Nada foi alterado. Tente novamente quando estiver pronto.',
   [SIGN_IN_FAILED]: NOT_FINISHED,
-  [SIGN_IN_NOT_STARTED]: 'Madison could not start the login. Reload this page, then log in again.',
-  [ZERNIO_NOT_FINISHED]: 'Zernio did not finish the login. Try again in a minute.',
-  [LOGIN_REFUSED]: 'Madison could not finish the login. docker compose logs web in Madison’s folder has the reason.',
+  [SIGN_IN_NOT_STARTED]: 'O Madison não conseguiu iniciar o login. Recarregue a página e tente novamente.',
+  [ZERNIO_NOT_FINISHED]: 'O Zernio não concluiu o login. Tente novamente em um minuto.',
+  [LOGIN_REFUSED]: 'O Madison não conseguiu concluir o login. Verifique os logs do serviço web para detalhes.',
   [SIGN_IN_BROKE]: BROKE,
   [SIGN_IN_OURS]: BROKE,
   [SIGN_IN_CUT]: BROKE,
   internal_server_error: BROKE,
   [STATE_MISMATCH]: BROKE,
-  [GOOGLE_EMAIL_NOT_VERIFIED]: 'Google has not verified the email of this account. Verify it in Google, then log in again.',
-  [DISPOSABLE_EMAIL]: 'Madison does not take disposable email addresses. Log in with your work or personal Google account.',
-  [WAITLISTED]: 'Madison has no free workspace now. You are on the waitlist.',
-  [WORKSPACE_USED]: 'This account has no new workspace today. Try again tomorrow, or ask the owner of a workspace to invite you.',
+  [GOOGLE_EMAIL_NOT_VERIFIED]: 'O Google ainda não verificou o e-mail desta conta. Verifique-o no Google e tente entrar novamente.',
+  [DISPOSABLE_EMAIL]: 'O Madison não aceita e-mails descartáveis. Entre com sua conta de trabalho ou pessoal.',
+  [WAITLISTED]: 'O Madison não tem workspace disponível agora. Você entrou na lista de espera.',
+  [WORKSPACE_USED]: 'Esta conta atingiu o limite de novos workspaces hoje. Tente novamente amanhã ou peça um convite.',
   [WORKSPACE_USED_MONTH]:
-    'This account used up its free limit of this month. Log in again next month, or ask the owner of a workspace to invite you.',
+    'Esta conta atingiu o limite gratuito deste mês. Tente no próximo mês ou peça um convite.',
   [WORKSPACE_SUSPENDED]:
-    'The workspace of this account was suspended, so it gets no new one. The owner of a workspace can still invite you.',
-  [NO_WORKSPACE]: 'You are not a member of this workspace any more. Log in again.',
-  [TURNSTILE_FAILED]: 'The check that you are a person did not pass. Try again.',
+    'O workspace desta conta foi suspenso. O proprietário de outro workspace ainda pode convidar você.',
+  [NO_WORKSPACE]: 'Você não faz mais parte deste workspace. Entre novamente.',
+  [TURNSTILE_FAILED]: 'A verificação de segurança não foi aprovada. Tente novamente.',
   [TURNSTILE_BLOCKED]:
-    'The check that you are a person does not load. An ad blocker or your network may stop it: allow challenges.cloudflare.com, then try again.',
+    'A verificação de segurança não carregou. Um bloqueador de anúncios ou rede pode estar impedindo challenges.cloudflare.com.',
   [INVITE_NOT_VALID]:
-    'This invite link does not work: it was used or canceled, or it expired. If you joined with it already, log in again. If not, ask the owner of the workspace for a new one.',
-  [INVITE_OTHER_EMAIL]: 'This invite is for another email address. Log in with the Google account of the address it was sent to.',
+    'Este link de convite é inválido: já foi usado, cancelado ou expirou. Se já entrou, faça login novamente. Caso contrário, peça um novo convite.',
+  [INVITE_OTHER_EMAIL]: 'Este convite é para outro endereço de e-mail. Entre com a conta correspondente.',
 };
 
 /** What a hosted Madison (Log in with Google) says differently, for codes that the other sign-ins can give too. */
 const CLOUD_MESSAGES: Record<string, string> = {
-  [LOGIN_REFUSED]: 'Madison could not finish the login. Contact support.',
+  [LOGIN_REFUSED]: 'O Madison não conseguiu concluir o login. Contate o suporte.',
   [SIGN_IN_BROKE]: `${BROKE} ${OPEN_INVITE}`,
   internal_server_error: `${BROKE} ${OPEN_INVITE}`,
   [SIGN_IN_OURS]: OURS,
-  [SIGN_IN_CUT]: `Madison could not finish the login. Try again in a minute. ${OPEN_INVITE}`,
+  [SIGN_IN_CUT]: `O Madison não conseguiu concluir o login. Tente novamente em um minuto. ${OPEN_INVITE}`,
   // This browser has no start for the login: it took too long, a later press on the button replaced it, or it began in another browser.
-  [STATE_MISMATCH]: `This login cannot be used any more, or it began in another browser. Log in again here. ${OPEN_INVITE}`,
+  [STATE_MISMATCH]: `Este login não pode mais ser usado ou começou em outro navegador. Entre novamente aqui. ${OPEN_INVITE}`,
   // better-auth: the address is a user's already, through another Google account. Account linking is off.
-  account_not_linked: 'This email belongs to another Google account in Madison. Log in with that account.',
+  account_not_linked: 'Este e-mail pertence a outra conta Google no Madison. Entre com essa conta.',
 };
 
 const OTHER_ACCOUNT =
-  'This email is in use in Madison with another account. Log in with the account that you used before. If you cannot, contact support.';
+  'Este e-mail está em uso no Madison com outra conta. Entre com a conta usada anteriormente ou contate o suporte.';
 
 const JOIN_WITH_GOOGLE =
-  'This address already uses Madison. Log in with Google once to connect your Zernio login. If you did not use Google here before, log in with the Zernio account that you used then, or contact support.';
+  'Este endereço já usa o Madison. Entre com Google uma vez para vincular seu login Zernio. Se não usava Google antes, entre com sua conta Zernio ou contate o suporte.';
 
 /** The words of a hosted Madison where people sign in with Zernio, alone or beside Google (`MADISON_SIGN_IN`). */
 const CLOUD_ZERNIO_MESSAGES: Record<string, string> = {
-  access_denied: 'You did not finish the login. Nothing changed. Log in to try again.',
-  [ZERNIO_EMAIL_NOT_VERIFIED]: 'Your email is not verified at Zernio yet. Verify it at zernio.com, then log in with Zernio again.',
+  access_denied: 'Você não concluiu o login. Nada foi alterado. Tente entrar novamente.',
+  [ZERNIO_EMAIL_NOT_VERIFIED]: 'Seu e-mail ainda não foi verificado no Zernio. Verifique-o em zernio.com e tente novamente.',
   [ZERNIO_EMAIL_NOT_SHARED]:
-    'Zernio did not share your email, so Madison cannot tell who you are. Log in with Zernio again, and leave the email on.',
+    'O Zernio não compartilhou seu e-mail, então o Madison não consegue identificar você. Entre novamente mantendo o e-mail liberado.',
   [OTHER_ZERNIO_ACCOUNT]: OTHER_ACCOUNT,
   [ADDRESS_IN_USE]: JOIN_WITH_GOOGLE,
   [JOIN_AGAIN]: JOIN_WITH_GOOGLE,
   [JOIN_OTHER_GOOGLE]:
-    'That is another Google account than the one that uses Madison with this address. Nothing changed. Log in with the right one, or contact support.',
-  [JOIN_ENDED]: 'That took more than 10 minutes, so nothing changed. Log in with Zernio again.',
-  [GOOGLE_NOT_KNOWN]: 'This Google account does not use Madison yet. Nothing changed. Log in with Zernio.',
-  [GOOGLE_MOVED]: 'This account uses Zernio now. Log in with Zernio.',
+    'Esta é outra conta Google diferente da vinculada a este e-mail. Nada foi alterado. Entre com a conta correta ou contate o suporte.',
+  [JOIN_ENDED]: 'A operação levou mais de 10 minutos e nada foi alterado. Entre com o Zernio novamente.',
+  [GOOGLE_NOT_KNOWN]: 'Esta conta Google ainda não usa o Madison. Nada foi alterado. Entre com o Zernio.',
+  [GOOGLE_MOVED]: 'Esta conta agora usa o Zernio. Entre com o Zernio.',
   [ACCOUNT_NOT_LINKED]: OTHER_ACCOUNT,
-  [DISPOSABLE_EMAIL]: 'Madison does not take disposable email addresses. Log in with your work or personal address.',
-  [INVITE_OTHER_EMAIL]: 'This invite is for another email address. Log in with the account of the address it was sent to.',
+  [DISPOSABLE_EMAIL]: 'O Madison não aceita e-mails descartáveis. Entre com sua conta de trabalho ou pessoal.',
+  [INVITE_OTHER_EMAIL]: 'Este convite é para outro e-mail. Entre com a conta correspondente.',
 };
 
 /** The codes after which one sign-in with Google joins the Zernio login of this browser: the page shows that button alone. */

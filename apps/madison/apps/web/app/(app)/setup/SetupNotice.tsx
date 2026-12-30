@@ -29,13 +29,13 @@ export function SetupBanner() {
   const page =
     settingsNeedAttention(setup) && !said
       ? setup.cloud
-        ? { href: '/setup', open: 'Open the set-up', text: 'A connection of Madison needs your attention.' }
-        : { href: '/settings', open: 'Open Settings', text: 'A connection of Madison needs your attention.' }
+        ? { href: '/setup', open: 'Abrir configuração inicial', text: 'Uma conexão do Madison precisa da sua atenção.' }
+        : { href: '/settings', open: 'Abrir Configurações', text: 'Uma conexão do Madison precisa da sua atenção.' }
       : accountsNeedAttention(setup)
         ? {
             href: '/ad-accounts',
-            open: 'Open Ad accounts',
-            text: chosen ? 'An ad account of Madison needs your attention.' : 'No ad account is chosen yet.',
+            open: 'Abrir Contas de anúncio',
+            text: chosen ? 'Uma conta de anúncio precisa da sua atenção.' : 'Nenhuma conta de anúncio selecionada ainda.',
           }
         : null;
   if (!page) return null;
@@ -44,8 +44,8 @@ export function SetupBanner() {
   const repairs = page.href !== '/setup' || people?.you === 'owner' || isLoadingError;
   if (!repairs && people)
     return (
-      <NoticeBar tone="warning" title="A connection of Madison does not work.">
-        <AskOwner to="repair it" />
+      <NoticeBar tone="warning" title="Uma conexão do Madison não está funcionando.">
+        <AskOwner to="corrigi-la" />
       </NoticeBar>
     );
   return (
@@ -63,7 +63,7 @@ export function SetupBanner() {
   );
 }
 
-const dot = <StatusDot tone="warning" aria-label="Needs attention" className="ml-auto" />;
+const dot = <StatusDot tone="warning" aria-label="Requer atenção" className="ml-auto" />;
 
 /** The same for Settings, on every page: on its row of the account menu, on the avatar, and on the menu button of a phone. */
 export function SetupBadge() {
@@ -77,7 +77,7 @@ export function AccountsBadge() {
   return setup?.attention && accountsNeedAttention(setup) ? (
     <StatusDot
       tone="warning"
-      aria-label="Needs attention"
+      aria-label="Requer atenção"
       className="ml-auto group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1 group-data-[collapsible=icon]:size-2! group-data-[collapsible=icon]:rounded-full!"
     />
   ) : null;

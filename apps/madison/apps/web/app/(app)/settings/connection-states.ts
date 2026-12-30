@@ -5,9 +5,9 @@ import { type StateText, ZERNIO_CHECKING, zernioText } from '../setup/connection
 
 /** What Madison knows of a stored key. Never that it works: nobody checks a key after it is saved. */
 export const KEY_TEXT: Record<CloudKeyState['state'], StateText> = {
-  set: { label: 'Key saved', variant: 'success', help: null },
-  none: { label: 'No key', variant: 'warning', help: null },
-  unreadable: { label: 'Key not readable', variant: 'warning', help: 'Madison cannot open the saved key. Paste it again.' },
+  set: { label: 'Chave salva', variant: 'success', help: null },
+  none: { label: 'Sem chave', variant: 'warning', help: null },
+  unreadable: { label: 'Chave ilegível', variant: 'warning', help: 'O Madison não conseguiu abrir a chave salva. Cole-a novamente.' },
 };
 
 /** A state that a person must do something about. One that nobody knows now is not one to fix: Check again is for that. */
@@ -35,14 +35,14 @@ export function cloudZernioText(keys: CloudKeys, setup: SetupAnswer | undefined,
     const seen = setup && (setup.zernio === 'no_key') === (state === 'none');
     return state !== 'unreadable' && seen ? (live(false) ?? KEY_TEXT[state]) : KEY_TEXT[state];
   }
-  if (login.state === 'none') return { label: 'Not connected', variant: 'warning', help: null };
-  if (login.state === 'reconnect') return { label: 'Connection ended', variant: 'danger', help: 'Chats and checks cannot read your ads.' };
+  if (login.state === 'none') return { label: 'Não conectado', variant: 'warning', help: null };
+  if (login.state === 'reconnect') return { label: 'Conexão encerrada', variant: 'danger', help: 'Chats e verificações não conseguem ler seus anúncios.' };
   // A login that is there with no token now: Zernio gave no answer to its renewal. An ended one is `reconnect`.
   if (login.state === 'unavailable' || setup?.zernio === 'no_key')
-    return { label: 'No answer', variant: 'neutral', help: 'Madison cannot use the connection right now. It tries again by itself.' };
+    return { label: 'Sem resposta', variant: 'neutral', help: 'O Madison não consegue usar a conexão agora. Ele tentará novamente sozinho.' };
   // "Connected" is Zernio's to say, not the stored login's.
-  const text = live(true) ?? { label: reading ? 'Checking' : 'Not known', variant: 'neutral', help: null };
+  const text = live(true) ?? { label: reading ? 'Verificando' : 'Desconhecido', variant: 'neutral', help: null };
   return text.variant === 'success' && !login.mayWrite
-    ? { label: 'View only', variant: 'neutral', help: 'Madison can see your ads, but can’t create alerts or change anything.' }
+    ? { label: 'Somente visualização', variant: 'neutral', help: 'O Madison pode ver seus anúncios, mas não pode criar alertas nem alterar nada.' }
     : text;
 }

@@ -25,7 +25,7 @@ import { CLOUD_KEYS_KEY, removeCloudKey, saveCloudKey } from './cloud-keys-api';
 import { RulesStayOn } from './RulesStayOn';
 
 export const CLOUD_KEY_PLACEHOLDERS: Record<CloudKeyName, string> = {
-  zernio: 'Your Zernio API key',
+  zernio: 'Sua API Key da Zernio',
   anthropic: 'sk-ant-…',
   openai: 'sk-…',
   gemini: 'AIza…',
@@ -45,10 +45,10 @@ export function GetKeyLink({ name }: { name: ModelKeyName }) {
       href={MODEL_KEY_PAGES[name]}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Get a key from ${CLOUD_KEY_PROVIDERS[name]}`}
+      aria-label={`Obter uma chave em ${CLOUD_KEY_PROVIDERS[name]}`}
       className="text-sm font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
     >
-      Get a key
+      Obter chave
     </a>
   );
 }
@@ -58,9 +58,9 @@ export const isLastWayToZernio = (name: CloudKeyName, keys: CloudKeys) =>
   name === 'zernio' && (keys.zernioLogin?.state ?? 'none') === 'none';
 
 /** Shown as text. The other messages are for a screen reader: the check mark, or the empty field, shows the rest. */
-export const UNCHECKED = 'Saved. Madison could not check this key. The first chat shows if it works.';
+export const UNCHECKED = 'Salvo. O Madison não conseguiu validar esta chave agora. O primeiro chat confirmará se funciona.';
 
-export const REMOVED = 'Removed.';
+export const REMOVED = 'Removida.';
 
 /** Saves and removes one key of a hosted workspace, and says what came of it. `onSaved`, `onRemoved`: the form of the page closes. */
 export function useCloudKeyChange(
@@ -84,8 +84,8 @@ export function useCloudKeyChange(
       const answer = await saveCloudKey(name, typed);
       onChange(answer.keys);
       onSaved();
-      setDone(answer.checked ? 'Saved. The key works.' : UNCHECKED);
-    }, 'The key is not saved. Try again.');
+      setDone(answer.checked ? 'Salvo. A chave funciona.' : UNCHECKED);
+    }, 'A chave não foi salva. Tente novamente.');
     // With no answer the key can still be saved: the page looks again.
     if (!saved) void queryClient.invalidateQueries({ queryKey: CLOUD_KEYS_KEY });
   };
@@ -96,7 +96,7 @@ export function useCloudKeyChange(
       onChange(await removeCloudKey(name));
       onRemoved();
       setDone(REMOVED);
-    }, 'The key is not removed. Try again.');
+    }, 'A chave não foi removida. Tente novamente.');
     if (!removed) void queryClient.invalidateQueries({ queryKey: CLOUD_KEYS_KEY });
   };
 
@@ -147,7 +147,7 @@ export function CloudKeyField({
   );
   const shown = stored ? null : (
     <p className="text-sm text-muted-foreground">
-      {state === 'unreadable' ? 'Madison cannot open the saved key. Paste it again.' : 'No key yet.'}
+      {state === 'unreadable' ? 'O Madison não conseguiu abrir a chave salva. Cole-a novamente.' : 'Nenhuma chave ainda.'}
     </p>
   );
 
@@ -185,23 +185,23 @@ export function CloudKeyField({
               className="min-w-0 flex-1 basis-56"
             />
             <Button type="submit" loading={busy} disabled={!keys.canStore}>
-              {busy ? 'Checking…' : 'Save key'}
+              {busy ? 'Verificando…' : 'Salvar chave'}
             </Button>
             {state === 'unreadable' ? (
               <Button type="button" variant="ghost" disabled={busy} onClick={() => void remove()}>
-                Remove
+                Remover
               </Button>
             ) : null}
             {typing && stored ? (
               <Button type="button" variant="ghost" disabled={busy} onClick={() => (clear(), setTyping(false))}>
-                Cancel
+                Cancelar
               </Button>
             ) : null}
           </div>
           {keys.canStore ? null : (
             <p className="text-sm text-foreground">
               <ErrorMark />
-              Madison cannot save keys right now. Try again in a few minutes.
+              O Madison não consegue salvar chaves agora. Tente novamente em alguns minutos.
             </p>
           )}
         </form>
@@ -209,7 +209,7 @@ export function CloudKeyField({
         <div>
           {asksRemove ? (
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm text-foreground">Remove the key?</p>
+              <p className="text-sm text-foreground">Remover a chave?</p>
               {lastWay ? <RulesStayOn ended={false} /> : null}
               <Button
                 type="button"
@@ -219,19 +219,19 @@ export function CloudKeyField({
                 disabled={lastWay && stopsRules}
                 onClick={() => void remove()}
               >
-                {busy ? 'Removing…' : 'Remove'}
+                {busy ? 'Removendo…' : 'Remover'}
               </Button>
               <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAsksRemove(false)}>
-                Cancel
+                Cancelar
               </Button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => (clear(), setTyping(true))}>
-                Change
+                Trocar
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={() => setAsksRemove(true)}>
-                Remove
+                Remover
               </Button>
             </div>
           )}

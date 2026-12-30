@@ -98,18 +98,18 @@ function ZernioEnded({ isOwner, from }: { isOwner: boolean; from: ZernioConnectF
       tone="warning"
       title={
         <Of logo={<PlatformTile platform="zernio" glyph={ZernioMark} size="sm" />}>
-          Your Zernio connection has ended. Madison can’t see your ads.
+          Sua conexão com a Zernio expirou. A Madison não consegue ver seus anúncios.
         </Of>
       }
       action={
         isOwner ? (
           <ToZernio from={from} wish="connect">
-            Connect again
+            Conectar novamente
           </ToZernio>
         ) : undefined
       }
     >
-      {isOwner ? null : <AskOwner to="connect it again" />}
+      {isOwner ? null : <AskOwner to="conectar novamente" />}
     </NoticeBar>
   );
 }
@@ -123,7 +123,7 @@ function AdsLoginEnded({ isOwner, platform }: { isOwner: boolean; platform: Madi
       tone="warning"
       title={
         <Of logo={<PlatformTile platform={MADISON_PLATFORM_ICONS[platform]} size="sm" />}>
-          {`Your ${MADISON_PLATFORM_LABELS[platform]} connection has ended. Madison can’t check these ads.`}
+          {`Sua conexão ${MADISON_PLATFORM_LABELS[platform]} expirou. A Madison não consegue verificar estes anúncios.`}
         </Of>
       }
       action={
@@ -137,13 +137,13 @@ function AdsLoginEnded({ isOwner, platform }: { isOwner: boolean; platform: Madi
               </Button>
             ) : null}
             <Button type="button" size="sm" loading={step.kind === 'opening'} onClick={() => void connect(true)}>
-              Connect again
+              Conectar novamente
             </Button>
           </>
         ) : undefined
       }
     >
-      {!isOwner ? <AskOwner to="connect it again" /> : problem ? <span role="alert">{refused.text}</span> : null}
+      {!isOwner ? <AskOwner to="conectar novamente" /> : problem ? <span role="alert">{refused.text}</span> : null}
     </NoticeBar>
   );
 }
@@ -156,7 +156,7 @@ function NoRight({ isOwner, still, from }: { isOwner: boolean; still: boolean; f
     run(async () => {
       queryClient.setQueryData(CLOUD_KEYS_KEY, await closeRightBar());
       if (still) closeResult();
-    }, 'The bar is not closed. Try again.');
+    }, 'A barra não foi fechada. Tente novamente.');
   return (
     <NoticeBar
       tone="warning"
@@ -165,16 +165,16 @@ function NoRight({ isOwner, still, from }: { isOwner: boolean; still: boolean; f
         isOwner ? (
           <>
             <ToZernio from={from} wish="allow">
-              Allow changes
+              Permitir alterações
             </ToZernio>
             <Button type="button" size="sm" variant="ghost" loading={waiting} onClick={() => void close()}>
-              Close
+              Fechar
             </Button>
           </>
         ) : undefined
       }
     >
-      {!isOwner ? <AskOwner to="allow it" /> : problem ? <span role="alert">{problem}</span> : still ? TO_ALLOW : null}
+      {!isOwner ? <AskOwner to="permitir" /> : problem ? <span role="alert">{problem}</span> : still ? TO_ALLOW : null}
     </NoticeBar>
   );
 }

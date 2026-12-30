@@ -39,7 +39,7 @@ import { isLeftOut } from '@madison/core/madison/brain/store/brain-paths';
 import { MADISON_QUERY_KEY } from '../paged-list';
 
 /** The tooltip of Export: what the zip has, and what it has not. */
-const EXPORT_HINT = 'Exports the files; the history stays here';
+const EXPORT_HINT = 'Exporta os arquivos; o histórico permanece aqui';
 
 /**
  * The zip of the brain, saved by the browser as it comes in, under the name that the route gives: it can be 500 MB, too much to
@@ -102,8 +102,8 @@ async function lookAtBig(
     small = fitsOneRequest(file, all);
     if (small && all.length <= MAX_CHANGE_FILES) return null;
     const files = all.filter(({ brainPath }) => !isLeftOut(brainPath));
-    if (files.length === 0) throw new Error('The zip has no file of a brain.');
-    const list = await listOf(file, files, (done) => onReading(`Reading ${Math.floor((done / files.length) * 100)}%…`));
+    if (files.length === 0) throw new Error('O zip não tem arquivos de cérebro.');
+    const list = await listOf(file, files, (done) => onReading(`Lendo ${Math.floor((done / files.length) * 100)}%…`));
     const check = await checkImport(list).catch((reason: unknown) => {
       onRefused(reason);
       throw reason;
@@ -148,13 +148,13 @@ async function sendParts({ file, files, id, check }: BigImport, onPart: (part: n
   return total;
 }
 
-const RESTART = 'The settings changed: restart Madison to use them.';
+const RESTART = 'As configurações mudaram: reinicie a Madison para aplicá-las.';
 
 /** The toast after an import: what changed. Its Undo button takes the import back. */
 export function importedText(result: ImportResult): { title: string; description?: string } {
-  if (!result.commit) return { title: 'Nothing to import: the brain already has these files' };
-  const parts = [`${result.added} new`, `${result.changed} changed`, `${result.removed} removed`];
-  return { title: `Imported: ${parts.join(', ')}`, description: result.settingsChanged ? RESTART : undefined };
+  if (!result.commit) return { title: 'Nada para importar: o cérebro já tem estes arquivos' };
+  const parts = [`${result.added} novos`, `${result.changed} alterados`, `${result.removed} removidos`];
+  return { title: `Importado: ${parts.join(', ')}`, description: result.settingsChanged ? RESTART : undefined };
 }
 
 /** The two ways to import, as one control of two bordered buttons: the chosen one is filled. Arrow keys move the choice. */
@@ -174,8 +174,8 @@ function ModeToggle({
   busy: boolean;
 }) {
   const options: Array<{ mode: BrainImportMode; label: string; disabled: boolean }> = [
-    { mode: 'merge', label: 'Merge', disabled: busy || Boolean(mergeConflict) },
-    { mode: 'replace', label: `Replace (${removed} removed)`, disabled: busy || !mayReplace },
+    { mode: 'merge', label: 'Mesclar', disabled: busy || Boolean(mergeConflict) },
+    { mode: 'replace', label: `Substituir (${removed} removidos)`, disabled: busy || !mayReplace },
   ];
   // As a radio group does it: an arrow key chooses the other button and moves the focus to it.
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -187,7 +187,7 @@ function ModeToggle({
     event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-mode="${other.mode}"]`)?.focus();
   };
   return (
-    <div role="radiogroup" aria-label="How to import" className="grid grid-cols-2 gap-2">
+    <div role="radiogroup" aria-label="Como importar" className="grid grid-cols-2 gap-2">
       {options.map(({ mode, label, disabled }) => {
         const chosen = mode === value;
         return (
@@ -218,13 +218,13 @@ function ModeToggle({
   );
 }
 const MODE_TEXT: Record<BrainImportMode, string> = {
-  merge: 'Adds the new files and updates the changed ones. Every other file stays.',
+  merge: 'Adiciona os novos arquivos e atualiza os alterados. Todos os demais arquivos permanecem.',
   replace:
-    'The brain becomes the zip: the files that the zip does not have are removed. madison.yaml, hidden files and the git history stay.',
+    'O cérebro passa a ser o zip: arquivos ausentes no zip são removidos. madison.yaml, arquivos ocultos e histórico git permanecem.',
 };
 /** The brain of the cloud is no git folder. */
-const CLOUD_REPLACE_TEXT = 'The brain becomes the zip: the files that the zip does not have are removed. Hidden files and settings stay.';
-const CLOUD_LEFT_OUT = 'Left out (hidden files and settings)';
+const CLOUD_REPLACE_TEXT = 'O cérebro passa a ser o zip: arquivos ausentes no zip são removidos. Arquivos ocultos e configurações permanecem.';
+const CLOUD_LEFT_OUT = 'Ignorados (arquivos ocultos e configurações)';
 /** The most paths of one list in the panel; the count says the rest. */
 const SHOWN = 50;
 
@@ -243,7 +243,7 @@ function PathList({ title, paths, all = false }: { title: string; paths: string[
             {path}
           </li>
         ))}
-        {paths.length > shown ? <li className="text-muted-foreground">and {paths.length - shown} more</li> : null}
+        {paths.length > shown ? <li className="text-muted-foreground">e mais {paths.length - shown}</li> : null}
       </ul>
     </details>
   );
@@ -252,12 +252,12 @@ function PathList({ title, paths, all = false }: { title: string; paths: string[
 /** "12 files. 3 new, 9 the same.", without what is 0. */
 function countsText(files: number, { added, changed, unchanged }: Pick<ImportCheck, 'added' | 'changed' | 'unchanged'>): string {
   const counts: Array<[number, string]> = [
-    [added.length, 'new'],
-    [changed.length, 'changed'],
-    [unchanged, 'the same'],
+    [added.length, 'novos'],
+    [changed.length, 'alterados'],
+    [unchanged, 'iguais'],
   ];
   const parts = counts.filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`);
-  return `${files} ${files === 1 ? 'file' : 'files'}.${parts.length > 0 ? ` ${parts.join(', ')}.` : ''}`;
+  return `${files} ${files === 1 ? 'arquivo' : 'arquivos'}.${parts.length > 0 ? ` ${parts.join(', ')}.` : ''}`;
 }
 
 /** Before a change that has no undo, or only for a while: the way to keep a copy. */
@@ -268,14 +268,14 @@ export function ExportFirst() {
     try {
       await downloadBrain();
     } catch (error) {
-      toast.error("The brain wasn't exported", { description: error instanceof Error ? error.message : undefined });
+      toast.error('O cérebro não foi exportado', { description: error instanceof Error ? error.message : undefined });
     } finally {
       setExporting(false);
     }
   };
   return (
     <Button variant="outline" size="sm" className="self-start" onClick={() => void exportFirst()} loading={exporting}>
-      {exporting ? null : <Download aria-hidden />} {exporting ? 'Exporting…' : 'Export the brain first'}
+      {exporting ? null : <Download aria-hidden />} {exporting ? 'Exportando…' : 'Exportar o cérebro primeiro'}
     </Button>
   );
 }
@@ -325,7 +325,7 @@ function ImportDialog({
       open
       onOpenChange={(open) => (open || busy ? undefined : onCancel())}
       size="lg"
-      title="Import the brain"
+      title="Importar o cérebro"
       description={
         <>
           <span className="break-all font-mono">{fileName}</span>: {countsText(preview.files, preview)}
@@ -348,35 +348,34 @@ function ImportDialog({
               <p className="text-sm text-muted-foreground">{cloud && mode === 'replace' ? CLOUD_REPLACE_TEXT : MODE_TEXT[mode]}</p>
             ) : null}
             {mayReplace ? null : (
-              <p className="text-sm text-muted-foreground">Only an owner of the workspace can use Replace, because it removes files.</p>
+              <p className="text-sm text-muted-foreground">Apenas um proprietário do espaço pode usar Substituir, pois ele remove arquivos.</p>
             )}
           </div>
           {preview.mergeConflict ? <Callout tone="warning">{preview.mergeConflict}.</Callout> : null}
           {workspace.zipId ? (
             <Callout tone="warning">
-              The zip is from another company (id <code>{workspace.zipId}</code>). The id here stays <code>{workspace.id}</code>: every
-              stored row carries it.
+              O zip é de outra empresa (id <code>{workspace.zipId}</code>). O id aqui permanece <code>{workspace.id}</code>: cada linha salva o utiliza.
             </Callout>
           ) : null}
           {workspace.zipName && workspace.zipName !== workspace.name ? (
             <Callout tone="info">
-              The company name becomes {workspace.zipName}
-              {workspace.name ? ` (now ${workspace.name})` : ''}.
+              O nome da empresa passa a ser {workspace.zipName}
+              {workspace.name ? ` (agora ${workspace.name})` : ''}.
             </Callout>
           ) : null}
           <div className="flex flex-col gap-1.5">
-            <PathList title="New" paths={preview.added} />
-            <PathList title="Changed" paths={preview.changed} />
-            <PathList title="Removed" paths={removed} />
-            <PathList title={cloud ? CLOUD_LEFT_OUT : 'Left out (hidden, or ignored by git here)'} paths={preview.skipped} />
+            <PathList title="Novos" paths={preview.added} />
+            <PathList title="Alterados" paths={preview.changed} />
+            <PathList title="Removidos" paths={removed} />
+            <PathList title={cloud ? CLOUD_LEFT_OUT : 'Ignorados (ocultos ou ignorados pelo git)'} paths={preview.skipped} />
           </div>
-          {nothing ? <p className="text-sm">Nothing changes: the brain already has these files.</p> : null}
-          {busy ? <WaitStatus text={`Saving ${writes} ${writes === 1 ? 'file' : 'files'}…`} /> : null}
+          {nothing ? <p className="text-sm">Nada muda: o cérebro já possui estes arquivos.</p> : null}
+          {busy ? <WaitStatus text={`Salvando ${writes} ${writes === 1 ? 'arquivo' : 'arquivos'}…`} /> : null}
         </div>
       </DrawerBody>
       <DrawerFooter>
         <Button variant="outline" onClick={onCancel} disabled={busy}>
-          Cancel
+          Cancelar
         </Button>
         <Button
           variant={mode === 'replace' && removed.length > 0 ? 'destructive' : 'default'}
@@ -388,7 +387,7 @@ function ImportDialog({
           loading={busy}
           disabled={nothing || !mode}
         >
-          {busy ? 'Importing…' : 'Import'}
+          {busy ? 'Importando…' : 'Importar'}
         </Button>
       </DrawerFooter>
     </DrawerShell>
@@ -420,7 +419,7 @@ function BigImportDialog({
       open
       onOpenChange={(open) => (open || busy ? undefined : onCancel())}
       size="lg"
-      title="Import the brain"
+      title="Importar o cérebro"
       description={
         <>
           <span className="break-all font-mono">{name}</span>: {countsText(files.length, check)}
@@ -430,31 +429,31 @@ function BigImportDialog({
       <DismissLock locked={busy} />
       <DrawerBody>
         <div ref={text} tabIndex={-1} className="space-y-(--sheet-gap) outline-none">
-          {failure && !busy ? <Callout tone="danger">The import stopped: {failure}</Callout> : null}
+          {failure && !busy ? <Callout tone="danger">A importação parou: {failure}</Callout> : null}
           {busy ? (
-            <Callout tone="warning">Keep this tab open until the import is done.</Callout>
+            <Callout tone="warning">Mantenha esta aba aberta até a importação terminar.</Callout>
           ) : nothing ? null : (
             <Callout tone="warning">
               {check.changed.length > 0
-                ? `${check.changed.length} ${check.changed.length === 1 ? 'file' : 'files'} in the brain will be replaced by the zip's. `
+                ? `${check.changed.length} ${check.changed.length === 1 ? 'arquivo' : 'arquivos'} no cérebro ${check.changed.length === 1 ? 'será substituído' : 'serão substituídos'} pelo zip. `
                 : ''}
-              You can&apos;t undo an import of this size.
+              Não é possível desfazer uma importação deste tamanho.
             </Callout>
           )}
           <div className="flex flex-col gap-1.5">
-            <PathList title="Replaced" paths={check.changed} all />
-            <PathList title="New" paths={check.added} />
+            <PathList title="Substituídos" paths={check.changed} all />
+            <PathList title="Novos" paths={check.added} />
             <PathList title={CLOUD_LEFT_OUT} paths={check.skipped} />
           </div>
-          {nothing ? <p className="text-sm">Nothing changes: the brain already has these files.</p> : null}
+          {nothing ? <p className="text-sm">Nada muda: o cérebro já possui estes arquivos.</p> : null}
           {check.changed.length > 0 && !busy ? <ExportFirst /> : null}
           {/* One wait for each part: a slow one says so. */}
-          {busy ? <WaitStatus key={progress.part} text={`Importing part ${progress.part} of ${progress.of}…`} /> : null}
+          {busy ? <WaitStatus key={progress.part} text={`Importando parte ${progress.part} de ${progress.of}…`} /> : null}
         </div>
       </DrawerBody>
       <DrawerFooter>
         <Button variant="outline" onClick={onCancel} disabled={busy}>
-          Cancel
+          Cancelar
         </Button>
         <Button
           onClick={() => {
@@ -464,7 +463,7 @@ function BigImportDialog({
           loading={busy}
           disabled={nothing}
         >
-          {busy ? 'Importing…' : failure ? 'Go on' : 'Import'}
+          {busy ? 'Importando…' : failure ? 'Continuar' : 'Importar'}
         </Button>
       </DrawerFooter>
     </DrawerShell>
@@ -496,10 +495,10 @@ export function useBrainImport({ onImported, cloud = false }: { onImported?: () 
 
   const choose = async (file: Blob, name: string) => {
     if (!cloud && file.size > MAX_BRAIN_ZIP_BYTES) {
-      toast.error("This zip can't be imported", { description: `It is bigger than ${MAX_BRAIN_ZIP_BYTES / 1024 / 1024} MB.` });
+      toast.error('Este zip não pode ser importado', { description: `Ele é maior que ${MAX_BRAIN_ZIP_BYTES / 1024 / 1024} MB.` });
       return;
     }
-    setReading('Reading…');
+    setReading('Lendo…');
     let refused: unknown = null;
     try {
       const zip = cloud ? await lookAtBig(file, name, setReading, (reason) => (refused = reason)) : null;
@@ -513,7 +512,7 @@ export function useBrainImport({ onImported, cloud = false }: { onImported?: () 
       setChosen({ file, name, ...(await previewImport(file)) });
     } catch (last) {
       const error = refused ?? last;
-      toast.error("This zip can't be imported", { description: error instanceof Error ? error.message : undefined });
+      toast.error('Este zip não pode ser importado', { description: error instanceof Error ? error.message : undefined });
     } finally {
       setReading(null);
     }
@@ -522,10 +521,10 @@ export function useBrainImport({ onImported, cloud = false }: { onImported?: () 
   const undoNow = async (commit: string) => {
     try {
       const result = await undoImport(commit);
-      toast.success('Import undone: the brain is as it was before', { description: result.settingsChanged ? RESTART : undefined });
+      toast.success('Importação desfeita: o cérebro voltou ao estado anterior', { description: result.settingsChanged ? RESTART : undefined });
       await queryClient.invalidateQueries({ queryKey: MADISON_QUERY_KEY });
     } catch (error) {
-      toast.error('The undo did not finish', { description: error instanceof Error ? error.message : undefined });
+      toast.error('Não foi possível desfazer', { description: error instanceof Error ? error.message : undefined });
     }
   };
 
@@ -540,13 +539,13 @@ export function useBrainImport({ onImported, cloud = false }: { onImported?: () 
       toast.success(title, {
         description,
         duration: 15_000,
-        action: commit ? { label: 'Undo', onClick: () => void undoNow(commit) } : undefined,
+        action: commit ? { label: 'Desfazer', onClick: () => void undoNow(commit) } : undefined,
       });
       setChosen(null);
       await queryClient.invalidateQueries({ queryKey: MADISON_QUERY_KEY });
       if (commit) onImported?.();
     } catch (error) {
-      toast.error('The import did not finish', { description: error instanceof Error ? error.message : undefined });
+      toast.error('A importação não foi concluída', { description: error instanceof Error ? error.message : undefined });
     } finally {
       setImporting(false);
     }
@@ -567,10 +566,10 @@ export function useBrainImport({ onImported, cloud = false }: { onImported?: () 
     } catch (error) {
       stoppedHere.add(big.id);
       if (left.current) {
-        toast.error('The import stopped', { description: 'Import the same zip again to add the rest.' });
+        toast.error('A importação parou', { description: 'Importe o mesmo zip novamente para adicionar o restante.' });
         return;
       }
-      setFailure(error instanceof Error ? error.message : 'No answer. Try again.');
+      setFailure(error instanceof Error ? error.message : 'Sem resposta. Tente novamente.');
       try {
         // What is in stays, and the person looks at what is left before the import goes on.
         const check = await checkImport(big.list);
@@ -616,7 +615,7 @@ export function BrainTransfer({ cloud = false }: { cloud?: boolean }) {
     try {
       await downloadBrain();
     } catch (error) {
-      toast.error("The brain wasn't exported", { description: error instanceof Error ? error.message : undefined });
+      toast.error('O cérebro não foi exportado', { description: error instanceof Error ? error.message : undefined });
     } finally {
       setExporting(false);
     }
@@ -631,10 +630,10 @@ export function BrainTransfer({ cloud = false }: { cloud?: boolean }) {
     <div className="flex items-center gap-2 pb-2">
       <Tooltip content={EXPORT_HINT}>
         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => void exportNow()} loading={exporting}>
-          {exporting ? null : <Download aria-hidden />} {exporting ? 'Exporting…' : 'Export'}
+          {exporting ? null : <Download aria-hidden />} {exporting ? 'Exportando…' : 'Exportar'}
         </Button>
       </Tooltip>
-      <Tooltip content="Imports a zip of a brain, after you see what changes">
+      <Tooltip content="Importa um zip do cérebro após você conferir as alterações">
         <Button
           variant="outline"
           size="sm"
@@ -643,7 +642,7 @@ export function BrainTransfer({ cloud = false }: { cloud?: boolean }) {
           loading={reading !== null}
           disabled={importing}
         >
-          {reading ? null : <Upload aria-hidden />} {reading ?? 'Import'}
+          {reading ? null : <Upload aria-hidden />} {reading ?? 'Importar'}
         </Button>
       </Tooltip>
       <input
@@ -651,7 +650,7 @@ export function BrainTransfer({ cloud = false }: { cloud?: boolean }) {
         type="file"
         accept=".zip,application/zip"
         className="hidden"
-        aria-label="Zip of a brain to import"
+        aria-label="Zip do cérebro para importar"
         onChange={(event) => pick(event.target.files?.[0])}
       />
       {dialog}

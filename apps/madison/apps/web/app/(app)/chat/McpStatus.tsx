@@ -7,9 +7,9 @@ import type { McpServer } from './transcript';
 type Health = 'connected' | 'connecting' | 'broken';
 
 const PROBLEMS: Record<string, string> = {
-  'needs-auth': 'not logged in',
-  failed: 'failed',
-  disabled: 'disabled',
+  'needs-auth': 'não conectado',
+  failed: 'falhou',
+  disabled: 'desativado',
 };
 const DOT: Record<Health, string> = {
   connected: 'bg-current opacity-50',
@@ -21,7 +21,7 @@ const ORDER: Record<Health, number> = { broken: 0, connecting: 1, connected: 2 }
 function describe(server: McpServer): { name: string; health: Health; note: string | null } {
   if (server.status === 'connected') return { name: server.name, health: 'connected', note: null };
   const problem = PROBLEMS[server.status];
-  return problem ? { name: server.name, health: 'broken', note: problem } : { name: server.name, health: 'connecting', note: 'connecting' };
+  return problem ? { name: server.name, health: 'broken', note: problem } : { name: server.name, health: 'connecting', note: 'conectando' };
 }
 
 function Dot({ health, className }: { health: Health; className?: string }) {
@@ -36,7 +36,7 @@ export function McpStatus({ servers }: { servers: McpServer[] }) {
   const count = `${connected}/${servers.length}`;
   const content = (
     <div className="space-y-1.5 text-left">
-      <p className="font-medium">{count} MCPs connected</p>
+      <p className="font-medium">{count} MCPs conectados</p>
       <ul className="space-y-0.5">
         {rows.map(({ name, health, note }) => (
           <li key={name} className="flex items-center gap-1.5">
@@ -52,7 +52,7 @@ export function McpStatus({ servers }: { servers: McpServer[] }) {
     <Tooltip content={content} delay={150} className="max-w-xs">
       <span
         tabIndex={0}
-        aria-label={[`${count} MCPs connected`, ...rows.filter((row) => row.note).map(({ name, note }) => `${name}: ${note}`)].join('. ')}
+        aria-label={[`${count} MCPs conectados`, ...rows.filter((row) => row.note).map(({ name, note }) => `${name}: ${note}`)].join('. ')}
         className="inline-flex cursor-default items-center gap-1.5 whitespace-nowrap rounded px-2 text-xs tabular-nums text-muted-foreground outline-none duration-500 animate-in fade-in focus-visible:text-foreground"
       >
         <Dot health={overall} className={overall === 'broken' ? 'text-foreground' : undefined} />

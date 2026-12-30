@@ -23,10 +23,10 @@ import { parseTime, promptField, scopeFields, scopeOf, scopeValues, timeField, t
 const PICK = 'pick';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WHEN_OPTIONS: FilterOption[] = [
-  { value: '1', label: 'Tomorrow' },
-  { value: '3', label: 'In 3 days' },
-  { value: '7', label: 'In a week' },
-  { value: PICK, label: 'On a day I pick' },
+  { value: '1', label: 'Amanhã' },
+  { value: '3', label: 'Em 3 dias' },
+  { value: '7', label: 'Em uma semana' },
+  { value: PICK, label: 'Em um dia que eu escolher' },
 ];
 
 interface FollowupForm extends ScopeValues {
@@ -70,19 +70,19 @@ function FollowupDialog({
   const otherRuntime = useOtherRuntime(sessionId);
   const timeZone = browserTimeZone();
   const fields: FormViewField<FollowupForm>[] = [
-    { type: 'select', name: 'when', label: 'When', required: true, options: WHEN_OPTIONS },
+    { type: 'select', name: 'when', label: 'Quando', required: true, options: WHEN_OPTIONS },
     {
       type: 'custom',
       name: 'day',
-      label: 'Day and time',
+      label: 'Dia e horário',
       required: true,
-      help: `${timeZone} time`,
+      help: `Horário de ${timeZone}`,
       hidden: (values) => values.when !== PICK,
       render: ({ values, setValue }) => (
         <DateTimePicker
           value={values.day ? `${values.day}T${values.time}` : ''}
           min={localMinute(new Date())}
-          placeholder="Pick a day"
+          placeholder="Escolher dia"
           className="w-full"
           onChange={(picked) => {
             setValue('day', picked.slice(0, 10));
@@ -91,9 +91,9 @@ function FollowupDialog({
         />
       ),
     },
-    timeField<FollowupForm>({ help: `${timeZone} time`, hidden: (values) => values.when === PICK }),
-    promptField<FollowupForm, 'note'>({ name: 'note', label: 'What to check', placeholder: 'Did CPA recover after the bid change?' }),
-    ...scopeFields<FollowupForm>({ timeZone, noneLabel: 'As the chat says' }),
+    timeField<FollowupForm>({ help: `Horário de ${timeZone}`, hidden: (values) => values.when === PICK }),
+    promptField<FollowupForm, 'note'>({ name: 'note', label: 'O que verificar', placeholder: 'O CPA recuperou após a mudança de lance?' }),
+    ...scopeFields<FollowupForm>({ timeZone, noneLabel: 'Conforme a conversa' }),
   ];
 
   const save = (values: FollowupForm) => {
@@ -103,7 +103,7 @@ function FollowupDialog({
     return saveOrExplain({
       save: () => onCreate({ at: at?.toISOString() ?? '', ...(note ? { note } : {}), ...(scope ? { scope } : {}) }),
       values,
-      gone: 'This chat was deleted.',
+      gone: 'Esta conversa foi excluída.',
     });
   };
 
@@ -114,7 +114,7 @@ function FollowupDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title="Follow up"
+      title="Acompanhamento"
       intro={
         otherRuntime ? (
           <Callout
@@ -123,7 +123,7 @@ function FollowupDialog({
             action={
               onNewChat ? (
                 <Button type="button" variant="outline" size="sm" onClick={onNewChat}>
-                  Start a new chat
+                  Iniciar nova conversa
                 </Button>
               ) : null
             }
@@ -141,7 +141,7 @@ function FollowupDialog({
         return {};
       }}
       onSubmit={save}
-      submitLabel="Add follow-up"
+      submitLabel="Adicionar acompanhamento"
     />
   );
 }
@@ -196,7 +196,7 @@ export function ChatContextBar({
           {routineName ? (
             <Badge variant="outline" className="gap-1">
               <Repeat className="size-3" aria-hidden />
-              Run of {routineName}
+              Execução de {routineName}
             </Badge>
           ) : null}
           {pending.map((followup) => (
@@ -205,10 +205,10 @@ export function ChatContextBar({
               variant="outline"
               className="gap-1"
               onRemove={() => cancel.mutate(followup.id)}
-              removeLabel="Cancel follow-up"
+              removeLabel="Cancelar acompanhamento"
             >
               <CalendarClock className="size-3" aria-hidden />
-              Follow-up {followup.nextRunAt ? formatDateTime({ iso: followup.nextRunAt, timeZone: browserTimeZone() }) : ''}
+              Acompanhamento {followup.nextRunAt ? formatDateTime({ iso: followup.nextRunAt, timeZone: browserTimeZone() }) : ''}
             </Badge>
           ))}
         </div>
@@ -217,7 +217,7 @@ export function ChatContextBar({
         <Callout
           key={id}
           tone="warning"
-          title={`This did not run${schedule && 'at' in schedule ? ` on ${formatDateTime({ iso: schedule.at, timeZone: browserTimeZone() })}` : ''}`}
+          title={`Não foi executado${schedule && 'at' in schedule ? ` em ${formatDateTime({ iso: schedule.at, timeZone: browserTimeZone() })}` : ''}`}
           action={
             <>
               <Button
@@ -227,10 +227,10 @@ export function ChatContextBar({
                 loading={run.isPending && run.variables === id}
                 onClick={() => run.mutate(id)}
               >
-                Run now
+                Executar agora
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => cancel.mutate(id)}>
-                Delete
+                Excluir
               </Button>
             </>
           }

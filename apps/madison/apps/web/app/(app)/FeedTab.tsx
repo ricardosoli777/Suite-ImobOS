@@ -62,7 +62,7 @@ export function FeedTab({
   return (
     <div className="space-y-(--size-page-gutter)">
       <div className={`flex flex-wrap items-center justify-between gap-2 ${mediumControlsInRow}`}>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
           <DaysFilter value={state.days} defaultDays={FEED_DEFAULT_DAYS} onChange={(days) => onChange({ days })} />
           <FilterButton
             count={[state.campaignId, state.kind, state.importance, state.showCleared].filter((value) => value !== ALL).length}
@@ -94,7 +94,7 @@ export function FeedTab({
             filtered={isNarrowed(filters, { ...DEFAULT_FILTERS, kind: FEED_KINDS })}
             currency={data.currency}
             timeZone={data.timeZone}
-            empty="Nothing published yet."
+            empty="Nada publicado ainda."
             pending={actions.pending}
             reviewing={actions.reviewing}
             onReview={actions.onReview}

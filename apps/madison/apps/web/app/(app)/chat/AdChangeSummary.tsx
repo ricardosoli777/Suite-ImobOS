@@ -52,9 +52,9 @@ export function describeCounts({ counts, platforms }: { counts: ChangeCounts; pl
   return countSentences({ counts, noun: nounFor(platforms) }).join(' ');
 }
 
-const ACTION_LABELS: Record<ChangeAction, string> = { create: 'Create', edit: 'Edit', pause: 'Pause', resume: 'Resume', delete: 'Delete' };
+const ACTION_LABELS: Record<ChangeAction, string> = { create: 'Criar', edit: 'Editar', pause: 'Pausar', resume: 'Retomar', delete: 'Excluir' };
 
-const OWN_LABELS: Partial<Record<CountKind, string>> = { keyword: 'Keywords', negative_keyword: 'Negative keywords', other: 'Other' };
+const OWN_LABELS: Partial<Record<CountKind, string>> = { keyword: 'Palavras-chave', negative_keyword: 'Palavras-chave negativas', other: 'Outras' };
 
 function kindLabel(kind: CountKind, platforms: string[]): string {
   return OWN_LABELS[kind] ?? capitalize(nounFor(platforms)(kind as LeveledKind, 2));
@@ -71,11 +71,11 @@ function CountTable({ counts, platforms }: { counts: ChangeCounts; platforms: st
   const actions = CHANGE_ACTIONS.filter((action) => countOfAction(counts, action) > 0);
   const cell = 'px-1.5 py-1 text-right tabular-nums';
   return (
-    <table className="w-full type-body-14" aria-label="Objects by kind and action">
+    <table className="w-full type-body-14" aria-label="Objetos por tipo e ação">
       <thead>
         <tr className="border-b border-border text-muted-foreground">
           <th scope="col" className="px-1.5 py-1 text-left font-normal">
-            Objects
+            Objetos
           </th>
           {actions.map((action) => (
             <th key={action} scope="col" className={`${cell} font-normal`}>
@@ -128,7 +128,7 @@ const accountLabel = (account: Pick<AccountSummary, 'name' | 'adAccountId'>) => 
 /** Each network, then each of its ad accounts when it has more than one, with what the batch does there. */
 function WhereList({ networks, accounts }: { networks: NetworkSummary[]; accounts: AccountSummary[] }) {
   return (
-    <ul className="space-y-1.5" aria-label="Changes by network and ad account">
+    <ul className="space-y-1.5" aria-label="Alterações por rede e conta de anúncio">
       {networks.map((network) => {
         const own = accounts.filter((account) => account.platform === network.platform);
         const only = own.length === 1 ? own[0] : null;
@@ -145,7 +145,7 @@ function WhereList({ networks, accounts }: { networks: NetworkSummary[]; account
                     </span>
                   ) : null}
                   <span className="ml-auto shrink-0 type-body-14 tabular-nums text-muted-foreground">
-                    {plural(network.total, 'change', 'changes')}
+                    {plural(network.total, 'alteração', 'alterações')}
                   </span>
                 </p>
                 <p className="type-body-14 text-muted-foreground">
@@ -154,7 +154,7 @@ function WhereList({ networks, accounts }: { networks: NetworkSummary[]; account
               </div>
             </div>
             {only ? null : (
-              <ul className="ml-7 space-y-1 border-l border-border pl-2" aria-label={`${networkName(network.platform)} ad accounts`}>
+              <ul className="ml-7 space-y-1 border-l border-border pl-2" aria-label={`Contas de anúncio ${networkName(network.platform)}`}>
                 {own.map((account) => (
                   <li key={account.key}>
                     <p className="flex min-w-0 items-baseline gap-1.5">
@@ -162,7 +162,7 @@ function WhereList({ networks, accounts }: { networks: NetworkSummary[]; account
                         {accountLabel(account)}
                       </span>
                       <span className="ml-auto shrink-0 type-body-14 tabular-nums text-muted-foreground">
-                        {plural(account.total, 'change', 'changes')}
+                        {plural(account.total, 'alteração', 'alterações')}
                       </span>
                     </p>
                     <p className="type-body-14 text-muted-foreground">
@@ -179,15 +179,15 @@ function WhereList({ networks, accounts }: { networks: NetworkSummary[]; account
   );
 }
 
-const TYPE_WORDS: Record<NonNullable<BudgetTotal['type']>, string> = { daily: 'daily ', lifetime: 'lifetime ' };
+const TYPE_WORDS: Record<NonNullable<BudgetTotal['type']>, string> = { daily: 'diários', lifetime: 'totais' };
 
 /** The heading of the budgets counted in one unit: a currency, or one ad account when the currency is unknown. */
 export function budgetHeading(total: Pick<BudgetTotal, 'currency' | 'account'>): string {
-  if (total.currency) return `Budgets in ${total.currency}`;
+  if (total.currency) return `Orçamentos em ${total.currency}`;
   const account = total.account
     ? `${networkName(total.account.platform)} ${total.account.name ?? total.account.adAccountId}`
-    : 'an ad account';
-  return `Budgets in ${account}, currency unknown`;
+    : 'uma conta de anúncio';
+  return `Orçamentos em ${account}, moeda desconhecida`;
 }
 
 /**
@@ -197,24 +197,24 @@ export function budgetHeading(total: Pick<BudgetTotal, 'currency' | 'account'>):
 export function budgetLines(total: BudgetTotal): string[] {
   if (!total.type) {
     const parts = [
-      total.creates > 0 ? `${plural(total.creates, 'new budget', 'new budgets')}` : null,
-      total.raises > 0 ? `${total.raises} raised` : null,
-      total.cuts > 0 ? `${total.cuts} cut` : null,
-      total.editsWithoutBefore > 0 ? `${plural(total.editsWithoutBefore, 'edited budget', 'edited budgets')} with no value before` : null,
+      total.creates > 0 ? `${plural(total.creates, 'novo orçamento', 'novos orçamentos')}` : null,
+      total.raises > 0 ? `${total.raises} ${total.raises === 1 ? 'aumentado' : 'aumentados'}` : null,
+      total.cuts > 0 ? `${total.cuts} ${total.cuts === 1 ? 'reduzido' : 'reduzidos'}` : null,
+      total.editsWithoutBefore > 0 ? `${plural(total.editsWithoutBefore, 'orçamento editado', 'orçamentos editados')} sem valor anterior` : null,
     ].filter((part): part is string => part !== null);
-    return parts.length > 0 ? [`Budgets of unknown type (no sum): ${parts.join(', ')}`] : [];
+    return parts.length > 0 ? [`Orçamentos de tipo desconhecido (sem soma): ${parts.join(', ')}`] : [];
   }
   const type = TYPE_WORDS[total.type];
   const lines: string[] = [];
   if (total.creates > 0)
-    lines.push(`New ${type}budgets: ${formatMoney(total.added, total.currency)} on ${plural(total.creates, 'new object', 'new objects')}`);
+    lines.push(`Novos orçamentos ${type}: ${formatMoney(total.added, total.currency)} em ${plural(total.creates, 'novo objeto', 'novos objetos')}`);
   if (total.raises > 0)
-    lines.push(`Raised ${type}budgets: +${formatMoney(total.raised, total.currency)} on ${plural(total.raises, 'budget', 'budgets')}`);
+    lines.push(`Orçamentos ${type} aumentados: +${formatMoney(total.raised, total.currency)} em ${plural(total.raises, 'orçamento', 'orçamentos')}`);
   if (total.cuts > 0)
-    lines.push(`Cut ${type}budgets: −${formatMoney(total.cut, total.currency)} on ${plural(total.cuts, 'budget', 'budgets')}`);
+    lines.push(`Orçamentos ${type} reduzidos: −${formatMoney(total.cut, total.currency)} em ${plural(total.cuts, 'orçamento', 'orçamentos')}`);
   if (total.editsWithoutBefore > 0) {
     lines.push(
-      `Edited ${type}budgets, value before unknown: ${plural(total.editsWithoutBefore, 'budget', 'budgets')} set to ${formatMoney(total.newValueWithoutBefore, total.currency)} in all`,
+      `Orçamentos ${type} editados, valor anterior desconhecido: ${plural(total.editsWithoutBefore, 'orçamento', 'orçamentos')} definidos para ${formatMoney(total.newValueWithoutBefore, total.currency)} no total`,
     );
   }
   return lines;
@@ -223,7 +223,7 @@ export function budgetLines(total: BudgetTotal): string[] {
 function BudgetList({ budgets }: { budgets: BudgetTotal[] }) {
   const units = [...new Set(budgets.map(({ unit }) => unit))].map((unit) => budgets.filter((total) => total.unit === unit));
   return (
-    <ul className="space-y-1.5" aria-label="Budget changes">
+    <ul className="space-y-1.5" aria-label="Alterações de orçamento">
       {units.map((totals) => (
         <li key={totals[0].unit} className="type-body-14">
           <p className="text-foreground">{budgetHeading(totals[0])}</p>
@@ -258,11 +258,11 @@ export function AdChangeSummary({ changes }: { changes: StagedAdChange[] }) {
   const summary = summarizeAdChanges(changes);
   const platforms = summary.networks.map(({ platform }) => platform);
   return (
-    <section aria-label="Summary of the staged changes" className="space-y-2 rounded-md border border-border p-2">
+    <section aria-label="Resumo das alterações preparadas" className="space-y-2 rounded-md border border-border p-2">
       <div className="space-y-0.5 px-0.5">
         <h3 className="type-label-14 text-foreground">
-          {plural(summary.total, 'change', 'changes')}
-          {summary.accounts.length > 1 ? ` in ${summary.accounts.length} ad accounts` : null}
+          {plural(summary.total, 'alteração', 'alterações')}
+          {summary.accounts.length > 1 ? ` em ${summary.accounts.length} contas de anúncio` : null}
         </h3>
         <p className="type-body-14 text-muted-foreground">{describeCounts({ counts: summary.counts, platforms })}</p>
       </div>
@@ -274,11 +274,11 @@ export function AdChangeSummary({ changes }: { changes: StagedAdChange[] }) {
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger className="group/count flex items-center gap-1 rounded-sm px-0.5 type-body-14 text-muted-foreground hover:text-foreground">
           <ChevronDown className="size-3.5 shrink-0 -rotate-90 transition-transform group-data-[state=open]/count:rotate-0" />
-          Count by type and account
+          Contagem por tipo e conta
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-3 pt-2">
           <CountTable counts={summary.counts} platforms={platforms} />
-          <SummaryPart title="Where">
+          <SummaryPart title="Onde">
             <WhereList networks={summary.networks} accounts={summary.accounts} />
           </SummaryPart>
         </CollapsibleContent>

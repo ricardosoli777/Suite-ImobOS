@@ -52,26 +52,26 @@ import { type ModelNeed, OpenModel, WriteRule } from './RuleWords';
 import { createRule, draftFromWords, RuleSaveError, updateRule } from './rules-api';
 
 const DIRECTION_OPTIONS: FilterOption[] = [
-  { value: 'decrease', label: 'Lower it' },
-  { value: 'increase', label: 'Raise it' },
+  { value: 'decrease', label: 'Reduzir' },
+  { value: 'increase', label: 'Aumentar' },
 ];
 const TARGET_OPTIONS: FilterOption[] = [
-  { value: 'cpa', label: 'Target CPA' },
-  { value: 'roas', label: 'Target ROAS' },
+  { value: 'cpa', label: 'CPA alvo' },
+  { value: 'roas', label: 'ROAS alvo' },
 ];
 const APPROVAL_OPTIONS: FilterOption[] = [
-  { value: 'ask', label: 'Ask me before each change' },
-  { value: 'automatic', label: 'Change ads automatically' },
+  { value: 'ask', label: 'Perguntar antes de cada alteração' },
+  { value: 'automatic', label: 'Alterar anúncios automaticamente' },
 ];
 /** The two ways to make a rule, in one panel. Both fill in the same form. */
 type Way = 'words' | 'form';
 const WAYS: Array<{ value: Way; label: string }> = [
-  { value: 'words', label: 'Describe it' },
-  { value: 'form', label: 'Set it up manually' },
+  { value: 'words', label: 'Descrever' },
+  { value: 'form', label: 'Configurar manualmente' },
 ];
-const WORDS_EXAMPLE = 'Tell me when a campaign spends twice its usual in a day';
+const WORDS_EXAMPLE = 'Avise-me quando uma campanha gastar o dobro do habitual em um dia';
 const COOLDOWNS = ['1d', '3d', '7d', '14d', '30d'];
-const ROAS_HELP = 'ROAS is a ratio: write 3 for 300%.';
+const ROAS_HELP = 'ROAS é uma razão: escreva 3 para 300%.';
 const DAY_OPTIONS: FilterOption[] = RULE_DAYS.map((day) => ({ value: day, label: dayLabel(day) }));
 const atTimes = ({ every }: RuleForm) => every === AT_TIMES;
 
@@ -90,7 +90,7 @@ function accountOptions(accounts: readonly RuleAccount[]): FilterOption[] {
 /** A saved value that is not offered stays in the list until someone picks another. */
 const withCurrent = <T extends string>(offered: readonly T[], current: T): T[] =>
   offered.includes(current) ? [...offered] : [current, ...offered];
-const positive = (value: number | null) => (value !== null && value <= 0 ? 'Give an amount above 0.' : null);
+const positive = (value: number | null) => (value !== null && value <= 0 ? 'Informe um valor acima de 0.' : null);
 
 const setAll = (setValue: FormViewSetValue<RuleForm>, values: RuleForm) => {
   for (const name of Object.keys(values) as Array<keyof RuleForm>) setValue(name, values[name]);
@@ -147,8 +147,8 @@ export function RuleDialog({
   const [saving, setSaving] = useState(false);
   const askHelp =
     rule?.approval === 'ask'
-      ? `${rule.approvers.join(', ')} can approve. Without an approval, nothing changes.`
-      : 'Zernio asks the person whose Zernio account Madison uses. You see who that is before you turn the rule on. Without an answer in a day, nothing changes.';
+      ? `${rule.approvers.join(', ')} pode aprovar. Sem aprovação, nada muda.`
+      : 'A Zernio solicita à pessoa dona da conta Zernio usada pela Madison. Você vê quem é antes de ativar a regra. Sem resposta em um dia, nada muda.';
   const optionsOf = (customerId: string) => accounts.find((one) => one.customerId === customerId)?.options;
 
   /** A saved rule keeps its kind: a rule that only alerts never becomes one that changes ads, nor the other way. */
@@ -213,7 +213,7 @@ export function RuleDialog({
     required: true,
     disabled,
     validate: (values) =>
-      rule || choices(values).some(({ value }) => value === values[name]) ? null : 'This is not available here. Pick another.',
+      rule || choices(values).some(({ value }) => value === values[name]) ? null : 'Esta opção não está disponível aqui. Escolha outra.',
     render: ({ id, values, setValue, disabled: off }) => (
       <SelectField
         id={id}
@@ -242,10 +242,10 @@ export function RuleDialog({
   const mayReplace = async ({ values, since }: { values: RuleForm; since: RuleForm }) =>
     !ruleChanged({ values, start: since }) ||
     confirm({
-      title: 'Replace the rule in the form?',
-      description: 'You changed it. Madison writes a new one over it.',
-      confirmLabel: 'Replace it',
-      cancelLabel: 'Keep it',
+      title: 'Substituir a regra no formulário?',
+      description: 'Você a alterou. A Madison vai escrever uma nova por cima.',
+      confirmLabel: 'Substituir',
+      cancelLabel: 'Manter',
     });
   const askForRule = async (values: RuleForm) => {
     if (!(await mayReplace({ values, since: start }))) return;
@@ -278,11 +278,11 @@ export function RuleDialog({
   const ownersRule = Boolean(write.data?.draft?.change) && !canChangeAds;
   /** Why the last words made no rule. A rule that changes ads is only for an owner, so a member reads that and keeps their words. */
   const noRule =
-    write.error?.message ?? write.data?.problem ?? (ownersRule ? `${OWNER_CHANGES_ADS} Ask for a rule that only sends an alert.` : null);
+    write.error?.message ?? write.data?.problem ?? (ownersRule ? `${OWNER_CHANGES_ADS} Peça uma regra que apenas envie alertas.` : null);
 
   const accountField = pickerField({
     name: 'customerId',
-    label: 'Ad account',
+    label: 'Conta de anúncio',
     choices: () => accountOptions(accounts),
     disabled: rule !== null || (way === 'words' && write.isPending),
   });
@@ -294,7 +294,7 @@ export function RuleDialog({
         {
           type: 'textarea',
           name: 'words',
-          label: 'The rule, in your words',
+          label: 'A regra, nas suas palavras',
           markRequired: true,
           placeholder: WORDS_EXAMPLE,
           maxLength: RULE_WORDS_MAX,
@@ -333,16 +333,16 @@ export function RuleDialog({
     {
       type: 'text',
       name: 'name',
-      label: 'Name',
+      label: 'Nome',
       required: true,
       maxLength: RULE_NAME_MAX,
       autoFocus: focusFirst,
-      placeholder: 'Spend too high',
+      placeholder: 'Gasto muito alto',
     },
     accountField,
     pickerField({
       name: 'level',
-      label: 'Watch',
+      label: 'Observar',
       choices: (values) => (optionsOf(values.customerId)?.levels ?? []).map(({ level }) => ({ value: level, label: levelLabel(level) })),
       // A check of Madison reads the id of the object by its level: another level would hand it ids of the wrong kind.
       disabled: rule?.madison === true,
@@ -350,7 +350,7 @@ export function RuleDialog({
     {
       type: 'custom',
       name: 'filters',
-      label: 'Only the ones where',
+      label: 'Apenas onde',
       validate: (values) => filtersProblem(values, optionsOf(values.customerId)),
       render: ({ values, setValue, disabled }) => (
         <FiltersField
@@ -379,7 +379,7 @@ export function RuleDialog({
     {
       type: 'custom',
       name: 'conditions',
-      label: 'Conditions',
+      label: 'Condições',
       required: true,
       validate: (values) => conditionsProblem({ values, accounts }),
       render: ({ values, setValue, disabled }) => (
@@ -400,37 +400,37 @@ export function RuleDialog({
       type: 'select',
       name: 'every',
       half: true,
-      label: 'Check',
+      label: 'Verificar',
       required: true,
-      options: [...every.map((value) => ({ value, label: everyLabel(value) })), { value: AT_TIMES, label: 'At a set time' }],
+      options: [...every.map((value) => ({ value, label: everyLabel(value) })), { value: AT_TIMES, label: 'Em horário definido' }],
     },
     {
       type: 'multi-select',
       name: 'days',
       half: true,
-      label: 'On these days',
+      label: 'Nestes dias',
       required: true,
       hidden: (values) => !atTimes(values),
       options: DAY_OPTIONS,
-      placeholder: 'Pick days',
-      validate: (days) => (days.length === 0 ? 'Pick at least one day.' : null),
+      placeholder: 'Escolher dias',
+      validate: (days) => (days.length === 0 ? 'Escolha pelo menos um dia.' : null),
     },
     {
       type: 'text',
       name: 'at',
       half: true,
-      label: 'At (ad account time)',
+      label: 'Às (horário da conta de anúncio)',
       required: true,
       hidden: (values) => !atTimes(values),
       placeholder: '06:00',
       maxLength: 5,
-      validate: (at) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(at) ? null : 'Write the time as 06:00.'),
+      validate: (at) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(at) ? null : 'Escreva o horário como 06:00.'),
     },
     {
       type: 'number',
       name: 'confirmChecks',
       half: true,
-      label: 'Checks in a row before it acts',
+      label: 'Verificações seguidas antes de agir',
       required: true,
       min: 1,
       max: 5,
@@ -439,14 +439,14 @@ export function RuleDialog({
     builder && {
       type: 'custom',
       name: 'quietHours',
-      label: 'Quiet hours (ad account time)',
+      label: 'Horário silencioso (horário da conta de anúncio)',
       validate: ({ quietHours }) =>
         !quietHours
           ? null
           : !quietHours.from || !quietHours.to
-            ? 'Pick both times.'
+            ? 'Escolha os dois horários.'
             : quietHours.from === quietHours.to
-              ? 'Pick two different times.'
+              ? 'Escolha dois horários diferentes.'
               : null,
       render: ({ values, setValue, disabled }) => (
         <QuietHoursField value={values.quietHours} onChange={(quietHours) => setValue('quietHours', quietHours)} disabled={disabled} />
@@ -456,26 +456,26 @@ export function RuleDialog({
       type: 'custom',
       name: 'action',
       half: true,
-      label: 'When the conditions are true',
+      label: 'Quando as condições forem verdadeiras',
       required: true,
-      group: 'What it does',
+      group: 'O que ela faz',
       help: canChangeAds ? undefined : OWNER_CHANGES_ADS,
       validate: (values) =>
         actionsOf(values).includes(values.action)
           ? null
           : canChangeAds
-            ? 'This level does not have this change. Pick another change or another level.'
+            ? 'Este nível não possui esta alteração. Escolha outra alteração ou outro nível.'
             : OWNER_CHANGES_ADS,
       render: ({ id, values, setValue, disabled }) => (
         <SelectField
           id={id}
-          aria-label="When the conditions are true"
+          aria-label="Quando as condições forem verdadeiras"
           value={values.action}
           disabled={disabled}
           onValueChange={(action) => setValue('action', action as RuleAction)}
           options={withCurrent(actionsOf(values), values.action).map((value) => ({
             value,
-            label: value === ALERT_ONLY ? 'Only send an alert' : changeLabel(value),
+            label: value === ALERT_ONLY ? 'Apenas enviar um alerta' : changeLabel(value),
           }))}
         />
       ),
@@ -484,7 +484,7 @@ export function RuleDialog({
       type: 'select',
       name: 'target',
       half: true,
-      label: 'Bid target',
+      label: 'Alvo de lance',
       required: true,
       hidden: ({ action }) => !isTargetChange(action),
       options: TARGET_OPTIONS,
@@ -493,7 +493,7 @@ export function RuleDialog({
       type: 'select',
       name: 'direction',
       half: true,
-      label: 'Direction',
+      label: 'Direção',
       required: true,
       hidden: ({ action }) => !isPercentChange(action),
       options: DIRECTION_OPTIONS,
@@ -502,32 +502,32 @@ export function RuleDialog({
       type: 'number',
       name: 'percent',
       half: true,
-      label: 'By how many percent',
+      label: 'Em quantos por cento',
       required: true,
       hidden: ({ action }) => !isPercentChange(action),
       min: 1,
       max: MAX_RAISE_PERCENT,
       step: 1,
       validate: (percent, { direction }) =>
-        direction === 'decrease' && percent !== null && percent > MAX_LOWER_PERCENT ? `At most ${MAX_LOWER_PERCENT}.` : null,
+        direction === 'decrease' && percent !== null && percent > MAX_LOWER_PERCENT ? `No máximo ${MAX_LOWER_PERCENT}.` : null,
     },
     {
       type: 'number',
       name: 'limit',
       half: true,
-      label: 'Stop at this amount',
+      label: 'Parar neste valor',
       required: true,
       hidden: ({ action }) => !isPercentChange(action),
       min: 0,
       validate: positive,
       help: ({ action, target, direction }) =>
-        `The rule never goes ${direction === 'increase' ? 'above' : 'below'} it. It counts for each one that the rule changes, not for all together.${isTargetChange(action) && target === 'roas' ? ` ${ROAS_HELP}` : ''}`,
+        `A regra nunca passa ${direction === 'increase' ? 'acima' : 'abaixo'} deste valor. Conta para cada item alterado, não no total.${isTargetChange(action) && target === 'roas' ? ` ${ROAS_HELP}` : ''}`,
     },
     {
       type: 'number',
       name: 'amount',
       half: true,
-      label: 'New amount',
+      label: 'Novo valor',
       required: true,
       hidden: ({ action }) => !isExactChange(action),
       min: 0,
@@ -538,14 +538,14 @@ export function RuleDialog({
       type: 'custom',
       name: 'approval',
       half: true,
-      label: 'Before each change',
+      label: 'Antes de cada alteração',
       required: true,
       hidden: ({ action }) => action === ALERT_ONLY,
-      help: ({ approval }) => (approval === 'automatic' ? 'Nobody approves the changes of this rule.' : askHelp),
+      help: ({ approval }) => (approval === 'automatic' ? 'Ninguém aprova as alterações desta regra.' : askHelp),
       render: ({ id, values, setValue, disabled }) => (
         <SelectField
           id={id}
-          aria-label="Before each change"
+          aria-label="Antes de cada alteração"
           value={values.approval}
           options={APPROVAL_OPTIONS}
           disabled={disabled}
@@ -559,7 +559,7 @@ export function RuleDialog({
       type: 'number',
       name: 'maxChangesPerDay',
       half: true,
-      label: 'Changes a day at most, all together',
+      label: 'Alterações por dia no máximo, no total',
       required: true,
       hidden: ({ action }) => action === ALERT_ONLY,
       min: 1,
@@ -570,37 +570,37 @@ export function RuleDialog({
       type: 'number',
       name: 'maxChangesPerObject',
       half: true,
-      label: 'Changes of each one at most, ever',
+      label: 'Alterações por item no máximo, no total',
       hidden: ({ action }) => action === ALERT_ONLY,
       min: 1,
       max: MAX_CHANGES_PER_DAY,
       step: 1,
-      placeholder: 'No limit',
+      placeholder: 'Sem limite',
     },
     {
       type: 'select',
       name: 'cooldown',
       half: true,
-      label: 'Wait before it changes the same one again',
+      label: 'Esperar antes de alterar o mesmo item novamente',
       required: true,
       hidden: ({ action }) => action === ALERT_ONLY,
       options: withCurrent(COOLDOWNS, start.cooldown).map((value) => ({ value, label: durationLabel(value) })),
       validate: (cooldown, { every: check }) =>
         check && check !== AT_TIMES && minutesOf(cooldown) < minutesOf(check)
-          ? 'Wait at least as long as the time between two checks.'
+          ? 'Espere pelo menos o intervalo entre duas verificações.'
           : null,
     },
     rule === null && {
       type: 'switch',
       name: 'active',
-      label: 'Turn on after saving',
+      label: 'Ativar após salvar',
       hidden: ({ action }) => action !== ALERT_ONLY,
     },
     builder && {
       type: 'custom',
       // No label: the group names it, and a preview is not a field to fill in.
-      group: 'How the rule reads',
-      render: ({ values }) => <DraftPreview values={values} accounts={accounts} name={values.name || 'New rule'} />,
+      group: 'Como a regra fica',
+      render: ({ values }) => <DraftPreview values={values} accounts={accounts} name={values.name || 'Nova regra'} />,
     },
   ];
 
@@ -619,7 +619,7 @@ export function RuleDialog({
     onSaved?.(saved);
     if (!saved.active && (!rule || values.action !== ALERT_ONLY))
       return {
-        toast: rule ? 'Rule saved, paused. Turn it on with its switch.' : 'Rule saved, paused. Open it on the Rules page to turn it on.',
+        toast: rule ? 'Regra salva e pausada. Ative-a pelo botão dela.' : 'Regra salva e pausada. Abra-a na página Regras para ativar.',
       };
   };
 
@@ -632,19 +632,19 @@ export function RuleDialog({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        title={rule ? 'Edit rule' : 'New rule'}
+        title={rule ? 'Editar regra' : 'Nova regra'}
         description={
           rule?.madison
-            ? 'Madison made this rule. Its checks follow your changes.'
+            ? 'A Madison criou esta regra. As verificações dela acompanham suas alterações.'
             : alertsOnly
-              ? 'This rule only sends alerts. Madison reads them every hour.'
+              ? 'Esta regra apenas envia alertas. A Madison os lê a cada hora.'
               : undefined
         }
         initialValues={initial}
         intro={
           describe ? (
             <div className="flex flex-col gap-3">
-              <SubNav variant="choice" aria-label="How to make the rule" items={WAYS} value={way} onChange={pickWay} />
+              <SubNav variant="choice" aria-label="Como criar a regra" items={WAYS} value={way} onChange={pickWay} />
               {way === 'form' && written ? <p className="text-sm">{written.why}</p> : null}
             </div>
           ) : undefined
@@ -652,7 +652,7 @@ export function RuleDialog({
         fields={way === 'words' ? wordFields : ruleFields}
         readOnly={way === 'words'}
         primaryAction={wordsButton}
-        cancelLabel="Cancel"
+        cancelLabel="Cancelar"
         onSubmit={async (values) => {
           setSaving(true);
           try {
@@ -661,9 +661,9 @@ export function RuleDialog({
             setSaving(false);
           }
         }}
-        submitLabel={rule ? 'Save' : 'Create rule'}
+        submitLabel={rule ? 'Salvar' : 'Criar regra'}
         requireChanges={rule !== null}
-        successToast={rule ? 'Rule saved' : 'Rule created'}
+        successToast={rule ? 'Regra salva' : 'Regra criada'}
         confirmDiscard
       />
       <ConfirmDialog
@@ -671,10 +671,10 @@ export function RuleDialog({
         onOpenChange={(open) => {
           if (!open) setPickAutomatic(null);
         }}
-        title="Change ads without asking?"
-        confirmLabel="Yes, change ads automatically"
-        cancelLabel="Keep asking me"
-        description="Nobody approves the changes of this rule. It acts on your live ads, within the limits you set here. You can pause it, or stop all automatic rules, on the Rules page."
+        title="Alterar anúncios sem perguntar?"
+        confirmLabel="Sim, alterar anúncios automaticamente"
+        cancelLabel="Continuar perguntando"
+        description="Ninguém aprova as alterações desta regra. Ela atua nos seus anúncios ativos, dentro dos limites definidos aqui. Você pode pausá-la ou parar todas as regras automáticas na página Regras."
         onConfirm={() => {
           pickAutomatic?.pick();
           setPickAutomatic(null);

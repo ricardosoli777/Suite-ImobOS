@@ -42,7 +42,7 @@ async function fetchBrain(): Promise<Brain> {
   const response = await timedFetch('/api/brain?own=1', { cache: 'no-store' });
   leaveWhenSignedOut(response);
   if (response.status === 503) throw new BrainUnavailableError();
-  if (!response.ok) throw new Error(`Brain answered ${response.status}`);
+  if (!response.ok) throw new Error(`O Cérebro respondeu ${response.status}`);
   return response.json() as Promise<Brain>;
 }
 
@@ -54,23 +54,23 @@ async function readDemoBrain(): Promise<Brain> {
 const failureText = (error: Error, cloud: boolean) =>
   error instanceof BrainUnavailableError
     ? cloud
-      ? "Madison's brain can't be read right now. Try again in a moment."
-      : "Madison's brain can't be read right now: this app can't reach madison-agentd. Check that it is running and reachable, then try again."
-    : "The brain didn't load. Try again in a moment.";
+      ? 'O cérebro da Madison não pode ser lido agora. Tente novamente em instantes.'
+      : 'O cérebro da Madison não pode ser lido agora: este aplicativo não alcança o madison-agentd. Verifique se ele está em execução e acessível e tente novamente.'
+    : 'O cérebro não carregou. Tente novamente em instantes.';
 
 type View = 'map' | 'assets' | 'files' | 'storage';
 const VIEWS: Array<{ value: View; label: string }> = [
-  { value: 'map', label: 'Map' },
-  { value: 'assets', label: 'Assets' },
+  { value: 'map', label: 'Mapa' },
+  { value: 'assets', label: 'Arquivos de mídia' },
 ];
-const FILES_VIEW: { value: View; label: string } = { value: 'files', label: 'Files' };
-const STORAGE_VIEW: { value: View; label: string } = { value: 'storage', label: 'Storage' };
+const FILES_VIEW: { value: View; label: string } = { value: 'files', label: 'Arquivos' };
+const STORAGE_VIEW: { value: View; label: string } = { value: 'storage', label: 'Armazenamento' };
 
 const HIGHLIGHTS: Array<{ value: Highlight; label: string; icon: typeof Clock; count: (stats: BrainStats) => number; none: string }> = [
-  { value: 'stale', label: 'Stale', icon: Clock, count: (stats) => stats.stale, none: 'Nothing is stale' },
-  { value: 'questions', label: 'Open questions', icon: HelpCircle, count: (stats) => stats.openQuestions, none: 'No open questions' },
-  { value: 'orphans', label: 'Orphans', icon: Unlink, count: (stats) => stats.orphans, none: 'Every file is linked from another' },
-  { value: 'broken', label: 'Broken links', icon: Link2Off, count: (stats) => stats.broken, none: 'No broken links' },
+  { value: 'stale', label: 'Desatualizados', icon: Clock, count: (stats) => stats.stale, none: 'Nada está desatualizado' },
+  { value: 'questions', label: 'Perguntas abertas', icon: HelpCircle, count: (stats) => stats.openQuestions, none: 'Nenhuma pergunta aberta' },
+  { value: 'orphans', label: 'Órfãos', icon: Unlink, count: (stats) => stats.orphans, none: 'Todo arquivo está vinculado a outro' },
+  { value: 'broken', label: 'Links quebrados', icon: Link2Off, count: (stats) => stats.broken, none: 'Nenhum link quebrado' },
 ];
 
 /** The files every session loads against their cap, the one figure that can block Madison, beside the map's size. */
@@ -79,13 +79,13 @@ function Summary({ stats }: { stats: BrainStats }) {
   const share = cap > 0 ? Math.min(bytes / cap, 1) : 0;
   return (
     <div className="flex items-center gap-4 pb-2 text-xs text-muted-foreground tabular-nums">
-      <span>{stats.files} files</span>
+      <span>{stats.files} arquivos</span>
       <span>{stats.leftOut ? '–' : stats.links} links</span>
       <span className="flex items-center gap-2">
-        Always loaded
+        Sempre carregado
         <span
           role="meter"
-          aria-label="Always loaded, against the cap"
+          aria-label="Sempre carregado, em relação ao limite"
           aria-valuemin={0}
           aria-valuemax={cap}
           aria-valuenow={bytes}
@@ -95,7 +95,7 @@ function Summary({ stats }: { stats: BrainStats }) {
         </span>
         <span className="text-foreground">
           {nearCap ? <WarningMark /> : null}
-          {formatBytes(bytes)} of {formatBytes(cap)}
+          {formatBytes(bytes)} de {formatBytes(cap)}
         </span>
       </span>
     </div>
@@ -123,10 +123,10 @@ function Toolbar({
     onHighlights(highlights.includes(highlight) ? highlights.filter((on) => on !== highlight) : [...highlights, highlight]);
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
-      <SearchInput value={search} onChange={onSearch} placeholder="Search files" className="min-w-48 flex-1" />
+      <SearchInput value={search} onChange={onSearch} placeholder="Buscar arquivos" className="min-w-48 flex-1" />
       <FilterDropdown
         multiple
-        label="Kind"
+        label="Tipo"
         values={kinds}
         onValuesChange={onKinds}
         options={KIND_OPTIONS}
@@ -137,7 +137,7 @@ function Toolbar({
         const empty = count(stats) === 0;
         const unsure = empty && stats.leftOut;
         return (
-          <DisabledReason key={value} reason={empty && !on ? (unsure ? 'The map does not show everything' : none) : null}>
+          <DisabledReason key={value} reason={empty && !on ? (unsure ? 'O mapa não mostra tudo' : none) : null}>
             <Button
               variant="outline"
               size="sm"
@@ -218,11 +218,11 @@ export function BrainView({
     <main className="flex flex-col gap-(--size-page-gutter) text-foreground">
       {brain.error ? <RetryCallout onRetry={() => void brain.refetch()}>{failureText(brain.error, cloud)}</RetryCallout> : null}
       {files.error && !(files.error instanceof NoCompanyFolderError) && !brain.error ? (
-        <RetryCallout onRetry={() => void files.refetch()}>The files of the brain did not load.</RetryCallout>
+        <RetryCallout onRetry={() => void files.refetch()}>Os arquivos do cérebro não carregaram.</RetryCallout>
       ) : null}
       {full?.leftOut ? (
-        <NoticeBar tone="warning" title="This brain has more than the map can show.">
-          Some texts, links or learnings are left out.
+        <NoticeBar tone="warning" title="Este cérebro tem mais conteúdo do que o mapa pode exibir.">
+          Alguns textos, links ou aprendizados ficaram de fora.
         </NoticeBar>
       ) : null}
       {demo ? null : <BrainWaiting starter={brain.data?.starter === true} mayBuild={mayBuild} />}
@@ -234,7 +234,7 @@ export function BrainView({
       {stats || files.data || limited ? (
         <div className="flex flex-wrap items-end justify-between gap-x-4 border-b border-border">
           <SubNav
-            aria-label="Brain views"
+            aria-label="Visualizações do cérebro"
             items={[...VIEWS, ...(files.data ? [FILES_VIEW] : []), ...(limited ? [STORAGE_VIEW] : [])]}
             value={view}
             onChange={setView}
@@ -246,7 +246,7 @@ export function BrainView({
             {brain.data?.starter ? (
               <div className="pb-2">
                 <Button size="sm" onClick={() => askMadison(buildBrainAsk())}>
-                  <Sparkles aria-hidden /> Build my brain
+                  <Sparkles aria-hidden /> Construir meu cérebro
                 </Button>
               </div>
             ) : null}

@@ -23,16 +23,16 @@ const dayOf = (at: Date, timeZone: string | undefined) => {
   return `${part('year')}-${part('month')}-${part('day')}`;
 };
 
-/** `at 15:00`, `tomorrow at 01:00`, or `on Fri, 1 Jan at 01:00`: with the day when it is not today. In the reader's zone unless one is named. */
+/** `às 15:00`, `amanhã às 01:00`, ou `em sex., 1 jan. às 01:00`: com o dia quando não é hoje. No fuso do leitor ou no informado. */
 export function localMoment(at: Date, now = new Date(), timeZone?: string): string {
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+  const time = new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
   const today = dayOf(now, timeZone);
-  if (dayOf(at, timeZone) === today) return `at ${time}`;
+  if (dayOf(at, timeZone) === today) return `às ${time}`;
   // The calendar day after today's: a day of 23 or 25 hours (summer time) is still one day.
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  if (dayOf(at, timeZone) === tomorrow) return `tomorrow at ${time}`;
-  const day = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(at);
-  return `on ${day} at ${time}`;
+  if (dayOf(at, timeZone) === tomorrow) return `amanhã às ${time}`;
+  const day = new Intl.DateTimeFormat('pt-BR', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(at);
+  return `em ${day} às ${time}`;
 }
 
 /** The text with each moment of the server (`momentText`) in the reader's own time. Any other text stays as it is. */
@@ -41,6 +41,6 @@ export function withLocalMoments(text: string, now = new Date(), timeZone?: stri
     const at = new Date(`${day}T${time}:00Z`);
     if (Number.isNaN(at.getTime())) return written;
     const local = localMoment(at, now, timeZone);
-    return word === 'until' ? `until ${local.replace(/^(?:at|on) /, '')}` : local;
+    return word === 'until' ? `até ${local.replace(/^(?:às|em) /, '')}` : local;
   });
 }

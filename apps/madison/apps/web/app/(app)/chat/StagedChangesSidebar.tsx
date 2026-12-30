@@ -69,27 +69,27 @@ type Kind = 'knowledge' | 'ads' | 'plan' | 'reports';
 
 type AdsPart = 'pending' | 'pushed';
 const ADS_PARTS: { value: AdsPart; label: string }[] = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'pushed', label: 'Pushed' },
+  { value: 'pending', label: 'Pendentes' },
+  { value: 'pushed', label: 'Publicadas' },
 ];
 
 /** Demo changes never reach the real decide call, even when no fake is given. */
 const refuseDemo = async () => {
-  throw new Error('Demo data cannot be decided.');
+  throw new Error('Dados de demonstração não podem ser decididos.');
 };
 
 const NONE_PUBLISHED: PublishedFiles[] = [];
 
 /** The last decision, in one line. */
 function decisionSummary(decision: StagedDecision): string {
-  const by = decision.by ? ` by ${whoIs(decision.by)}` : '';
-  if (decision.kind === 'discarded') return `Discarded ${decision.files.length === 1 ? '1 file' : `${decision.files.length} files`}${by}`;
+  const by = decision.by ? ` por ${whoIs(decision.by)}` : '';
+  if (decision.kind === 'discarded') return `${decision.files.length === 1 ? '1 arquivo descartado' : `${decision.files.length} arquivos descartados`}${by}`;
   const sha = decision.sha ? decision.sha.slice(0, 7) : null;
-  if (decision.pushed && sha) return `Published ${sha} to main${by}`;
+  if (decision.pushed && sha) return `Publicado ${sha} em main${by}`;
   // The cloud publishes to the workspace's brain store: a version of the brain, not a git commit, so no sha.
-  if (decision.pushed) return `Published to the brain${by}`;
-  if (sha) return `Committed ${sha}, push failed${decision.error ? `: ${decision.error}` : ''}`;
-  return `Commit failed${decision.error ? `: ${decision.error}` : ''}`;
+  if (decision.pushed) return `Publicado no cérebro${by}`;
+  if (sha) return `Commit ${sha} criado, falha ao enviar${decision.error ? `: ${decision.error}` : ''}`;
+  return `Falha no commit${decision.error ? `: ${decision.error}` : ''}`;
 }
 
 /** The files with their diffs, then one bar to publish or discard them all, as the Ads tab does. */
@@ -110,15 +110,15 @@ function KnowledgePanel({
   // The changed files are shown on their own, against the brain as it is now; the rest as they were staged.
   const changed = new Set(conflict?.files.map(({ path }) => path));
   const rest = staged.filter(({ path }) => !changed.has(path));
-  const disabledReason = busy ? 'Madison is still answering' : deciding ? 'Publishing' : staged.length === 0 ? 'Nothing staged' : undefined;
+  const disabledReason = busy ? 'A Madison ainda está respondendo' : deciding ? 'Publicando' : staged.length === 0 ? 'Nada preparado' : undefined;
   return (
     <>
-      <div role="tabpanel" aria-label="Knowledge" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
+      <div role="tabpanel" aria-label="Conhecimento" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
         {conflict && staged.length > 0 ? <ChangedFiles conflict={conflict} again={conflictAgain} /> : null}
         {staged.length === 0 && published.length === 0 ? (
-          <EmptyState>Knowledge edits Madison makes in this conversation wait here until you publish or discard them.</EmptyState>
+          <EmptyState>As edições de conhecimento que a Madison fizer nesta conversa aguardam aqui até você publicar ou descartar.</EmptyState>
         ) : rest.length > 0 ? (
-          <ul className="space-y-1.5" aria-label="Staged files">
+          <ul className="space-y-1.5" aria-label="Arquivos preparados">
             {rest.map((file) => (
               <StagedFileRow key={file.path} file={file} defaultOpen={staged.length <= 3} />
             ))}
@@ -143,9 +143,9 @@ function KnowledgePanel({
             variant="ghost"
             disabled={disabledReason !== undefined}
             onClick={() => (conflict ? onDecide('reject', conflict) : onDecide('reject'))}
-            title={disabledReason ?? 'Throw away every staged change'}
+            title={disabledReason ?? 'Descartar todas as alterações preparadas'}
           >
-            Discard
+            Descartar
           </Button>
           <Button
             className="flex-1"
@@ -154,12 +154,12 @@ function KnowledgePanel({
             title={
               disabledReason ??
               (conflict
-                ? 'Publish every staged change; the files that changed in the brain get your version'
-                : 'Publish every staged change at once')
+                ? 'Publicar todas as alterações preparadas; os arquivos alterados no cérebro recebem sua versão'
+                : 'Publicar todas as alterações preparadas de uma vez')
             }
           >
             <GitCommitHorizontal />
-            {deciding ? 'Publishing…' : conflict ? 'Publish my version' : 'Publish'}
+            {deciding ? 'Publicando…' : conflict ? 'Publicar minha versão' : 'Publicar'}
           </Button>
         </div>
       ) : null}
@@ -169,11 +169,11 @@ function KnowledgePanel({
 
 function ReportsPanel({ reports, onOpenReport }: Pick<Props, 'reports' | 'onOpenReport'>) {
   return (
-    <div role="tabpanel" aria-label="Reports" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
+    <div role="tabpanel" aria-label="Relatórios" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
       {reports.length === 0 ? (
-        <EmptyState>Reports Madison publishes in this conversation show here, to open, copy and share.</EmptyState>
+        <EmptyState>Os relatórios publicados pela Madison nesta conversa aparecem aqui para abrir, copiar e compartilhar.</EmptyState>
       ) : (
-        <ul className="space-y-0.5" aria-label="Reports">
+        <ul className="space-y-0.5" aria-label="Relatórios">
           {reports.map((report) => (
             <li key={report.reportId}>
               <Button
@@ -291,10 +291,10 @@ export function StagedChangesSidebar({
   });
   useOpenOnGrowth({ count: staged.length, kind: 'knowledge', planId, open: setPicked });
   const kinds: { value: Kind; label: string }[] = [
-    { value: 'ads', label: 'Ads' },
-    { value: 'knowledge', label: 'Knowledge' },
-    ...(plan ? [{ value: 'plan' as const, label: 'Plan' }] : []),
-    { value: 'reports', label: 'Reports' },
+    { value: 'ads', label: 'Anúncios' },
+    { value: 'knowledge', label: 'Conhecimento' },
+    ...(plan ? [{ value: 'plan' as const, label: 'Plano' }] : []),
+    { value: 'reports', label: 'Relatórios' },
   ];
   useCloseAtWidth({ open: drawerOpen, query: WIDE_ENOUGH, close: () => onDrawerOpenChange(false) });
   // With nothing to show there is no panel and no space for one. A failed read of the ad changes still shows, with its error.
@@ -338,23 +338,23 @@ export function StagedChangesSidebar({
     <>
       {/* In the drawer, the close button is in this row. */}
       <SectionHeader className="shrink-0 justify-between max-xl:h-12">
-        <h2 className="truncate">Changes</h2>
+        <h2 className="truncate">Alterações</h2>
       </SectionHeader>
       <SubNav
-        aria-label="Kinds of changes"
+        aria-label="Tipos de alterações"
         items={kinds}
         value={kind}
         onChange={(next) => setPicked({ planId, kind: next })}
         className="shrink-0 px-1.5"
       />
       {kind === 'plan' && plan ? (
-        <div role="tabpanel" aria-label="Plan" className="min-h-0 flex-1 overflow-y-auto">
+        <div role="tabpanel" aria-label="Plano" className="min-h-0 flex-1 overflow-y-auto">
           <PlanForm request={plan.request} pending={plan.pending} onRespond={plan.onRespond} />
         </div>
       ) : null}
       {kind === 'ads' && !demoAdChanges ? (
         <SubNav
-          aria-label="Ad changes"
+          aria-label="Alterações de anúncios"
           variant="pill"
           size="sm"
           items={ADS_PARTS}
@@ -399,16 +399,16 @@ export function StagedChangesSidebar({
   return (
     <>
       <aside
-        aria-label="Changes"
+        aria-label="Alterações"
         style={{ width: width.width }}
         className="relative hidden shrink-0 flex-col border-l border-border bg-card xl:flex"
       >
-        <ResizeHandle edge="left" label="Resize changes" panel={width} />
+        <ResizeHandle edge="left" label="Redimensionar alterações" panel={width} />
         {drawerOpen ? null : panels}
       </aside>
       <Sheet open={drawerOpen} onOpenChange={onDrawerOpenChange}>
         <SheetContent side="right" size="md" className="flex flex-col gap-0 p-0">
-          <SheetTitle className="sr-only">Changes</SheetTitle>
+          <SheetTitle className="sr-only">Alterações</SheetTitle>
           {panels}
         </SheetContent>
       </Sheet>
@@ -424,11 +424,11 @@ const WIDE_ENOUGH = '(min-width: 80rem)';
 
 const changeWords = ({ ads, files }: { ads: number; files: number }) =>
   [
-    ads > 0 ? `${ads} ${ads === 1 ? 'ad change' : 'ad changes'}` : null,
-    files > 0 ? `${files} ${files === 1 ? 'knowledge edit' : 'knowledge edits'}` : null,
+    ads > 0 ? `${ads} ${ads === 1 ? 'alteração de anúncio' : 'alterações de anúncios'}` : null,
+    files > 0 ? `${files} ${files === 1 ? 'edição de conhecimento' : 'edições de conhecimento'}` : null,
   ]
     .filter(Boolean)
-    .join(' and ');
+    .join(' e ');
 
 /** Below `xl`, where the panel is hidden: what waits on staff in this conversation, else what was pushed from it, and the way to it. */
 export function StagedChangesBar({
@@ -452,21 +452,21 @@ export function StagedChangesBar({
   const changes = changeWords({ ads, files });
   const pushed = usePushedChanges(sessionId);
   const done = pushed.isLoadingError
-    ? 'The pushed changes did not load'
+    ? 'As alterações publicadas não carregaram'
     : pushedWords({ changes: pushed.changes, more: pushed.hasNextPage, files: published });
   const waits = Boolean(changes) || plan;
   if (!waits && !done) return null;
   const waiting = changes
-    ? `${changes}${plan ? ' and a plan' : ''} ${ads + files === 1 && !plan ? 'waits' : 'wait'} for ${ads > 0 && staged?.canDecide === false ? '' : 'your '}approval`
-    : 'A plan waits for your approval';
+    ? `${changes}${plan ? ' e um plano' : ''} ${ads + files === 1 && !plan ? 'aguarda' : 'aguardam'} ${ads > 0 && staged?.canDecide === false ? '' : 'sua '}aprovação`
+    : 'Um plano aguarda sua aprovação';
   return (
     <section
-      aria-label={waits ? 'Waiting for approval' : 'Pushed'}
+      aria-label={waits ? 'Aguardando aprovação' : 'Publicadas'}
       className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 py-1 pl-3 pr-1 text-sm xl:hidden"
     >
       <span className="min-w-0 flex-1 truncate">{waits ? waiting : done}</span>
       <Button type="button" variant="outline" size="sm" onClick={onReview} className="shrink-0">
-        {waits ? 'Review' : 'View'}
+        {waits ? 'Revisar' : 'Ver'}
       </Button>
     </section>
   );

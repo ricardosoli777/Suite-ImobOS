@@ -4,8 +4,8 @@ import { cn } from '@/libs/utils/cn';
 
 /** How the conditions of a group join: the word of the bar, and the sentence for the same thing. */
 export const MATCH_WORDS: Record<RuleMatch, { bar: string; says: string }> = {
-  all: { bar: 'AND', says: 'All of these must be true' },
-  any: { bar: 'OR', says: 'One of these is enough' },
+  all: { bar: 'E', says: 'Todas estas condições devem ser verdadeiras' },
+  any: { bar: 'OU', says: 'Basta uma destas condições' },
 };
 
 /** The bar down the side of a group of conditions, in the form and where a rule is shown. `children` stand above its word. */

@@ -39,7 +39,7 @@ const LEGEND = 'flex items-start justify-center sm:max-xl:col-start-2 sm:max-xl:
 export function OverviewSkeleton() {
   return (
     <Card className="rounded-lg look-v2:border-border">
-      <div className={OVERVIEW} role="status" aria-label="Loading">
+      <div className={OVERVIEW} role="status" aria-label="Carregando">
         <Skeleton className={`h-7 w-64 max-w-full ${HEADLINE}`} />
         <Skeleton className={`rounded-full sm:max-xl:col-start-1 sm:max-xl:row-start-1 ${RING}`} />
         <div className={LEGEND}>
@@ -76,36 +76,34 @@ function headline({
   // Nothing is planned on an ad account that is switched off in the settings.
   const isOff = data.accounts.length > 0 && data.accounts.every((account) => account.firstCheck === 'off');
   const nextAt = isOff ? null : kinds.hourly.nextAt;
-  const off = accounts === 1 ? 'This ad account is switched off in Madison.' : 'These ad accounts are switched off in Madison.';
-  const next = nextAt ? `The next check is at ${formatClock({ iso: nextAt, timeZone })}.` : null;
+  const off = accounts === 1 ? 'Esta conta de anúncio está desativada no Madison.' : 'Estas contas de anúncio estão desativadas no Madison.';
+  const next = nextAt ? `Próxima verificação às ${formatClock({ iso: nextAt, timeZone })}.` : null;
   if (total > 0) {
     return {
-      title: `You have ${total} open ${total === 1 ? 'problem' : 'problems'}`,
-      // With a critical one, the middle of the ring says what to fix now.
-      text: urgent > 0 ? next : 'No critical one needs a fix right now.',
+      title: `Você tem ${total} ${total === 1 ? 'problema em aberto' : 'problemas em aberto'}`,
+      text: urgent > 0 ? next : 'Nenhum item crítico exige ação agora.',
     };
   }
-  if (accounts === 0) return { title: 'No ad account yet', text: 'Madison starts its checks when an ad account is connected.' };
-  if (firstCheck === 'running') return { title: hadResults ? 'The check is running' : 'Your first check is running', text: null };
+  if (accounts === 0) return { title: 'Nenhuma conta de anúncio ainda', text: 'O Madison inicia as verificações quando uma conta de anúncio é conectada.' };
+  if (firstCheck === 'running') return { title: hadResults ? 'Verificação em andamento' : 'Sua primeira verificação está em andamento', text: null };
   if (firstCheck === 'failed') {
     return {
-      title: hadResults ? 'The last check did not finish' : 'Your first check did not finish',
-      text: isOff ? off : nextAt ? `Madison tries again at ${formatClock({ iso: nextAt, timeZone })}.` : 'Run a check to try again.',
+      title: hadResults ? 'A última verificação não concluiu' : 'Sua primeira verificação não concluiu',
+      text: isOff ? off : nextAt ? `O Madison tentará novamente às ${formatClock({ iso: nextAt, timeZone })}.` : 'Execute uma verificação para tentar novamente.',
       run: !isOff && nextAt === null,
     };
   }
   if (firstCheck === 'none') {
     return {
-      title: hadResults ? 'Madison has not checked this ad account yet' : 'Madison has not checked your ads yet',
-      text: isOff ? off : (next ?? 'Run a check in Runs to start.'),
+      title: hadResults ? 'O Madison ainda não verificou esta conta' : 'O Madison ainda não verificou seus anúncios',
+      text: isOff ? off : (next ?? 'Execute uma verificação em Execuções para começar.'),
     };
   }
-  // Its own words say why, and what to do.
   if (unwatched) return { title: unwatched.title, text: unwatched.text ?? (unwatched.state === 'made' ? next : null) };
   const { only, soFar } = emptyOf(data);
-  const title = `No open problems${only ? ` on ${only}` : ''}${soFar ? ' so far' : ''}`;
+  const title = `Nenhum problema em aberto${only ? ` em ${only}` : ''}${soFar ? ' até agora' : ''}`;
   if (only) return { title, text: notCheckedText({ accounts: data.accounts, next }) };
-  return { title, text: soFar ? 'Not every daily check has run yet.' : (next ?? 'Your ads look fine.') };
+  return { title, text: soFar ? 'Nem todas as verificações diárias rodaram ainda.' : (next ?? 'Seus anúncios estão em ordem.') };
 }
 
 /** The top of Monitoring: what is wrong, how serious it is, and what to do first. */
@@ -184,13 +182,13 @@ export function Focus({
       <div className={said || reading ? FOCUS_GRID : undefined}>
         {said && live ? (
           <Card className="rounded-lg look-v2:border-border">
-            <section aria-label="Overview" className={OVERVIEW}>
+            <section aria-label="Visão geral" className={OVERVIEW}>
               <div className={`space-y-1 ${HEADLINE}`}>
                 <h1 className="text-2xl font-medium leading-tight tracking-tight text-foreground xl:text-lg xl:leading-6">{said.title}</h1>
                 {said.text ? <p className="text-sm leading-relaxed text-muted-foreground">{said.text}</p> : null}
                 {said.run ? (
                   <Button size="sm" variant="outline" className="mt-2" disabled={onRunCheck === null} onClick={() => onRunCheck?.()}>
-                    Run check
+                    Executar verificação
                   </Button>
                 ) : null}
                 {unwatched?.state === 'missing' ? (

@@ -181,13 +181,13 @@ function SelectionHeader({
 }) {
   return (
     <SectionHeader className="shrink-0 justify-between pr-0.5">
-      <h2 className="truncate tabular-nums">{count} selected</h2>
+      <h2 className="truncate tabular-nums">{count} {count === 1 ? 'selecionada' : 'selecionadas'}</h2>
       <div className="flex items-center gap-0.5">
         {folders.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="font-sans normal-case">
-                <FolderInput /> Move
+                <FolderInput /> Mover
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -196,9 +196,9 @@ function SelectionHeader({
           </DropdownMenu>
         ) : null}
         <Button variant="ghost" size="sm" className="font-sans normal-case" onClick={onDelete}>
-          <Trash2 /> Delete
+          <Trash2 /> Excluir
         </Button>
-        <Button variant="ghost" size="icon-xs" aria-label="Clear selection" className={HEADER_ACTION} onClick={onClear}>
+        <Button variant="ghost" size="icon-xs" aria-label="Limpar seleção" className={HEADER_ACTION} onClick={onClear}>
           <X />
         </Button>
       </div>
@@ -229,7 +229,7 @@ function MoveItems({
       {current !== null ? (
         <DropdownMenuItem onSelect={() => onMove(null)}>
           <FolderOutput />
-          Remove from folder
+          Remover da pasta
         </DropdownMenuItem>
       ) : null}
     </>
@@ -256,7 +256,7 @@ function RowActions({
       {children}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label={`More for ${name}`} title="More" className={ROW_ACTION}>
+          <Button variant="ghost" size="icon-xs" aria-label={`Mais opções para ${name}`} title="Mais" className={ROW_ACTION}>
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
@@ -276,12 +276,12 @@ function RowActions({
             }}
           >
             <Pencil />
-            Rename
+            Renomear
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={onDelete}>
             <Trash2 />
-            Delete
+            Excluir
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -291,7 +291,7 @@ function RowActions({
 
 function AttentionMark({ state, unread }: Attention) {
   if (!state && !unread) return null;
-  const label = [state && STATE_LABELS[state], unread && 'New messages'].filter(Boolean).join(', ');
+  const label = [state && STATE_LABELS[state], unread && 'Novas mensagens'].filter(Boolean).join(', ');
   return (
     <span title={label} className="flex min-w-5 shrink-0 items-center justify-center gap-1">
       {state === 'working' ? <Spinner /> : null}
@@ -308,9 +308,9 @@ function AttentionMark({ state, unread }: Attention) {
 function RoutineMark({ name, scheduled }: { name: string; scheduled: boolean }) {
   const Icon = scheduled ? CalendarClock : Repeat;
   return (
-    <span title={`From routine ${name}`} className="flex shrink-0 items-center text-muted-foreground">
+    <span title={`Da rotina ${name}`} className="flex shrink-0 items-center text-muted-foreground">
       <Icon className="h-3 w-3" />
-      <span className="sr-only">From routine {name}</span>
+      <span className="sr-only">Da rotina {name}</span>
     </span>
   );
 }
@@ -377,7 +377,7 @@ function ConversationRow({ conversation, row }: { conversation: Listed; row: Row
       {row.renaming === renameKey ? (
         <RenameInput
           title={conversation.title}
-          label="Conversation name"
+          label="Nome da conversa"
           onCommit={(title) => {
             row.onRename(conversation.id, title);
             row.setRenaming(null);
@@ -390,7 +390,7 @@ function ConversationRow({ conversation, row }: { conversation: Listed; row: Row
             className={`${row.picked.size > 0 ? 'flex' : 'hidden md:group-focus-within:flex md:group-hover:flex'} w-5 shrink-0 items-center justify-center`}
           >
             <Checkbox
-              aria-label={`Select ${conversation.title}`}
+              aria-label={`Selecionar ${conversation.title}`}
               checked={ticked}
               onCheckedChange={(state) => row.onPick(conversation.id, state === true)}
             />
@@ -421,24 +421,24 @@ function ConversationRow({ conversation, row }: { conversation: Listed; row: Row
               <>
                 <DropdownMenuItem className="md:hidden" onSelect={() => row.pins.toggle(conversation.id)}>
                   <PinIcon />
-                  {pinned ? 'Unpin' : 'Pin to top'}
+                  {pinned ? 'Desafixar' : 'Fixar no topo'}
                 </DropdownMenuItem>
                 {conversation.unread ? (
                   <DropdownMenuItem onSelect={() => row.onMarkRead(conversation.id)}>
                     <MailOpen />
-                    Mark as read
+                    Marcar como lida
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem onSelect={() => row.onMarkUnread(conversation.id)}>
                     <Mail />
-                    Mark as unread
+                    Marcar como não lida
                   </DropdownMenuItem>
                 )}
                 {row.folders.folders.length > 0 ? (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
                       <FolderInput />
-                      Move to folder
+                      Mover para pasta
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
                       <MoveItems
@@ -455,8 +455,8 @@ function ConversationRow({ conversation, row }: { conversation: Listed; row: Row
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`${pinned ? 'Unpin' : 'Pin'} ${conversation.title}`}
-              title={pinned ? 'Unpin' : 'Pin to top'}
+              aria-label={`${pinned ? 'Desafixar' : 'Fixar'} ${conversation.title}`}
+              title={pinned ? 'Desafixar' : 'Fixar no topo'}
               className={`${ROW_ACTION} max-md:hidden`}
               onClick={() => row.pins.toggle(conversation.id)}
             >
@@ -490,7 +490,7 @@ function FolderRow({
         {row.renaming === renameKey ? (
           <RenameInput
             title={folder.name}
-            label="Folder name"
+            label="Nome da pasta"
             onCommit={(name) => {
               row.folders.rename(folder.id, name);
               row.setRenaming(null);
@@ -508,8 +508,8 @@ function FolderRow({
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`New chat in ${folder.name}`}
-                title="New chat here"
+                aria-label={`Nova conversa em ${folder.name}`}
+                title="Nova conversa aqui"
                 className={ROW_ACTION}
                 onClick={() => row.onCreateIn(folder.id)}
               >
@@ -520,7 +520,7 @@ function FolderRow({
         )}
       </div>
       {folder.open && (drafting || conversations.length > 0) ? (
-        <ul aria-label={`Conversations in ${folder.name}`} className={`${NESTED} ${revealMotion}`}>
+        <ul aria-label={`Conversas em ${folder.name}`} className={`${NESTED} ${revealMotion}`}>
           {drafting ? <DraftRow onOpen={row.onOpenDraft} /> : null}
           {conversations.map((conversation) => (
             <ConversationRow key={conversation.id} conversation={conversation} row={row} />
@@ -536,7 +536,7 @@ function DraftRow({ onOpen }: { onOpen: () => void }) {
   return (
     <li className={`${ROW} ${ACTIVE_ROW}`}>
       <button type="button" aria-current="true" onClick={onOpen} className="min-w-0 flex-1 self-stretch truncate text-left text-sm">
-        New chat
+        Nova conversa
       </button>
     </li>
   );
@@ -547,7 +547,7 @@ function ConversationList({ conversations, drafting, ...row }: RowProps & { conv
   /** Dropped anywhere outside a folder, chats leave their folder. */
   const unfile = useDropTarget((ids) => row.file(ids, null));
   if (conversations.length === 0 && folders.length === 0 && !drafting)
-    return <p className="min-h-0 flex-1 px-3 py-2 text-sm text-muted-foreground">No conversations yet.</p>;
+    return <p className="min-h-0 flex-1 px-3 py-2 text-sm text-muted-foreground">Nenhuma conversa ainda.</p>;
   /** A pinned chat sits at the top, out of its folder, until it is unpinned; it keeps its folder meanwhile. */
   const pinned = row.pins.pinned.flatMap((id) => conversations.find((one) => one.id === id) ?? []);
   const inFolder = (folderId: string | null) =>
@@ -560,7 +560,7 @@ function ConversationList({ conversations, drafting, ...row }: RowProps & { conv
       {pinned.length > 0 ? (
         <li>
           <ul
-            aria-label="Pinned conversations"
+            aria-label="Conversas fixadas"
             className={`space-y-px ${folders.length > 0 || inFolder(null).length > 0 ? 'mb-1.5 border-b border-border pb-1.5' : ''}`}
           >
             {pinned.map((conversation) => (
@@ -604,19 +604,19 @@ function RoutineMenu({
     <div className={ROW_ACTIONS}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label={`More for ${routine.name}`} className={ROW_ACTION}>
+          <Button variant="ghost" size="icon-xs" aria-label={`Mais opções para ${routine.name}`} className={ROW_ACTION}>
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => onRunWithDates(routine)}>Run once for a different period…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onRunWithDates(routine)}>Executar uma vez para outro período…</DropdownMenuItem>
           {routine.schedule ? (
             <DropdownMenuItem onSelect={() => onSetEnabled(routine, !routine.enabled)}>
-              {routine.enabled ? 'Pause' : 'Resume'}
+              {routine.enabled ? 'Pausar' : 'Retomar'}
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuItem onSelect={() => onEdit(routine)}>Edit</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => onDelete(routine)}>Delete</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onEdit(routine)}>Editar</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onDelete(routine)}>Excluir</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -627,16 +627,16 @@ function RoutineMenu({
 function RoutineStatus({ routine }: { routine: ChatRoutine }) {
   const next =
     routine.schedule && routine.enabled && routine.nextRunAt
-      ? `Next run ${formatDateTime({ iso: routine.nextRunAt, timeZone: browserTimeZone() })}`
+      ? `Próxima execução ${formatDateTime({ iso: routine.nextRunAt, timeZone: browserTimeZone() })}`
       : routine.schedule
-        ? 'Paused'
+        ? 'Pausada'
         : null;
   return (
     <>
       {routine.lastError ? (
-        <span title={`Last run: ${routine.lastError}`} className="flex w-4 shrink-0 items-center justify-center">
+        <span title={`Última execução: ${routine.lastError}`} className="flex w-4 shrink-0 items-center justify-center">
           <ErrorCircle className="h-3.5 w-3.5 text-foreground" />
-          <span className="sr-only">Last run: {routine.lastError}</span>
+          <span className="sr-only">Última execução: {routine.lastError}</span>
         </span>
       ) : null}
       {next ? (
@@ -665,13 +665,13 @@ function RoutineRuns({
   if (failed)
     return (
       <div className="py-1 pl-5">
-        <RetryCallout onRetry={retry}>Madison couldn&apos;t load the runs.</RetryCallout>
+        <RetryCallout onRetry={retry}>A Madison não conseguiu carregar as execuções.</RetryCallout>
       </div>
     );
-  if (!runs) return <NestedNote>Loading runs…</NestedNote>;
-  if (runs.length === 0) return <NestedNote>No runs yet.</NestedNote>;
+  if (!runs) return <NestedNote>Carregando execuções…</NestedNote>;
+  if (runs.length === 0) return <NestedNote>Nenhuma execução ainda.</NestedNote>;
   return (
-    <ul aria-label={`Runs of ${routine.name}`} className={NESTED}>
+    <ul aria-label={`Execuções de ${routine.name}`} className={NESTED}>
       {runs.map((run) => {
         const active = run.id === activeId;
         return (
@@ -726,8 +726,8 @@ function RoutineRow({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label={`Run ${routine.name}`}
-          title="Run now"
+          aria-label={`Executar ${routine.name}`}
+          title="Executar agora"
           className={ROW_ACTION}
           onClick={() => actions.onRun(routine)}
         >
@@ -753,7 +753,7 @@ function RoutineList({
   attentionOf: (run: Conversation) => Attention;
   onSelect: (id: string) => void;
 }) {
-  if (routines.length === 0) return <p className="px-3 py-2 text-sm text-muted-foreground">No routines yet.</p>;
+  if (routines.length === 0) return <p className="px-3 py-2 text-sm text-muted-foreground">Nenhuma rotina ainda.</p>;
   return (
     <ul className="max-h-80 space-y-px overflow-y-auto p-1.5">
       {routines.map((routine) => (
@@ -840,7 +840,7 @@ export function ConversationSidebar({
     path: '/chat',
     writeAddress: () => writeConversationId(activeId),
   });
-  const createFolder = () => setRenaming(`folder:${folders.create('New folder')}`);
+  const createFolder = () => setRenaming(`folder:${folders.create('Nova pasta')}`);
   /** Putting a chat in a folder unpins it and opens the folder, so it shows where it went. */
   const file = (ids: string[], folderId: string | null) => {
     folders.move(ids, folderId);
@@ -892,14 +892,14 @@ export function ConversationSidebar({
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label="Deleted conversations"
-        title="Deleted"
+        aria-label="Conversas excluídas"
+        title="Excluídas"
         className={HEADER_ACTION}
         onClick={() => setTrashOpen(true)}
       >
         <Trash2 />
       </Button>
-      <Button variant="ghost" size="icon-xs" aria-label="New folder" title="New folder" className={HEADER_ACTION} onClick={createFolder}>
+      <Button variant="ghost" size="icon-xs" aria-label="Nova pasta" title="Nova pasta" className={HEADER_ACTION} onClick={createFolder}>
         <FolderPlus />
       </Button>
     </>
@@ -919,9 +919,9 @@ export function ConversationSidebar({
           onClear={() => setPickedIds(new Set())}
         />
       ) : inDrawer ? null : (
-        <PanelHeader title="Conversations">{tools}</PanelHeader>
+        <PanelHeader title="Conversas">{tools}</PanelHeader>
       )}
-      {picked.size === 0 ? <NewRow label="New chat" onClick={create} /> : null}
+      {picked.size === 0 ? <NewRow label="Nova conversa" onClick={create} /> : null}
       <ConversationList
         folders={folders}
         pins={pins}
@@ -943,13 +943,13 @@ export function ConversationSidebar({
         onMarkRead={onMarkRead}
         onDelete={(item) => setDeleting({ kind: 'conversation', item })}
       />
-      <section aria-label="Routines" className="shrink-0 border-t border-border">
-        <PanelHeader title="Routines">
+      <section aria-label="Rotinas" className="shrink-0 border-t border-border">
+        <PanelHeader title="Rotinas">
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Routine calendar"
-            title="Calendar"
+            aria-label="Calendário de rotinas"
+            title="Calendário"
             className={HEADER_ACTION}
             onClick={() => setCalendarOpen(true)}
           >
@@ -958,15 +958,15 @@ export function ConversationSidebar({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Deleted routines"
-            title="Deleted"
+            aria-label="Rotinas excluídas"
+            title="Excluídas"
             className={HEADER_ACTION}
             onClick={() => setRoutineTrashOpen(true)}
           >
             <Trash2 />
           </Button>
         </PanelHeader>
-        <NewRow label="New routine" onClick={() => setEditing({ routine: null })} />
+        <NewRow label="Nova rotina" onClick={() => setEditing({ routine: null })} />
         <RoutineList
           routines={routines}
           activeId={activeId}
@@ -992,11 +992,11 @@ export function ConversationSidebar({
   return (
     <>
       <aside
-        aria-label="Conversations"
+        aria-label="Conversas"
         style={{ width: width.width }}
         className="relative hidden shrink-0 flex-col border-r border-border bg-card md:flex"
       >
-        <ResizeHandle edge="right" label="Resize conversations" panel={width} />
+        <ResizeHandle edge="right" label="Redimensionar conversas" panel={width} />
         {drawerOpen ? null : lists({ inDrawer: false })}
       </aside>
       {/* On a phone the lists have no room beside the chat: this line stands above it, and opens them in a drawer. */}
@@ -1008,17 +1008,17 @@ export function ConversationSidebar({
           className="-ml-3 h-11 look-v2:h-11"
           onClick={() => setDrawerOpen(true)}
         >
-          <MessagesSquare aria-hidden /> Conversations
+          <MessagesSquare aria-hidden /> Conversas
           <AttentionMark {...attention} />
         </Button>
         <Button variant="ghost" className="-mr-3 h-11 look-v2:h-11" onClick={create}>
-          <Plus aria-hidden /> New chat
+          <Plus aria-hidden /> Nova conversa
         </Button>
       </div>
       <DrawerShell
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        title="Conversations"
+        title="Conversas"
         tools={tools}
         // Escape in the field of a name leaves the field, and not the drawer.
         onEscapeKeyDown={(event) => {
@@ -1059,21 +1059,21 @@ export function ConversationSidebar({
         }}
         title={
           deleting?.kind === 'routine'
-            ? 'Delete routine?'
+            ? 'Excluir rotina?'
             : deleting?.kind === 'conversations'
-              ? `Delete ${deleting.ids.length === 1 ? '1 conversation' : `${deleting.ids.length} conversations`}?`
-              : 'Delete conversation?'
+              ? `Excluir ${deleting.ids.length === 1 ? '1 conversa' : `${deleting.ids.length} conversas`}?`
+              : 'Excluir conversa?'
         }
         description={
           deleting?.kind === 'routine'
-            ? `"${deleting.item.name}" stops running and moves to Deleted, where anyone can restore it for 30 days; conversations it started stay.`
+            ? `"${deleting.item.name}" para de executar e vai para Excluídas, onde pode ser restaurada por 30 dias; as conversas iniciadas por ela permanecem.`
             : deleting?.kind === 'conversations'
-              ? 'They move to Deleted, where you can restore them for 30 days.'
+              ? 'Elas vão para Excluídas, onde podem ser restauradas por 30 dias.'
               : deleting
-                ? `"${deleting.item.title}" moves to Deleted, where you can restore it for 30 days.`
+                ? `"${deleting.item.title}" vai para Excluídas, onde pode ser restaurada por 30 dias.`
                 : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel="Excluir"
         onConfirm={confirmDelete}
       />
     </>

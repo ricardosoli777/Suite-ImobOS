@@ -20,7 +20,7 @@ import {
 const spaced = (name: string) => name.replace(/_/g, ' ');
 const filterOp = (op: string) =>
   ({ in: 'is one of', not_in: 'is none of' } as Record<string, string>)[op] ?? (FILTER_OPS as Record<string, string>)[op] ?? spaced(op);
-const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
+const days = (count: number) => `${count} ${count === 1 ? 'dia' : 'dias'}`;
 
 /** A filter in plain words: `campaigns whose goal changed 14+ days ago`, `campaigns whose name contains Brand`. No operator signs, no quotes, no field names of Zernio. */
 export function viewFilterText({ field, op, value }: ViewFilter, level: string): string {
@@ -124,7 +124,7 @@ export function conditionWords(leaf: ViewLeaf | ViewUnknown, currency?: string):
   const percent = label.endsWith(' %');
   const bare = percent ? label.slice(0, -2) : label;
   const name = of === 'usual' ? `Usual ${inSentence(bare)}` : `${bare}${isPerDay(leaf) ? ' per day' : ''}`;
-  const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 20 }).format(value);
+  const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 20 }).format(value);
   const rank = op === 'top' || op === 'bottom';
   const amount =
     compareTo !== undefined

@@ -106,7 +106,7 @@ type ObjectLevel = 1 | 2 | 3;
 const objectWord = ({ platform, level }: { platform: string; level: ObjectLevel }) => getHierarchyLabel(platform, level);
 
 function objectName({ parent, word }: { parent: AdChangeParent | null; word: string }): string {
-  return parent?.name ?? (parent?.id ? `${word} ${parent.id}` : `Unnamed ${word.toLowerCase()}`);
+  return parent?.name ?? (parent?.id ? `${word} ${parent.id}` : `${word} sem nome`);
 }
 
 // The networks' words and Zernio's seven stored ones, worded and toned as Zernio's ads tree shows them:
@@ -128,11 +128,11 @@ const STATUS_TONES: Record<string, 'success' | 'warning' | 'danger' | 'neutral'>
 
 // `new` is a campaign or ad group a new ad makes together with itself.
 const STATUS_LABELS: Record<string, string> = {
-  enabled: 'Active',
-  new: 'New, made with the ad',
-  pending_review: 'In review',
-  cancelled: 'Deleted',
-  completed: 'Ended',
+  enabled: 'Ativo',
+  new: 'Novo, criado com o anúncio',
+  pending_review: 'Em revisão',
+  cancelled: 'Excluído',
+  completed: 'Encerrado',
 };
 
 /** "Pending_review" reads as code: a stored word shows as words. */
@@ -150,7 +150,7 @@ function ObjectMeta({ status, word, id }: { status: string | null; word: string;
           <span aria-hidden>·</span>
         </>
       ) : null}
-      <span className="truncate" title={id ? `${word} ID ${id}` : undefined}>
+      <span className="truncate" title={id ? `ID de ${word}: ${id}` : undefined}>
         {word}
       </span>
     </span>
@@ -158,9 +158,9 @@ function ObjectMeta({ status, word, id }: { status: string | null; word: string;
 }
 
 const TAGS: Record<ObjectTag, { label: string; variant: PillVariant; title: string }> = {
-  new: { label: 'New', variant: 'info', title: 'This batch creates it' },
-  changed: { label: 'Changed', variant: 'info', title: 'This batch changes it' },
-  removed: { label: 'Removed', variant: 'danger', title: 'This batch deletes it' },
+  new: { label: 'Novo', variant: 'info', title: 'Este lote cria o item' },
+  changed: { label: 'Alterado', variant: 'info', title: 'Este lote altera o item' },
+  removed: { label: 'Removido', variant: 'danger', title: 'Este lote exclui o item' },
 };
 
 /**
@@ -203,13 +203,13 @@ function ObjectRow({
       </span>
       <ObjectMeta status={parent?.status ?? null} word={word} id={parent?.id ?? null} />
       {children && !open && inside > 0 ? (
-        <span className="block type-caption text-muted-foreground">{plural(inside, 'change', 'changes')} inside</span>
+        <span className="block type-caption text-muted-foreground">{plural(inside, 'alteração', 'alterações')} dentro</span>
       ) : null}
     </span>
   );
   const own =
     changes.length > 0 ? (
-      <ul className="pb-1" aria-label={`Changes to ${name}`}>
+      <ul className="pb-1" aria-label={`Alterações em ${name}`}>
         {changes.map((change) => (
           <ChangeLine key={change.id} change={change} {...actions} />
         ))}
@@ -229,14 +229,14 @@ function ObjectRow({
         {/* The group is the trigger, not the row: an ad group's trigger sits inside its campaign's row, never inside its trigger. */}
         <CollapsibleTrigger
           className="group/fold flex w-full min-w-0 items-start gap-1 rounded-sm px-1 py-1 text-left hover:bg-accent"
-          aria-label={`${open ? 'Fold' : 'Unfold'} ${name}`}
+          aria-label={`${open ? 'Recolher' : 'Expandir'} ${name}`}
         >
           <ChevronDown className="mt-1 size-3.5 shrink-0 -rotate-90 text-muted-foreground transition-transform group-data-[state=open]/fold:rotate-0" />
           {header}
         </CollapsibleTrigger>
         <CollapsibleContent>
           {own}
-          <ul className="ml-2 border-l border-border pl-2" aria-label={`In ${name}`}>
+          <ul className="ml-2 border-l border-border pl-2" aria-label={`Em ${name}`}>
             {children}
           </ul>
         </CollapsibleContent>
@@ -257,18 +257,18 @@ const changesUnder = (nodes: CountedNode[]): number =>
 
 function AccountBlock({ account, ...actions }: ChangeActions & { account: AccountNode }) {
   // Zernio's API v1 does not say which ad account a keyword write is for.
-  const accountName = account.name ?? (account.adAccountId || 'ad account not given');
+  const accountName = account.name ?? (account.adAccountId || 'conta de anúncio não informada');
   const word = (level: ObjectLevel) => objectWord({ platform: account.platform, level });
   return (
     <section className="space-y-1" aria-label={`${networkName(account.platform)} ${accountName}`}>
       <h4 className="flex min-w-0 items-baseline gap-1.5 px-1">
-        <span className="shrink-0 type-caption text-muted-foreground">Ad account</span>
+        <span className="shrink-0 type-caption text-muted-foreground">Conta de anúncio</span>
         <span className="min-w-0 break-words type-label-14 text-foreground" title={account.adAccountId}>
           {accountName}
         </span>
       </h4>
       {/* A hairline between campaigns: each one starts a new subject. */}
-      <ul aria-label="Staged ad changes" className="[&>li+li]:mt-2 [&>li+li]:border-t [&>li+li]:border-border [&>li+li]:pt-2">
+      <ul aria-label="Alterações de anúncios preparadas" className="[&>li+li]:mt-2 [&>li+li]:border-t [&>li+li]:border-border [&>li+li]:pt-2">
         {account.campaigns.map((campaign) => (
           <ObjectRow
             key={campaign.key}
@@ -301,8 +301,8 @@ function AccountBlock({ account, ...actions }: ChangeActions & { account: Accoun
         {account.other.length > 0 ? (
           <li>
             {/* A heading of their own, so they never read as changes to the campaign listed last. */}
-            <p className="px-1 py-1 type-label-14 text-foreground">{account.other.every(isKeywordWrite) ? 'Keywords' : 'Other changes'}</p>
-            <ul aria-label="Other staged changes">
+            <p className="px-1 py-1 type-label-14 text-foreground">{account.other.every(isKeywordWrite) ? 'Palavras-chave' : 'Outras alterações'}</p>
+            <ul aria-label="Outras alterações preparadas">
               {account.other.map((change) => (
                 <ChangeLine key={change.id} change={change} {...actions} />
               ))}
@@ -326,7 +326,7 @@ function PlatformBlock({
       <h3 className="flex min-w-0 items-center gap-2 border-b border-border px-1 pb-1.5">
         <PlatformTile platform={adNetworkKey(platform)} size="md" />
         <span className="min-w-0 flex-1 truncate type-label-14 text-foreground">{networkName(platform)}</span>
-        <span className="shrink-0 type-body-14 tabular-nums text-muted-foreground">{plural(total, 'change', 'changes')}</span>
+        <span className="shrink-0 type-body-14 tabular-nums text-muted-foreground">{plural(total, 'alteração', 'alterações')}</span>
       </h3>
       {accounts.map((account) => (
         <AccountBlock key={account.key} account={account} {...actions} />
@@ -343,29 +343,29 @@ function batchSummary(batch: Batch): { tone: 'success' | 'danger'; text: string;
       : [];
   });
   const done = batch.order.length - failures.length;
-  const verb = batch.decision === 'approve' ? 'confirmed on the ad network' : 'discarded';
-  if (failures.length === 0) return { tone: 'success', text: `${plural(done, 'change', 'changes')} ${verb}.`, failures };
+  const verb = batch.decision === 'approve' ? (done === 1 ? 'confirmada na rede de anúncios' : 'confirmadas na rede de anúncios') : (done === 1 ? 'descartada' : 'descartadas');
+  if (failures.length === 0) return { tone: 'success', text: `${plural(done, 'alteração', 'alterações')} ${verb}.`, failures };
   return {
     tone: 'danger',
     // Not "not confirmed": after some errors the change can be on the ad network. The reason of each one says it.
-    text: `${plural(done, 'change', 'changes')} ${verb}, ${failures.length} ${batch.decision === 'approve' ? 'with a problem' : 'not discarded'}.`,
+    text: `${plural(done, 'alteração', 'alterações')} ${verb}, ${failures.length} ${batch.decision === 'approve' ? 'com problema' : failures.length === 1 ? 'não descartada' : 'não descartadas'}.`,
     failures,
   };
 }
 
 const LEVEL_TABS: { value: Exclude<LevelFilter, 'all'>; label: string }[] = [
-  { value: 'campaign', label: 'Campaigns' },
-  { value: 'ad_group', label: 'Ad groups' },
-  { value: 'ad', label: 'Ads' },
+  { value: 'campaign', label: 'Campanhas' },
+  { value: 'ad_group', label: 'Grupos de anúncios' },
+  { value: 'ad', label: 'Anúncios' },
 ];
 
 /** The levels the changes touch, as tabs with their counts; none when they touch one level only, since the list already is that level. */
 function levelItems(changes: StagedAdChange[]): SubNavItem<LevelFilter>[] {
   const counts = countByLevel(changes);
   const others = changes.filter((change) => (change.level ?? 'other') === 'other');
-  const tabs = [...LEVEL_TABS, { value: 'other' as const, label: others.every(isKeywordWrite) ? 'Keywords' : 'Other' }];
+  const tabs = [...LEVEL_TABS, { value: 'other' as const, label: others.every(isKeywordWrite) ? 'Palavras-chave' : 'Outras' }];
   const present = tabs.filter(({ value }) => counts[value] > 0).map((tab) => ({ ...tab, count: counts[tab.value] }));
-  return present.length > 1 ? [{ value: 'all', label: 'All', count: changes.length }, ...present] : [];
+  return present.length > 1 ? [{ value: 'all', label: 'Todas', count: changes.length }, ...present] : [];
 }
 
 /**
@@ -420,7 +420,7 @@ function useNow(): number {
 function ImpactLines({ impact }: { impact: BudgetImpact }) {
   if (impact.lines.length === 0 && impact.notes.length === 0) return null;
   return (
-    <div className="break-words type-body-14" aria-label="Budget impact of the selection">
+    <div className="break-words type-body-14" aria-label="Impacto no orçamento da seleção">
       {impact.lines.map((line) => (
         <p key={line} className="tabular-nums text-foreground">
           {line}
@@ -459,8 +459,8 @@ function Footer({
   onSelectAll: (on: boolean) => void;
   onDecide: (decision: Decision) => void;
 }) {
-  const progress = batch && running ? `${Math.min(settled + 1, batch.order.length)} of ${batch.order.length}` : null;
-  const none = selected === 0 ? 'Nothing selected' : undefined;
+  const progress = batch && running ? `${Math.min(settled + 1, batch.order.length)} de ${batch.order.length}` : null;
+  const none = selected === 0 ? 'Nada selecionado' : undefined;
   const blocked = disabledReason ?? none;
   const all = selectable > 0 && selected === selectable;
   return (
@@ -471,11 +471,11 @@ function Footer({
           checked={all ? true : selected > 0 ? 'indeterminate' : false}
           disabled={disabledReason !== undefined || selectable === 0}
           onCheckedChange={() => onSelectAll(!all)}
-          aria-label={all ? 'Select none' : 'Select all'}
+          aria-label={all ? 'Limpar seleção' : 'Selecionar todas'}
         />
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="type-label-14 text-foreground">
-            {selected} of {plural(selectable, 'change', 'changes')} selected
+            {selected} de {plural(selectable, 'alteração', 'alterações')} selecionada{selected === 1 ? '' : 's'}
           </p>
           {notes.map((note) => (
             <p key={note} className="type-caption text-muted-foreground">
@@ -487,16 +487,16 @@ function Footer({
       </div>
       <div className="flex items-center gap-1.5">
         <Button variant="ghost" disabled={blocked !== undefined} onClick={() => onDecide('reject')} title={blocked}>
-          {running && batch?.decision === 'reject' ? `Discarding ${progress}…` : `Discard ${selected}`}
+          {running && batch?.decision === 'reject' ? `Descartando ${progress}…` : `Descartar ${selected}`}
         </Button>
         <Button className="flex-1" disabled={blocked !== undefined} onClick={() => onDecide('approve')} title={blocked}>
           {running && batch?.decision === 'approve' ? (
             <>
               <Spinner />
-              Confirming {progress}…
+              Confirmando {progress}…
             </>
           ) : (
-            `Confirm ${plural(selected, 'change', 'changes')}`
+            `Confirmar ${plural(selected, 'alteração', 'alterações')}`
           )}
         </Button>
       </div>
@@ -515,7 +515,7 @@ function BatchList({ changes }: { changes: StagedAdChange[] }) {
   const more = changes.length - rows.length;
   return (
     <div className="max-h-60 overflow-y-auto rounded-md border border-border">
-      <ul aria-label="Changes in this batch" className="divide-y divide-border type-body-14">
+      <ul aria-label="Alterações neste lote" className="divide-y divide-border type-body-14">
         {rows.map((change) => {
           const name = change.targetName ?? change.ad?.name ?? change.adGroup?.name ?? change.campaign?.name ?? null;
           const object = [name, idOfUnnamed(change)].filter(Boolean).join(' · ');
@@ -532,7 +532,7 @@ function BatchList({ changes }: { changes: StagedAdChange[] }) {
             </li>
           );
         })}
-        {more > 0 ? <li className="px-2 py-1 text-muted-foreground">and {plural(more, 'other change', 'other changes')}</li> : null}
+        {more > 0 ? <li className="px-2 py-1 text-muted-foreground">e {plural(more, 'outra alteração', 'outras alterações')}</li> : null}
       </ul>
     </div>
   );
@@ -596,32 +596,32 @@ export function AdChangesPanel({
   const selected = new Set(picked.map(({ id }) => id));
   const impact = dailyBudgetImpact(picked);
   const disabledReason = !canDecide
-    ? 'Only the owner can confirm'
+    ? 'Apenas o proprietário pode confirmar'
     : busy
-      ? 'Madison is still answering'
+      ? 'A Madison ainda está respondendo'
       : running
-        ? 'A batch is running'
+        ? 'Um lote está em execução'
         : changes.length === 0
-          ? 'Nothing staged'
+          ? 'Nada preparado'
           : undefined;
 
   const onDecide = async (decision: Decision) => {
     setDiscardError(null);
-    const count = plural(picked.length, 'change', 'changes');
+    const count = plural(picked.length, 'alteração', 'alterações');
     const what = describeCounts({ counts: countChanges(picked), platforms: [...new Set(picked.map(({ platform }) => platform))] });
     const approved =
       decision === 'approve'
         ? await confirm({
-            title: `Confirm ${count}?`,
+            title: `Confirmar ${count}?`,
             description: <Lines lines={confirmLines([what, ...impact.lines, ...impact.notes, deleteWarning(picked) ?? ''])} />,
             extra: <BatchList changes={picked} />,
-            confirmLabel: `Confirm ${count}`,
+            confirmLabel: `Confirmar ${count}`,
             tone: 'default',
           })
         : await confirm({
-            title: `Discard ${count}?`,
+            title: `Descartar ${count}?`,
             extra: <BatchList changes={picked} />,
-            confirmLabel: `Discard ${count}`,
+            confirmLabel: `Descartar ${count}`,
           });
     if (approved) await run({ decision, changes: picked });
   };
@@ -655,18 +655,18 @@ export function AdChangesPanel({
   return (
     <>
       {tabs.length > 0 ? (
-        <SubNav aria-label="Change level" size="sm" items={tabs} value={level} onChange={setFilter} className="shrink-0 px-1.5" />
+        <SubNav aria-label="Nível da alteração" size="sm" items={tabs} value={level} onChange={setFilter} className="shrink-0 px-1.5" />
       ) : null}
       <div role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1.5">
         {error ? <Callout tone="danger">{error}</Callout> : null}
         {discardError ? <Callout tone="danger">{discardError}</Callout> : null}
         {loading ? (
-          <div className="space-y-1.5" aria-label="Loading staged ad changes">
+          <div className="space-y-1.5" aria-label="Carregando alterações de anúncios preparadas">
             <Skeleton className="h-(--size-control-md) w-full" />
             <Skeleton className="h-(--size-control-md) w-full" />
           </div>
         ) : shown.length === 0 && !error ? (
-          <EmptyState>No staged ad changes</EmptyState>
+          <EmptyState>Nenhuma alteração de anúncio preparada</EmptyState>
         ) : (
           <>
             <AdChangeSummary changes={shown} />

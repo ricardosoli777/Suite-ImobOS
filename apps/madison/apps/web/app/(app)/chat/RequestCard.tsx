@@ -109,8 +109,8 @@ function QuestionField({
         <label className={`${OPTION} cursor-text items-center ${other.trim() ? OPTION_CHOSEN : OPTION_IDLE}`}>
           <PencilLine aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <input
-            aria-label={`Other answer to: ${question.question}`}
-            placeholder={question.multiSelect ? 'Add another answer…' : 'Something else…'}
+            aria-label={`Outra resposta para: ${question.question}`}
+            placeholder={question.multiSelect ? 'Adicionar outra resposta…' : 'Outro…'}
             value={other}
             onChange={(event) => {
               onOther(event.target.value);
@@ -142,7 +142,7 @@ function QuestionSteps({ questions, step, answered }: { questions: ChatQuestion[
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         <span className="font-medium text-foreground">
-          Question {step + 1} of {questions.length}
+          Pergunta {step + 1} de {questions.length}
         </span>
         {questions.map((question, index) => (
           <span
@@ -213,16 +213,16 @@ function QuestionForm({
       <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-4 py-2.5">
         {several && step > 0 ? (
           <Button size="sm" variant="ghost" className={`${ACTION} mr-auto`} disabled={pending} onClick={() => setStep(step - 1)}>
-            Back
+            Voltar
           </Button>
         ) : null}
         {last || !current ? (
           <Button size="sm" className={PRIMARY} disabled={pending || !complete} onClick={submit}>
-            {pending ? 'Sending…' : 'Answer'}
+            {pending ? 'Enviando…' : 'Responder'}
           </Button>
         ) : (
           <Button size="sm" className={PRIMARY} disabled={pending || !answered(step)} onClick={advance}>
-            Next
+            Próxima
           </Button>
         )}
       </div>
@@ -299,14 +299,14 @@ function PermissionForm({
       ) : (
         <>
           <p className="text-sm text-foreground">
-            Madison wants to use <ToolName name={request.toolName} input={request.input} />
+            A Madison quer usar <ToolName name={request.toolName} input={request.input} />
           </p>
           <PermissionInput toolName={request.toolName} input={request.input} />
         </>
       )}
       <input
-        aria-label="Reason for denying"
-        placeholder="Reason, if you deny (Madison reads it)…"
+        aria-label="Motivo da recusa"
+        placeholder="Motivo, se recusar (a Madison lê)…"
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         disabled={pending}
@@ -319,7 +319,7 @@ function PermissionForm({
           disabled={pending}
           onClick={() => onRespond({ kind: 'permission', decision: 'allow', shownInput: request.input })}
         >
-          Allow
+          Permitir
         </Button>
         <Button
           size="sm"
@@ -328,7 +328,7 @@ function PermissionForm({
           disabled={pending}
           onClick={() => onRespond({ kind: 'permission', decision: 'deny', ...(reason.trim() ? { message: reason.trim() } : {}) })}
         >
-          Deny
+          Recusar
         </Button>
       </div>
     </div>
@@ -352,14 +352,14 @@ export function PlanForm({ request, pending, onRespond }: { request: PlanRequest
       {request.plan ? (
         <PlanDocument plan={request.plan} />
       ) : (
-        <p className="px-5 py-4 text-sm text-foreground">Madison wants to leave plan mode. The plan is in its messages above.</p>
+        <p className="px-5 py-4 text-sm text-foreground">A Madison quer sair do modo de planejamento. O plano está nas mensagens acima.</p>
       )}
       <div className="sticky bottom-0 rounded-b-md border-t border-border bg-card/95 px-4 py-2.5 backdrop-blur">
         {revising ? (
           <div className="space-y-2">
             <Textarea
-              aria-label="Feedback on the plan"
-              placeholder="What should change…"
+              aria-label="Comentários sobre o plano"
+              placeholder="O que deve mudar…"
               value={feedback}
               onChange={(event) => setFeedback(event.target.value)}
               disabled={pending}
@@ -373,20 +373,20 @@ export function PlanForm({ request, pending, onRespond }: { request: PlanRequest
                 disabled={pending || !feedback.trim()}
                 onClick={() => onRespond({ kind: 'plan', decision: 'reject', feedback: feedback.trim() })}
               >
-                {pending ? 'Sending…' : 'Send feedback'}
+                {pending ? 'Enviando…' : 'Enviar comentários'}
               </Button>
               <Button size="sm" variant="outline" className={ACTION} disabled={pending} onClick={() => setRevising(false)}>
-                Cancel
+                Cancelar
               </Button>
             </div>
           </div>
         ) : (
           <div className="flex gap-2">
             <Button size="sm" className={PRIMARY} disabled={pending} onClick={() => onRespond({ kind: 'plan', decision: 'approve' })}>
-              Approve plan
+              Aprovar plano
             </Button>
             <Button size="sm" variant="outline" className={ACTION} disabled={pending} onClick={() => setRevising(true)}>
-              Request changes
+              Pedir alterações
             </Button>
           </div>
         )}
@@ -406,7 +406,7 @@ function SettledPlan({ plan }: { plan: string }) {
         onClick={() => setShown(!shown)}
         className="ml-auto shrink-0 text-[11px] font-medium hover:text-foreground"
       >
-        {shown ? 'Hide plan' : 'Show plan'}
+        {shown ? 'Ocultar plano' : 'Mostrar plano'}
       </button>
       {shown ? (
         <div className="order-last mt-1.5 basis-full overflow-clip rounded-md border border-border">
@@ -418,30 +418,30 @@ function SettledPlan({ plan }: { plan: string }) {
 }
 
 const TITLES: Record<ChatRequest['kind'], string> = {
-  question: 'Madison has a question',
-  permission: 'Permission needed',
-  plan: 'Plan ready for review',
+  question: 'A Madison tem uma pergunta',
+  permission: 'Permissão necessária',
+  plan: 'Plano pronto para revisão',
 };
 const ICONS: Record<ChatRequest['kind'], LucideIcon> = { question: MessageCircleQuestion, permission: ShieldQuestion, plan: ListChecks };
 
 const CANCELLED: Record<string, string> = {
-  interrupted: 'the turn was interrupted',
-  closed: 'the chat was closed',
-  aborted: 'the turn was aborted',
-  restart: 'Madison restarted',
-  expired: 'nobody answered in time',
+  interrupted: 'o turno foi interrompido',
+  closed: 'a conversa foi fechada',
+  aborted: 'o turno foi cancelado',
+  restart: 'a Madison reiniciou',
+  expired: 'ninguém respondeu a tempo',
 };
 
 function describeOutcome({ request, outcome }: { request: ChatRequest; outcome: RequestOutcome }): ReactNode {
-  if (outcome.resolution.cancelled === true) return `Cancelled: ${CANCELLED[String(outcome.resolution.reason)] ?? 'nobody answered'}`;
-  const by = outcome.resolvedBy ? ` by ${whoIs(outcome.resolvedBy)}` : ' when the turn was interrupted';
+  if (outcome.resolution.cancelled === true) return `Cancelado: ${CANCELLED[String(outcome.resolution.reason)] ?? 'ninguém respondeu'}`;
+  const by = outcome.resolvedBy ? ` por ${whoIs(outcome.resolvedBy)}` : ' quando o turno foi interrompido';
   if (request.kind === 'question') {
     const answers = Object.values((outcome.resolution.answers ?? {}) as Record<string, string>).join(' · ');
-    return answers ? `Answered${by}: ${answers}` : `Closed${by}`;
+    return answers ? `Respondido${by}: ${answers}` : `Fechado${by}`;
   }
   const decision = String(outcome.resolution.decision ?? 'closed');
-  const verdict = { allow: 'Allowed', deny: 'Denied', approve: 'Approved', reject: 'Rejected' }[decision] ?? 'Closed';
-  if (request.kind !== 'permission') return `${verdict} plan${by}`;
+  const verdict = { allow: 'Permitido', deny: 'Recusado', approve: 'Aprovado', reject: 'Rejeitado' }[decision] ?? 'Fechado';
+  if (request.kind !== 'permission') return `Plano ${verdict.toLowerCase()}${by}`;
   const action = actionCall({ name: request.toolName, input: request.input });
   if (action)
     return (
@@ -520,7 +520,7 @@ export function RequestCard({
     <>
       <p className="not-prose hidden items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground xl:flex">
         <Icon className="size-3.5 shrink-0" />
-        Plan ready for review in Changes
+        Plano pronto para revisão em Alterações
       </p>
       {card}
     </>

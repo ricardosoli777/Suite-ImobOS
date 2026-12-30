@@ -1,25 +1,26 @@
-// The areas Madison had in Zernio's app, each now its own page, and Rules.
-// Icons are picked in AppShell, so this list stays free of React and testable in Node.
+// As áreas do Madison no imobOS, cada uma em sua própria página, além de Regras.
+// Os ícones são escolhidos em AppShell (por href), mantendo esta lista livre de React e testável em Node.
 export const APP_NAV = [
-  { href: '/', label: 'Monitoring' },
+  { href: '/', label: 'Monitoramento' },
   { href: '/chat', label: 'Chat' },
-  { href: '/rules', label: 'Rules' },
-  { href: '/brain', label: 'Brain' },
+  { href: '/rules', label: 'Regras' },
+  { href: '/brain', label: 'Cérebro' },
 ] as const;
 
-/** The ad accounts that Madison works on. A self-hosted Madison and each workspace of the cloud have it. */
-export const ACCOUNTS_NAV = { href: '/ad-accounts', label: 'Ad accounts' } as const;
+/** As contas de anúncio monitoradas pelo Madison. */
+export const ACCOUNTS_NAV = { href: '/ad-accounts', label: 'Contas de anúncio' } as const;
 
-/** A self-hosted Madison and each workspace of the cloud have it: a row of the account menu (UserMenu), not of the nav. */
-export const SETTINGS_NAV = { href: '/settings', label: 'Settings' } as const;
+/** Configurações no menu da conta (UserMenu), fora da navegação principal. */
+export const SETTINGS_NAV = { href: '/settings', label: 'Configurações' } as const;
 
-/** The set-up steps of the product app (self-hosted, or a workspace of the cloud): first in the nav until the set-up is done, then only a link in Settings. */
-export const SETUP_NAV = { href: '/setup', label: 'Set up' } as const;
+/** Passos iniciais de configuração: aparecem primeiro na barra até concluir, depois apenas via Configurações. */
+export const SETUP_NAV = { href: '/setup', label: 'Configuração inicial' } as const;
 
-/** The export and the delete of a hosted workspace, for its owner, until the set-up is finished: then they are in Settings. */
-export const YOUR_DATA_NAV = { href: '/setup/your-data', label: 'Your data' } as const;
+/** Exportação e exclusão de dados de workspace hospedado. */
+export const YOUR_DATA_NAV = { href: '/setup/your-data', label: 'Seus dados' } as const;
 
 export type AppNavLabel = (typeof APP_NAV)[number]['label'] | (typeof ACCOUNTS_NAV)['label'] | (typeof SETUP_NAV)['label'];
+export type AppNavHref = (typeof APP_NAV)[number]['href'] | (typeof ACCOUNTS_NAV)['href'] | (typeof SETUP_NAV)['href'];
 
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
@@ -32,11 +33,10 @@ export interface Crumb {
 }
 
 /**
- * Where a page sits, for the top bar's breadcrumb, as Zernio's app names its Madison pages: the section; a report sits
- * under Chat, whose crumb opens the chat page (the report's own back link opens its conversation).
+ * Trilha exibida na barra superior (breadcrumb). Um relatório fica abaixo de Chat.
  */
 export function appTrail(pathname: string): Crumb[] {
-  if (pathname.startsWith('/reports/')) return [{ name: 'Chat', href: '/chat' }, { name: 'Report' }];
+  if (pathname.startsWith('/reports/')) return [{ name: 'Chat', href: '/chat' }, { name: 'Relatório' }];
   const section = [...APP_NAV, ACCOUNTS_NAV, SETTINGS_NAV, SETUP_NAV].find(({ href }) => isNavActive(pathname, href));
-  return [{ name: section?.label ?? 'Madison' }];
+  return [{ name: section?.label ?? 'imobOS · Anúncios' }];
 }

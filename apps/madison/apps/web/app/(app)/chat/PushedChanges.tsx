@@ -62,7 +62,7 @@ function withoutOwnName({ creates, diff, targetName }: StagedAdChange): StagedAd
 }
 
 /** What to do about a change whose result is not known. */
-const CHECK_ACCOUNT = 'Check the ad account';
+const CHECK_ACCOUNT = 'Verifique a conta de anúncio';
 
 function Values({ change, leftOut, unknown }: { change: StagedAdChange; leftOut: number; unknown: boolean }) {
   const { fields, ids } = changeFields({
@@ -76,12 +76,12 @@ function Values({ change, leftOut, unknown }: { change: StagedAdChange; leftOut:
       path: change.request?.path ?? null,
     },
   });
-  const own = [{ label: 'Ad account', value: change.adAccountId }, ...(change.targetId ? [{ label: 'ID', value: change.targetId }] : [])];
+  const own = [{ label: 'Conta de anúncio', value: change.adAccountId }, ...(change.targetId ? [{ label: 'ID', value: change.targetId }] : [])];
   return (
     <div className="space-y-2 pb-2 pl-8 pr-1">
       {unknown ? <p className="type-body-14 text-foreground">{CHECK_ACCOUNT}</p> : null}
-      <ChangeFieldList fields={fields} label={change.creates ? 'Values' : 'Changed values'} />
-      {leftOut > 0 ? <p className="type-body-14 text-muted-foreground">{plural(leftOut, 'more value')} not kept</p> : null}
+      <ChangeFieldList fields={fields} label={change.creates ? 'Valores' : 'Valores alterados'} />
+      {leftOut > 0 ? <p className="type-body-14 text-muted-foreground">{leftOut === 1 ? '1 valor adicional' : `${leftOut} valores adicionais`} não mantidos</p> : null}
       <p className="break-words type-caption text-muted-foreground">
         {[...own, ...ids].map(({ label, value }) => `${label} ${value}`).join(' · ')}
       </p>
@@ -93,12 +93,12 @@ function Values({ change, leftOut, unknown }: { change: StagedAdChange; leftOut:
 function PushedRow({ row, timeZone }: { row: PushedChange; timeZone: string }) {
   const [open, setOpen] = useState(false);
   const change = placed(row);
-  const title = change ? titleOf(change) : 'Ad change';
+  const title = change ? titleOf(change) : 'Alteração de anúncio';
   const text = (
     <span className="min-w-0 flex-1">
       <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <span className="min-w-0 break-words type-label-14 text-foreground">{title}</span>
-        {row.outcome === 'unknown' ? <StatusPill label="Result unknown" variant="warning" size="sm" /> : null}
+        {row.outcome === 'unknown' ? <StatusPill label="Resultado desconhecido" variant="warning" size="sm" /> : null}
       </span>
       {change?.targetName ? <span className="block break-words type-body-14 text-foreground">{change.targetName}</span> : null}
       {change || row.outcome !== 'unknown' ? null : <span className="block type-body-14 text-foreground">{CHECK_ACCOUNT}</span>}
@@ -129,12 +129,12 @@ export function PushedChangesPanel({ pushed }: { pushed: ReturnType<typeof usePu
   const timeZone = useViewerTimeZone();
   const { changes, isPending, error, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = pushed;
   return (
-    <div role="tabpanel" aria-label="Pushed" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
+    <div role="tabpanel" aria-label="Publicadas" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1.5">
       {error ? <RetryCallout onRetry={() => void refetch()}>{error.message}</RetryCallout> : null}
       {isPending && !error ? <Skeleton className="h-10 w-full" /> : null}
-      {!isPending && !error && changes.length === 0 ? <EmptyState>No pushed ad changes</EmptyState> : null}
+      {!isPending && !error && changes.length === 0 ? <EmptyState>Nenhuma alteração de anúncio publicada</EmptyState> : null}
       {changes.length > 0 ? (
-        <ul aria-label="Pushed ad changes" className="divide-y divide-border">
+        <ul aria-label="Alterações de anúncios publicadas" className="divide-y divide-border">
           {changes.map((row) => (
             <PushedRow key={row.id} row={row} timeZone={timeZone} />
           ))}
@@ -142,7 +142,7 @@ export function PushedChangesPanel({ pushed }: { pushed: ReturnType<typeof usePu
       ) : null}
       {hasNextPage ? (
         <Button variant="ghost" size="sm" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-          Show more
+          Mostrar mais
         </Button>
       ) : null}
     </div>
@@ -154,7 +154,7 @@ export function PublishedFilesList({ published }: { published: PublishedFiles[] 
   const timeZone = useViewerTimeZone();
   if (published.length === 0) return null;
   return (
-    <ul aria-label="Published files" className="divide-y divide-border">
+    <ul aria-label="Arquivos publicados" className="divide-y divide-border">
       {published.toReversed().map(({ seq, files, by, at, sha }) => (
         <li key={seq} className="px-1 py-1.5">
           {files.map((path) => (
@@ -163,7 +163,7 @@ export function PublishedFilesList({ published }: { published: PublishedFiles[] 
             </p>
           ))}
           <p className="break-words type-caption text-muted-foreground">
-            {['Published', sha?.slice(0, 7), formatDateTime({ iso: at, timeZone, withYear: true }), whoIs(by)].filter(Boolean).join(' · ')}
+            {['Publicado', sha?.slice(0, 7), formatDateTime({ iso: at, timeZone, withYear: true }), whoIs(by)].filter(Boolean).join(' · ')}
           </p>
         </li>
       ))}
@@ -175,8 +175,8 @@ export function PublishedFilesList({ published }: { published: PublishedFiles[] 
 export function pushedWords({ changes, more, files }: { changes: PushedChange[]; more: boolean; files: number }): string | null {
   const done = changes.filter(({ outcome }) => outcome === 'pushed').length;
   const unknown = changes.length - done;
-  if (changes.length === 0) return files > 0 ? `${plural(files, 'file')} published` : null;
-  const pushed = more ? `${done}+ changes pushed` : `${plural(done, 'change')} pushed`;
-  if (done === 0) return `${plural(unknown, 'result')} unknown`;
-  return unknown > 0 ? `${pushed}, ${unknown} unknown` : pushed;
+  if (changes.length === 0) return files > 0 ? `${plural(files, 'arquivo')} ${files === 1 ? 'publicado' : 'publicados'}` : null;
+  const pushed = more ? `${done}+ alterações publicadas` : `${done === 1 ? '1 alteração publicada' : `${done} alterações publicadas`}`;
+  if (done === 0) return `${unknown === 1 ? '1 resultado desconhecido' : `${unknown} resultados desconhecidos`}`;
+  return unknown > 0 ? `${pushed}, ${unknown} ${unknown === 1 ? 'desconhecido' : 'desconhecidos'}` : pushed;
 }

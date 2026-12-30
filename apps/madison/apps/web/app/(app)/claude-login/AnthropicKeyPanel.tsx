@@ -20,7 +20,7 @@ import { CLAUDE_LOGIN_KEY } from './claude-login-api';
 import { SubscriptionLogin, useThisComputer } from './SubscriptionLogin';
 
 /** Shown as text. The other messages are for a screen reader: the check mark, or the empty field, shows the rest. */
-const UNCHECKED = 'Saved. Madison could not check this key. The first chat shows if it works.';
+const UNCHECKED = 'Salvo. O Madison não conseguiu validar esta chave agora. O primeiro chat confirmará se funciona.';
 
 /**
  * The Anthropic API key of a self-hosted Madison, in the Claude row of the first-run page and of Settings. With no key it has a
@@ -76,10 +76,10 @@ export function AnthropicKeyPanel({
       const answer = await saveAnthropicKey(typed);
       queryClient.setQueryData(ANTHROPIC_KEY_KEY, answer.key);
       setTyping(false);
-      setDone(answer.checked ? 'Saved. Anthropic accepted the key.' : UNCHECKED);
+      setDone(answer.checked ? 'Salvo. A Anthropic aceitou a chave.' : UNCHECKED);
       // The agent takes the key and looks at its login again: the state follows in a moment.
       await refreshLogin();
-    }, 'The key is not saved. Try again.');
+    }, 'A chave não foi salva. Tente novamente.');
     // With no answer the key can still be saved: the page looks again.
     if (!saved) void queryClient.invalidateQueries({ queryKey: ANTHROPIC_KEY_KEY });
   };
@@ -89,13 +89,13 @@ export function AnthropicKeyPanel({
     const removed = await run(async () => {
       queryClient.setQueryData(ANTHROPIC_KEY_KEY, await removeAnthropicKey());
       setAsksRemove(false);
-      setDone('Removed.');
+      setDone('Removida.');
       await refreshLogin();
-    }, 'The key is not removed. Try again.');
+    }, 'A chave não foi removida. Tente novamente.');
     if (!removed) void queryClient.invalidateQueries({ queryKey: ANTHROPIC_KEY_KEY });
   };
 
-  if (isPending) return <Skeleton className="h-16 w-full" aria-label="Loading the Anthropic API key" />;
+  if (isPending) return <Skeleton className="h-16 w-full" aria-label="Carregando a API Key Anthropic" />;
   // A later read that fails changes nothing: what is open here, such as a login, goes on.
   if (!key)
     return (
@@ -103,24 +103,24 @@ export function AnthropicKeyPanel({
         tone="danger"
         action={
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
-            Try again
+            Tentar novamente
           </Button>
         }
       >
-        Madison could not read its Anthropic API key.
+        O Madison não conseguiu ler a API Key Anthropic.
       </Callout>
     );
   // The agent's own login wins. A key saved here before is not used: it can be removed, so that it does not come back later.
   if (key.inSettings) {
     if (key.source === 'none') return null;
     return (
-      <div className="space-y-2" role="group" aria-label="Anthropic API key">
+      <div className="space-y-2" role="group" aria-label="API Key Anthropic">
         {problem ? <Callout tone="danger">{problem}</Callout> : null}
         <p className="text-sm text-muted-foreground">
-          A key saved in Madison is not used: the Claude login of the agent&apos;s settings wins.
+          A chave salva no Madison não está em uso: o login do Claude nas configurações do agente tem prioridade.
         </p>
         <Button type="button" size="sm" variant="ghost" loading={busy} onClick={() => void remove()}>
-          {busy ? 'Removing…' : 'Remove saved key'}
+          {busy ? 'Removendo…' : 'Remover chave salva'}
         </Button>
       </div>
     );
@@ -137,15 +137,15 @@ export function AnthropicKeyPanel({
           </p>
         ) : null}
         <Button type="button" size="sm" variant="outline" className="w-fit" onClick={() => setAsked(true)}>
-          Use an Anthropic API key
+          Usar uma API Key Anthropic
         </Button>
       </>
     );
   return (
     <div className="space-y-3">
-      <div className="space-y-3" role="group" aria-label="Anthropic API key">
+      <div className="space-y-3" role="group" aria-label="API Key Anthropic">
         {key.source === 'unreadable' ? (
-          <p className="text-sm text-muted-foreground">Madison cannot open the saved key. Paste it again.</p>
+          <p className="text-sm text-muted-foreground">O Madison não conseguiu abrir a chave salva. Cole-a novamente.</p>
         ) : null}
         {done && !problem ? (
           <p role="status" className={done === UNCHECKED ? 'text-sm text-muted-foreground' : 'sr-only'}>
@@ -158,7 +158,7 @@ export function AnthropicKeyPanel({
           // A person who types here keeps the field, and what the save says, when the other login starts to work meanwhile.
           <form onSubmit={save} onInput={() => setAsked(true)} className="space-y-2">
             <Label htmlFor="anthropic-key" className={titled ? undefined : 'sr-only'}>
-              Anthropic API key
+              API Key Anthropic
             </Label>
             <div className="flex flex-wrap gap-2">
               <Input
@@ -173,7 +173,7 @@ export function AnthropicKeyPanel({
                 className="min-w-0 flex-1 basis-40"
               />
               <Button type="submit" loading={busy} disabled={!key.canStore}>
-                {busy ? 'Checking…' : 'Save'}
+                {busy ? 'Verificando…' : 'Salvar'}
               </Button>
               {typing && stored ? (
                 <Button
@@ -185,14 +185,14 @@ export function AnthropicKeyPanel({
                     setTyping(false);
                   }}
                 >
-                  Cancel
+                  Cancelar
                 </Button>
               ) : null}
             </div>
             {key.canStore ? null : (
               <p className="text-sm text-foreground">
                 <ErrorMark />
-                Madison can store no key: MADISON_SECRET_KEY is not set.
+                O Madison não consegue salvar chaves: MADISON_SECRET_KEY não está definida.
               </p>
             )}
           </form>
@@ -200,18 +200,18 @@ export function AnthropicKeyPanel({
           <div className="space-y-2">
             {titled ? (
               <p className="flex items-center gap-1 text-sm font-medium text-foreground">
-                Anthropic API key
+                API Key Anthropic
                 {refused ? null : <SavedMark />}
               </p>
             ) : null}
             {asksRemove ? (
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm text-foreground">Remove the key?</p>
+                <p className="text-sm text-foreground">Remover a chave?</p>
                 <Button type="button" size="sm" variant="destructive" loading={busy} onClick={() => void remove()}>
-                  {busy ? 'Removing…' : 'Remove'}
+                  {busy ? 'Removendo…' : 'Remover'}
                 </Button>
                 <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAsksRemove(false)}>
-                  Cancel
+                  Cancelar
                 </Button>
               </div>
             ) : (
@@ -226,10 +226,10 @@ export function AnthropicKeyPanel({
                     setTyping(true);
                   }}
                 >
-                  Change
+                  Trocar
                 </Button>
                 <Button type="button" size="sm" variant="ghost" onClick={() => setAsksRemove(true)}>
-                  Remove
+                  Remover
                 </Button>
               </div>
             )}
@@ -238,11 +238,11 @@ export function AnthropicKeyPanel({
       </div>
       {/* The login is Claude Code's own, on Anthropic's page: this page has no claude.ai sign-in. */}
       {!subscription || signedIn || !thisComputer ? null : stored ? (
-        <SubscriptionWay label="Use your Claude subscription">
+        <SubscriptionWay label="Usar sua assinatura Claude">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-foreground">Your API key is used. Remove it to use your subscription.</p>
+            <p className="text-sm text-foreground">Sua API Key está em uso. Remova-a para usar sua assinatura.</p>
             <Button type="button" size="sm" variant="destructive" loading={busy} onClick={() => void remove()}>
-              {busy ? 'Removing…' : 'Remove key'}
+              {busy ? 'Removendo…' : 'Remover chave'}
             </Button>
           </div>
         </SubscriptionWay>

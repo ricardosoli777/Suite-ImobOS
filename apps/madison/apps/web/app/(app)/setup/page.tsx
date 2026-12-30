@@ -15,7 +15,7 @@ import { MemberSetup } from './MemberSetup';
 import { SetupPage } from './SetupPage';
 import { TeamIsHere } from './TeamIsHere';
 
-export const metadata = { title: 'Set up' };
+export const metadata = { title: 'Configuração inicial' };
 
 const DURING_SETUP = { duringSetup: true };
 

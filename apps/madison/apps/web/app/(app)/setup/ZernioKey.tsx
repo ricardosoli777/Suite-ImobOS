@@ -25,12 +25,12 @@ type Step = 'idle' | 'typing' | 'saving' | 'leaving';
 
 /** The button of the Zernio login, for what the install uses now. */
 const LOGIN_WORDS: Partial<Record<ZernioKeyStatus['source'], string>> = {
-  reconnect: 'Reconnect Zernio',
-  stored: 'Use your Zernio login',
+  reconnect: 'Reconectar Zernio',
+  stored: 'Usar seu login Zernio',
   // It works, but the person can want to give Madison more at Zernio, such as the right to write.
-  login: 'Connect again',
-  none: 'Log in with Zernio',
-  unreadable: 'Log in with Zernio',
+  login: 'Conectar novamente',
+  none: 'Entrar com Zernio',
+  unreadable: 'Entrar com Zernio',
 };
 
 /**
@@ -53,9 +53,9 @@ export function useZernioKeyChange(status: ZernioKeyStatus, from: LoginPage) {
       // The name of the owner may be another now (a new key is another person's); the sidebar is rendered by the server.
       router.refresh();
       setStep('idle');
-      toast.success('Zernio key saved.');
+      toast.success('Chave Zernio salva.');
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'The key is not changed. Try again.');
+      setProblem(error instanceof Error ? error.message : 'A chave não foi alterada. Tente novamente.');
       setStep(after);
       // With no answer the key can still be saved: the page looks again.
       void queryClient.invalidateQueries({ queryKey: SETUP_KEY });
@@ -110,18 +110,18 @@ export function ZernioKeyForm({
     <>
       <Button type="submit" form="zernio-key-form" size={size} loading={busy}>
         {busy || alone ? null : <KeyRound />}
-        {busy ? 'Checking…' : 'Add API key'}
+        {busy ? 'Verificando…' : 'Adicionar API Key'}
       </Button>
       {cancel ? (
         <Button type="button" size={size} variant="ghost" disabled={busy} onClick={cancel}>
-          Cancel
+          Cancelar
         </Button>
       ) : null}
     </>
   );
   return (
     <form id="zernio-key-form" onSubmit={save} className="space-y-2">
-      <Label htmlFor="zernio-key">Zernio API key</Label>
+      <Label htmlFor="zernio-key">API Key do Zernio</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           ref={inputRef}
@@ -149,7 +149,7 @@ export function ZernioKeyForm({
         rel="noreferrer"
         className="inline-block text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
       >
-        Make a key in Zernio
+        Criar chave no Zernio
         <ExternalLink className="ml-1 inline size-3.5" />
       </a>
     </form>
@@ -188,7 +188,7 @@ export function ZernioKey({ status, from, alone = false }: { status: ZernioKeySt
           ) : null}
           <Button type="button" size={alone ? 'lg' : 'sm'} variant="outline" disabled={leaving} onClick={startTyping}>
             {alone ? null : <KeyRound />}
-            {status.source === 'stored' ? 'Change' : 'Use an API key'}
+            {status.source === 'stored' ? 'Trocar' : 'Usar uma API Key'}
           </Button>
         </div>
       )}

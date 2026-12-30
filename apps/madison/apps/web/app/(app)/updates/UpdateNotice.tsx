@@ -18,7 +18,7 @@ const linkTo = (href: string, words: string) => (
     <a href={href} target="_blank" rel="noreferrer">
       {words}
       <ExternalLink aria-hidden />
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> (abre em nova aba)</span>
     </a>
   </Button>
 );
@@ -39,7 +39,7 @@ function Command({ command }: { command: string }) {
       </code>
       <Button type="button" size="sm" onClick={() => void copy()}>
         {copied ? <SquareCheck aria-hidden /> : <Copy aria-hidden />}
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? 'Copiado' : 'Copiar'}
       </Button>
     </div>
   );
@@ -58,12 +58,12 @@ export function UpdateNotice({ enabled, children }: { enabled: boolean; children
     <OpenPanel.Provider value={update ? { version: update.version, open: () => setOpened(true) } : null}>
       {children}
       {update ? (
-        <DrawerShell open={opened} onOpenChange={setOpened} title={`Update to ${update.version}`}>
+        <DrawerShell open={opened} onOpenChange={setOpened} title={`Atualizar para ${update.version}`}>
           <DrawerBody>
             {update.command ? <Command command={update.command} /> : null}
             <div className="flex flex-wrap gap-2">
-              {update.command ? null : linkTo(UPDATE_GUIDE, 'How to update')}
-              {linkTo(releasePage(update.version), 'What is new')}
+              {update.command ? null : linkTo(UPDATE_GUIDE, 'Como atualizar')}
+              {linkTo(releasePage(update.version), 'Novidades')}
             </div>
           </DrawerBody>
         </DrawerShell>
@@ -77,7 +77,7 @@ export function UpdateButton() {
   const panel = useContext(OpenPanel);
   const { setOpenMobile } = useSidebar();
   if (!panel) return null;
-  const words = `Update to ${panel.version}`;
+  const words = `Atualizar para ${panel.version}`;
   return (
     <SidebarMenu>
       <SidebarMenuItem>

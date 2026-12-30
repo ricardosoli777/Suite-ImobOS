@@ -11,11 +11,11 @@ import { EmptyState } from '../paged-list';
 import { todayIn, weekOfRuns, weekStart, type CalendarDay } from './routine-calendar';
 
 const dayLabel = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
 
 function weekLabel(monday: string): string {
   const format = (date: string, options: Intl.DateTimeFormatOptions) =>
-    new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
+    new Date(`${date}T00:00:00Z`).toLocaleDateString('pt-BR', { ...options, timeZone: 'UTC' });
   return `${format(monday, { day: 'numeric', month: 'short' })} – ${format(shiftDate(monday, 6), { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
@@ -73,31 +73,31 @@ export function RoutineCalendar({
         if (!open) onClose();
       }}
       size="xl"
-      title="Routine calendar"
+      title="Calendário de rotinas"
     >
       <DrawerBody>
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon-sm" aria-label="Previous week" onClick={() => setMonday(shiftDate(monday, -7))}>
+          <Button variant="outline" size="icon-sm" aria-label="Semana anterior" onClick={() => setMonday(shiftDate(monday, -7))}>
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="icon-sm" aria-label="Next week" onClick={() => setMonday(shiftDate(monday, 7))}>
+          <Button variant="outline" size="icon-sm" aria-label="Próxima semana" onClick={() => setMonday(shiftDate(monday, 7))}>
             <ChevronRight />
           </Button>
           <Button variant="outline" size="sm" disabled={monday === weekStart(today)} onClick={() => setMonday(weekStart(today))}>
-            Today
+            Hoje
           </Button>
           <h3 className="ml-2 text-sm font-medium text-foreground">{weekLabel(monday)}</h3>
         </div>
         {scheduled ? (
           <div className="overflow-x-auto rounded-md border border-border">
-            <ul aria-label="Week" className="grid min-w-[44rem] grid-cols-7">
+            <ul aria-label="Semana" className="grid min-w-[44rem] grid-cols-7">
               {days.map((day) => (
                 <DayColumn key={day.date} day={day} today={today} now={now} onOpen={onOpenRoutine} />
               ))}
             </ul>
           </div>
         ) : (
-          <EmptyState>No routine runs on a schedule.</EmptyState>
+          <EmptyState>Nenhuma rotina agendada.</EmptyState>
         )}
       </DrawerBody>
     </DrawerShell>

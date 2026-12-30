@@ -67,7 +67,7 @@ const STREAMED_WORDS = { animation: 'blurIn', duration: 350, easing: 'ease-out',
 function describeImage({ mediaType, bytes }: ChatImage): string {
   const format = mediaType.replace('image/', '').toUpperCase();
   const size = bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `Image attached (${format}, ${size})`;
+  return `Imagem anexada (${format}, ${size})`;
 }
 
 /** Where a chat's image is shown from: a signed-in route of this app, which asks madison-agentd on this computer for it. */
@@ -82,13 +82,13 @@ function UserImages({ sessionId, messageId, images }: { sessionId: string | null
   const previews = sentImagePreviews(messageId);
   const kept: AttachmentData[] =
     previews.length > 0
-      ? previews.map((url) => ({ id: url, type: 'file', url, mediaType: 'image/*', filename: 'Attached image' }))
+      ? previews.map((url) => ({ id: url, type: 'file', url, mediaType: 'image/*', filename: 'Imagem anexada' }))
       : images.map((image, index) => ({
           id: String(index),
           type: 'file',
           url: image.stored && sessionId ? chatImageUrl({ sessionId, messageId, index }) : '',
           mediaType: image.mediaType,
-          filename: image.stored && sessionId ? 'Attached image' : describeImage(image),
+          filename: image.stored && sessionId ? 'Imagem anexada' : describeImage(image),
         }));
   return (
     <Attachments variant={kept.some((data) => data.type === 'file' && data.url) ? 'grid' : 'inline'}>
@@ -116,7 +116,7 @@ function AssistantBlock({
   if (block.type !== 'thinking' || !block.thinking.trim()) return null;
   return (
     <Reasoning defaultOpen={false}>
-      <ReasoningTrigger getThinkingMessage={() => <p>Thought process</p>} />
+      <ReasoningTrigger getThinkingMessage={() => <p>Raciocínio</p>} />
       <ReasoningContent>{block.thinking}</ReasoningContent>
     </Reasoning>
   );
@@ -219,7 +219,7 @@ function ErrorNote({
         fix || onTryAgain ? (
           <div className="flex flex-wrap gap-2">
             {fix ? <FixButton fix={fix} /> : null}
-            {onTryAgain ? <WaitButton onPress={onTryAgain}>Try again</WaitButton> : null}
+            {onTryAgain ? <WaitButton onPress={onTryAgain}>Tentar novamente</WaitButton> : null}
           </div>
         ) : undefined
       }
@@ -233,7 +233,7 @@ function TurnEnd({ item, onTryAgain }: { item: Extract<TranscriptItem, { kind: '
   if (item.status === 'error')
     return (
       <ErrorNote failed onTryAgain={onTryAgain}>
-        Madison stopped before the answer was complete. Send your message again.
+        A Madison parou antes de concluir a resposta. Envie sua mensagem novamente.
       </ErrorNote>
     );
   return item.status === 'interrupted' ? <StateWord icon={CircleStop}>{STATE_LABELS.stopped}</StateWord> : null;
@@ -277,12 +277,12 @@ function UserEntry({
       <MessageContent>
         {item.planMode ? (
           <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-            <ListChecks className="h-3 w-3" /> Plan
+            <ListChecks className="h-3 w-3" /> Plano
           </p>
         ) : null}
         {isScheduledCheck(item.text) ? (
           <p className="flex items-center gap-1 text-2xs text-muted-foreground">
-            <CalendarClock className="h-3 w-3" /> Scheduled
+            <CalendarClock className="h-3 w-3" /> Agendada
           </p>
         ) : null}
         {item.text ? <CatalogText text={item.text} className="whitespace-pre-wrap break-words" /> : null}
@@ -293,8 +293,8 @@ function UserEntry({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Edit message"
-          title="Edit message"
+          aria-label="Editar mensagem"
+          title="Editar mensagem"
           onClick={() => setEditing(true)}
           className="-mt-1 ml-auto text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         >
@@ -462,7 +462,7 @@ function mergeAssistantRuns(items: TranscriptItem[]): TranscriptItem[] {
 
 /** A chat that waits in the line for so long says why. */
 const LONG_STEP_MS = 15 * 1000;
-const CLOUD_LINE = 'Madison works in other chats of this workspace now. This one starts by itself when one of them ends.';
+const CLOUD_LINE = 'A Madison está trabalhando em outras conversas deste espaço agora. Esta começa automaticamente quando uma delas terminar.';
 
 /** The one line of a chat that works: the time so far, once the message is stored, and the step when it has plain words. `slowText`: said under it after a while. */
 function Working({
@@ -516,7 +516,7 @@ function ThreadLoading() {
     <div
       className="flex flex-1 items-center justify-center animate-in fade-in-0 fill-mode-both duration-500 [animation-delay:200ms]"
       role="status"
-      aria-label="Loading the conversation"
+      aria-label="Carregando a conversa"
     >
       <WorkingMark className="size-8" />
     </div>
@@ -580,7 +580,7 @@ export function ChatThread({
   if (onReload && !outgoing)
     return (
       <div className="flex flex-1 items-center justify-center">
-        <ErrorState message="This conversation did not load" onRetry={onReload} retryLabel="Try again" />
+        <ErrorState message="Esta conversa não carregou" onRetry={onReload} retryLabel="Tentar novamente" />
       </div>
     );
   const entries = threadEntries({ transcript, outgoing, note });
@@ -592,11 +592,11 @@ export function ChatThread({
   // Only while the turn runs: a list the log left behind (a turn that never ended) is not shown on an idle chat.
   const subagents = state === 'working' || state === 'waiting' ? transcript.subagents : null;
   if (entries.length === 0 && !state) {
-    return <ConversationEmptyState icon={<LiveCat className="size-14" />} title="Start a conversation with Madison" description="" />;
+    return <ConversationEmptyState icon={<LiveCat className="size-14" />} title="Comece uma conversa com a Madison" description="" />;
   }
 
   return (
-    <Conversation className="min-h-0" aria-label="Messages">
+    <Conversation className="min-h-0" aria-label="Mensagens">
       <ConversationContent className="mx-auto w-full max-w-3xl gap-4 p-(--size-page-gutter)">
         {entries.map((item, index) => (
           <div
@@ -626,7 +626,7 @@ export function ChatThread({
         ))}
         {onReload ? (
           // The message on its way stays on screen: what became of it is in the chat that did not load.
-          <ErrorState size="inline" message="This conversation did not load" onRetry={onReload} retryLabel="Try again" />
+          <ErrorState size="inline" message="Esta conversa não carregou" onRetry={onReload} retryLabel="Tentar novamente" />
         ) : state === 'working' ? (
           <Working
             time={transcript.time}

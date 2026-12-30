@@ -23,8 +23,8 @@ export function CampaignSheet({
         if (!open) onClose();
       }}
       size="lg"
-      title="Campaign details"
-      description={<span className="sr-only">Notes, open signals and what Madison said about this campaign.</span>}
+      title="Detalhes da campanha"
+      description={<span className="sr-only">Notas, alertas abertos e análises do Madison sobre esta campanha.</span>}
     >
       <DrawerBody>
         {campaignId ? (

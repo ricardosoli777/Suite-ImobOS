@@ -45,13 +45,13 @@ function ModelRow({ keys }: { keys: CloudKeys }) {
     <ConnectionRow
       icon={<ProviderTile provider={provider} />}
       title={CLOUD_PROVIDER_LABELS[provider]}
-      detail={model ?? 'Default model'}
+      detail={model ?? 'Modelo padrão'}
       // With no button the state fits beside the name, also on a phone.
       tight={!(keys.canChange && needsFix(text))}
       text={text}
       actions={
         <Fix shown={keys.canChange && needsFix(text)} href={keyHref(name)}>
-          Add key
+          Adicionar chave
         </Fix>
       }
     />
@@ -61,7 +61,7 @@ function ModelRow({ keys }: { keys: CloudKeys }) {
 function AdsRow({ connection, canChange }: { connection: AdsConnection; canChange: boolean }) {
   const { platform, customerId, adAccountName, name, state, checking } = connection;
   // The pill says the state, and the button beside it what to do.
-  const known = state === 'not_found' ? { ...adsText(connection), label: 'Not found' } : adsText(connection);
+  const known = state === 'not_found' ? { ...adsText(connection), label: 'Não encontrada' } : adsText(connection);
   const text = checking ? ZERNIO_CHECKING : known;
   return (
     <ConnectionRow
@@ -73,7 +73,7 @@ function AdsRow({ connection, canChange }: { connection: AdsConnection; canChang
       text={text}
       actions={
         <Fix shown={canChange && needsFix(text)} href="/ad-accounts">
-          Open Ad accounts
+          Abrir Contas de anúncio
         </Fix>
       }
     />
@@ -94,21 +94,21 @@ export function CloudConnectionsPanel() {
   const checkAgain = () =>
     run(
       () => Promise.all([SETUP_KEY, CLOUD_KEYS_KEY].map((queryKey) => queryClient.refetchQueries({ queryKey }, { throwOnError: true }))),
-      'Madison could not check. Try again.',
+      'O Madison não conseguiu verificar. Tente novamente.',
     );
   if (setup.isPending || keysPending)
     return (
-      <SettingsPanel title="Connections">
+      <SettingsPanel title="Conexões">
         <div className="px-4 py-3">
-          <Skeleton className="h-24 w-full" aria-label="Loading the connections" />
+          <Skeleton className="h-24 w-full" aria-label="Carregando as conexões" />
         </div>
       </SettingsPanel>
     );
   if (!setup.data || !keys)
     return (
-      <SettingsPanel title="Connections">
+      <SettingsPanel title="Conexões">
         <div className="px-4 py-3">
-          <Problem onRetry={() => void checkAgain()}>Madison couldn&apos;t read its connections.</Problem>
+          <Problem onRetry={() => void checkAgain()}>O Madison não conseguiu ler as conexões.</Problem>
         </div>
       </SettingsPanel>
     );
@@ -117,16 +117,16 @@ export function CloudConnectionsPanel() {
   const { canChange } = keys;
   const zernio = cloudZernioText(keys, answer.setup, answer.reading);
   const byKey = usesZernioKey(keys);
-  const connects = keys.zernioLogin?.state === 'none' ? 'Connect' : 'Connect again';
-  const mayAllow = canChange && zernio.label === 'View only';
+  const connects = keys.zernioLogin?.state === 'none' ? 'Conectar' : 'Conectar novamente';
+  const mayAllow = canChange && zernio.label === 'Somente visualização';
   const chosen = ads.filter(({ customerId }) => customerId !== null);
   return (
     <SettingsPanel
-      title="Connections"
+      title="Conexões"
       action={
         <Button type="button" size="sm" variant="outline" loading={waiting} onClick={() => void checkAgain()}>
           {waiting ? null : <RefreshCw />}
-          {waiting ? 'Checking…' : 'Check again'}
+          {waiting ? 'Verificando…' : 'Verificar novamente'}
         </Button>
       }
     >
@@ -145,17 +145,17 @@ export function CloudConnectionsPanel() {
           actions={
             mayAllow ? (
               <Button type="button" size="sm" variant="outline" loading={allow.waiting} onClick={() => void allow.connect('allow')}>
-                Allow changes
+                Permitir alterações
               </Button>
             ) : byKey ? (
               <Fix shown={canChange && needsFix(zernio)} href={keyHref('zernio')}>
-                {keys.keys.zernio.state === 'set' ? 'Change key' : 'Add key'}
+                {keys.keys.zernio.state === 'set' ? 'Trocar chave' : 'Adicionar chave'}
               </Fix>
             ) : (
               <Fix
                 shown={canChange && needsFix(zernio)}
                 href="/settings#zernio-login"
-                label={connects === 'Connect' ? 'Connect Zernio' : undefined}
+                label={connects === 'Conectar' ? 'Conectar Zernio' : undefined}
               >
                 {connects}
               </Fix>
@@ -171,11 +171,11 @@ export function CloudConnectionsPanel() {
         {chosen.length === 0 ? (
           <ConnectionRow
             icon={<PlatformTile platform="ads" glyph={Megaphone} />}
-            title="Ad accounts"
-            text={{ label: 'None chosen', variant: 'warning', help: null }}
+            title="Contas de anúncio"
+            text={{ label: 'Nenhuma escolhida', variant: 'warning', help: null }}
             actions={
               <Fix shown={canChange} href="/ad-accounts">
-                Choose an ad account
+                Escolher uma conta de anúncio
               </Fix>
             }
           />

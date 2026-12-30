@@ -7,9 +7,9 @@ import { Copy, SquareCheck } from '@/components/ui/icons';
 
 /** Where the command runs. The one of scripts/setup has the folder of Madison in it, except for a folder name that a shell can misread. */
 function whereOf(command: string): string {
-  if (command.startsWith('claude ')) return 'Run this in a terminal on the computer where Madison runs, as the user that runs Claude Code.';
-  if (command.startsWith('scripts/')) return "Run this in Madison's folder, in a terminal on the computer where Madison runs.";
-  return 'Run this in a terminal on the computer where Madison runs.';
+  if (command.startsWith('claude ')) return 'Execute este comando no terminal do computador onde o Madison está rodando, com o usuário que executa o Claude Code.';
+  if (command.startsWith('scripts/')) return 'Execute este comando na pasta do Madison, no terminal do computador onde ele está rodando.';
+  return 'Execute este comando no terminal do computador onde o Madison está rodando.';
 }
 
 /**
@@ -32,7 +32,7 @@ export function CommandLine({ command, follows }: { command: string; follows: bo
     <div className="space-y-2">
       <p className="text-sm text-foreground">
         {whereOf(command)}
-        {follows ? ' This page goes on by itself.' : null}
+        {follows ? ' Esta página continua automaticamente.' : null}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {/* It wraps inside its box: on a phone it is longer than the screen, and it must not make the box wider. */}
@@ -41,7 +41,7 @@ export function CommandLine({ command, follows }: { command: string; follows: bo
         </code>
         <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
           {copied ? <SquareCheck aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copiado' : 'Copiar'}
         </Button>
       </div>
     </div>

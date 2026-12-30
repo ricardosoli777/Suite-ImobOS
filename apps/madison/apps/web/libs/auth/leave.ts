@@ -11,7 +11,7 @@ import { markEnding, takeDraft } from './signed-out';
 const SIGN_OUT_LIMIT_MS = 15_000;
 
 /** What a page says when `signOutHere` throws. */
-export const SIGN_OUT_FAILED = 'Madison could not log you out. Try again.';
+export const SIGN_OUT_FAILED = 'Não foi possível encerrar sua sessão. Tente novamente.';
 
 /** Signs this browser out, and clears what the app keeps in it for the signed-in person. The caller then leaves the page. It throws when no
  * answer says that the session is over: the caller stays, and says so. */

@@ -23,16 +23,16 @@ export function QueuedMessages({
   if (messages.length === 0) return null;
   const one = messages.length === 1;
   return (
-    <section aria-label="Queued messages" className="rounded-lg border border-border bg-muted/40 px-3 py-2">
+    <section aria-label="Mensagens na fila" className="rounded-lg border border-border bg-muted/40 px-3 py-2">
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <Clock className="size-3" />
         {messages[0]!.id === refusedId
           ? one
-            ? '1 message waits'
-            : `${messages.length} messages wait`
+            ? '1 mensagem aguardando'
+            : `${messages.length} mensagens aguardando`
           : one
-            ? 'Sends when Madison finishes'
-            : `${messages.length} messages send in order when Madison finishes`}
+            ? 'Envia quando a Madison terminar'
+            : `${messages.length} mensagens serão enviadas em ordem quando a Madison terminar`}
       </p>
       <ol className="mt-1 space-y-0.5">
         {messages.map((message, index) => {
@@ -47,10 +47,10 @@ export function QueuedMessages({
                 <>
                   <span className="shrink-0 text-xs text-foreground">
                     <ErrorMark />
-                    Not sent
+                    Não enviada
                   </span>
                   <Button type="button" variant="ghost" size="sm" onClick={onRetry} className="shrink-0">
-                    Send again
+                    Enviar novamente
                   </Button>
                 </>
               ) : null}
@@ -58,7 +58,7 @@ export function QueuedMessages({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove queued message ${index + 1}`}
+                aria-label={`Remover mensagem ${index + 1} da fila`}
                 onClick={() => onRemove(message.id)}
                 className="shrink-0 text-muted-foreground hover:text-foreground"
               >

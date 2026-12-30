@@ -48,24 +48,24 @@ type Figures = NonNullable<ReportEntry['figures']>;
 
 /** The six figures of every platform, what came in and what it bought first; none is a prediction or one platform's own. */
 function Tiles({ figures, currency, wide }: { figures: Figures; currency: string; wide: boolean }) {
-  const money = (value: number | null) => (value === null ? 'None' : formatMoney({ value, currency }));
+  const money = (value: number | null) => (value === null ? '—' : formatMoney({ value, currency }));
   return (
     <dl
       className={`grid grid-cols-2 gap-px border border-border bg-border ${wide ? 'sm:grid-cols-3 2xl:grid-cols-6' : '@md:grid-cols-3 @3xl:grid-cols-2'}`}
     >
-      <Tile icon={Wallet} label="Spend" value={money(figures.spend)} />
-      <Tile icon={Target} label="Conversions" value={formatNumber(figures.conversions)} />
+      <Tile icon={Wallet} label="Investimento" value={money(figures.spend)} />
+      <Tile icon={Target} label="Conversões" value={formatNumber(figures.conversions)} />
       <Tile icon={Receipt} label="CPA" value={money(figures.cpa)} />
       <Tile icon={Coins} label="CPC" value={money(figures.cpc)} />
-      <Tile icon={MousePointerClick} label="Clicks" value={formatNumber(figures.clicks)} />
-      <Tile icon={Eye} label="Impressions" value={formatNumber(figures.impressions)} />
+      <Tile icon={MousePointerClick} label="Cliques" value={formatNumber(figures.clicks)} />
+      <Tile icon={Eye} label="Impressões" value={formatNumber(figures.impressions)} />
     </dl>
   );
 }
 
 type Narrowed = ReportEntry['campaign'];
 
-const campaignLabel = (campaign: NonNullable<Narrowed>) => campaign.name ?? `Campaign ${campaign.id}`;
+const campaignLabel = (campaign: NonNullable<Narrowed>) => campaign.name ?? `Campanha ${campaign.id}`;
 
 /** What a folded report still says on its header line: the money in and what it bought, the same words on every platform. */
 function FoldedFigures({ figures, currency }: { figures: ReportEntry['figures']; currency: string }) {
@@ -73,7 +73,7 @@ function FoldedFigures({ figures, currency }: { figures: ReportEntry['figures'];
   return (
     // On a phone they go under the title, and the arrow stays beside it.
     <span className="text-sm tabular-nums text-muted-foreground max-sm:order-last max-sm:w-full max-sm:pl-10.5">
-      {formatMoney({ value: figures.spend, currency })} spend · {formatNumber(figures.conversions)} conversions
+      {formatMoney({ value: figures.spend, currency })} gastos · {formatNumber(figures.conversions)} conversões
       {figures.cpa === null ? null : <> · {formatMoney({ value: figures.cpa, currency })} CPA</>}
     </span>
   );
@@ -105,11 +105,11 @@ function ReportHeader({
         <PlatformLogo platform={entry.platform} size="lg" />
         <span className="min-w-0 flex-1 space-y-0.5">
           <span className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-medium text-foreground">{daily ? 'Daily' : 'Weekly'} report</h3>
-            {campaign ? <Tag tone="neutral">{campaignLabel(campaign)} only</Tag> : null}
+            <h3 className="text-base font-medium text-foreground">Relatório {daily ? 'diário' : 'semanal'}</h3>
+            {campaign ? <Tag tone="neutral">Apenas {campaignLabel(campaign)}</Tag> : null}
           </span>
           <span className="block text-sm text-muted-foreground">
-            {reportTitle({ entry, timeZone })} · figures {coveredDays(report)}
+            {reportTitle({ entry, timeZone })} · dados de {coveredDays(report)}
           </span>
         </span>
         {open ? null : <FoldedFigures figures={entry.figures} currency={currency} />}
@@ -122,14 +122,14 @@ function ReportHeader({
 /** Named after the ad account's day on which it was built, the day the date filter goes by for a report; its figures end days earlier, once conversions settle. */
 const reportTitle = ({ entry, timeZone }: { entry: ReportEntry; timeZone: string }) => formatDate({ iso: entry.builtAt, timeZone });
 
-const DAY_MONTH = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const DAY_MONTH = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'short' });
 
-/** `7 to 13 Dec`, or `29 Nov to 5 Dec` across a month end. */
+/** `7 a 13 dez.`, ou `29 nov. a 5 dez.` entre meses. */
 export function dayRange(first: string, last: string): string {
   const [from, to] = [first, last].map((day) => DAY_MONTH.formatToParts(new Date(`${day}T00:00:00Z`)));
   const part = (parts: Intl.DateTimeFormatPart[], type: 'day' | 'month') => parts.find((p) => p.type === type)?.value ?? '';
   const sameMonth = part(from, 'month') === part(to, 'month');
-  return `${part(from, 'day')}${sameMonth ? '' : ` ${part(from, 'month')}`} to ${part(to, 'day')} ${part(to, 'month')}`;
+  return `${part(from, 'day')}${sameMonth ? '' : ` ${part(from, 'month')}`} a ${part(to, 'day')} ${part(to, 'month')}`;
 }
 
 /** The week of figures a report reads, daily and weekly alike: seven days ending on its date. */
@@ -142,7 +142,7 @@ function coveredDays(report: ReportEntry['report']): string {
 function Proposals({ proposals }: { proposals: ReportItem['actions'] }) {
   if (proposals.length === 0) return null;
   return (
-    <ReportSection title="Actions">
+    <ReportSection title="Ações">
       <ol className="divide-y divide-border border border-border">
         {proposals.map((proposal, index) => (
           // Two proposals can have the same label.
@@ -170,14 +170,14 @@ const NOTICING_SHOWN = 4;
 function Watchlist({ watchlist }: { watchlist: Writeup['watchlist'] }) {
   if (watchlist.length === 0) return null;
   return (
-    <ReportSection title="Watchlist">
+    <ReportSection title="Monitorar de perto">
       <ul className="divide-y divide-border border-y border-border">
         {watchlist.map((watch) => (
           <li key={`${watch.campaignId}:${watch.concern}`} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-3 text-sm">
-            <Tag tone={watch.level === 'act' ? 'strong' : 'neutral'}>{watch.level === 'act' ? 'Act' : 'Watch'}</Tag>
+            <Tag tone={watch.level === 'act' ? 'strong' : 'neutral'}>{watch.level === 'act' ? 'Agir' : 'Observar'}</Tag>
             <span className="text-xs text-muted-foreground">{sentenceEnum(watch.concern)}</span>
             <span className="text-foreground">{watch.reason}</span>
-            <span className="text-xs text-muted-foreground">since {formatDay(watch.since)}</span>
+            <span className="text-xs text-muted-foreground">desde {formatDay(watch.since)}</span>
           </li>
         ))}
       </ul>
@@ -199,7 +199,7 @@ function MoreFromMadison({ count, foldable, children }: { count: number; foldabl
         className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
-        {open ? 'Show less' : `Notes, watchlist and changes (${count})`}
+        {open ? 'Mostrar menos' : `Notas, alertas e alterações (${count})`}
       </button>
       {open ? <div className={`space-y-5 ${revealMotion}`}>{children}</div> : null}
     </div>
@@ -209,12 +209,12 @@ function MoreFromMadison({ count, foldable, children }: { count: number; foldabl
 function MadisonRead({ item, campaign, numbers }: { item: ReportItem; campaign: Narrowed; numbers: ReactNode }) {
   const { writeup } = item;
   return (
-    <section aria-label="From Madison" className={`@container ${PAD} border-t border-border py-4`}>
+    <section aria-label="Análise do Madison" className={`@container ${PAD} border-t border-border py-4`}>
       <div className={numbers ? 'grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem]' : undefined}>
         {/* The title is in the column of the text, so the figures beside it start at the top of the report too. */}
         <div className="min-w-0 space-y-4">
           <h4 className="max-w-prose text-xl font-medium leading-snug tracking-tight text-foreground">
-            {campaign ? `On ${campaignLabel(campaign)}` : item.title}
+            {campaign ? `Sobre ${campaignLabel(campaign)}` : item.title}
           </h4>
           <div className="space-y-6">
             {writeup ? (
@@ -227,17 +227,17 @@ function MadisonRead({ item, campaign, numbers }: { item: ReportItem; campaign: 
                     ))
                   : null}
                 <Proposals proposals={item.actions} />
-                <BulletSection title="Worth noticing" items={writeup.noticing.slice(0, NOTICING_SHOWN)} />
+                <BulletSection title="Pontos de atenção" items={writeup.noticing.slice(0, NOTICING_SHOWN)} />
                 <MoreFromMadison
                   count={
                     writeup.noticing.slice(NOTICING_SHOWN).length + writeup.fyi.length + writeup.watchlist.length + writeup.changes.length
                   }
                   foldable={writeup.noticing.length + item.actions.length > 0}
                 >
-                  <BulletSection title="Also worth noticing" items={writeup.noticing.slice(NOTICING_SHOWN)} />
-                  <BulletSection title="For your information" items={writeup.fyi} />
+                  <BulletSection title="Outros pontos de atenção" items={writeup.noticing.slice(NOTICING_SHOWN)} />
+                  <BulletSection title="Para sua informação" items={writeup.fyi} />
                   <Watchlist watchlist={writeup.watchlist} />
-                  <BulletSection title="What changed" items={writeup.changes} />
+                  <BulletSection title="O que mudou" items={writeup.changes} />
                 </MoreFromMadison>
               </>
             ) : (
@@ -258,18 +258,18 @@ function NoRead({ entry, timeZone }: { entry: ReportEntry; timeZone: string }) {
   const askMadison = useAskMadison();
   return (
     <section
-      aria-label="From Madison"
+      aria-label="Análise do Madison"
       className={`${PAD} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-4`}
     >
       <div className="min-w-0 space-y-1">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Lightbulb className="h-4 w-4 text-muted-foreground" aria-hidden />
-          Madison&apos;s read
+          Análise do Madison
         </p>
-        <p className="text-sm text-muted-foreground">Madison is still writing about this report.</p>
+        <p className="text-sm text-muted-foreground">O Madison ainda está escrevendo a análise deste relatório.</p>
       </div>
       <Button size="sm" variant="outline" onClick={() => askMadison(reportAsk({ entry, timeZone }))}>
-        <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> Ask Madison
+        <MessageSquareText className="h-3.5 w-3.5" aria-hidden /> Perguntar ao Madison
       </Button>
     </section>
   );

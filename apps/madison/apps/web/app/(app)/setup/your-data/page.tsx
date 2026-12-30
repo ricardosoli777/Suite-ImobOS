@@ -7,7 +7,7 @@ import { readWorkspaceExit } from '@/libs/workspace-exit';
 
 import { YourData } from './YourData';
 
-export const metadata = { title: 'Your data' };
+export const metadata = { title: 'Seus dados' };
 
 /**
  * The members, the export and the delete of a hosted workspace before its set-up is finished, for an owner: a person who signed up and

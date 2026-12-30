@@ -32,7 +32,7 @@ export function NewRuleButton({ needs }: { needs: ModelNeed | null }) {
         loading={open && options.isFetching && !accounts}
         onClick={show}
       >
-        <Plus aria-hidden /> New rule
+        <Plus aria-hidden /> Nova regra
       </Button>
       {open && options.error && !accounts && !sameProblem(options.error.message, suggestions.error?.message) ? (
         <WaitProblem onRetry={() => void options.refetch()}>{options.error.message}</WaitProblem>

@@ -48,7 +48,7 @@ function AssetCard({
       )}
     >
       {file?.image ? (
-        <AssetPreview src={file.url} alt="" className={PREVIEW} fallback={<Placeholder icon={ImageOff} label="No preview" />} />
+        <AssetPreview src={file.url} alt="" className={PREVIEW} fallback={<Placeholder icon={ImageOff} label="Sem prévia" />} />
       ) : (
         <Placeholder icon={FileTextIcon} label={type} />
       )}
@@ -79,16 +79,16 @@ export function AssetsView({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search assets" className="min-w-48 flex-1" />
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar arquivos de mídia" className="min-w-48 flex-1" />
       </div>
       {folders.length === 0 ? (
         <EmptyState
           icon={Image}
-          title={search.trim() ? 'No asset matches' : 'No assets yet'}
+          title={search.trim() ? 'Nenhum arquivo encontrado' : 'Nenhum arquivo de mídia ainda'}
           message={
             search.trim()
-              ? 'Try another word from the title, the description or the path.'
-              : 'Files in the assets folder of the knowledge base show here.'
+              ? 'Tente outra palavra do título, da descrição ou do caminho.'
+              : 'Os arquivos na pasta de mídia da base de conhecimento aparecem aqui.'
           }
         />
       ) : null}

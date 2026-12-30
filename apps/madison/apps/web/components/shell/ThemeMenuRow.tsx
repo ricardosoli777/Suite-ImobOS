@@ -10,9 +10,9 @@ import { Monitor, Moon, Sun } from '@/components/ui/icons';
 type ThemeChoice = 'light' | 'dark' | 'system';
 
 const CHOICES: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', label: 'Claro', icon: Sun },
+  { value: 'dark', label: 'Escuro', icon: Moon },
+  { value: 'system', label: 'Sistema', icon: Monitor },
 ];
 
 const isChoice = (theme: string | undefined): theme is ThemeChoice => theme === 'light' || theme === 'dark' || theme === 'system';
@@ -47,7 +47,7 @@ export function ThemeMenuRow() {
   return (
     <div className="look-v2:px-1.5 flex items-center justify-between gap-2 px-2 py-1">
       <span id={labelId} className="text-sm text-foreground">
-        Theme
+        Tema
       </span>
       <DropdownMenuRadioGroup
         aria-labelledby={labelId}

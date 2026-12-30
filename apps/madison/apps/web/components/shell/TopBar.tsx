@@ -28,7 +28,7 @@ export function Breadcrumb({ trail, badge = null }: { trail: Crumb[]; badge?: Re
         size="inline"
         onClick={toggleSidebar}
         id={`${id}-toggle`}
-        aria-label="Toggle sidebar"
+        aria-label="Alternar barra lateral"
         aria-labelledby={isMobile && badge ? `${id}-toggle ${id}-badge` : undefined}
         aria-expanded={isMobile ? openMobile : open}
         className="shrink-0 text-muted-foreground look-v2:hover:bg-transparent hover:text-foreground max-lg:-ml-3 max-lg:-mr-3 max-lg:size-12"
@@ -38,7 +38,7 @@ export function Breadcrumb({ trail, badge = null }: { trail: Crumb[]; badge?: Re
           {isMobile && badge ? <CornerBadge id={`${id}-badge`}>{badge}</CornerBadge> : null}
         </span>
       </Button>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 type-pixel-14 text-foreground">
+      <nav aria-label="Navegação estrutural" className="flex min-w-0 items-center gap-1.5 type-pixel-14 text-foreground">
         {crumbs.map(({ name, href }, index) => {
           const current = index === crumbs.length - 1;
           return (

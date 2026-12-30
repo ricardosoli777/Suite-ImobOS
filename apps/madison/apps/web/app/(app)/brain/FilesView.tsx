@@ -19,16 +19,16 @@ export async function fetchCompanyTree(): Promise<CompanyTree> {
   const response = await timedFetch('/api/brain/files', { cache: 'no-store' });
   leaveWhenSignedOut(response);
   if (response.status === 404) throw new NoCompanyFolderError();
-  if (!response.ok) throw new Error(`Files answered ${response.status}`);
+  if (!response.ok) throw new Error(`Arquivos respondeu ${response.status}`);
   return response.json() as Promise<CompanyTree>;
 }
 
 async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success('Copied');
+    toast.success('Copiado');
   } catch {
-    toast.error("Couldn't copy");
+    toast.error('Não foi possível copiar');
   }
 }
 
@@ -37,16 +37,16 @@ function FolderPath({ tree }: { tree: CompanyTree }) {
   return (
     <div className="flex items-center gap-2 border-b border-border p-2 text-xs">
       <code className="min-w-0 flex-1 truncate rounded-sm bg-muted px-2 py-1 font-mono" title={tree.hostPath}>
-        {tree.hostPathRelative ? `${tree.hostPath}${tree.hostPath.startsWith('./') ? ' in' : ', from'} your Madison folder` : tree.hostPath}
+        {tree.hostPathRelative ? `${tree.hostPath}${tree.hostPath.startsWith('./') ? ' em' : ', de'} sua pasta da Madison` : tree.hostPath}
       </code>
       <Button
         variant="outline"
         size="sm"
         className="h-7 shrink-0 text-xs"
         onClick={() => void copyText(tree.hostPath)}
-        aria-label="Copy the folder path"
+        aria-label="Copiar o caminho da pasta"
       >
-        <Copy aria-hidden /> Copy
+        <Copy aria-hidden /> Copiar
       </Button>
     </div>
   );
@@ -126,7 +126,7 @@ function Branch({
                 />
               ) : (
                 <p className="py-1 text-xs text-muted-foreground" style={{ paddingLeft: `${(depth + 1) * 0.875 + 1.5}rem` }}>
-                  {cut ? 'Not listed' : 'Empty'}
+                  {cut ? 'Não listado' : 'Vazia'}
                 </p>
               )
             ) : null}
@@ -153,11 +153,11 @@ export function FilesView({ tree }: { tree: CompanyTree }) {
       {tree.hostPath ? <FolderPath tree={tree} /> : null}
       {tree.children.length === 0 ? (
         <div className="p-4">
-          <EmptyState icon={Folder} title="The company folder is empty" message="Files you add to it show here." />
+          <EmptyState icon={Folder} title="A pasta da empresa está vazia" message="Os arquivos adicionados a ela aparecem aqui." />
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(8rem,2fr)_3fr] md:grid-cols-[18rem_1fr] md:grid-rows-1">
-          <nav aria-label="Company folder" className="min-h-0 overflow-auto border-b border-border p-2 md:border-b-0 md:border-r">
+          <nav aria-label="Pasta da empresa" className="min-h-0 overflow-auto border-b border-border p-2 md:border-b-0 md:border-r">
             <Branch
               nodes={tree.children}
               depth={0}
@@ -169,7 +169,7 @@ export function FilesView({ tree }: { tree: CompanyTree }) {
             />
             {tree.truncated ? (
               <p className="p-2 text-xs text-muted-foreground">
-                This folder is big: not every file is listed (at most {MAX_TREE_ENTRIES} entries, the top levels first).
+                Esta pasta é grande: nem todos os arquivos estão listados (no máximo {MAX_TREE_ENTRIES} entradas, níveis superiores primeiro).
               </p>
             ) : null}
           </nav>
@@ -177,7 +177,7 @@ export function FilesView({ tree }: { tree: CompanyTree }) {
             {selected ? (
               <BrainFile key={selected} path={selected} from="file" heading />
             ) : (
-              <p className="text-sm text-muted-foreground">Choose a file to read it.</p>
+              <p className="text-sm text-muted-foreground">Escolha um arquivo para lê-lo.</p>
             )}
           </div>
         </div>

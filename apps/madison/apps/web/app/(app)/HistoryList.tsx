@@ -10,15 +10,15 @@ import { Tag, type Tone } from './tone';
 import { useMoment } from './use-moment';
 
 const TYPE_LABELS: Record<Exclude<EventType, 'change'>, string> = {
-  opened: 'New problems',
-  escalated: 'Got worse',
-  resolved: 'Back to normal',
-  acked: 'Cleared',
-  snoozed: 'Snoozed',
-  unsnoozed: 'Snooze ended',
-  'run-failed': 'Failed checks',
+  opened: 'Novos problemas',
+  escalated: 'Piorou',
+  resolved: 'Voltou ao normal',
+  acked: 'Resolvido',
+  snoozed: 'Adiado',
+  unsnoozed: 'Adiamento encerrado',
+  'run-failed': 'Verificações com falha',
 };
-const TYPE_OPTIONS = [{ value: ALL, label: 'All activity' }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))];
+const TYPE_OPTIONS = [{ value: ALL, label: 'Toda atividade' }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))];
 
 const EVENT_TONE: Record<HistoryTone, Tone> = { critical: 'danger', warn: 'warning', info: 'info', good: 'neutral', muted: 'neutral' };
 
@@ -36,7 +36,7 @@ export function HistoryFilters({
   return (
     <>
       <SeverityFilter value={severity} onChange={onSeverity} />
-      <FilterField label="Type" value={type} options={TYPE_OPTIONS} onChange={onType} />
+      <FilterField label="Tipo" value={type} options={TYPE_OPTIONS} onChange={onType} />
     </>
   );
 }
@@ -45,16 +45,16 @@ function historyColumns(moment: ReturnType<typeof useMoment>): DataTableColumn<H
   return [
     {
       id: 'when',
-      header: 'When',
+      header: 'Quando',
       hideBelow: 'sm',
       headerClassName: 'w-44',
       className: 'tabular-nums text-muted-foreground',
       cell: (item) => <time dateTime={item.at}>{moment(item.at)}</time>,
     },
-    { id: 'event', header: 'Event', headerClassName: 'w-36', cell: (item) => <Tag tone={EVENT_TONE[item.tone]}>{item.label}</Tag> },
+    { id: 'event', header: 'Evento', headerClassName: 'w-36', cell: (item) => <Tag tone={EVENT_TONE[item.tone]}>{item.label}</Tag> },
     {
       id: 'what',
-      header: 'What happened',
+      header: 'O que aconteceu',
       className: 'look-v2:max-sm:whitespace-normal',
       cell: (item) => (
         <span title={[item.text, item.detail].filter(Boolean).join('. ')}>
@@ -69,7 +69,7 @@ function historyColumns(moment: ReturnType<typeof useMoment>): DataTableColumn<H
 export function HistoryList({ history, pager, filtered }: { history: HistoryPage; pager: Pager; filtered: boolean }) {
   const moment = useMoment();
   if (history.items.length === 0) {
-    return <EmptyState>{filtered ? 'Nothing in the history matches these filters.' : 'Nothing has happened yet.'}</EmptyState>;
+    return <EmptyState>{filtered ? 'Nada no histórico corresponde a estes filtros.' : 'Nada aconteceu ainda.'}</EmptyState>;
   }
   return (
     <div>
@@ -78,7 +78,7 @@ export function HistoryList({ history, pager, filtered }: { history: HistoryPage
         rows={history.items}
         rowKey={(item) => item.id}
         fitsPhone
-        empty={{ icon: History, title: 'Nothing has happened yet.' }}
+        empty={{ icon: History, title: 'Nada aconteceu ainda.' }}
         className={LIST_TABLE}
       />
       <ListPager pager={pager} total={history.total} />

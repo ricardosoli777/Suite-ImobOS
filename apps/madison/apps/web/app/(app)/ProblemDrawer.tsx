@@ -22,8 +22,8 @@ export function ProblemDrawer({
         if (!shown) onClose();
       }}
       size="lg"
-      title="Problem"
-      description={<span className="sr-only">What happened, what Madison makes of it and the fix she suggests.</span>}
+      title="Problema"
+      description={<span className="sr-only">O que aconteceu, o que a Madison interpreta e a correção sugerida.</span>}
     >
       <DrawerBody>
         {problem ? (

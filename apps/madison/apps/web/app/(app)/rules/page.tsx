@@ -2,7 +2,7 @@ import { withStaffWorkspace } from '@/libs/auth';
 
 import { RulesView } from './RulesView';
 
-export const metadata = { title: 'Rules' };
+export const metadata = { title: 'Regras' };
 
 /** The ad rules that people made, the form for a new one, the changes that wait for approval, and the log of changes. */
 export default async function RulesPage() {

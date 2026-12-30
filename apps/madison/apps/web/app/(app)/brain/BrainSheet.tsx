@@ -18,7 +18,7 @@ import { linksOf, MISSING, type BrainMap, type MapNode } from './brain-graph';
 import { edgeLabel, formatBytes, kindLook } from './brain-look';
 
 /** In place of a "none", when the map left texts or links out. */
-const NOT_KNOWN = 'Not known';
+const NOT_KNOWN = 'Desconhecido';
 
 function Plain({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted-foreground">{children}</p>;
@@ -37,7 +37,7 @@ function LinkList({
   nodes: Map<string, MapNode>;
   onJump: (id: string) => void;
 }) {
-  if (links.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'None.'}</Plain>;
+  if (links.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'Nenhum.'}</Plain>;
   return (
     <ul className="space-y-0.5">
       {links.map((edge) => {
@@ -50,7 +50,7 @@ function LinkList({
               <Icon className="shrink-0 text-muted-foreground" aria-hidden />
               <span className="truncate">{other?.title ?? id}</span>
               <span className="ml-auto flex shrink-0 items-center gap-1 text-muted-foreground">
-                {edge.broken ? <StatusPill size="sm" label="Broken" variant="warning" /> : null}
+                {edge.broken ? <StatusPill size="sm" label="Quebrado" variant="warning" /> : null}
                 {edgeLabel(edge)}
               </span>
             </Button>
@@ -62,7 +62,7 @@ function LinkList({
 }
 
 function Learnings({ node, leftOut }: { node: MapNode; leftOut: boolean }) {
-  if (node.learnings.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'Nothing recorded from staff in this file.'}</Plain>;
+  if (node.learnings.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'Nada registrado pela equipe neste arquivo.'}</Plain>;
   return (
     <ul className="space-y-2">
       {node.learnings.map((learning) => (
@@ -79,7 +79,7 @@ function Learnings({ node, leftOut }: { node: MapNode; leftOut: boolean }) {
 }
 
 function OpenQuestions({ node, leftOut }: { node: MapNode; leftOut: boolean }) {
-  if (node.openQuestions.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'No open questions.'}</Plain>;
+  if (node.openQuestions.length === 0) return <Plain>{leftOut ? NOT_KNOWN : 'Nenhuma pergunta aberta.'}</Plain>;
   return (
     <ol className="list-decimal space-y-1.5 pl-4 text-sm text-foreground">
       {node.openQuestions.map((question) => (
@@ -99,7 +99,7 @@ function LargePreview({ node, src }: { node: MapNode; src: string }) {
         fallback={
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <ImageOff className="size-4 shrink-0" aria-hidden />
-            The image did not load. Reload the page to try again.
+            A imagem não carregou. Recarregue a página para tentar novamente.
           </p>
         }
       />
@@ -151,23 +151,23 @@ function describeNode({
     media: { icon: look.icon },
     title: node.title,
     subtitle: node.description || undefined,
-    status: missing ? { label: 'Missing', variant: 'danger' } : node.flags.stale ? { label: 'Stale', variant: 'warning' } : undefined,
+    status: missing ? { label: 'Ausente', variant: 'danger' } : node.flags.stale ? { label: 'Desatualizado', variant: 'warning' } : undefined,
     chips: (
       <>
         <Badge variant="outline">{look.label}</Badge>
         {node.own ? <Badge variant="outline">Madison</Badge> : null}
-        {node.flags.orphan ? <Badge variant="outline">Nothing links here</Badge> : null}
+        {node.flags.orphan ? <Badge variant="outline">Nenhum link aponta para cá</Badge> : null}
       </>
     ),
     actions: [
       node.ref !== null && {
-        label: asset ? 'Use in a chat' : 'Ask Madison',
+        label: asset ? 'Usar em uma conversa' : 'Perguntar à Madison',
         icon: MessageCircle,
         primary: true,
         onClick: () => onAsk(node),
       },
       file && {
-        label: 'Download',
+        label: 'Baixar',
         icon: Download,
         onClick: () => download({ url: file.url, name: node.id.slice(node.id.lastIndexOf('/') + 1) }),
       },
@@ -178,38 +178,38 @@ function describeNode({
       {
         id: 'facts',
         fields: [
-          { label: 'Group', value: node.group || undefined },
-          { label: 'Path', value: node.id, copy: node.id },
-          asset && { label: 'Type', value: assetTypeLabel(node.id) },
-          readable && { label: 'Updated', value: node.updated ? formatDay(node.updated) : leftOut ? NOT_KNOWN : 'No date in the file' },
-          { label: 'Last commit', value: lastCommitText(node) },
-          !missing && { label: 'Size', value: formatBytes(node.bytes) },
+          { label: 'Grupo', value: node.group || undefined },
+          { label: 'Caminho', value: node.id, copy: node.id },
+          asset && { label: 'Tipo', value: assetTypeLabel(node.id) },
+          readable && { label: 'Atualizado', value: node.updated ? formatDay(node.updated) : leftOut ? NOT_KNOWN : 'Sem data no arquivo' },
+          { label: 'Último commit', value: lastCommitText(node) },
+          !missing && { label: 'Tamanho', value: formatBytes(node.bytes) },
         ],
       },
       readable && {
         id: 'questions',
-        title: titled('Open questions', node.openQuestions),
+        title: titled('Perguntas abertas', node.openQuestions),
         content: <OpenQuestions node={node} leftOut={leftOut} />,
       },
       (readable || node.learnings.length > 0) && {
         id: 'learnings',
-        title: titled('Learnings', node.learnings),
+        title: titled('Aprendizados', node.learnings),
         content: <Learnings node={node} leftOut={map.leftOut} />,
       },
       {
         id: 'incoming',
-        title: titled(asset ? 'Used by' : 'Linked from', incoming),
+        title: titled(asset ? 'Usado por' : 'Referenciado por', incoming),
         content: <LinkList leftOut={map.leftOut} links={incoming} end="from" nodes={nodes} onJump={onJump} />,
       },
       readable && {
         id: 'outgoing',
-        title: titled('Links to', outgoing),
+        title: titled('Aponta para', outgoing),
         content: <LinkList leftOut={leftOut} links={outgoing} end="to" nodes={nodes} onJump={onJump} />,
       },
     ],
     tabs:
       texts && hasText(node)
-        ? [{ value: 'text', label: 'Text', sections: [{ id: 'text', content: <BrainFile path={node.id} from="text" /> }] }]
+        ? [{ value: 'text', label: 'Texto', sections: [{ id: 'text', content: <BrainFile path={node.id} from="text" /> }] }]
         : undefined,
   };
 }

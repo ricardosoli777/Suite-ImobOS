@@ -50,15 +50,15 @@ export function SetupPage({ firstRun, asked = null }: { firstRun: boolean; asked
   }, [firstRun, router]);
   const openApp = firstRun ? (
     <Button type="button" size="sm" variant="outline" onClick={skip}>
-      Open Monitoring
+      Abrir Monitoramento
     </Button>
   ) : null;
 
   if (isPending) {
     return (
       <div className="mx-auto w-full max-w-lg space-y-3 py-4">
-        {login.returned ? <LoginReturnStatus login={login} /> : <WaitStatus text="Loading your set-up…" />}
-        <Skeleton className="h-64 w-full" aria-label="Loading the set-up" />
+        {login.returned ? <LoginReturnStatus login={login} /> : <WaitStatus text="Carregando configuração inicial…" />}
+        <Skeleton className="h-64 w-full" aria-label="Carregando configuração inicial" />
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function SetupPage({ firstRun, asked = null }: { firstRun: boolean; asked
       <div className="mx-auto w-full max-w-lg space-y-3 py-4">
         {/* No list of ad accounts loads here: the retry says what to do. */}
         {login.returned?.kind === 'connected' ? null : <LoginReturnStatus login={login} />}
-        <RetryCallout onRetry={() => void refetch()}>Madison could not load your set-up.</RetryCallout>
+        <RetryCallout onRetry={() => void refetch()}>O Madison não conseguiu carregar sua configuração inicial.</RetryCallout>
         {openApp}
       </div>
     );
@@ -75,7 +75,7 @@ export function SetupPage({ firstRun, asked = null }: { firstRun: boolean; asked
   return (
     <div className="mx-auto w-full max-w-lg space-y-6">
       {/* The title of each step is the one that shows. */}
-      <h1 className="sr-only">Set up Madison</h1>
+      <h1 className="sr-only">Configurar o Madison</h1>
       {setup.earlierData ? <EarlierData earlierData={setup.earlierData} guided /> : null}
       <SetupStory
         setup={setup}

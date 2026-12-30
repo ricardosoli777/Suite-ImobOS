@@ -71,7 +71,7 @@ export function ModelKeyFields({
     <div className="space-y-5">
       {onProvider ? (
         <fieldset>
-          <legend className="sr-only">Model</legend>
+          <legend className="sr-only">Modelo</legend>
           <div className="grid grid-cols-3 gap-2">
             {CLOUD_PROVIDERS.map((id) => (
               <label

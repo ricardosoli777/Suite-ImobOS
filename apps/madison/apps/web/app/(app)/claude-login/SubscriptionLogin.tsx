@@ -26,19 +26,19 @@ import {
 export const SUBSCRIPTION_LOOK_MS = 2_000;
 
 const FAILED: Record<Extract<ClaudeSignInState, { state: 'failed' }>['reason'], string> = {
-  missing: 'Claude Code is not installed in this Madison yet.',
-  no_link: 'Claude Code did not start the login.',
-  refused: 'The login was refused at Anthropic.',
-  expired: 'The time for the login is over.',
-  ended: 'The login did not finish.',
+  missing: 'O Claude Code ainda não está instalado neste Madison.',
+  no_link: 'O Claude Code não iniciou o login.',
+  refused: 'O login foi recusado pela Anthropic.',
+  expired: 'O tempo limite para o login expirou.',
+  ended: 'O login não foi concluído.',
 };
-const NOT_ACCEPTED = 'Claude does not accept this login. Your plan must include Claude Code.';
-const NOT_CHECKED = 'You are logged in, but Madison could not check the login with Claude.';
+const NOT_ACCEPTED = 'O Claude não aceita este login. Seu plano precisa incluir o Claude Code.';
+const NOT_CHECKED = 'Você fez login, mas o Madison não conseguiu validá-lo com o Claude.';
 const NOT_CHECKED_NOTICE = 'claude-login-not-checked';
 const notHere = (command: string | null) =>
-  `This login works only in a browser on the computer that runs Madison. ${command ? `In a terminal on that computer, run ${command} in Madison’s folder, or use` : 'Use'} an Anthropic API key.`;
+  `Este login funciona apenas em um navegador no computador onde o Madison está rodando. ${command ? `Em um terminal nesse computador, execute ${command} na pasta do Madison, ou use` : 'Use'} uma API Key Anthropic.`;
 
-const wordsOf = (error: unknown) => (error instanceof Error && error.message) || 'The login did not finish.';
+const wordsOf = (error: unknown) => (error instanceof Error && error.message) || 'O login não foi concluído.';
 
 type Step =
   | { at: 'button' }
@@ -113,7 +113,7 @@ export function SubscriptionLogin() {
           toast.warning(NOT_CHECKED, {
             id: NOT_CHECKED_NOTICE,
             duration: Infinity,
-            cancel: { label: 'Close', onClick: () => undefined },
+            cancel: { label: 'Fechar', onClick: () => undefined },
           });
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: CLAUDE_LOGIN_KEY }),
@@ -197,25 +197,25 @@ export function SubscriptionLogin() {
 
   if (step.at === 'waiting' || step.at === 'checking')
     return (
-      <div className="space-y-3 rounded-md border border-border p-3" role="group" aria-label="Claude subscription">
+      <div className="space-y-3 rounded-md border border-border p-3" role="group" aria-label="Assinatura Claude">
         <p role="status" className="flex items-center gap-2 text-sm text-foreground">
           <Loader2 aria-hidden className="size-4 shrink-0 animate-spin" />
           {step.at === 'checking'
-            ? 'Checking the login…'
+            ? 'Verificando o login…'
             : step.blocked
-              ? 'Your browser blocked the window. Open it here:'
-              : 'Log in to Claude Code on Anthropic’s page.'}
+              ? 'Seu navegador bloqueou a janela. Abra aqui:'
+              : 'Faça login no Claude Code na página da Anthropic.'}
         </p>
         {step.at === 'waiting' ? (
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild size="sm" variant={step.blocked ? 'default' : 'outline'}>
               <a href={step.url} target="_blank" rel="noopener noreferrer">
-                {step.blocked ? 'Open Anthropic’s login' : 'Open it again'}
+                {step.blocked ? 'Abrir login da Anthropic' : 'Abrir novamente'}
                 <ExternalLink aria-hidden className="size-4" />
               </a>
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={cancel}>
-              Cancel
+              Cancelar
             </Button>
           </div>
         ) : null}
@@ -232,7 +232,7 @@ export function SubscriptionLogin() {
             variant="outline"
             onClick={() => void (step.next ? finish(++round.current, step.next === 'last check') : start())}
           >
-            Try again
+            Tentar novamente
           </Button>
         }
       >
@@ -241,7 +241,7 @@ export function SubscriptionLogin() {
     );
   return (
     <Button type="button" size="sm" variant="outline" className="w-fit" loading={step.at === 'starting'} onClick={() => void start()}>
-      Use your Claude subscription
+      Usar sua assinatura Claude
     </Button>
   );
 }

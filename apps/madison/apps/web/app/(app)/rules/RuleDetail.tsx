@@ -12,7 +12,7 @@ type Shown = Pick<UserRule, 'name' | 'platform' | 'active' | 'lastCheckAt' | 'di
 
 /** Why the page leaves a rule to Zernio, for a rule that the form cannot open. */
 export const zernioOnly = (rule: Pick<UserRule, 'level' | 'monitoring' | 'notInForm'>) =>
-  `${levelLabel(rule.level)}. ${rule.notInForm ? `Madison cannot edit a rule with ${rule.notInForm} yet.` : rule.monitoring ? 'It has settings that this page does not show.' : 'It can change ads.'} Edit it in Zernio.`;
+  `${levelLabel(rule.level)}. ${rule.notInForm ? `A Madison ainda não pode editar uma regra com ${rule.notInForm}.` : rule.monitoring ? 'Ela tem configurações que esta página não exibe.' : 'Ela pode alterar anúncios.'} Edite na Zernio.`;
 
 /**
  * One rule opened from the list: its whole flow as Zernio draws it, and a link to edit it in Zernio. Where the page edits rules,
@@ -62,7 +62,7 @@ export function RuleDetail({
     <section ref={section} tabIndex={-1} aria-label={rule.name} className="flex flex-col gap-3 outline-hidden">
       <div>
         <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeft aria-hidden /> Rules
+          <ArrowLeft aria-hidden /> Regras
         </Button>
       </div>
       <div className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground">
@@ -72,25 +72,25 @@ export function RuleDetail({
             <RuleName name={rule.name} platform={rule.platform} wrap />
           </div>
           <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{checkedText(rule, timeZone)}</span>
-          {readOnly ? <span className={rule.active ? 'font-medium' : 'text-muted-foreground'}>{rule.active ? 'On' : 'Paused'}</span> : null}
+          {readOnly ? <span className={rule.active ? 'font-medium' : 'text-muted-foreground'}>{rule.active ? 'Ativa' : 'Pausada'}</span> : null}
           {children}
           {onEdit ? (
-            <Button variant="outline" size="sm" onClick={onEdit} aria-label={`Edit ${rule.name}`}>
-              <Pencil aria-hidden /> Edit
+            <Button variant="outline" size="sm" onClick={onEdit} aria-label={`Editar ${rule.name}`}>
+              <Pencil aria-hidden /> Editar
             </Button>
           ) : null}
           {onDuplicate ? (
-            <Button variant="outline" size="sm" onClick={onDuplicate} aria-label={`Duplicate ${rule.name}`}>
-              <Copy aria-hidden /> Duplicate
+            <Button variant="outline" size="sm" onClick={onDuplicate} aria-label={`Duplicar ${rule.name}`}>
+              <Copy aria-hidden /> Duplicar
             </Button>
           ) : null}
           {actions}
           {rule.editUrl ? (
             <Button variant="outline" size="sm" asChild>
               <a href={rule.editUrl} target="_blank" rel="noreferrer">
-                Edit in Zernio
+                Editar na Zernio
                 <ExternalLink aria-hidden />
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> (abre em nova aba)</span>
               </a>
             </Button>
           ) : null}

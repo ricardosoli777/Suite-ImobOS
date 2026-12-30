@@ -22,9 +22,9 @@ import { Widget } from './Widget';
 type Status = FeedResponse['status'];
 
 const SCHEDULES: Array<{ kind: SweepKind; label: string }> = [
-  { kind: 'hourly', label: 'Hourly' },
-  { kind: 'daily', label: 'Daily' },
-  { kind: 'weekly', label: 'Weekly' },
+  { kind: 'hourly', label: 'Horária' },
+  { kind: 'daily', label: 'Diária' },
+  { kind: 'weekly', label: 'Semanal' },
 ];
 const DOT: Record<CheckStatus['state'], string> = {
   ok: 'bg-muted-foreground',
@@ -60,7 +60,7 @@ function formatLastRun({ iso, now, timeZone }: { iso: string; now: string; timeZ
 }
 
 function checkTooltip({ check, now, timeZone }: { check: CheckStatus; now: string; timeZone: string }): string {
-  if (!check.lastRunAt) return check.reason ?? 'Not run yet';
+  if (!check.lastRunAt) return check.reason ?? 'Ainda não executada';
   const at = formatLastRun({ iso: check.lastRunAt, now, timeZone });
   return check.reason ? `${at}: ${check.reason}` : at;
 }
@@ -79,8 +79,8 @@ const REVIEW_DOT: Record<SweepReviewJob['status'], string> = {
 function ReviewDot({ job, label, now, timeZone }: { job: SweepReviewJob | null; label: string; now: string; timeZone: string }) {
   const when = job?.finishedAt ? formatLastRun({ iso: job.finishedAt, now, timeZone }) : null;
   const summary = !job
-    ? `Madison has not reviewed the ${label.toLowerCase()} checks yet`
-    : `Madison's review: ${JOB_STATUS[job.status].label}${when ? `, ${when}` : ''}`;
+    ? `O Madison ainda não revisou as verificações (${label.toLowerCase()})`
+    : `Revisão do Madison: ${JOB_STATUS[job.status].label}${when ? `, ${when}` : ''}`;
   return (
     <Tooltip
       className="max-w-md"
@@ -123,8 +123,8 @@ function ScheduleRow({
     ({ kind, state }) => kind === schedule.kind && (state === 'skipped' || state === 'not-set-up'),
   ).length;
   // Why a review did not deliver is in Status.
-  const review = !failedReview(info.lastJob) ? null : info.lastJob.status === 'not-accepted' ? 'no review' : 'review failed';
-  const missing = [notRun > 0 && `${notRun} did not run`, review].filter(Boolean).join(', ');
+  const review = !failedReview(info.lastJob) ? null : info.lastJob.status === 'not-accepted' ? 'sem revisão' : 'revisão falhou';
+  const missing = [notRun > 0 && `${notRun} não rodaram`, review].filter(Boolean).join(', ');
   // The pressed button goes away while its check runs: the keyboard waits on the line that says so, and gets the button back after.
   const button = useRef<HTMLButtonElement>(null);
   const line = useRef<HTMLSpanElement>(null);
@@ -181,16 +181,16 @@ function ScheduleRow({
         {running ? (
           <>
             <LoaderCircle className="size-3.5 shrink-0 animate-spin" aria-hidden />
-            {status.firstCheck === 'running' && !status.hadResults ? 'Your first check is running' : 'The check is running'}
+            {status.firstCheck === 'running' && !status.hadResults ? 'Sua primeira verificação está rodando' : 'Verificação em andamento'}
           </>
         ) : null}
       </span>
       {running ? null : (
         <>
           <span className="w-[4.5rem] shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-            {info.nextAt ? `next ${info.nextAt <= generatedAt ? 'soon' : formatClock({ iso: info.nextAt, timeZone })}` : 'off'}
+            {info.nextAt ? `próx. ${info.nextAt <= generatedAt ? 'em breve' : formatClock({ iso: info.nextAt, timeZone })}` : 'off'}
           </span>
-          <Tooltip content={`Run the ${schedule.label.toLowerCase()} checks now`}>
+          <Tooltip content={`Executar verificação (${schedule.label.toLowerCase()}) agora`}>
             <Button
               ref={button}
               size="icon"
@@ -201,7 +201,7 @@ function ScheduleRow({
                 pressed.current = true;
                 onForce(schedule.kind);
               }}
-              aria-label={`Run the ${schedule.kind} checks now`}
+              aria-label={`Executar verificação (${schedule.label.toLowerCase()}) agora`}
             >
               <Play className={`h-3.5 w-3.5 transition-opacity ${forcing ? 'opacity-40' : ''}`} />
             </Button>
@@ -270,9 +270,9 @@ function StatusOverview({ status }: { status: Status }) {
   const problems = problemsOf(status);
   return (
     <dl className="grid grid-cols-3 divide-x divide-border border border-border">
-      <Stat value={status.campaignsWatched === null ? '-' : String(status.campaignsWatched)} label="active campaigns watched" />
-      <Stat value={`${ran} of ${possible}`} label="checks ran" problems={problems} />
-      <Stat value={nextHourly || '-'} label="until the next check" />
+      <Stat value={status.campaignsWatched === null ? '-' : String(status.campaignsWatched)} label="campanhas ativas monitoradas" />
+      <Stat value={`${ran} de ${possible}`} label="verificações executadas" problems={problems} />
+      <Stat value={nextHourly || '-'} label="até a próxima verificação" />
     </dl>
   );
 }
@@ -280,7 +280,7 @@ function StatusOverview({ status }: { status: Status }) {
 type HealthView = 'schedule' | 'status';
 
 const HEALTH_VIEWS: SubNavItem<HealthView>[] = [
-  { value: 'schedule', label: 'Schedule' },
+  { value: 'schedule', label: 'Agenda' },
   { value: 'status', label: 'Status' },
 ];
 
@@ -313,30 +313,30 @@ export function HealthCard({
   return (
     <div className="h-full">
       <Widget
-        title={platform ? `Checks of ${MADISON_PLATFORM_LABELS[platform]}` : 'Checks'}
+        title={platform ? `Verificações de ${MADISON_PLATFORM_LABELS[platform]}` : 'Verificações'}
         shortTitle={platform && MADISON_PLATFORM_LABELS[platform]}
         logo={platform && <PlatformTile platform={MADISON_PLATFORM_ICONS[platform]} size="sm" />}
-        info="Schedule shows each check as a dot (grey ran, black did not run, an empty ring is not set up, light grey is waiting for its first run, or not used or not available on this ad account), then Madison's review of that run after the bar (an empty ring while it runs), and lets you start a run now. Status sums up the last runs; hover the checks figure for what did not run and why."
+        info="A aba Agenda mostra cada verificação como um ponto (cinza executou, preto falhou, anel vazio não configurado, cinza claro aguardando) e a revisão do Madison após a barra. Status resume as últimas execuções."
         aside={<SubNav size="sm" items={HEALTH_VIEWS} value={view} onChange={setView} />}
       >
         {notSetUp ? (
           <Callout
             tone="warning"
             className="mb-2"
-          >{`Checks not set up at their last run: ${notSetUp}. Madison does not watch these. After you set them up, their next run updates this.`}</Callout>
+          >{`Verificações não configuradas na última execução: ${notSetUp}. Após configurar, a próxima execução atualiza este aviso.`}</Callout>
         ) : null}
         {gone ? (
           <Callout
             className="mb-2"
             action={
               <Button asChild size="sm" variant="outline">
-                <Link href="/rules">Open Rules</Link>
+                <Link href="/rules">Abrir Regras</Link>
               </Button>
             }
-          >{`Turned off or deleted in Zernio: ${gone}. Madison does not watch these. After a change there, their next run updates this.`}</Callout>
+          >{`Desativadas ou excluídas no Zernio: ${gone}. O Madison não monitora estas regras.`}</Callout>
         ) : null}
         {notAvailable ? (
-          <Callout className="mb-2">{`Not available: ${notAvailable}. Zernio does not keep hourly numbers for this ad account yet.`}</Callout>
+          <Callout className="mb-2">{`Indisponível: ${notAvailable}. O Zernio ainda não mantém dados horários para esta conta.`}</Callout>
         ) : null}
         {view === 'schedule' ? (
           <div className="@container flex flex-1 flex-col justify-center divide-y divide-border">

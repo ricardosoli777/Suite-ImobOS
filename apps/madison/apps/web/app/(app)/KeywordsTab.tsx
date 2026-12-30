@@ -65,42 +65,42 @@ const ITEMS_PER_PAGE = 50;
 const BADGE = 'px-2 py-0 text-2xs font-medium uppercase';
 const NUMBER = 'tabular-nums';
 const ITEM_KINDS: SubNavItem<AuditItemKind>[] = [
-  { value: 'search-term', label: 'Search terms' },
-  { value: 'keyword', label: 'Keywords we bid on' },
+  { value: 'search-term', label: 'Termos de pesquisa' },
+  { value: 'keyword', label: 'Palavras-chave' },
 ];
 
 type Variant = NonNullable<BadgeProps['variant']>;
 
 const VERDICT: Record<string, { label: string; variant: Variant }> = {
-  mistake: { label: 'Mistake', variant: 'destructive' },
-  watch: { label: 'Watch', variant: 'warning' },
-  fine: { label: 'Fine', variant: 'success' },
+  mistake: { label: 'Erro', variant: 'destructive' },
+  watch: { label: 'Observar', variant: 'warning' },
+  fine: { label: 'OK', variant: 'success' },
 };
 
 const ACTION_LABELS: Record<AuditAction['type'], string> = {
-  'pause-keyword': 'Pause keyword',
-  'remove-keyword': 'Remove keyword',
-  'narrow-match-type': 'Narrow match type',
-  'negative-exact': 'Exact negative',
-  'negative-phrase': 'Phrase negative',
-  'url-exclusion': 'Exclude URL',
-  'disable-stm': 'Disable search term matching',
-  'add-keyword': 'Add as keyword',
-  none: 'Nothing',
+  'pause-keyword': 'Pausar palavra-chave',
+  'remove-keyword': 'Remover palavra-chave',
+  'narrow-match-type': 'Restringir correspondência',
+  'negative-exact': 'Negativa exata',
+  'negative-phrase': 'Negativa de frase',
+  'url-exclusion': 'Excluir URL',
+  'disable-stm': 'Desativar correspondência de termos',
+  'add-keyword': 'Adicionar como palavra-chave',
+  none: 'Nenhuma',
 };
 
 const VERDICT_OPTIONS: FilterOption[] = [
-  { value: ALL, label: 'All verdicts' },
-  { value: 'mistake', label: 'Mistakes' },
-  { value: 'watch', label: 'Watch' },
-  { value: 'fine', label: 'Fine' },
-  { value: 'unreviewed', label: 'Not reviewed' },
+  { value: ALL, label: 'Todos os vereditos' },
+  { value: 'mistake', label: 'Erros' },
+  { value: 'watch', label: 'Observar' },
+  { value: 'fine', label: 'OK' },
+  { value: 'unreviewed', label: 'Não revisado' },
 ];
 
 const AUDIT_CHECKS: CheckKey[] = ['search-term-waste', 'keyword-waste', 'negative-conflict', 'off-brand', 'term-cpc-outlier'];
 
 const money = (value: number | null, currency: string) => (value === null ? '–' : formatMoney({ value, currency }));
-const shortSource = (matchSource: string | null) => (matchSource ? matchSourceLabel(matchSource).replace('your keywords', 'Keyword') : '–');
+const shortSource = (matchSource: string | null) => (matchSource ? matchSourceLabel(matchSource).replace('suas palavras-chave', 'Palavra-chave') : '–');
 
 /** Where Madison's review of the audit stands, and the button to ask for one: no badge, one line and one button. */
 function ReviewControl({ audit, pending, onReview }: { audit: KeywordAuditSummary; pending: boolean; onReview: () => void }) {
@@ -108,22 +108,22 @@ function ReviewControl({ audit, pending, onReview }: { audit: KeywordAuditSummar
   if (audit.state === 'waiting' || pending) {
     return (
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-        <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> Madison is reviewing this audit
+        <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> O Madison está revisando esta auditoria
       </span>
     );
   }
   const status: Record<Exclude<KeywordAuditState, 'waiting'>, ReactNode> = {
     reviewed: audit.reviewedAt ? (
-      <span className="text-xs text-muted-foreground">Reviewed {moment(audit.reviewedAt, 'google')}</span>
+      <span className="text-xs text-muted-foreground">Revisada {moment(audit.reviewedAt, 'google')}</span>
     ) : null,
     // The reason stands under the row, as text.
     failed: null,
     'not-asked': null,
   };
   const label: Record<Exclude<KeywordAuditState, 'waiting'>, string> = {
-    reviewed: 'Review again',
-    failed: 'Try again',
-    'not-asked': 'Ask Madison to review',
+    reviewed: 'Revisar novamente',
+    failed: 'Tentar novamente',
+    'not-asked': 'Pedir revisão ao Madison',
   };
   return (
     <div className="flex items-center gap-3">
@@ -139,11 +139,11 @@ function ReviewControl({ audit, pending, onReview }: { audit: KeywordAuditSummar
 function MadisonSummary({ audit, currency }: { audit: KeywordAuditSummary; currency: string }) {
   if (!audit.summary) return null;
   return (
-    <section className="rounded-md border border-border bg-card px-4 py-3 shadow-xs" aria-label="Madison's review">
+    <section className="rounded-md border border-border bg-card px-4 py-3 shadow-xs" aria-label="Revisão do Madison">
       <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium text-foreground">Madison&apos;s review</h3>
+        <h3 className="text-sm font-medium text-foreground">Revisão do Madison</h3>
         <span className={`text-xs text-muted-foreground ${NUMBER}`}>
-          {formatNumber(audit.mistakes)} mistakes{audit.lostAmount ? `, ${money(audit.lostAmount, currency)} lost` : ''}
+          {formatNumber(audit.mistakes)} erros{audit.lostAmount ? `, ${money(audit.lostAmount, currency)} perdidos` : ''}
         </span>
       </div>
       <Markdown className="text-sm">{audit.summary}</Markdown>
@@ -154,10 +154,10 @@ function MadisonSummary({ audit, currency }: { audit: KeywordAuditSummary; curre
 /** One figure per cell: the CPAs have their own columns. */
 function campaignColumns({ currency }: { currency: string }): DataTableColumn<KeywordAuditCampaign>[] {
   return [
-    { id: 'campaign', header: 'Campaign', cell: (row) => <span className="font-medium">{row.campaignName ?? row.campaignId}</span> },
+    { id: 'campaign', header: 'Campanha', cell: (row) => <span className="font-medium">{row.campaignName ?? row.campaignId}</span> },
     {
       id: 'keywords',
-      header: 'Keywords',
+      header: 'Palavras-chave',
       align: 'right',
       className: NUMBER,
       hideBelow: 'md',
@@ -165,7 +165,7 @@ function campaignColumns({ currency }: { currency: string }): DataTableColumn<Ke
     },
     {
       id: 'flagged',
-      header: 'Flagged',
+      header: 'Sinalizadas',
       align: 'right',
       className: NUMBER,
       hideBelow: 'md',
@@ -173,7 +173,7 @@ function campaignColumns({ currency }: { currency: string }): DataTableColumn<Ke
     },
     {
       id: 'kwSpend',
-      header: 'Keyword spend',
+      header: 'Invest. palavras-chave',
       align: 'right',
       className: NUMBER,
       hideBelow: 'lg',
@@ -181,7 +181,7 @@ function campaignColumns({ currency }: { currency: string }): DataTableColumn<Ke
     },
     {
       id: 'kwCpa',
-      header: 'Keyword CPA',
+      header: 'CPA palavras-chave',
       align: 'right',
       className: NUMBER,
       hideBelow: 'xl',
@@ -189,7 +189,7 @@ function campaignColumns({ currency }: { currency: string }): DataTableColumn<Ke
     },
     {
       id: 'aiShare',
-      header: 'AI share',
+      header: 'Fatia IA',
       align: 'right',
       className: NUMBER,
       hideBelow: 'md',
@@ -206,11 +206,11 @@ function describeAction(action: AuditAction | null): string | null {
 /** The classifier's read of what the searcher wants; below the confidence floor it reads as unsure. */
 function IntentBadge({ intent }: { intent: SearchIntent | null }) {
   if (!intent) return <span className="text-muted-foreground">–</span>;
-  const detail = `${intent.label}, ${Math.round(intent.confidence * 100)}% sure`;
+  const detail = `${intent.label}, ${Math.round(intent.confidence * 100)}% de certeza`;
   if (intent.confidence < CLASSIFIER_MIN_CONFIDENCE) {
     return (
       <Tooltip content={detail}>
-        <span className="text-xs text-muted-foreground">Unsure</span>
+        <span className="text-xs text-muted-foreground">Incerto</span>
       </Tooltip>
     );
   }
@@ -227,7 +227,7 @@ function IntentBadge({ intent }: { intent: SearchIntent | null }) {
 function ShownHeadlines({ headlines }: { headlines: string[] }) {
   return (
     <span className="block space-y-0.5">
-      <span className="block font-medium">Headlines shown</span>
+      <span className="block font-medium">Títulos exibidos</span>
       {headlines.map((headline, index) => {
         const length = countedLength({ text: headline, platform: 'google' });
         return (
@@ -257,7 +257,7 @@ function itemColumns({
 }): DataTableColumn<KeywordAuditItem>[] {
   const text: DataTableColumn<KeywordAuditItem> = {
     id: 'text',
-    header: kind === 'keyword' ? 'Keyword' : 'Search term',
+    header: kind === 'keyword' ? 'Palavra-chave' : 'Termo de pesquisa',
     cell: (row) => {
       const label = <span className="font-medium">{row.text}</span>;
       return (
@@ -271,12 +271,12 @@ function itemColumns({
           )}
           {row.negated || row.termStatus === 'EXCLUDED' || row.termStatus === 'ADDED_EXCLUDED' ? (
             <Badge variant="neutral" className={BADGE}>
-              excluded
+              excluído
             </Badge>
           ) : null}
           {row.termStatus === 'ADDED' ? (
             <Badge variant="neutral" className={BADGE}>
-              keyword
+              palavra-chave
             </Badge>
           ) : null}
         </div>
@@ -285,10 +285,10 @@ function itemColumns({
   };
   const campaign: DataTableColumn<KeywordAuditItem> = {
     id: 'campaign',
-    header: 'Campaign',
+    header: 'Campanha',
     hideBelow: 'md',
     cell: (row) => (
-      <Tooltip content={row.adGroupName ? `Ad group: ${row.adGroupName}` : null}>
+      <Tooltip content={row.adGroupName ? `Grupo de anúncios: ${row.adGroupName}` : null}>
         <span className="block max-w-[14rem] truncate">{row.campaignName ?? row.campaignId}</span>
       </Tooltip>
     ),
@@ -296,7 +296,7 @@ function itemColumns({
   const how: DataTableColumn<KeywordAuditItem>[] =
     kind === 'keyword'
       ? [
-          { id: 'matchType', header: 'Match', hideBelow: 'md', cell: (row) => (row.matchType ? humanizeEnum(row.matchType) : '–') },
+          { id: 'matchType', header: 'Corresp.', hideBelow: 'md', cell: (row) => (row.matchType ? humanizeEnum(row.matchType) : '–') },
           {
             id: 'qualityScore',
             header: 'QS',
@@ -309,7 +309,7 @@ function itemColumns({
       : [
           {
             id: 'source',
-            header: 'Source',
+            header: 'Origem',
             hideBelow: 'md',
             cell: (row) => (
               <Badge variant={row.matchSource?.startsWith('AI_MAX') ? 'info' : 'neutral'} className={BADGE}>
@@ -319,8 +319,8 @@ function itemColumns({
           },
         ];
   const numbers: DataTableColumn<KeywordAuditItem>[] = [
-    { id: 'clicks', header: 'Clicks', align: 'right', className: NUMBER, cell: (row) => formatNumber(row.clicks) },
-    { id: 'spend', header: 'Spend', align: 'right', className: NUMBER, cell: (row) => money(row.spend, currency) },
+    { id: 'clicks', header: 'Cliques', align: 'right', className: NUMBER, cell: (row) => formatNumber(row.clicks) },
+    { id: 'spend', header: 'Investimento', align: 'right', className: NUMBER, cell: (row) => money(row.spend, currency) },
     { id: 'cpc', header: 'CPC', align: 'right', className: NUMBER, hideBelow: 'lg', cell: (row) => money(row.cpc, currency) },
     {
       id: 'conversions',
@@ -333,7 +333,7 @@ function itemColumns({
   ];
   const signals: DataTableColumn<KeywordAuditItem> = {
     id: 'signals',
-    header: 'Signals',
+    header: 'Alertas',
     hideBelow: 'lg',
     cell: (row) => (
       <div className="flex flex-wrap gap-1">
@@ -347,13 +347,13 @@ function itemColumns({
   };
   const verdictColumn: DataTableColumn<KeywordAuditItem> = {
     id: 'verdict',
-    header: 'Verdict',
+    header: 'Veredito',
     hideBelow: 'sm',
     cell: (row) => {
       if (!row.verdict) return <span className="text-muted-foreground">–</span>;
       const verdict = VERDICT[row.verdict] ?? { label: row.verdict, variant: 'neutral' as Variant };
-      const by = row.verdictSource === 'classifier' ? 'the classifier' : 'Madison';
-      const detail = [`By ${by}`, row.reason, describeAction(row.action), row.lostAmount ? `Lost ${money(row.lostAmount, currency)}` : null]
+      const by = row.verdictSource === 'classifier' ? 'classificador' : 'Madison';
+      const detail = [`Por ${by}`, row.reason, describeAction(row.action), row.lostAmount ? `Perdido ${money(row.lostAmount, currency)}` : null]
         .filter(Boolean)
         .join(' · ');
       return (
@@ -367,7 +367,7 @@ function itemColumns({
   };
   const intent: DataTableColumn<KeywordAuditItem> = {
     id: 'intent',
-    header: 'Intent',
+    header: 'Intenção',
     hideBelow: 'md',
     cell: (row) => <IntentBadge intent={row.intent} />,
   };
@@ -377,7 +377,7 @@ function itemColumns({
     interactive: true,
     className: 'w-10',
     cell: (row) => (
-      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Ask Madison about ${row.text}`} onClick={() => onAsk(row)}>
+      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Perguntar ao Madison sobre ${row.text}`} onClick={() => onAsk(row)}>
         <MessageSquareText className="h-3.5 w-3.5" aria-hidden />
       </Button>
     ),
@@ -391,7 +391,7 @@ function mobileDetail({ item, currency }: { item: KeywordAuditItem; currency: st
     item.kind === 'keyword' ? (item.matchType ? humanizeEnum(item.matchType) : null) : shortSource(item.matchSource),
     `${item.conversions} conv.`,
   ];
-  if (item.verdict && item.lostAmount) parts.push(`lost ${money(item.lostAmount, currency)}`);
+  if (item.verdict && item.lostAmount) parts.push(`perdido ${money(item.lostAmount, currency)}`);
   return parts.filter(Boolean).join(' · ');
 }
 
@@ -405,7 +405,7 @@ function ItemFilters({
   onChange: (patch: Partial<KeywordsState>) => void;
 }) {
   const signalOptions: FilterOption[] = [
-    { value: ALL, label: 'All signals' },
+    { value: ALL, label: 'Todos os alertas' },
     ...data.status.checks.filter((check) => AUDIT_CHECKS.includes(check.key)).map((check) => ({ value: check.key, label: check.label })),
   ];
   return (
@@ -414,8 +414,8 @@ function ItemFilters({
       onReset={() => onChange({ campaignId: ALL, verdict: ALL, signal: ALL })}
     >
       <ScopeFields scopes={data.scopes} value={state} onChange={({ campaignId = ALL }) => onChange({ campaignId })} />
-      <FilterField label="Verdict" value={state.verdict} options={VERDICT_OPTIONS} onChange={(verdict) => onChange({ verdict })} />
-      <FilterField label="Signal" value={state.signal} options={signalOptions} onChange={(signal) => onChange({ signal })} />
+      <FilterField label="Veredito" value={state.verdict} options={VERDICT_OPTIONS} onChange={(verdict) => onChange({ verdict })} />
+      <FilterField label="Alerta" value={state.signal} options={signalOptions} onChange={(signal) => onChange({ signal })} />
     </FilterButton>
   );
 }
@@ -470,13 +470,13 @@ export function KeywordsTab({
     return (
       <div className="space-y-(--size-page-gutter)">
         {error ? <ErrorBanner message={error.message} /> : null}
-        <EmptyState>No keyword audit yet. The weekly run builds one.</EmptyState>
+        <EmptyState>Nenhuma auditoria de palavras-chave ainda. A execução semanal gera uma.</EmptyState>
       </div>
     );
   }
   const auditOptions: FilterOption[] = (audits.data?.items ?? []).map((candidate) => ({
     value: candidate.id,
-    label: `${formatDay(candidate.fromDate)} to ${formatDay(candidate.toDate)}`,
+    label: `${formatDay(candidate.fromDate)} a ${formatDay(candidate.toDate)}`,
   }));
   return (
     <div className="space-y-(--size-page-gutter)">
@@ -486,20 +486,20 @@ export function KeywordsTab({
       </div>
       {error ? <ErrorBanner message={error.message} /> : null}
       {audit.state === 'failed' && !review.isPending ? (
-        <ErrorBanner message={`Madison's review failed: ${withLocalMoments(audit.job?.error ?? 'No reason was recorded.')}`} />
+        <ErrorBanner message={`A revisão do Madison falhou: ${withLocalMoments(audit.job?.error ?? 'Nenhum motivo registrado.')}`} />
       ) : null}
       <MadisonSummary audit={audit} currency={data.currency} />
-      <section aria-label="Campaigns">
+      <section aria-label="Campanhas">
         <DataTable
           columns={campaignColumns({ currency: data.currency })}
           rows={audit.campaigns}
           rowKey={(row) => row.campaignId}
           onRowClick={(row) => onOpenCampaign(row.campaignId)}
-          empty={{ icon: Megaphone, title: 'No search campaign spent in this window.' }}
+          empty={{ icon: Megaphone, title: 'Nenhuma campanha de pesquisa teve gasto neste período.' }}
           className={LIST_TABLE}
         />
       </section>
-      <section className="space-y-(--size-page-gutter)" aria-label="Keywords and search terms">
+      <section className="space-y-(--size-page-gutter)" aria-label="Palavras-chave e termos de pesquisa">
         <div className={`flex flex-wrap items-center justify-between gap-2 ${mediumControlsInRow}`}>
           <SubNav
             variant="pill"
@@ -526,10 +526,10 @@ export function KeywordsTab({
           empty={{
             icon: state.kind === 'keyword' ? KeyRound : Search,
             title: narrowed
-              ? 'Nothing matches these filters.'
+              ? 'Nada corresponde a estes filtros.'
               : state.kind === 'keyword'
-                ? 'No enabled keywords in this audit.'
-                : 'No search terms worth a look in this window.',
+                ? 'Nenhuma palavra-chave ativa nesta auditoria.'
+                : 'Nenhum termo de pesquisa relevante neste período.',
           }}
           className={LIST_TABLE}
         />

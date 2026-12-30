@@ -21,14 +21,14 @@ function useFold<Item>({ items, limit, noun }: { items: Item[]; limit: number; n
     shown: open ? items : items.slice(0, limit),
     toggle: (
       <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? 'Show less' : `Show ${items.length - limit} more ${noun}`}
+        {open ? 'Mostrar menos' : `Mostrar mais ${items.length - limit} ${noun}`}
       </Button>
     ),
   };
 }
 
 /** Said plainly where an edit's old value could not be read: never a guess. */
-const UNKNOWN_BEFORE = 'Before: unknown';
+const UNKNOWN_BEFORE = 'Antes: desconhecido';
 
 const isLink = (text: string) => /^https?:\/\/\S+$/.test(text);
 
@@ -56,11 +56,11 @@ function Value({ field }: { field: ValueField }) {
           <>
             {field.before === NOT_SET
               ? <span className="text-muted-foreground">{field.before}</span>
-              : <s className="min-w-0 break-words text-muted-foreground"><span className="sr-only">Before: </span><Text text={field.before} /></s>}
+              : <s className="min-w-0 break-words text-muted-foreground"><span className="sr-only">Antes: </span><Text text={field.before} /></s>}
             <ArrowRight aria-hidden className="size-3.5 shrink-0 self-center text-muted-foreground" />
           </>
         ) : null}
-        <strong className="min-w-0 break-words font-semibold text-foreground">{field.before !== null || field.beforeUnknown ? <span className="sr-only">After: </span> : null}<Text text={field.after} /></strong>
+        <strong className="min-w-0 break-words font-semibold text-foreground">{field.before !== null || field.beforeUnknown ? <span className="sr-only">Depois: </span> : null}<Text text={field.after} /></strong>
         {field.move ? <span className="shrink-0 tabular-nums text-muted-foreground">{field.move}</span> : null}
       </p>
       {field.note ? <p className="type-caption text-muted-foreground">{field.note}</p> : null}
@@ -72,18 +72,18 @@ function Value({ field }: { field: ValueField }) {
 const Warning = ({ text }: { text: string | undefined }) => (text ? <WarningText className="type-caption">{text}</WarningText> : null);
 
 const SIGN: Record<ItemStatus, string> = { added: '+', removed: '−', kept: '' };
-const SPOKEN: Record<ItemStatus, string> = { added: 'Added: ', removed: 'Removed: ', kept: '' };
+const SPOKEN: Record<ItemStatus, string> = { added: 'Adicionado: ', removed: 'Removido: ', kept: '' };
 const ITEM_TONE: Record<ItemStatus, string> = { added: 'text-foreground', removed: 'text-muted-foreground line-through', kept: 'text-foreground' };
 
 /** What an edit adds and removes comes first; what it leaves as it was comes last, where a fold can take it. */
 const changedFirst = <Item extends { status: ItemStatus }>(items: Item[]) => [...items.filter(({ status }) => status !== 'kept'), ...items.filter(({ status }) => status === 'kept')];
 
 function List({ field }: { field: ListField }) {
-  const { shown, toggle } = useFold({ items: changedFirst(field.items), limit: ITEMS_SHOWN, noun: 'entries' });
+  const { shown, toggle } = useFold({ items: changedFirst(field.items), limit: ITEMS_SHOWN, noun: 'itens' });
   const edits = field.items.some(({ status }) => status !== 'kept');
   return (
     <div className="min-w-0 space-y-0.5">
-      {field.items.length === 0 ? <p className="type-body-14 font-semibold text-foreground">None</p> : null}
+      {field.items.length === 0 ? <p className="type-body-14 font-semibold text-foreground">Nenhum</p> : null}
       <ul aria-label={field.label} className="type-body-14" hidden={field.items.length === 0}>
         {shown.map((item, index) => (
           <li key={`${index}:${item.text}`} className="flex min-w-0 gap-1.5">
@@ -91,7 +91,7 @@ function List({ field }: { field: ListField }) {
             <span className="min-w-0 flex-1">
               <span className="sr-only">{SPOKEN[item.status]}</span>
               <span className={cn('break-words', ITEM_TONE[item.status])}><Text text={item.text} /></span>
-              {edits && item.status === 'kept' ? <span className="type-caption text-muted-foreground"> no change</span> : null}
+              {edits && item.status === 'kept' ? <span className="type-caption text-muted-foreground"> sem alteração</span> : null}
               {item.detail ? <span className="block break-words type-caption text-muted-foreground">{item.detail}</span> : null}
             </span>
           </li>
@@ -112,16 +112,16 @@ const CHIP_TONE: Record<ItemStatus, string> = {
 
 /** Keywords as Google writes them: [exact], "phrase", broad; a negative one behind a minus sign. */
 function Keywords({ field }: { field: KeywordsField }) {
-  const { shown, toggle } = useFold({ items: changedFirst(field.items), limit: KEYWORDS_SHOWN, noun: 'keywords' });
+  const { shown, toggle } = useFold({ items: changedFirst(field.items), limit: KEYWORDS_SHOWN, noun: 'palavras-chave' });
   return (
     <div className="min-w-0 space-y-0.5">
-      {field.items.length === 0 ? <p className="type-body-14 font-semibold text-foreground">None</p> : null}
+      {field.items.length === 0 ? <p className="type-body-14 font-semibold text-foreground">Nenhum</p> : null}
       <ul aria-label={field.label} className={cn('min-w-0 flex-wrap gap-1 py-0.5', field.items.length === 0 ? 'hidden' : 'flex')}>
         {shown.map((item, index) => (
-          <li key={`${index}:${keywordSyntax(item)}`} title={`${field.negative ? 'Negative, ' : ''}${item.match} match`} className={cn('min-w-0 break-words rounded-sm px-1.5 type-body-14', CHIP_TONE[item.status])}>
+          <li key={`${index}:${keywordSyntax(item)}`} title={`${field.negative ? 'Negativa, ' : ''}correspondência ${item.match}`} className={cn('min-w-0 break-words rounded-sm px-1.5 type-body-14', CHIP_TONE[item.status])}>
             <span className="sr-only">{SPOKEN[item.status]}</span>
             {field.negative ? '−' : ''}{keywordSyntax(item)}
-            <span className="sr-only">, {item.match} match</span>
+            <span className="sr-only">, correspondência {item.match}</span>
           </li>
         ))}
       </ul>
@@ -144,10 +144,10 @@ export function FieldValue({ field }: { field: ChangeField }) {
  * The values of a change, each with its name: beside the value where the panel is wide enough, above it in a narrow
  * one. The container is the caller's (`@container`), since the sidebar's width is not the screen's.
  */
-export function ChangeFieldList({ fields, label = 'Changed values' }: { fields: ChangeField[]; label?: string }) {
+export function ChangeFieldList({ fields, label = 'Valores alterados' }: { fields: ChangeField[]; label?: string }) {
   // First the values with a warning: the fold never hides one.
   const ordered = [...fields.filter(hasWarning), ...fields.filter((field) => !hasWarning(field))];
-  const { shown, toggle } = useFold({ items: ordered, limit: FIELDS_SHOWN, noun: 'values' });
+  const { shown, toggle } = useFold({ items: ordered, limit: FIELDS_SHOWN, noun: 'valores' });
   if (fields.length === 0) return null;
   return (
     <div className="min-w-0">

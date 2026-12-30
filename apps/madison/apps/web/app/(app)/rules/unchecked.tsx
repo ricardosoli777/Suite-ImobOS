@@ -28,8 +28,8 @@ const NOTHING: Unchecked = { finding: false, empty: null, bar: null };
 function laterText(unchecked: UserRulesPage['unchecked'], byCheck: boolean): string | null {
   const hidden = unchecked.reduce((count, { rules }) => count + rules, 0);
   if (hidden === 0) return null;
-  const rules = hidden === 1 ? '1 rule in Zernio shows' : `${hidden} rules in Zernio show`;
-  return `${rules} here ${byCheck ? "after Madison's next check" : 'when that is done'}.`;
+  const rules = hidden === 1 ? '1 regra na Zernio aparece' : `${hidden} regras na Zernio aparecem`;
+  return `${rules} aqui ${byCheck ? 'após a próxima verificação da Madison' : 'quando isso terminar'}.`;
 }
 
 /**
@@ -55,7 +55,7 @@ export function useUnchecked({ page, cloud }: { page: UserRulesPage | undefined;
   const plainBar = readOnlyBecause ? <NoticeBar tone="neutral" title={readOnlyBecause} /> : null;
 
   if (mayRead) {
-    if (readsOnly === 'asking') return { finding, empty: <Skeleton className="h-40 w-full" aria-label="Loading the rules" />, bar: null };
+    if (readsOnly === 'asking') return { finding, empty: <Skeleton className="h-40 w-full" aria-label="Carregando as regras" />, bar: null };
     const title = unchecked.length
       ? notWatched({
           accounts,
