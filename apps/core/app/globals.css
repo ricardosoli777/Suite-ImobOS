@@ -1983,12 +1983,18 @@ html[data-imobos-adapter="core"] body {
 
 .neural-aura {
   position: absolute;
-  inset: 10% 18%;
+  inset: 6% 14%;
   border-radius: 999px;
-  background: radial-gradient(circle at 50% 48%, rgba(210, 224, 242, 0.22), rgba(255, 42, 60, 0.04) 46%, transparent 72%);
-  filter: blur(24px);
+  background: radial-gradient(
+    ellipse 58% 62% at 50% 45%,
+    rgba(24, 114, 255, 0.24),
+    rgba(14, 198, 224, 0.08) 40%,
+    rgba(255, 16, 36, 0.04) 56%,
+    transparent 74%
+  );
+  filter: blur(28px);
   pointer-events: none;
-  opacity: 0.28;
+  opacity: 0.42;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 

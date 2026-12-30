@@ -1,15 +1,19 @@
 {
-  "pointCount": 5710,
-  "lineVertexCount": 400,
-  "lineSegmentCount": 200,
-  "bytes": 143448,
+  "format": "ZOD3",
+  "bustVertCount": 7328,
+  "bustTriCount": 14074,
+  "ribbonCurveCount": 2948,
+  "ribbonPointCount": 54134,
+  "hubPointCount": 180,
+  "bytes": 1260188,
   "eyeLeft": [
-    -0.25290697674418605,
-    0.055232558139534885
+    -0.232,
+    0.052
   ],
   "eyeRight": [
-    0.25290697674418605,
-    0.055232558139534885
+    0.232,
+    0.052
   ],
-  "mouthY": -0.48255813953488375
+  "eyeTiltRad": 0.065,
+  "mouthY": -0.432
 }
