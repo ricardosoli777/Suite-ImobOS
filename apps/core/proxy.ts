@@ -8,6 +8,7 @@ const PUBLIC_PREFIXES = [
   "/icon.svg",
   "/favicon",
   "/neural_head.",
+  "/mempo_",
 ];
 
 export function proxy(request: NextRequest) {

@@ -17,540 +17,222 @@ interface NeuralHeadCanvasProps {
   onError?: (msg: string) => void;
 }
 
-const MAGIC_ZOD3 = 0x5a4f4433; // "ZOD3"
+const MASK_SIZE = 1.95;
+const MASK_OFFSET_Y = -0.02;
+const JAW_PIVOT_LOCAL_Y = -0.24375;
+const DEPTH_SCALE = 0.42;
+const DEPTH_SAMPLE_RES = 256;
 
-const DEFORM_GLSL = `
-  vec3 deformPos(
-    vec3 pos,
-    float grp,
-    float uTime,
-    float uMouthOpen,
-    float uMouthRound,
-    float uBlink,
-    float uSquint,
-    float uThinking,
-    float uSpeaking,
-    float uLevel,
-    vec2 uEyeLook
-  ) {
-    float breath = sin(uTime * 1.35) * 0.006;
-    pos.y += breath * smoothstep(-1.25, 0.25, pos.y);
-    float mouthY = -0.432;
+const COLOR_ORANGE: [number, number, number] = [1.0, 0.471, 0.22]; // #ff7838
+const COLOR_AMBER: [number, number, number] = [0.984, 0.749, 0.141]; // #fbbf24
+const COLOR_SPEAK: [number, number, number] = [1.0, 0.588, 0.353]; // #ff965a
 
-    // Upper lip & brooding mustache (group 6)
-    if (grp > 5.5 && grp < 6.5) {
-      float lipW = 1.0 - smoothstep(0.03, 0.30, abs(pos.x));
-      pos.y += uMouthOpen * 0.044 * lipW;
-      pos.z += uMouthOpen * 0.016 * lipW;
-      pos.x *= 1.0 - uMouthRound * 0.08 * lipW;
-    }
-
-    // Lower lip, jaw, chin (group 2) & beard/3-point goatee (group 8)
-    if ((grp > 1.5 && grp < 2.5) || (grp > 7.5 && grp < 8.5)) {
-      float latW = 1.0 - smoothstep(0.10, 0.52, abs(pos.x));
-      float isLowerLip = 1.0 - smoothstep(0.0, 0.14, max(0.0, mouthY - pos.y));
-      float dropDist = mix(0.072, 0.108, isLowerLip);
-      pos.y -= uMouthOpen * dropDist * latW;
-      pos.z -= uMouthOpen * mix(0.022, 0.008, isLowerLip) * latW;
-      pos.x *= 1.0 - uMouthRound * 0.07 * isLowerLip * latW;
-    }
-
-    // Heavy angry eyebrows (group 7)
-    if (grp > 6.5 && grp < 7.5) {
-      float innerW = 1.0 - smoothstep(0.05, 0.32, abs(pos.x));
-      pos.y += uSpeaking * 0.009 * (0.5 + 0.5 * uMouthOpen) - uThinking * 0.022 * innerW;
-    }
-
-    // Crimson eye slits (group 3) & radiating orbital red pathways (group 9)
-    if ((grp > 2.5 && grp < 3.5) || (grp > 8.5 && grp < 9.5)) {
-      float eyeCenterY = 0.052;
-      float closeAmt = clamp(uBlink + uSquint * (1.0 - uBlink), 0.0, 0.90);
-      pos.x += uEyeLook.x * 0.014;
-      pos.y = eyeCenterY + (pos.y - eyeCenterY) * (1.0 - closeAmt * 0.88) + uEyeLook.y * 0.008;
-      if (grp > 8.5 && grp < 9.5) {
-        pos.z += uLevel * 0.018 + uThinking * 0.012 + uSpeaking * 0.014;
-      }
-    }
-
-    return pos;
-  }
-`;
-
-// 1. Dark sculpted volumetric bust substrate (deep navy/black anatomy + rim + eye socket red bounce)
-const BUST_VERT = `
+const EMBER_VERT = `
   #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
   #else
     precision mediump float;
   #endif
   attribute vec3 position;
-  attribute vec3 normal;
-  attribute float aGroup;
-  attribute float aPack;
-
+  attribute vec2 aUv;
   uniform mat4 uProjection;
-  uniform mat4 uModel;
-  uniform mat4 uView;
-  uniform float uTime;
-  uniform float uMouthOpen;
-
-  varying vec3 vNormalW;
-  varying vec3 vPosW;
-  varying vec3 vPosObj;
-  varying float vRegion;
-
-  void main() {
-    float region = floor((aPack + 0.5) / 10.0);
-    float lipW = aPack - region * 10.0;
-    vec3 pos = position;
-    if (aGroup > 1.5 && aGroup < 2.5) {
-      pos.y -= uMouthOpen * 0.088 * lipW;
-      pos.z -= uMouthOpen * 0.016 * lipW;
-    } else {
-      pos.y += sin(uTime * 1.35) * 0.006 * smoothstep(-1.25, 0.25, pos.y);
-    }
-    vec4 wp = uModel * vec4(pos, 1.0);
-    gl_Position = uProjection * uView * wp;
-    vPosW = wp.xyz;
-    vPosObj = pos;
-    vNormalW = normalize(mat3(uModel) * normal);
-    vRegion = region;
-  }
-`;
-
-const BUST_FRAG = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  uniform float uThinking;
-  uniform float uLevel;
-
-  varying vec3 vNormalW;
-  varying vec3 vPosW;
-  varying vec3 vPosObj;
-  varying float vRegion;
-
-  void main() {
-    vec3 N = normalize(vNormalW);
-    vec3 V = normalize(vec3(0.0, 0.0, 4.2) - vPosW);
-    float ndv = max(0.0, dot(N, V));
-    float fres = pow(1.0 - ndv, 2.5);
-    vec3 L = normalize(vec3(-0.18, 0.52, 0.84));
-    float diff = max(0.0, dot(N, L));
-
-    vec3 baseCol = vec3(0.012, 0.028, 0.068);
-    vec3 litCol = vec3(0.028, 0.082, 0.175) * diff * 0.72;
-    vec3 rimCol = vec3(0.09, 0.42, 0.88) * fres * (0.48 + uThinking * 0.24);
-
-    if (vRegion > 0.5 && vRegion < 1.5) {
-      baseCol = vec3(0.004, 0.010, 0.028);
-      litCol *= 0.22;
-      rimCol *= 0.55;
-    } else if (vRegion > 2.5 && vRegion < 3.5) {
-      baseCol = vec3(0.006, 0.015, 0.042);
-      litCol *= 0.30;
-    } else if (vRegion > 1.5 && vRegion < 2.5) {
-      baseCol = vec3(0.022, 0.003, 0.012);
-    }
-
-    float dEyeL = length((vPosObj.xy - vec2(-0.232, 0.052)) * vec2(0.92, 2.1));
-    float dEyeR = length((vPosObj.xy - vec2( 0.232, 0.052)) * vec2(0.92, 2.1));
-    float dEye = min(dEyeL, dEyeR);
-    float eyeBounce = exp(-dEye * dEye * 20.0) * smoothstep(0.18, 0.44, vPosObj.z);
-    vec3 redBounce = vec3(0.76, 0.04, 0.08) * eyeBounce * (0.78 + uLevel * 0.38 + uThinking * 0.25);
-
-    float alpha = 0.96 * smoothstep(-1.44, -1.12, vPosObj.y) * smoothstep(1.38, 1.02, abs(vPosObj.x));
-    gl_FragColor = vec4(baseCol + litCol + rimCol + redBounce, alpha);
-  }
-`;
-
-// 2. Camera-facing SDF volumetric neural fiber ribbons
-const RIBBON_VERT = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  attribute vec3 position;
-  attribute vec3 aTangent;
-  attribute float aSide;
-  attribute float aWidth;
-  attribute float aT;
-  attribute float aSeed;
-  attribute float aGroup;
-  attribute float aColorKind;
-  attribute float aBri;
-
-  uniform mat4 uProjection;
-  uniform mat4 uModel;
-  uniform mat4 uView;
-  uniform vec2 uViewport;
-  uniform float uPixelRatio;
-  uniform float uTime;
-  uniform float uLevel;
-  uniform float uMouthOpen;
-  uniform float uMouthRound;
-  uniform float uBlink;
-  uniform float uSquint;
-  uniform float uThinking;
-  uniform float uSpeaking;
-  uniform vec2 uEyeLook;
-
-  varying float vSide;
-  varying float vT;
-  varying float vSeed;
-  varying float vGroup;
-  varying float vColorKind;
-  varying float vBri;
-  varying float vDepth;
-  varying float vObjY;
-  varying float vObjX;
-
-  ${DEFORM_GLSL}
-
-  void main() {
-    vec3 p0 = deformPos(position, aGroup, uTime, uMouthOpen, uMouthRound, uBlink, uSquint, uThinking, uSpeaking, uLevel, uEyeLook);
-    vec3 p1 = deformPos(position + aTangent * 0.018, aGroup, uTime, uMouthOpen, uMouthRound, uBlink, uSquint, uThinking, uSpeaking, uLevel, uEyeLook);
-
-    vec4 wp0 = uModel * vec4(p0, 1.0);
-    vec4 wp1 = uModel * vec4(p1, 1.0);
-    vec4 mv0 = uView * wp0;
-    vec4 mv1 = uView * wp1;
-    float zBias = ((aGroup > 2.5 && aGroup < 3.5) || (aGroup > 8.5 && aGroup < 9.5)) ? 0.072 : 0.048;
-    mv0.z += zBias;
-    mv1.z += zBias;
-
-    vec4 cp0 = uProjection * mv0;
-    vec4 cp1 = uProjection * mv1;
-    vec2 ndc0 = cp0.xy / max(0.001, cp0.w);
-    vec2 ndc1 = cp1.xy / max(0.001, cp1.w);
-    vec2 dir = (ndc1 - ndc0) * uViewport;
-    float dlen = length(dir);
-    vec2 nrm = dlen > 0.0001 ? vec2(-dir.y, dir.x) / dlen : vec2(0.0, 1.0);
-
-    float dist = max(0.8, -mv0.z);
-    float cssH = uViewport.y / max(1.0, uPixelRatio);
-    float pxWidth = clamp(
-      aWidth * 310.0 * min(1.0, cssH / 680.0) * (3.9 / dist) * uPixelRatio,
-      1.05 * uPixelRatio,
-      18.0 * uPixelRatio
-    );
-    vec2 offsetNdc = (nrm * aSide * pxWidth * 1.40) / uViewport * 2.0;
-    gl_Position = vec4(cp0.xy + offsetNdc * cp0.w, cp0.z, cp0.w);
-
-    vSide = aSide;
-    vT = aT;
-    vSeed = aSeed;
-    vGroup = aGroup;
-    vColorKind = aColorKind;
-    vBri = aBri;
-    vDepth = smoothstep(-0.46, 0.56, wp0.z);
-    vObjY = p0.y;
-    vObjX = p0.x;
-  }
-`;
-
-const RIBBON_FRAG = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  uniform float uTime;
-  uniform float uLevel;
-  uniform float uThinking;
-  uniform float uSpeaking;
-
-  varying float vSide;
-  varying float vT;
-  varying float vSeed;
-  varying float vGroup;
-  varying float vColorKind;
-  varying float vBri;
-  varying float vDepth;
-  varying float vObjY;
-  varying float vObjX;
-
-  void main() {
-    float s2 = vSide * vSide;
-    float core = exp(-s2 * 13.5);
-    float halo = exp(-s2 * 2.8) * 0.28;
-    float shape = core + halo;
-
-    float speed = 0.22 + 0.38 * fract(vSeed * 7.31) + uThinking * 0.68 + uSpeaking * 0.28;
-    float phase = fract(uTime * speed + vSeed * 19.13);
-    float pd = min(abs(vT - phase), 1.0 - abs(vT - phase));
-    float spark = exp(-pd * pd * 44.0);
-    float phase2 = fract(-uTime * (speed * 0.55) + vSeed * 3.7);
-    float pd2 = min(abs(vT - phase2), 1.0 - abs(vT - phase2));
-    float pulse = spark + exp(-pd2 * pd2 * 64.0) * 0.40;
-
-    // Thinking scan wave rising vertically through the network
-    float scanBoost = 0.0;
-    if (uThinking > 0.01) {
-      float scanY = sin(uTime * 2.4) * 0.72;
-      float rd = (vObjY - scanY) * 4.5;
-      scanBoost = exp(-(rd * rd)) * uThinking * 0.42;
-    }
-
-    vec3 col;
-    float alphaBase;
-    float ck = vColorKind;
-    if (ck < 0.5) {
-      vec3 eBlue = vec3(0.18, 0.58, 1.00);
-      vec3 icy = vec3(0.92, 0.97, 1.00);
-      col = mix(eBlue, icy, clamp(core * 0.65 + pulse * 0.48 + scanBoost * 0.45, 0.0, 1.0));
-      alphaBase = 0.34 + pulse * (0.34 + uThinking * 0.22 + uSpeaking * 0.14) + scanBoost * 0.32;
-    } else if (ck < 1.5) {
-      vec3 bDeep = vec3(0.08, 0.46, 0.96);
-      vec3 cyan = vec3(0.09, 0.85, 0.94);
-      vec3 hot = vec3(0.76, 0.96, 1.00);
-      col = mix(mix(bDeep, cyan, clamp(vT * 0.65 + core * 0.35, 0.0, 1.0)), hot, clamp(pulse * 0.62 + core * 0.20 + scanBoost * 0.35, 0.0, 1.0));
-      alphaBase = 0.23 + pulse * (0.28 + uThinking * 0.18) + scanBoost * 0.22;
-    } else if (ck < 2.5) {
-      vec3 turq = vec3(0.04, 0.66, 0.64);
-      vec3 cyan = vec3(0.10, 0.86, 0.92);
-      col = mix(turq, cyan, clamp(core * 0.60 + pulse * 0.50 + scanBoost * 0.28, 0.0, 1.0));
-      alphaBase = 0.15 + pulse * 0.22 + scanBoost * 0.16;
-    } else if (ck < 3.5) {
-      vec3 dNavy = vec3(0.02, 0.15, 0.38);
-      vec3 cobalt = vec3(0.06, 0.38, 0.72);
-      vec3 hi = vec3(0.28, 0.76, 0.96);
-      col = mix(mix(dNavy, cobalt, core * 0.75), hi, clamp(pulse * 0.42 + scanBoost * 0.20, 0.0, 1.0));
-      alphaBase = 0.22 + pulse * 0.18;
-    } else if (ck < 4.5) {
-      vec3 crimson = vec3(1.00, 0.03, 0.10);
-      vec3 hotCore = vec3(1.00, 0.84, 0.80);
-      float isCore = (vGroup > 2.5 && vGroup < 3.5) ? 1.0 : 0.0;
-      col = mix(crimson, hotCore, clamp(core * (0.45 + 0.50 * isCore) + pulse * 0.24, 0.0, 1.0));
-      alphaBase = mix(0.28 + pulse * 0.34, 0.56 + uLevel * 0.22 + uThinking * 0.16, isCore);
-    } else {
-      vec3 icy = vec3(0.84, 0.94, 1.00);
-      vec3 rim = vec3(0.24, 0.70, 1.00);
-      col = mix(rim, icy, clamp(core * 0.75 + pulse * 0.26, 0.0, 1.0));
-      alphaBase = 0.30 + pulse * 0.24;
-    }
-
-    float edgeFade = smoothstep(-1.44, -1.12, vObjY) * smoothstep(1.36, 1.00, abs(vObjX));
-    float depthFade = (vGroup > 2.5 && vGroup < 3.5) ? 1.0 : mix(0.22, 1.0, vDepth);
-    float alpha = shape * alphaBase * vBri * depthFade * edgeFade;
-    gl_FragColor = vec4(col * (0.98 + uLevel * 0.12), clamp(alpha, 0.0, 0.95));
-  }
-`;
-
-// 3. Selective synaptic junction hubs (placed strictly at real primary-to-secondary forks)
-const HUB_VERT = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  attribute vec3 position;
-  attribute float aGroup;
-  attribute float aBri;
-  attribute float aSeed;
-
-  uniform mat4 uProjection;
-  uniform mat4 uModel;
-  uniform mat4 uView;
-  uniform float uTime;
-  uniform float uPixelRatio;
-  uniform float uLevel;
-  uniform float uMouthOpen;
-  uniform float uMouthRound;
-  uniform float uBlink;
-  uniform float uSquint;
-  uniform float uThinking;
-  uniform float uSpeaking;
-  uniform vec2 uEyeLook;
-
-  varying float vBri;
-  varying float vDepth;
-  varying float vFire;
-
-  ${DEFORM_GLSL}
-
-  void main() {
-    vec3 pos = deformPos(position, aGroup, uTime, uMouthOpen, uMouthRound, uBlink, uSquint, uThinking, uSpeaking, uLevel, uEyeLook);
-    vec4 wp = uModel * vec4(pos, 1.0);
-    vec4 mv = uView * wp;
-    mv.z += 0.056;
-    float fire = pow(0.5 + 0.5 * sin(uTime * (2.6 + uThinking * 3.8) + aSeed * 50.0), 4.0);
-    gl_PointSize = clamp((4.8 + fire * 4.2 + uThinking * 1.6) * uPixelRatio * (3.8 / max(0.8, -mv.z)), 1.8, 10.5 * uPixelRatio);
-    gl_Position = uProjection * mv;
-    vBri = aBri;
-    vDepth = smoothstep(-0.35, 0.56, wp.z);
-    vFire = fire;
-  }
-`;
-
-const HUB_FRAG = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  varying float vBri;
-  varying float vDepth;
-  varying float vFire;
-
-  void main() {
-    vec2 uv = gl_PointCoord - 0.5;
-    float r = length(uv);
-    if (r > 0.5) discard;
-    float core = exp(-r * r * 30.0);
-    float halo = exp(-r * r * 6.5) * 0.38;
-    vec3 col = mix(vec3(0.28, 0.78, 1.0), vec3(0.95, 0.99, 1.0), clamp(core + vFire * 0.4, 0.0, 1.0));
-    gl_FragColor = vec4(col, clamp((core + halo) * vBri * (0.42 + vFire * 0.52) * mix(0.2, 1.0, vDepth), 0.0, 0.88));
-  }
-`;
-
-// 4. Smooth radiant crimson eye core slits + bloom
-const EYE_QUAD_VERT = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-  #else
-    precision mediump float;
-  #endif
-  attribute vec2 aCorner;
-  attribute vec3 aCenter;
-  attribute float aSide;
-
-  uniform mat4 uProjection;
-  uniform mat4 uModel;
-  uniform mat4 uView;
-  uniform float uTime;
-  uniform float uBlink;
-  uniform float uSquint;
-  uniform vec2 uEyeLook;
-
+  uniform mat4 uModelView;
   varying vec2 vUv;
 
   void main() {
-    float closeAmt = clamp(uBlink + uSquint * (1.0 - uBlink), 0.0, 0.90);
-    float tilt = 0.065 * aSide;
-    float ct = cos(tilt);
-    float st = sin(tilt);
-    vec2 loc = aCorner * vec2(0.195, 0.088 * (1.0 - closeAmt * 0.72));
-    vec2 rot = vec2(loc.x * ct - loc.y * st, loc.x * st + loc.y * ct);
-    vec3 pos = aCenter + vec3(rot.x + uEyeLook.x * 0.014, rot.y + uEyeLook.y * 0.008 + sin(uTime * 1.35) * 0.006, 0.052);
-    vec4 wp = uModel * vec4(pos, 1.0);
-    vec4 mv = uView * wp;
-    mv.z += 0.082;
-    gl_Position = uProjection * mv;
-    vUv = aCorner;
+    vUv = aUv;
+    gl_Position = uProjection * uModelView * vec4(position, 1.0);
   }
 `;
 
-const EYE_QUAD_FRAG = `
+const EMBER_FRAG = `
   #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
   #else
     precision mediump float;
   #endif
+  uniform float uTime;
+  uniform float uMouthOpen;
   uniform float uLevel;
-  uniform float uThinking;
-  uniform float uSpeaking;
-
+  uniform vec3 uGlowColor;
   varying vec2 vUv;
 
+  vec3 acesFilm(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
   void main() {
-    float x = vUv.x;
-    float y = vUv.y;
-    float almond = max(0.08, cos(clamp(x, -1.0, 1.0) * 1.48));
-    float dSlit = length(vec2(x * 1.36, (y / almond) * 5.8));
-    float innerCore = exp(-dSlit * dSlit * 5.2);
-    float redSlit = exp(-dSlit * dSlit * 1.45);
-    float dBloom = length(vec2(x * 0.94, y * 1.65));
-    float bloom = exp(-dBloom * dBloom * 2.9) * 0.66;
-    vec3 col = mix(vec3(1.0, 0.03, 0.09), vec3(1.0, 0.90, 0.86), clamp(innerCore * 1.05, 0.0, 1.0));
-    float boost = 1.0 + uLevel * 0.25 + uThinking * 0.20 + uSpeaking * 0.14;
-    float alpha = (innerCore * 0.92 + redSlit * 0.78 + bloom) * boost * smoothstep(1.0, 0.60, max(abs(x), abs(y)));
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));
+    vec2 p = (vUv - vec2(0.5, 0.56)) * vec2(2.05, 2.35);
+    float dist = length(p);
+    float oval = smoothstep(1.0, 0.14, dist);
+    if (oval <= 0.005) discard;
+
+    float bands = sin(vUv.x * 22.0 + uTime * 9.0) * 0.12 + sin(vUv.y * 18.0 - uTime * 11.0) * 0.12;
+    float core = smoothstep(0.95, 0.05, dist + bands * 0.25);
+    vec3 glowLin = pow(max(uGlowColor, vec3(0.0)), vec3(2.2));
+    vec3 deepEmber = vec3(0.32, 0.025, 0.002);
+    vec3 hotCore = mix(glowLin, vec3(1.0, 0.42, 0.04), core * 0.55);
+    vec3 col = mix(deepEmber, hotCore, core);
+
+    float intensity = (0.18 + uMouthOpen * 1.15 + uLevel * 0.25) * oval;
+    vec3 mapped = pow(acesFilm(col * intensity * 1.04), vec3(1.0 / 2.2));
+    gl_FragColor = vec4(mapped, oval * (0.32 + uMouthOpen * 0.68));
   }
 `;
 
-interface RibbonBatchCpu {
-  verts: Float32Array;
-  indices: Uint16Array;
-}
+const MASK_VERT = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+  #else
+    precision mediump float;
+  #endif
+  attribute vec3 position;
+  attribute vec2 aUv;
+  attribute vec3 aNormal;
+  attribute float aDepth;
 
-interface RibbonBatchGpu {
-  vb: WebGLBuffer;
-  ib: WebGLBuffer;
-  count: number;
-}
+  uniform mat4 uProjection;
+  uniform mat4 uModelView;
 
-function buildRibbonBatches(
-  curveViewU32: Uint32Array,
-  curveViewF32: Float32Array,
-  ribbonPts: Float32Array,
-  ribbonCurveCount: number
-): RibbonBatchCpu[] {
-  const MAX_VERTS = 60000;
-  const batches: RibbonBatchCpu[] = [];
-  let vArr: number[] = [];
-  let iArr: number[] = [];
-  let vCursor = 0;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying vec3 vNormalView;
 
-  const flush = () => {
-    if (iArr.length === 0) return;
-    batches.push({
-      verts: new Float32Array(vArr),
-      indices: new Uint16Array(iArr),
-    });
-    vArr = [];
-    iArr = [];
-    vCursor = 0;
-  };
+  void main() {
+    vUv = aUv;
+    vDepth = aDepth;
+    vNormalView = normalize(mat3(uModelView) * aNormal);
+    gl_Position = uProjection * uModelView * vec4(position, 1.0);
+  }
+`;
 
-  for (let c = 0; c < ribbonCurveCount; c++) {
-    const startIdx = curveViewU32[c * 6 + 0];
-    const count = curveViewU32[c * 6 + 1];
-    if (count < 2) continue;
-    const baseW = curveViewF32[c * 6 + 2];
-    const bri = curveViewF32[c * 6 + 3];
-    const seed = curveViewF32[c * 6 + 4];
-    const meta = curveViewF32[c * 6 + 5];
-    const grp = Math.floor(meta + 0.01);
-    const ck = Math.round((meta - grp) * 10);
+const MASK_FRAG = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+  #else
+    precision mediump float;
+  #endif
+  uniform sampler2D uMap;
+  uniform sampler2D uEyes;
+  uniform sampler2D uEmissive;
+  uniform float uTime;
+  uniform float uLevel;
+  uniform float uGlowPower;
+  uniform float uMouthOpen;
+  uniform float uScanPhase;
+  uniform float uBlink;
+  uniform float uSquint;
+  uniform vec2 uEyeLook;
+  uniform vec3 uGlowColor;
+  uniform vec3 uLightDir;
+  uniform float uIsJaw;
 
-    if (vCursor + count * 2 > MAX_VERTS) flush();
-    const baseV = vCursor;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying vec3 vNormalView;
 
-    for (let i = 0; i < count; i++) {
-      const pi = (startIdx + i) * 4;
-      const px = ribbonPts[pi + 0];
-      const py = ribbonPts[pi + 1];
-      const pz = ribbonPts[pi + 2];
-      const ws = ribbonPts[pi + 3];
-      const prevI = (startIdx + Math.max(0, i - 1)) * 4;
-      const nextI = (startIdx + Math.min(count - 1, i + 1)) * 4;
-      let tx = ribbonPts[nextI + 0] - ribbonPts[prevI + 0];
-      let ty = ribbonPts[nextI + 1] - ribbonPts[prevI + 1];
-      let tz = ribbonPts[nextI + 2] - ribbonPts[prevI + 2];
-      const tl = Math.hypot(tx, ty, tz) || 1;
-      tx /= tl;
-      ty /= tl;
-      tz /= tl;
+  // Pixel-calibrated eye socket centers & half-extents for prev_mempo_backup (1024x1024)
+  const vec2 LEFT_EYE_C = vec2(0.3638, 0.5631);
+  const vec2 RIGHT_EYE_C = vec2(0.6353, 0.5632);
+  const vec2 EYE_HALF = vec2(0.0545, 0.0229);
 
-      const t = i / (count - 1);
-      const w = baseW * ws;
-      vArr.push(px, py, pz, tx, ty, tz, -1, w, t, seed, grp, ck, bri);
-      vArr.push(px, py, pz, tx, ty, tz, 1, w, t, seed, grp, ck, bri);
-      vCursor += 2;
+  vec3 acesFilm(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
 
-      if (i < count - 1) {
-        const a = baseV + i * 2;
-        iArr.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    if (tex.a < 0.04) discard;
+
+    // Decode sRGB texture & glow tint to linear color space
+    vec3 col = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+    vec3 glowLin = pow(max(uGlowColor, vec3(0.0)), vec3(2.2));
+    vec3 nView = normalize(vNormalView);
+
+    // Brushed Damascus steel specular sheen shifting with cursor tilt (kept rich & dark)
+    vec3 viewDir = vec3(0.0, 0.0, 1.0);
+    vec3 halfVec = normalize(uLightDir + viewDir);
+    float spec = pow(max(dot(nView, halfVec), 0.0), 48.0);
+    float rim = pow(1.0 - max(dot(nView, viewDir), 0.0), 3.4);
+    col += vec3(1.0, 0.85, 0.68) * spec * 0.05 * tex.a;
+    col += glowLin * rim * (0.05 + uLevel * 0.14) * vDepth;
+
+    if (uIsJaw > 0.5) {
+      // Lower mandible: fiery bounce light on lower teeth & inner lip only when jaw opens
+      float lipZone = smoothstep(0.24, 0.34, vUv.y) * smoothstep(0.20, 0.04, abs(vUv.x - 0.5));
+      col += glowLin * lipZone * (0.03 + uMouthOpen * 0.36);
+      float em = texture2D(uEmissive, vUv).r;
+      col += glowLin * em * (0.18 + uMouthOpen * 0.52);
+    } else {
+      // Upper mask: cheek vents & upper mouth glow
+      float em = texture2D(uEmissive, vUv).r;
+      float eyeMask = texture2D(uEyes, vUv).r;
+      float nonEyeEm = max(0.0, em - eyeMask * 0.95);
+      float isMouthUpper = smoothstep(0.42, 0.34, vUv.y);
+      float ventBoost = mix(uGlowPower * 0.42, uGlowPower * 0.34 + uMouthOpen * 0.95, isMouthUpper);
+      col += glowLin * nonEyeEm * ventBoost;
+
+      // Articulated eyes: gaze-tracking iris/pupil + dark forged-steel eyelid blink & squint
+      if (eyeMask > 0.02) {
+        vec2 eyeC = (vUv.x < 0.5) ? LEFT_EYE_C : RIGHT_EYE_C;
+        vec2 local = (vUv - eyeC) / EYE_HALF;
+        float tilt = (vUv.x < 0.5) ? -0.18 : 0.18;
+        float ct = cos(tilt);
+        float st = sin(tilt);
+        vec2 rotLocal = vec2(local.x * ct - local.y * st, local.x * st + local.y * ct);
+
+        vec2 shifted = rotLocal - uEyeLook * vec2(0.56, 0.42);
+        vec2 irisCoord = vec2(shifted.x * 1.55, shifted.y * 0.72);
+        float dIris = length(irisCoord);
+
+        float socketShade = smoothstep(1.18, 0.25, abs(rotLocal.x)) * 0.35 + 0.65;
+        vec3 sclera = mix(vec3(0.18, 0.02, 0.002), glowLin * 0.85, socketShade);
+
+        float irisRing = smoothstep(0.58, 0.24, dIris);
+        float irisBright = exp(-pow((dIris - 0.34) * 5.2, 2.0));
+        vec2 pupilCoord = vec2(shifted.x * 3.1, shifted.y * 0.75);
+        float pupil = smoothstep(0.30, 0.10, length(pupilCoord));
+
+        vec3 eyeCol = mix(sclera, vec3(1.0, 0.46, 0.06), irisRing * 0.78);
+        eyeCol += vec3(1.0, 0.76, 0.22) * irisBright * (0.62 + uLevel * 0.38);
+        eyeCol = mix(eyeCol, vec3(0.02, 0.004, 0.001), pupil * 0.96);
+
+        if (uScanPhase > 0.01) {
+          float wave = sin(vUv.x * 26.0 - uTime * 9.0) * 0.5 + 0.5;
+          eyeCol *= mix(1.0, 0.52 + wave * 0.85, uScanPhase);
+        }
+
+        eyeCol *= (0.72 + uGlowPower * 0.52);
+
+        float closeAmt = clamp(uBlink + uSquint * (1.0 - uBlink), 0.0, 1.0);
+        float topEdge = mix(1.18, -0.35, closeAmt);
+        float botEdge = mix(-1.18, 0.15, closeAmt * 0.95);
+        float lidOpen =
+          smoothstep(topEdge, topEdge - 0.14, rotLocal.y) *
+          smoothstep(botEdge, botEdge + 0.14, rotLocal.y);
+        float seam = (1.0 - lidOpen) * (1.0 - closeAmt * 0.85) * smoothstep(0.14, 0.0, abs(rotLocal.y)) * 0.30;
+        vec3 eyelidMetal = vec3(0.009, 0.007, 0.006) + vec3(1.0, 0.72, 0.52) * spec * 0.12 + glowLin * seam;
+
+        vec3 finalEye = mix(eyelidMetal, eyeCol, lidOpen);
+        col = mix(col, finalEye, clamp(eyeMask * 1.15, 0.0, 1.0));
       }
     }
+
+    // ACES Filmic tone mapping (exposure 1.06) + encode linear back to sRGB
+    vec3 mapped = pow(acesFilm(col * 1.02), vec3(1.0 / 2.2));
+    gl_FragColor = vec4(mapped, tex.a);
   }
-  flush();
-  return batches;
-}
+`;
 
 function compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type);
@@ -594,12 +276,38 @@ function makePerspective(fovDeg: number, aspect: number, near: number, far: numb
   ]);
 }
 
+function mulMat4(a: Float32Array, b: Float32Array): Float32Array {
+  const out = new Float32Array(16);
+  for (let col = 0; col < 4; col++) {
+    const b0 = b[col * 4 + 0];
+    const b1 = b[col * 4 + 1];
+    const b2 = b[col * 4 + 2];
+    const b3 = b[col * 4 + 3];
+    out[col * 4 + 0] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
+    out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
+    out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  return out;
+}
+
 function makeTranslation(x: number, y: number, z: number): Float32Array {
   return new Float32Array([
     1, 0, 0, 0,
     0, 1, 0, 0,
     0, 0, 1, 0,
     x, y, z, 1,
+  ]);
+}
+
+function makeRotationX(rx: number): Float32Array {
+  const c = Math.cos(rx);
+  const s = Math.sin(rx);
+  return new Float32Array([
+    1, 0, 0, 0,
+    0, c, s, 0,
+    0, -s, c, 0,
+    0, 0, 0, 1,
   ]);
 }
 
@@ -616,20 +324,141 @@ function makeRotationXYAndTranslate(rx: number, ry: number, tx: number, ty: numb
   ]);
 }
 
-const EYE_QUAD_VERTS = new Float32Array([
-  -1, -1, -0.232, 0.052, 0.452, -1,
-   1, -1, -0.232, 0.052, 0.452, -1,
-   1,  1, -0.232, 0.052, 0.452, -1,
-  -1, -1, -0.232, 0.052, 0.452, -1,
-   1,  1, -0.232, 0.052, 0.452, -1,
-  -1,  1, -0.232, 0.052, 0.452, -1,
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Falha ao carregar imagem ${url}`));
+    img.src = url;
+  });
+}
 
-  -1, -1,  0.232, 0.052, 0.452,  1,
-   1, -1,  0.232, 0.052, 0.452,  1,
-   1,  1,  0.232, 0.052, 0.452,  1,
-  -1, -1,  0.232, 0.052, 0.452,  1,
-   1,  1,  0.232, 0.052, 0.452,  1,
-  -1,  1,  0.232, 0.052, 0.452,  1,
+function uploadTexture(gl: WebGLRenderingContext, img: HTMLImageElement): WebGLTexture {
+  const tex = gl.createTexture();
+  if (!tex) throw new Error("Falha ao criar textura WebGL.");
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const isPot =
+    (img.naturalWidth & (img.naturalWidth - 1)) === 0 &&
+    (img.naturalHeight & (img.naturalHeight - 1)) === 0;
+  if (isPot) {
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  } else {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  }
+  return tex;
+}
+
+function buildDepthBuffer(depthImg: HTMLImageElement): Float32Array {
+  const c = document.createElement("canvas");
+  c.width = DEPTH_SAMPLE_RES;
+  c.height = DEPTH_SAMPLE_RES;
+  const ctx = c.getContext("2d");
+  if (!ctx) return new Float32Array(DEPTH_SAMPLE_RES * DEPTH_SAMPLE_RES);
+  ctx.drawImage(depthImg, 0, 0, DEPTH_SAMPLE_RES, DEPTH_SAMPLE_RES);
+  const pixels = ctx.getImageData(0, 0, DEPTH_SAMPLE_RES, DEPTH_SAMPLE_RES).data;
+  const buf = new Float32Array(DEPTH_SAMPLE_RES * DEPTH_SAMPLE_RES);
+  for (let i = 0; i < buf.length; i++) {
+    buf[i] = pixels[i * 4] / 255;
+  }
+  return buf;
+}
+
+function sampleDepthBilinear(buf: Float32Array, u: number, v: number): number {
+  const max = DEPTH_SAMPLE_RES - 1;
+  const cu = Math.max(0, Math.min(1, u));
+  const cv = Math.max(0, Math.min(1, v));
+  const fx = cu * max;
+  const fy = (1 - cv) * max; // row 0 is top (v=1), row max is bottom (v=0)
+  const x0 = Math.floor(fx);
+  const y0 = Math.floor(fy);
+  const x1 = Math.min(max, x0 + 1);
+  const y1 = Math.min(max, y0 + 1);
+  const tx = fx - x0;
+  const ty = fy - y0;
+  const d00 = buf[y0 * DEPTH_SAMPLE_RES + x0];
+  const d10 = buf[y0 * DEPTH_SAMPLE_RES + x1];
+  const d01 = buf[y1 * DEPTH_SAMPLE_RES + x0];
+  const d11 = buf[y1 * DEPTH_SAMPLE_RES + x1];
+  return (d00 * (1 - tx) + d10 * tx) * (1 - ty) + (d01 * (1 - tx) + d11 * tx) * ty;
+}
+
+interface DisplacedPlaneCpu {
+  verts: Float32Array;
+  indices: Uint16Array;
+}
+
+function buildDisplacedPlane(depthBuf: Float32Array, segs: number): DisplacedPlaneCpu {
+  const cols = segs + 1;
+  const verts = new Float32Array(cols * cols * 9);
+  const indices = new Uint16Array(segs * segs * 6);
+  const eps = 1 / DEPTH_SAMPLE_RES;
+
+  let vi = 0;
+  for (let j = 0; j < cols; j++) {
+    const v = j / segs;
+    const py = (v - 0.5) * MASK_SIZE;
+    for (let i = 0; i < cols; i++) {
+      const u = i / segs;
+      const px = (u - 0.5) * MASK_SIZE;
+      const d = sampleDepthBilinear(depthBuf, u, v);
+      const pz = (d - 0.35) * DEPTH_SCALE;
+
+      const dL = sampleDepthBilinear(depthBuf, u - eps, v);
+      const dR = sampleDepthBilinear(depthBuf, u + eps, v);
+      const dD = sampleDepthBilinear(depthBuf, u, v - eps);
+      const dU = sampleDepthBilinear(depthBuf, u, v + eps);
+      let nx = (dL - dR) * 5.2;
+      let ny = (dD - dU) * 5.2;
+      let nz = 1.0;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl;
+      ny /= nl;
+      nz /= nl;
+
+      verts[vi++] = px;
+      verts[vi++] = py;
+      verts[vi++] = pz;
+      verts[vi++] = u;
+      verts[vi++] = v;
+      verts[vi++] = nx;
+      verts[vi++] = ny;
+      verts[vi++] = nz;
+      verts[vi++] = d;
+    }
+  }
+
+  let ii = 0;
+  for (let j = 0; j < segs; j++) {
+    for (let i = 0; i < segs; i++) {
+      const a = j * cols + i;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      indices[ii++] = a;
+      indices[ii++] = b;
+      indices[ii++] = c;
+      indices[ii++] = b;
+      indices[ii++] = d;
+      indices[ii++] = c;
+    }
+  }
+  return { verts, indices };
+}
+
+const EMBER_QUAD_VERTS = new Float32Array([
+  -0.28, -0.21, 0, 0, 0,
+   0.28, -0.21, 0, 1, 0,
+   0.28,  0.21, 0, 1, 1,
+  -0.28, -0.21, 0, 0, 0,
+   0.28,  0.21, 0, 1, 1,
+  -0.28,  0.21, 0, 0, 1,
 ]);
 
 export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: NeuralHeadCanvasProps) {
@@ -655,19 +484,23 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
 
     let disposed = false;
     let rafId = 0;
-    let bustIndexCount = 0;
-    let hubPointCount = 0;
+    let ready = false;
+    let upperIndexCount = 0;
+    let jawIndexCount = 0;
 
-    let bustProg: WebGLProgram | null = null;
-    let ribProg: WebGLProgram | null = null;
-    let hubProg: WebGLProgram | null = null;
-    let eyeProg: WebGLProgram | null = null;
+    let emberProg: WebGLProgram | null = null;
+    let maskProg: WebGLProgram | null = null;
 
-    let bustVbo: WebGLBuffer | null = null;
-    let bustIbo: WebGLBuffer | null = null;
-    let hubVbo: WebGLBuffer | null = null;
-    let eyeVbo: WebGLBuffer | null = null;
-    let ribBatches: RibbonBatchGpu[] = [];
+    let emberVbo: WebGLBuffer | null = null;
+    let upperVbo: WebGLBuffer | null = null;
+    let upperIbo: WebGLBuffer | null = null;
+    let jawVbo: WebGLBuffer | null = null;
+    let jawIbo: WebGLBuffer | null = null;
+
+    let upperTex: WebGLTexture | null = null;
+    let jawTex: WebGLTexture | null = null;
+    let eyesTex: WebGLTexture | null = null;
+    let emissiveTex: WebGLTexture | null = null;
 
     const ptr = { x: 0, y: 0 };
     const orbit = { dragging: false, startX: 0, startY: 0, targetYaw: 0, targetPitch: 0, curYaw: 0, curPitch: 0 };
@@ -676,19 +509,23 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
       lookY: 0,
       sacX: 0,
       sacY: 0,
-      nextSac: performance.now() + 1400,
+      nextSac: performance.now() + 1800,
       blinkStart: 0,
       blinkDur: 165,
       nextBlink: performance.now() + 3000,
       squint: 0,
-      thinking: 0,
-      speaking: 0,
+      glowPower: 0.44,
+      scanPhase: 0,
+      glowColor: [...COLOR_ORANGE] as [number, number, number],
       lastState: "idle" as NeuralVisualState,
     };
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let projMatrix = makePerspective(34, 16 / 10, 0.1, 20);
-    const viewMatrix = makeTranslation(0, 0.22, -3.85);
+    const viewMatrix = makeTranslation(0, 0, -2.75);
+    const upperOffsetMat = makeTranslation(0, MASK_OFFSET_Y, 0);
+    const jawNegPivotMat = makeTranslation(0, -JAW_PIVOT_LOCAL_Y, 0);
+    const emberOffsetMat = makeTranslation(0, -0.495, -0.04);
 
     const handleGlobalMove = (e: PointerEvent) => {
       ptr.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
@@ -698,8 +535,8 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
       const dy = e.clientY - orbit.startY;
       orbit.startX = e.clientX;
       orbit.startY = e.clientY;
-      orbit.targetYaw = Math.max(-1.05, Math.min(1.05, orbit.targetYaw + dx * 0.0075));
-      orbit.targetPitch = Math.max(-0.36, Math.min(0.36, orbit.targetPitch + dy * 0.0055));
+      orbit.targetYaw = Math.max(-0.85, Math.min(0.85, orbit.targetYaw + dx * 0.0065));
+      orbit.targetPitch = Math.max(-0.34, Math.min(0.34, orbit.targetPitch + dy * 0.005));
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -733,10 +570,8 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
     resize();
 
     try {
-      bustProg = linkProgram(gl, BUST_VERT, BUST_FRAG);
-      ribProg = linkProgram(gl, RIBBON_VERT, RIBBON_FRAG);
-      hubProg = linkProgram(gl, HUB_VERT, HUB_FRAG);
-      eyeProg = linkProgram(gl, EYE_QUAD_VERT, EYE_QUAD_FRAG);
+      emberProg = linkProgram(gl, EMBER_VERT, EMBER_FRAG);
+      maskProg = linkProgram(gl, MASK_VERT, MASK_FRAG);
     } catch (err) {
       onErrorRef.current?.(`Erro de shader WebGL: ${err instanceof Error ? err.message : "falha"}`);
       return () => {
@@ -748,146 +583,84 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
       };
     }
 
-    const bLoc = {
-      pos: gl.getAttribLocation(bustProg, "position"),
-      nrm: gl.getAttribLocation(bustProg, "normal"),
-      grp: gl.getAttribLocation(bustProg, "aGroup"),
-      pck: gl.getAttribLocation(bustProg, "aPack"),
-      uProjection: gl.getUniformLocation(bustProg, "uProjection"),
-      uModel: gl.getUniformLocation(bustProg, "uModel"),
-      uView: gl.getUniformLocation(bustProg, "uView"),
-      uTime: gl.getUniformLocation(bustProg, "uTime"),
-      uLevel: gl.getUniformLocation(bustProg, "uLevel"),
-      uMouthOpen: gl.getUniformLocation(bustProg, "uMouthOpen"),
-      uThinking: gl.getUniformLocation(bustProg, "uThinking"),
-    };
-
-    const rLoc = {
-      pos: gl.getAttribLocation(ribProg, "position"),
-      tan: gl.getAttribLocation(ribProg, "aTangent"),
-      sid: gl.getAttribLocation(ribProg, "aSide"),
-      wid: gl.getAttribLocation(ribProg, "aWidth"),
-      t: gl.getAttribLocation(ribProg, "aT"),
-      sd: gl.getAttribLocation(ribProg, "aSeed"),
-      grp: gl.getAttribLocation(ribProg, "aGroup"),
-      ck: gl.getAttribLocation(ribProg, "aColorKind"),
-      bri: gl.getAttribLocation(ribProg, "aBri"),
-      uProjection: gl.getUniformLocation(ribProg, "uProjection"),
-      uModel: gl.getUniformLocation(ribProg, "uModel"),
-      uView: gl.getUniformLocation(ribProg, "uView"),
-      uViewport: gl.getUniformLocation(ribProg, "uViewport"),
-      uPixelRatio: gl.getUniformLocation(ribProg, "uPixelRatio"),
-      uTime: gl.getUniformLocation(ribProg, "uTime"),
-      uLevel: gl.getUniformLocation(ribProg, "uLevel"),
-      uMouthOpen: gl.getUniformLocation(ribProg, "uMouthOpen"),
-      uMouthRound: gl.getUniformLocation(ribProg, "uMouthRound"),
-      uBlink: gl.getUniformLocation(ribProg, "uBlink"),
-      uSquint: gl.getUniformLocation(ribProg, "uSquint"),
-      uThinking: gl.getUniformLocation(ribProg, "uThinking"),
-      uSpeaking: gl.getUniformLocation(ribProg, "uSpeaking"),
-      uEyeLook: gl.getUniformLocation(ribProg, "uEyeLook"),
-    };
-
-    const hLoc = {
-      pos: gl.getAttribLocation(hubProg, "position"),
-      grp: gl.getAttribLocation(hubProg, "aGroup"),
-      bri: gl.getAttribLocation(hubProg, "aBri"),
-      sd: gl.getAttribLocation(hubProg, "aSeed"),
-      uProjection: gl.getUniformLocation(hubProg, "uProjection"),
-      uModel: gl.getUniformLocation(hubProg, "uModel"),
-      uView: gl.getUniformLocation(hubProg, "uView"),
-      uTime: gl.getUniformLocation(hubProg, "uTime"),
-      uPixelRatio: gl.getUniformLocation(hubProg, "uPixelRatio"),
-      uLevel: gl.getUniformLocation(hubProg, "uLevel"),
-      uMouthOpen: gl.getUniformLocation(hubProg, "uMouthOpen"),
-      uMouthRound: gl.getUniformLocation(hubProg, "uMouthRound"),
-      uBlink: gl.getUniformLocation(hubProg, "uBlink"),
-      uSquint: gl.getUniformLocation(hubProg, "uSquint"),
-      uThinking: gl.getUniformLocation(hubProg, "uThinking"),
-      uSpeaking: gl.getUniformLocation(hubProg, "uSpeaking"),
-      uEyeLook: gl.getUniformLocation(hubProg, "uEyeLook"),
-    };
-
     const eLoc = {
-      cor: gl.getAttribLocation(eyeProg, "aCorner"),
-      cen: gl.getAttribLocation(eyeProg, "aCenter"),
-      sid: gl.getAttribLocation(eyeProg, "aSide"),
-      uProjection: gl.getUniformLocation(eyeProg, "uProjection"),
-      uModel: gl.getUniformLocation(eyeProg, "uModel"),
-      uView: gl.getUniformLocation(eyeProg, "uView"),
-      uTime: gl.getUniformLocation(eyeProg, "uTime"),
-      uLevel: gl.getUniformLocation(eyeProg, "uLevel"),
-      uBlink: gl.getUniformLocation(eyeProg, "uBlink"),
-      uSquint: gl.getUniformLocation(eyeProg, "uSquint"),
-      uThinking: gl.getUniformLocation(eyeProg, "uThinking"),
-      uSpeaking: gl.getUniformLocation(eyeProg, "uSpeaking"),
-      uEyeLook: gl.getUniformLocation(eyeProg, "uEyeLook"),
+      pos: gl.getAttribLocation(emberProg, "position"),
+      uv: gl.getAttribLocation(emberProg, "aUv"),
+      uProjection: gl.getUniformLocation(emberProg, "uProjection"),
+      uModelView: gl.getUniformLocation(emberProg, "uModelView"),
+      uTime: gl.getUniformLocation(emberProg, "uTime"),
+      uMouthOpen: gl.getUniformLocation(emberProg, "uMouthOpen"),
+      uLevel: gl.getUniformLocation(emberProg, "uLevel"),
+      uGlowColor: gl.getUniformLocation(emberProg, "uGlowColor"),
     };
 
-    eyeVbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, eyeVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, EYE_QUAD_VERTS, gl.STATIC_DRAW);
+    const mLoc = {
+      pos: gl.getAttribLocation(maskProg, "position"),
+      uv: gl.getAttribLocation(maskProg, "aUv"),
+      nrm: gl.getAttribLocation(maskProg, "aNormal"),
+      dep: gl.getAttribLocation(maskProg, "aDepth"),
+      uProjection: gl.getUniformLocation(maskProg, "uProjection"),
+      uModelView: gl.getUniformLocation(maskProg, "uModelView"),
+      uMap: gl.getUniformLocation(maskProg, "uMap"),
+      uEyes: gl.getUniformLocation(maskProg, "uEyes"),
+      uEmissive: gl.getUniformLocation(maskProg, "uEmissive"),
+      uTime: gl.getUniformLocation(maskProg, "uTime"),
+      uLevel: gl.getUniformLocation(maskProg, "uLevel"),
+      uGlowPower: gl.getUniformLocation(maskProg, "uGlowPower"),
+      uMouthOpen: gl.getUniformLocation(maskProg, "uMouthOpen"),
+      uScanPhase: gl.getUniformLocation(maskProg, "uScanPhase"),
+      uBlink: gl.getUniformLocation(maskProg, "uBlink"),
+      uSquint: gl.getUniformLocation(maskProg, "uSquint"),
+      uEyeLook: gl.getUniformLocation(maskProg, "uEyeLook"),
+      uGlowColor: gl.getUniformLocation(maskProg, "uGlowColor"),
+      uLightDir: gl.getUniformLocation(maskProg, "uLightDir"),
+      uIsJaw: gl.getUniformLocation(maskProg, "uIsJaw"),
+    };
 
-    fetch("/neural_head.bin", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status} ao carregar neural_head.bin`);
-        return res.arrayBuffer();
-      })
-      .then((raw) => {
+    emberVbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, emberVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, EMBER_QUAD_VERTS, gl.STATIC_DRAW);
+
+    Promise.all([
+      loadImage("/mempo_upper.png"),
+      loadImage("/mempo_jaw.png"),
+      loadImage("/mempo_depth.png"),
+      loadImage("/mempo_eyes.png"),
+      loadImage("/mempo_emissive_clean.png"),
+    ])
+      .then(([upperImg, jawImg, depthImg, eyesImg, emissiveImg]) => {
         if (disposed || !gl) return;
-        const hdr = new Uint32Array(raw, 0, 8);
-        if (hdr[0] !== MAGIC_ZOD3) {
-          throw new Error("Formato inválido de neural_head.bin (esperado ZOD3).");
-        }
-        const bustVertCount = hdr[1];
-        bustIndexCount = hdr[2];
-        const ribbonPointCount = hdr[3];
-        const ribbonCurveCount = hdr[4];
-        hubPointCount = hdr[5];
+        upperTex = uploadTexture(gl, upperImg);
+        jawTex = uploadTexture(gl, jawImg);
+        eyesTex = uploadTexture(gl, eyesImg);
+        emissiveTex = uploadTexture(gl, emissiveImg);
 
-        let off = 32;
-        const bustVerts = new Float32Array(raw, off, bustVertCount * 8);
-        off += bustVertCount * 32;
-        const bustIndices = new Uint16Array(raw, off, bustIndexCount);
-        off += bustIndexCount * 2;
-        if (off % 4 !== 0) off += 4 - (off % 4);
+        const depthBuf = buildDepthBuffer(depthImg);
+        const upperCpu = buildDisplacedPlane(depthBuf, 128);
+        const jawCpu = buildDisplacedPlane(depthBuf, 112);
 
-        const curveViewU32 = new Uint32Array(raw, off, ribbonCurveCount * 6);
-        const curveViewF32 = new Float32Array(raw, off, ribbonCurveCount * 6);
-        off += ribbonCurveCount * 24;
-        const ribbonPts = new Float32Array(raw, off, ribbonPointCount * 4);
-        off += ribbonPointCount * 16;
-        const hubPts = new Float32Array(raw, off, hubPointCount * 6);
+        upperVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, upperVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, upperCpu.verts, gl.STATIC_DRAW);
+        upperIbo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, upperIbo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, upperCpu.indices, gl.STATIC_DRAW);
+        upperIndexCount = upperCpu.indices.length;
 
-        bustVbo = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, bustVbo);
-        gl.bufferData(gl.ARRAY_BUFFER, bustVerts, gl.STATIC_DRAW);
+        jawVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, jawVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, jawCpu.verts, gl.STATIC_DRAW);
+        jawIbo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, jawIbo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, jawCpu.indices, gl.STATIC_DRAW);
+        jawIndexCount = jawCpu.indices.length;
 
-        bustIbo = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bustIbo);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bustIndices, gl.STATIC_DRAW);
-
-        const cpuBatches = buildRibbonBatches(curveViewU32, curveViewF32, ribbonPts, ribbonCurveCount);
-        ribBatches = cpuBatches.map((b) => {
-          const vb = gl.createBuffer()!;
-          gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-          gl.bufferData(gl.ARRAY_BUFFER, b.verts, gl.STATIC_DRAW);
-          const ib = gl.createBuffer()!;
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, b.indices, gl.STATIC_DRAW);
-          return { vb, ib, count: b.indices.length };
-        });
-
-        if (hubPointCount > 0) {
-          hubVbo = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, hubVbo);
-          gl.bufferData(gl.ARRAY_BUFFER, hubPts, gl.STATIC_DRAW);
-        }
+        ready = true;
       })
       .catch((err) => {
         if (!disposed) {
           onErrorRef.current?.(
-            `Falha ao carregar o rosto neural: ${err instanceof Error ? err.message : "erro"}`
+            `Falha ao carregar o rig da máscara Mempo 3D: ${err instanceof Error ? err.message : "erro"}`
           );
         }
       });
@@ -913,29 +686,33 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
         orbit.targetYaw *= Math.pow(0.28, dt);
         orbit.targetPitch *= Math.pow(0.28, dt);
       }
-      const idleYaw = reducedMotion ? 0 : ptr.x * 0.28 + Math.sin(now * 0.00055) * 0.09;
-      const idlePitch = reducedMotion ? 0 : ptr.y * 0.11 + Math.cos(now * 0.0004) * 0.025;
-      orbit.curYaw += (orbit.targetYaw + idleYaw - orbit.curYaw) * Math.min(1, dt * 5.0);
-      orbit.curPitch += (orbit.targetPitch + idlePitch - orbit.curPitch) * Math.min(1, dt * 5.0);
-      const bobY = reducedMotion ? 0 : Math.sin(now * 0.0014) * 0.020;
-      const modelMatrix = makeRotationXYAndTranslate(orbit.curPitch, orbit.curYaw, 0, bobY, 0);
+      const idleYaw = reducedMotion ? 0 : ptr.x * 0.28 + Math.sin(now * 0.00055) * 0.08;
+      const idlePitch = reducedMotion ? 0 : ptr.y * 0.13 + Math.cos(now * 0.0004) * 0.03;
+      orbit.curYaw += (orbit.targetYaw + idleYaw - orbit.curYaw) * Math.min(1, dt * 4.5);
+      orbit.curPitch += (orbit.targetPitch + idlePitch - orbit.curPitch) * Math.min(1, dt * 4.5);
+      const bobY = reducedMotion ? 0 : Math.sin(now * 0.0015) * 0.026;
+      const maskRootMat = makeRotationXYAndTranslate(orbit.curPitch, orbit.curYaw, 0, bobY, 0);
 
       if (!reducedMotion && now >= eyeState.nextSac) {
-        eyeState.sacX = (Math.random() - 0.5) * 0.36;
-        eyeState.sacY = (Math.random() - 0.5) * 0.22;
-        eyeState.nextSac = now + 1200 + Math.random() * 2100;
+        eyeState.sacX = (Math.random() - 0.5) * 0.38;
+        eyeState.sacY = (Math.random() - 0.5) * 0.24;
+        eyeState.nextSac = now + 1100 + Math.random() * 2100;
       }
-      const dLookX = reducedMotion ? 0 : Math.max(-1, Math.min(1, ptr.x * 0.85 + eyeState.sacX * 0.4));
-      const dLookY = reducedMotion ? 0 : Math.max(-1, Math.min(1, -ptr.y * 0.72 + eyeState.sacY * 0.4));
-      eyeState.lookX += (dLookX - eyeState.lookX) * Math.min(1, dt * 11);
-      eyeState.lookY += (dLookY - eyeState.lookY) * Math.min(1, dt * 11);
+      const desiredLookX = reducedMotion
+        ? 0
+        : Math.max(-1, Math.min(1, ptr.x * 0.85 + eyeState.sacX * 0.45));
+      const desiredLookY = reducedMotion
+        ? 0
+        : Math.max(-1, Math.min(1, -ptr.y * 0.72 + eyeState.sacY * 0.45));
+      eyeState.lookX += (desiredLookX - eyeState.lookX) * Math.min(1, dt * 11);
+      eyeState.lookY += (desiredLookY - eyeState.lookY) * Math.min(1, dt * 11);
 
       let blinkVal = 0;
       if (!reducedMotion) {
         if (now >= eyeState.nextBlink) {
           eyeState.blinkStart = now;
           eyeState.blinkDur = 155 + Math.random() * 45;
-          eyeState.nextBlink = now + 2900 + Math.random() * 2600;
+          eyeState.nextBlink = now + 2800 + Math.random() * 2600;
         }
         const elapsed = now - eyeState.blinkStart;
         if (elapsed >= 0 && elapsed < eyeState.blinkDur) {
@@ -943,167 +720,144 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
         }
       }
 
+      const jawAmt = reducedMotion ? 0 : Math.max(0, Math.min(1, t.jawOpen));
       const targetSquint =
-        t.neuralState === "thinking" ? 0.26 : t.neuralState === "speaking" ? 0.12 + t.jawOpen * 0.1 : 0;
+        t.neuralState === "thinking" ? 0.3 : t.neuralState === "speaking" ? 0.14 + jawAmt * 0.12 : 0;
       eyeState.squint += (targetSquint - eyeState.squint) * Math.min(1, dt * 7);
-      eyeState.thinking += ((t.neuralState === "thinking" ? 1 : 0) - eyeState.thinking) * Math.min(1, dt * 6);
-      eyeState.speaking += ((t.neuralState === "speaking" ? 1 : 0) - eyeState.speaking) * Math.min(1, dt * 8);
 
-      const mouthOpen = reducedMotion ? 0 : t.jawOpen;
-      const mouthRound = reducedMotion ? 0 : t.mouthRound;
-      const timeSec = now * 0.001;
+      const activeColor =
+        t.neuralState === "thinking"
+          ? COLOR_AMBER
+          : t.neuralState === "speaking"
+            ? COLOR_SPEAK
+            : COLOR_ORANGE;
+      const colorLerp = Math.min(1, dt * 6);
+      eyeState.glowColor[0] += (activeColor[0] - eyeState.glowColor[0]) * colorLerp;
+      eyeState.glowColor[1] += (activeColor[1] - eyeState.glowColor[1]) * colorLerp;
+      eyeState.glowColor[2] += (activeColor[2] - eyeState.glowColor[2]) * colorLerp;
 
-      // Always re-enable depth write BEFORE clearing depth buffer!
+      const targetGlow =
+        t.neuralState === "listening"
+          ? 0.62 + t.level * 1.15
+          : t.neuralState === "thinking"
+            ? 0.92 + Math.sin(now * 0.01) * 0.35
+            : t.neuralState === "speaking"
+              ? 0.75 + t.level * 1.25
+              : 0.44;
+      eyeState.glowPower += (targetGlow - eyeState.glowPower) * Math.min(1, dt * 10);
+
+      const targetScan = t.neuralState === "thinking" ? 1 : 0;
+      eyeState.scanPhase += (targetScan - eyeState.scanPhase) * Math.min(1, dt * 6);
+
+      const lx = 0.28 + ptr.x * 0.45;
+      const ly = 0.38 - ptr.y * 0.35;
+      const lz = 0.88;
+      const lLen = Math.hypot(lx, ly, lz) || 1;
+
+      // Always re-enable depth write BEFORE clearing depth buffer
       gl.depthMask(true);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      if (!bustProg || !bustVbo || !bustIbo || bustIndexCount === 0) return;
+      if (!ready || !emberProg || !maskProg || !emberVbo || !upperVbo || !upperIbo || !jawVbo || !jawIbo) {
+        return;
+      }
 
-      // PASS 1: Dark sculpted volumetric bust substrate
-      gl.enable(gl.DEPTH_TEST);
-      gl.enable(gl.POLYGON_OFFSET_FILL);
-      gl.polygonOffset(3.0, 6.0);
+      const timeSec = now * 0.001;
+      const mvRoot = mulMat4(viewMatrix, maskRootMat);
+
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST);
 
-      gl.useProgram(bustProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, bustVbo);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bustIbo);
-      gl.enableVertexAttribArray(bLoc.pos);
-      gl.vertexAttribPointer(bLoc.pos, 3, gl.FLOAT, false, 32, 0);
-      gl.enableVertexAttribArray(bLoc.nrm);
-      gl.vertexAttribPointer(bLoc.nrm, 3, gl.FLOAT, false, 32, 12);
-      gl.enableVertexAttribArray(bLoc.grp);
-      gl.vertexAttribPointer(bLoc.grp, 1, gl.FLOAT, false, 32, 24);
-      gl.enableVertexAttribArray(bLoc.pck);
-      gl.vertexAttribPointer(bLoc.pck, 1, gl.FLOAT, false, 32, 28);
-      gl.uniformMatrix4fv(bLoc.uProjection, false, projMatrix);
-      gl.uniformMatrix4fv(bLoc.uModel, false, modelMatrix);
-      gl.uniformMatrix4fv(bLoc.uView, false, viewMatrix);
-      gl.uniform1f(bLoc.uTime, timeSec);
-      gl.uniform1f(bLoc.uLevel, t.level);
-      gl.uniform1f(bLoc.uMouthOpen, mouthOpen);
-      gl.uniform1f(bLoc.uThinking, eyeState.thinking);
-      gl.drawElements(gl.TRIANGLES, bustIndexCount, gl.UNSIGNED_SHORT, 0);
-      gl.disableVertexAttribArray(bLoc.pos);
-      gl.disableVertexAttribArray(bLoc.nrm);
-      gl.disableVertexAttribArray(bLoc.grp);
-      gl.disableVertexAttribArray(bLoc.pck);
-      gl.disable(gl.POLYGON_OFFSET_FILL);
-
-      // PASS 2: Volumetric neural fiber ribbons
+      // PASS 0: Glowing molten furnace vocal cavity behind mouth opening
       gl.depthMask(false);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-      if (ribProg && ribBatches.length > 0) {
-        gl.useProgram(ribProg);
-        gl.uniformMatrix4fv(rLoc.uProjection, false, projMatrix);
-        gl.uniformMatrix4fv(rLoc.uModel, false, modelMatrix);
-        gl.uniformMatrix4fv(rLoc.uView, false, viewMatrix);
-        gl.uniform2f(rLoc.uViewport, canvas.width, canvas.height);
-        gl.uniform1f(rLoc.uPixelRatio, dpr);
-        gl.uniform1f(rLoc.uTime, timeSec);
-        gl.uniform1f(rLoc.uLevel, t.level);
-        gl.uniform1f(rLoc.uMouthOpen, mouthOpen);
-        gl.uniform1f(rLoc.uMouthRound, mouthRound);
-        gl.uniform1f(rLoc.uBlink, blinkVal);
-        gl.uniform1f(rLoc.uSquint, eyeState.squint);
-        gl.uniform1f(rLoc.uThinking, eyeState.thinking);
-        gl.uniform1f(rLoc.uSpeaking, eyeState.speaking);
-        gl.uniform2f(rLoc.uEyeLook, eyeState.lookX, eyeState.lookY);
+      gl.useProgram(emberProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, emberVbo);
+      gl.enableVertexAttribArray(eLoc.pos);
+      gl.vertexAttribPointer(eLoc.pos, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(eLoc.uv);
+      gl.vertexAttribPointer(eLoc.uv, 2, gl.FLOAT, false, 20, 12);
+      gl.uniformMatrix4fv(eLoc.uProjection, false, projMatrix);
+      gl.uniformMatrix4fv(eLoc.uModelView, false, mulMat4(mvRoot, emberOffsetMat));
+      gl.uniform1f(eLoc.uTime, timeSec);
+      gl.uniform1f(eLoc.uMouthOpen, jawAmt);
+      gl.uniform1f(eLoc.uLevel, t.level);
+      gl.uniform3f(eLoc.uGlowColor, eyeState.glowColor[0], eyeState.glowColor[1], eyeState.glowColor[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(eLoc.pos);
+      gl.disableVertexAttribArray(eLoc.uv);
 
-        const stride = 13 * 4;
-        for (const batch of ribBatches) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, batch.vb);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, batch.ib);
-          gl.enableVertexAttribArray(rLoc.pos);
-          gl.vertexAttribPointer(rLoc.pos, 3, gl.FLOAT, false, stride, 0);
-          gl.enableVertexAttribArray(rLoc.tan);
-          gl.vertexAttribPointer(rLoc.tan, 3, gl.FLOAT, false, stride, 12);
-          gl.enableVertexAttribArray(rLoc.sid);
-          gl.vertexAttribPointer(rLoc.sid, 1, gl.FLOAT, false, stride, 24);
-          gl.enableVertexAttribArray(rLoc.wid);
-          gl.vertexAttribPointer(rLoc.wid, 1, gl.FLOAT, false, stride, 28);
-          gl.enableVertexAttribArray(rLoc.t);
-          gl.vertexAttribPointer(rLoc.t, 1, gl.FLOAT, false, stride, 32);
-          gl.enableVertexAttribArray(rLoc.sd);
-          gl.vertexAttribPointer(rLoc.sd, 1, gl.FLOAT, false, stride, 36);
-          gl.enableVertexAttribArray(rLoc.grp);
-          gl.vertexAttribPointer(rLoc.grp, 1, gl.FLOAT, false, stride, 40);
-          gl.enableVertexAttribArray(rLoc.ck);
-          gl.vertexAttribPointer(rLoc.ck, 1, gl.FLOAT, false, stride, 44);
-          gl.enableVertexAttribArray(rLoc.bri);
-          gl.vertexAttribPointer(rLoc.bri, 1, gl.FLOAT, false, stride, 48);
-          gl.drawElements(gl.TRIANGLES, batch.count, gl.UNSIGNED_SHORT, 0);
-        }
-        gl.disableVertexAttribArray(rLoc.pos);
-        gl.disableVertexAttribArray(rLoc.tan);
-        gl.disableVertexAttribArray(rLoc.sid);
-        gl.disableVertexAttribArray(rLoc.wid);
-        gl.disableVertexAttribArray(rLoc.t);
-        gl.disableVertexAttribArray(rLoc.sd);
-        gl.disableVertexAttribArray(rLoc.grp);
-        gl.disableVertexAttribArray(rLoc.ck);
-        gl.disableVertexAttribArray(rLoc.bri);
-      }
+      // Bind shared textures for jaw + upper mask passes
+      gl.depthMask(true);
+      gl.useProgram(maskProg);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, eyesTex);
+      gl.uniform1i(mLoc.uEyes, 1);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, emissiveTex);
+      gl.uniform1i(mLoc.uEmissive, 2);
 
-      // PASS 3: Selective synaptic fork junctions
-      if (hubProg && hubVbo && hubPointCount > 0) {
-        gl.useProgram(hubProg);
-        gl.bindBuffer(gl.ARRAY_BUFFER, hubVbo);
-        gl.enableVertexAttribArray(hLoc.pos);
-        gl.vertexAttribPointer(hLoc.pos, 3, gl.FLOAT, false, 24, 0);
-        gl.enableVertexAttribArray(hLoc.grp);
-        gl.vertexAttribPointer(hLoc.grp, 1, gl.FLOAT, false, 24, 12);
-        gl.enableVertexAttribArray(hLoc.bri);
-        gl.vertexAttribPointer(hLoc.bri, 1, gl.FLOAT, false, 24, 16);
-        gl.enableVertexAttribArray(hLoc.sd);
-        gl.vertexAttribPointer(hLoc.sd, 1, gl.FLOAT, false, 24, 20);
-        gl.uniformMatrix4fv(hLoc.uProjection, false, projMatrix);
-        gl.uniformMatrix4fv(hLoc.uModel, false, modelMatrix);
-        gl.uniformMatrix4fv(hLoc.uView, false, viewMatrix);
-        gl.uniform1f(hLoc.uTime, timeSec);
-        gl.uniform1f(hLoc.uPixelRatio, dpr);
-        gl.uniform1f(hLoc.uLevel, t.level);
-        gl.uniform1f(hLoc.uMouthOpen, mouthOpen);
-        gl.uniform1f(hLoc.uMouthRound, mouthRound);
-        gl.uniform1f(hLoc.uBlink, blinkVal);
-        gl.uniform1f(hLoc.uSquint, eyeState.squint);
-        gl.uniform1f(hLoc.uThinking, eyeState.thinking);
-        gl.uniform1f(hLoc.uSpeaking, eyeState.speaking);
-        gl.uniform2f(hLoc.uEyeLook, eyeState.lookX, eyeState.lookY);
-        gl.drawArrays(gl.POINTS, 0, hubPointCount);
-        gl.disableVertexAttribArray(hLoc.pos);
-        gl.disableVertexAttribArray(hLoc.grp);
-        gl.disableVertexAttribArray(hLoc.bri);
-        gl.disableVertexAttribArray(hLoc.sd);
-      }
+      gl.uniformMatrix4fv(mLoc.uProjection, false, projMatrix);
+      gl.uniform1f(mLoc.uTime, timeSec);
+      gl.uniform1f(mLoc.uLevel, t.level);
+      gl.uniform1f(mLoc.uGlowPower, eyeState.glowPower);
+      gl.uniform1f(mLoc.uMouthOpen, jawAmt);
+      gl.uniform1f(mLoc.uScanPhase, eyeState.scanPhase);
+      gl.uniform1f(mLoc.uBlink, blinkVal);
+      gl.uniform1f(mLoc.uSquint, eyeState.squint);
+      gl.uniform2f(mLoc.uEyeLook, eyeState.lookX, eyeState.lookY);
+      gl.uniform3f(mLoc.uGlowColor, eyeState.glowColor[0], eyeState.glowColor[1], eyeState.glowColor[2]);
+      gl.uniform3f(mLoc.uLightDir, lx / lLen, ly / lLen, lz / lLen);
 
-      // PASS 4: Intense glowing crimson almond eye cores
-      if (eyeProg && eyeVbo) {
-        gl.useProgram(eyeProg);
-        gl.bindBuffer(gl.ARRAY_BUFFER, eyeVbo);
-        gl.enableVertexAttribArray(eLoc.cor);
-        gl.vertexAttribPointer(eLoc.cor, 2, gl.FLOAT, false, 24, 0);
-        gl.enableVertexAttribArray(eLoc.cen);
-        gl.vertexAttribPointer(eLoc.cen, 3, gl.FLOAT, false, 24, 8);
-        gl.enableVertexAttribArray(eLoc.sid);
-        gl.vertexAttribPointer(eLoc.sid, 1, gl.FLOAT, false, 24, 20);
-        gl.uniformMatrix4fv(eLoc.uProjection, false, projMatrix);
-        gl.uniformMatrix4fv(eLoc.uModel, false, modelMatrix);
-        gl.uniformMatrix4fv(eLoc.uView, false, viewMatrix);
-        gl.uniform1f(eLoc.uTime, timeSec);
-        gl.uniform1f(eLoc.uLevel, t.level);
-        gl.uniform1f(eLoc.uBlink, blinkVal);
-        gl.uniform1f(eLoc.uSquint, eyeState.squint);
-        gl.uniform1f(eLoc.uThinking, eyeState.thinking);
-        gl.uniform1f(eLoc.uSpeaking, eyeState.speaking);
-        gl.uniform2f(eLoc.uEyeLook, eyeState.lookX, eyeState.lookY);
-        gl.drawArrays(gl.TRIANGLES, 0, 12);
-        gl.disableVertexAttribArray(eLoc.cor);
-        gl.disableVertexAttribArray(eLoc.cen);
-        gl.disableVertexAttribArray(eLoc.sid);
-      }
+      const stride = 9 * 4;
+
+      // PASS 1: Articulated lower jaw (piston hinges tucked cleanly behind upper cheek armor)
+      const jawPivotMat = makeTranslation(0, JAW_PIVOT_LOCAL_Y + MASK_OFFSET_Y - jawAmt * 0.092, -0.008);
+      const jawRotMat = makeRotationX(jawAmt * 0.18);
+      const mvJaw = mulMat4(mvRoot, mulMat4(jawPivotMat, mulMat4(jawRotMat, jawNegPivotMat)));
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, jawTex);
+      gl.uniform1i(mLoc.uMap, 0);
+      gl.uniform1f(mLoc.uIsJaw, 1.0);
+      gl.uniformMatrix4fv(mLoc.uModelView, false, mvJaw);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, jawVbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, jawIbo);
+      gl.enableVertexAttribArray(mLoc.pos);
+      gl.vertexAttribPointer(mLoc.pos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(mLoc.uv);
+      gl.vertexAttribPointer(mLoc.uv, 2, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(mLoc.nrm);
+      gl.vertexAttribPointer(mLoc.nrm, 3, gl.FLOAT, false, stride, 20);
+      gl.enableVertexAttribArray(mLoc.dep);
+      gl.vertexAttribPointer(mLoc.dep, 1, gl.FLOAT, false, stride, 32);
+      gl.drawElements(gl.TRIANGLES, jawIndexCount, gl.UNSIGNED_SHORT, 0);
+
+      // PASS 2: Upper Samurai Mempo mask with articulated gaze-tracking eyes & forged-steel eyelids
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, upperTex);
+      gl.uniform1i(mLoc.uMap, 0);
+      gl.uniform1f(mLoc.uIsJaw, 0.0);
+      gl.uniformMatrix4fv(mLoc.uModelView, false, mulMat4(mvRoot, upperOffsetMat));
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, upperVbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, upperIbo);
+      gl.enableVertexAttribArray(mLoc.pos);
+      gl.vertexAttribPointer(mLoc.pos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(mLoc.uv);
+      gl.vertexAttribPointer(mLoc.uv, 2, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(mLoc.nrm);
+      gl.vertexAttribPointer(mLoc.nrm, 3, gl.FLOAT, false, stride, 20);
+      gl.enableVertexAttribArray(mLoc.dep);
+      gl.vertexAttribPointer(mLoc.dep, 1, gl.FLOAT, false, stride, 32);
+      gl.drawElements(gl.TRIANGLES, upperIndexCount, gl.UNSIGNED_SHORT, 0);
+
+      gl.disableVertexAttribArray(mLoc.pos);
+      gl.disableVertexAttribArray(mLoc.uv);
+      gl.disableVertexAttribArray(mLoc.nrm);
+      gl.disableVertexAttribArray(mLoc.dep);
     };
 
     rafId = requestAnimationFrame(render);
@@ -1116,18 +870,17 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
       canvas.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
-      if (bustVbo) gl.deleteBuffer(bustVbo);
-      if (bustIbo) gl.deleteBuffer(bustIbo);
-      if (hubVbo) gl.deleteBuffer(hubVbo);
-      if (eyeVbo) gl.deleteBuffer(eyeVbo);
-      for (const batch of ribBatches) {
-        gl.deleteBuffer(batch.vb);
-        gl.deleteBuffer(batch.ib);
-      }
-      if (bustProg) gl.deleteProgram(bustProg);
-      if (ribProg) gl.deleteProgram(ribProg);
-      if (hubProg) gl.deleteProgram(hubProg);
-      if (eyeProg) gl.deleteProgram(eyeProg);
+      if (emberVbo) gl.deleteBuffer(emberVbo);
+      if (upperVbo) gl.deleteBuffer(upperVbo);
+      if (upperIbo) gl.deleteBuffer(upperIbo);
+      if (jawVbo) gl.deleteBuffer(jawVbo);
+      if (jawIbo) gl.deleteBuffer(jawIbo);
+      if (upperTex) gl.deleteTexture(upperTex);
+      if (jawTex) gl.deleteTexture(jawTex);
+      if (eyesTex) gl.deleteTexture(eyesTex);
+      if (emissiveTex) gl.deleteTexture(emissiveTex);
+      if (emberProg) gl.deleteProgram(emberProg);
+      if (maskProg) gl.deleteProgram(maskProg);
     };
   }, [reducedMotion, telemetryRef]);
 
@@ -1135,7 +888,7 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
     <canvas
       ref={canvasRef}
       className="neural-canvas"
-      aria-label="Zod — escultura neural 3D em fibras sinápticas azul-elétrico com olhos carmesim responsiva à voz"
+      aria-label="Zod — máscara samurai Mempo 3D articulada responsiva à voz"
     />
   );
 }
