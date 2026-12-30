@@ -26,9 +26,16 @@ DELAY_MAX = 145
 
 
 def _resolve_generation_key(inst: dict) -> str:
-    provider = inst.get("llm_provider", "groq")
-    provider_key_map = {"openai": "key_openai", "anthropic": "key_anthropic", "groq": "key_groq"}
+    provider = (inst.get("llm_provider") or "groq").strip().lower()
+    provider_key_map = {
+        "gemini": "key_gemini",
+        "openai": "key_openai",
+        "anthropic": "key_anthropic",
+        "groq": "key_groq",
+    }
     active_key_field = provider_key_map.get(provider, "key_openai")
+    if provider in ("gemini", "anthropic"):
+        return inst.get(active_key_field) or inst.get("llm_api_key") or ""
     return inst.get(active_key_field) or inst.get("llm_api_key") or inst.get("key_openai") or inst.get("openai_key") or ""
 
 # Pausa longa a cada ~20 envios

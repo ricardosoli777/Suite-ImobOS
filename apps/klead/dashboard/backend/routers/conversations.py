@@ -467,6 +467,8 @@ async def human_send_audio(
         llm_provider="groq" if groq_key else ai["provider"],
         llm_api_key=groq_key or ai["api_key"],
         openai_key=openai_key,
+        gemini_model=ai["model"] if ai["provider"] == "gemini" else "",
+        mimetype=mime,
     )
 
     audio_ext = media_svc.ext_from_mimetype(mime, "audio")
@@ -752,16 +754,28 @@ def update_sdr_config(instance_id: str, payload: UpdateSdrPayload, request: Requ
     # enquanto essa chamada estiver em andamento.
     user = require_instance_access(instance_id, request)
     can_manage_credentials = user.get("funcao") in ("superadmin", "admin")
+    from services.model_catalog_service import PROVIDER_DEFAULT_MODELS, is_valid_model_id
+
+    requested_model = (payload.model or "").strip()
+    if requested_model and not is_valid_model_id(requested_model):
+        raise HTTPException(400, "Identificador de modelo inválido.")
+
     with instances_lock:
         inst = instances[instance_id]
+        provider_key_map = {
+            "gemini": "key_gemini",
+            "openai": "key_openai",
+            "anthropic": "key_anthropic",
+            "groq": "key_groq",
+        }
         inst["inbound_ai_enabled"]    = payload.inbound_ai_enabled
         inst["qualification_prompt"]  = payload.qualification_prompt
         inst["max_ai_turns"]          = payload.max_ai_turns
         inst["ai_response_delay"]     = payload.ai_response_delay
         inst["auto_handoff_keywords"] = payload.auto_handoff_keywords
-        inst["model"]                 = payload.model or "openai/gpt-oss-120b"
         if can_manage_credentials:
-            inst["llm_provider"] = payload.llm_provider or "groq"
+            req_provider = (payload.llm_provider or inst.get("llm_provider") or "gemini").strip().lower()
+            inst["llm_provider"] = req_provider if req_provider in provider_key_map else (inst.get("llm_provider") or "gemini")
             _is_masked = request.app.state.is_masked_secret
             if payload.key_openai and not _is_masked(payload.key_openai):
                 inst["key_openai"] = payload.key_openai
@@ -771,14 +785,17 @@ def update_sdr_config(instance_id: str, payload: UpdateSdrPayload, request: Requ
                 inst["key_groq"] = payload.key_groq
             if payload.key_gemini and not _is_masked(payload.key_gemini):
                 inst["key_gemini"] = payload.key_gemini
-            provider_key_map = {
-                "gemini": "key_gemini",
-                "openai": "key_openai",
-                "anthropic": "key_anthropic",
-                "groq": "key_groq",
-            }
             active_key_field = provider_key_map.get(inst["llm_provider"], "key_openai")
-            inst["llm_api_key"] = inst.get(active_key_field) or payload.llm_api_key
+            if inst.get(active_key_field):
+                inst["llm_api_key"] = inst[active_key_field]
+            elif payload.llm_api_key and not _is_masked(payload.llm_api_key):
+                inst["llm_api_key"] = payload.llm_api_key
+            else:
+                inst["llm_api_key"] = ""
+        active_provider = (inst.get("llm_provider") or "gemini").strip().lower()
+        effective_model = requested_model or PROVIDER_DEFAULT_MODELS.get(active_provider, "gemini-3.8-flash")
+        inst["model"]                 = effective_model
+        inst["llm_model"]             = effective_model
         inst["followup_enabled"]      = payload.followup_enabled
         inst["followup_delay_hours"]  = payload.followup_delay_hours
         inst["followup_max"]          = payload.followup_max
@@ -828,33 +845,34 @@ def get_conversation_summary(instance_id: str, phone: str, request: Request, _: 
         for m in msgs
     )
 
-    from openai import OpenAI
-    from services.openai_service import create_chat_completion
-    is_groq = ai["provider"] == "groq"
-    kwargs  = {"base_url": "https://api.groq.com/openai/v1"} if is_groq else {}
-    client  = OpenAI(api_key=ai["api_key"], timeout=60, max_retries=1, **kwargs)
-    resp = create_chat_completion(
-        client, is_groq, tokens=400,
-        model=ai["model"],
-        messages=[
-            {"role": "system", "content": "Analise conversas de vendas e retorne JSON estruturado, conciso e objetivo."},
-            {"role": "user", "content": (
-                "Analise esta conversa e retorne JSON com:\n"
-                "- \"interesse\": nível de interesse do lead (ex: 'Alto — perguntou sobre preço')\n"
-                "- \"principais_temas\": lista de até 4 temas discutidos\n"
-                "- \"perguntas_feitas\": perguntas que o lead fez\n"
-                "- \"sentimento\": \"positivo\", \"neutro\" ou \"negativo\"\n"
-                "- \"proxima_acao\": o que o vendedor deve fazer agora (1 frase)\n"
-                "- \"score_estimado\": potencial de compra 0-100\n\n"
-                f"Conversa:\n{history_text}"
-            )},
-        ],
-        response_format={"type": "json_object"},
-        temperature=0.3,
-    )
+    from services.openai_service import complete_chat
     try:
-        data = json.loads(resp.choices[0].message.content)
-    except (json.JSONDecodeError, AttributeError, IndexError) as exc:
+        raw = complete_chat(
+            ai["provider"],
+            ai["api_key"],
+            ai["model"],
+            messages=[
+                {"role": "system", "content": "Analise conversas de vendas e retorne JSON estruturado, conciso e objetivo."},
+                {"role": "user", "content": (
+                    "Analise esta conversa e retorne JSON com:\n"
+                    "- \"interesse\": nível de interesse do lead (ex: 'Alto — perguntou sobre preço')\n"
+                    "- \"principais_temas\": lista de até 4 temas discutidos\n"
+                    "- \"perguntas_feitas\": perguntas que o lead fez\n"
+                    "- \"sentimento\": \"positivo\", \"neutro\" ou \"negativo\"\n"
+                    "- \"proxima_acao\": o que o vendedor deve fazer agora (1 frase)\n"
+                    "- \"score_estimado\": potencial de compra 0-100\n\n"
+                    f"Conversa:\n{history_text}"
+                )},
+            ],
+            tokens=400,
+            temperature=0.3,
+            json_mode=True,
+        )
+    except Exception as exc:
+        raise HTTPException(502, f"IA falhou ao gerar resumo: {exc}")
+    try:
+        data = _parse_llm_json(raw)
+    except (json.JSONDecodeError, ValueError, AttributeError, IndexError) as exc:
         raise HTTPException(502, f"IA retornou resposta em formato inesperado: {exc}")
     data["nome"]       = conv.get("name", conv_key)
     data["score_atual"] = conv.get("score")
@@ -1135,21 +1153,16 @@ def _generate_patterns_core(instance_id: str, inst: dict, convs: dict, ai: dict)
     )
 
     try:
-        import openai
-        from services.openai_service import create_chat_completion
-        is_groq  = ai["provider"] == "groq"
-        client   = openai.OpenAI(
-            api_key=ai["api_key"],
-            timeout=60,
-            max_retries=1,
-            base_url="https://api.groq.com/openai/v1" if is_groq else None,
-        )
-        resp = create_chat_completion(
-            client, is_groq, tokens=1500,
-            model=ai["model"], temperature=0.4,
+        from services.openai_service import complete_chat
+        patterns_text = complete_chat(
+            ai["provider"],
+            ai["api_key"],
+            ai["model"],
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            tokens=1500,
+            temperature=0.4,
+            json_mode=False,
         )
-        patterns_text = resp.choices[0].message.content
     except Exception as e:
         logger.error(f"[AUTO-PATTERNS] Erro ao gerar padrões para {instance_id}: {e}")
         logger.warning("Falha na operação de conversas", exc_info=True)
@@ -1308,21 +1321,16 @@ def _synthesize_agent_kb_core(instance_id: str, inst: dict, convs: dict, ai: dic
     prompt = f"{kb_section}{conv_section}\n\nCrie sua base de conhecimento operacional."
 
     try:
-        import openai
-        from services.openai_service import create_chat_completion
-        is_groq  = ai["provider"] == "groq"
-        client   = openai.OpenAI(
-            api_key=ai["api_key"],
-            timeout=60,
-            max_retries=1,
-            base_url="https://api.groq.com/openai/v1" if is_groq else None,
-        )
-        resp = create_chat_completion(
-            client, is_groq, tokens=1200,
-            model=ai["model"], temperature=0.3,
+        from services.openai_service import complete_chat
+        synth_text = complete_chat(
+            ai["provider"],
+            ai["api_key"],
+            ai["model"],
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            tokens=1200,
+            temperature=0.3,
+            json_mode=False,
         )
-        synth_text = resp.choices[0].message.content
     except Exception as e:
         logger.error(f"[SYNTHESIZE-KB] Erro para {instance_id}: {e}")
         return {"ok": False, "error": f"Erro ao sintetizar KB: {e}"}
@@ -1541,22 +1549,16 @@ def suggest_replies(instance_id: str, phone: str, request: Request, _: str = Sec
     )
 
     try:
-        import openai
-        from services.openai_service import create_chat_completion
-        is_groq = ai["provider"] == "groq"
-        client  = openai.OpenAI(
-            api_key=ai["api_key"],
-            timeout=60,
-            max_retries=1,
-            base_url="https://api.groq.com/openai/v1" if is_groq else None,
-        )
-        resp = create_chat_completion(
-            client, is_groq, tokens=400,
-            model=ai["model"], temperature=0.6,
-            response_format={"type": "json_object"},
+        from services.openai_service import complete_chat
+        raw = complete_chat(
+            ai["provider"],
+            ai["api_key"],
+            ai["model"],
             messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            tokens=400,
+            temperature=0.6,
+            json_mode=True,
         )
-        raw = resp.choices[0].message.content
 
         try:
             data = _parse_llm_json(raw)

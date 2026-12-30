@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PageHeaderShell from "@/components/PageHeaderShell";
 import {
   fetchAiModelCatalog,
@@ -59,6 +59,65 @@ export default function AiSettingsPage() {
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalog, setCatalog] = useState<AiCatalogResult | null>(null);
   const [catalogNotice, setCatalogNotice] = useState("");
+  const catalogReqSeqRef = useRef(0);
+  const lastAutoCatalogKeyRef = useRef("");
+
+  const loadCatalog = useCallback(
+    async (provider: string, rawKey: string, forceRefresh: boolean) => {
+      const seq = ++catalogReqSeqRef.current;
+      setCatalogLoading(true);
+      if (forceRefresh) {
+        setCatalogNotice("");
+        setError("");
+      }
+      try {
+        const apiKeyToSend = rawKey && !isMasked(rawKey) ? rawKey.trim() : "";
+        const result = await fetchAiModelCatalog({
+          provider,
+          api_key: apiKeyToSend,
+          force_refresh: forceRefresh,
+        });
+        if (seq !== catalogReqSeqRef.current) return;
+        setCatalog(result);
+        if (result.status === "ok") {
+          setError("");
+          setForm((prev) => {
+            if (prev.llm_provider === provider && prev.llm_model && !result.models.includes(prev.llm_model)) {
+              setCatalogNotice(
+                `O modelo salvo (${prev.llm_model}) não apareceu na conta. Sua escolha foi mantida até você selecionar outro modelo abaixo.`,
+              );
+              return prev;
+            }
+            setCatalogNotice(
+              `${result.compatibleCount} modelo(s) compatível(is) carregado(s) em ${result.pagesFetched} página(s).`,
+            );
+            if (prev.llm_provider === provider && !prev.llm_model && result.models.length > 0) {
+              return { ...prev, llm_model: result.models[0] };
+            }
+            return prev;
+          });
+        } else if (result.status === "missing_key") {
+          setCatalogNotice("");
+          if (forceRefresh) {
+            setError(result.error || "Configure a chave de API do provedor antes de atualizar o catálogo de modelos.");
+          }
+        } else {
+          setCatalogNotice("");
+          setError(result.error || "Não foi possível carregar modelos compatíveis para esta chave.");
+        }
+      } catch (err) {
+        if (seq !== catalogReqSeqRef.current) return;
+        if (forceRefresh) {
+          setError(err instanceof Error ? err.message : "Erro ao consultar catálogo de modelos.");
+        }
+      } finally {
+        if (seq === catalogReqSeqRef.current) {
+          setCatalogLoading(false);
+        }
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     getAiGlobalConfig()
@@ -71,6 +130,20 @@ export default function AiSettingsPage() {
   }, []);
 
   const activeKey = keyOfProvider(form, form.llm_provider);
+
+  useEffect(() => {
+    if (loading) return;
+    const trimmed = activeKey.trim();
+    const canQuery = isMasked(trimmed) || trimmed.length >= 20;
+    if (!canQuery) return;
+    const sig = `${form.llm_provider}:${trimmed}`;
+    if (lastAutoCatalogKeyRef.current === sig) return;
+    const timer = setTimeout(() => {
+      lastAutoCatalogKeyRef.current = sig;
+      void loadCatalog(form.llm_provider, trimmed, false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [loading, form.llm_provider, activeKey, loadCatalog]);
 
   const setActiveKey = (value: string) => {
     if (form.llm_provider === "gemini") setForm({ ...form, key_gemini: value, llm_api_key: value });
@@ -93,35 +166,9 @@ export default function AiSettingsPage() {
   };
 
   const handleRefreshCatalog = async () => {
-    setCatalogLoading(true);
-    setCatalogNotice("");
-    setError("");
-    try {
-      const apiKeyToSend = activeKey && !isMasked(activeKey) ? activeKey.trim() : "";
-      const result = await fetchAiModelCatalog({
-        provider: form.llm_provider,
-        api_key: apiKeyToSend,
-        force_refresh: true,
-      });
-      setCatalog(result);
-      if (result.status === "ok") {
-        if (form.llm_model && !result.models.includes(form.llm_model)) {
-          setCatalogNotice(
-            `O modelo salvo (${form.llm_model}) não apareceu na conta. Sua escolha foi mantida até você selecionar outro modelo abaixo.`,
-          );
-        } else {
-          setCatalogNotice(
-            `${result.compatibleCount} modelo(s) compatível(is) carregado(s) em ${result.pagesFetched} página(s).`,
-          );
-        }
-      } else {
-        setError(result.error || "Não foi possível carregar modelos compatíveis para esta chave.");
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao consultar catálogo de modelos.");
-    } finally {
-      setCatalogLoading(false);
-    }
+    const trimmed = activeKey.trim();
+    lastAutoCatalogKeyRef.current = `${form.llm_provider}:${trimmed}`;
+    await loadCatalog(form.llm_provider, trimmed, true);
   };
 
   const handleSave = async () => {

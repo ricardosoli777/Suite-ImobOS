@@ -925,20 +925,31 @@ def list_ai_models(payload: ModelCatalogRequestPayload, request: Request, _: str
     api_key = ""
 
     raw_key = (payload.api_key or "").strip()
-    if raw_key and not _is_masked_secret(raw_key):
-        api_key = raw_key
-    elif (payload.instance_id or "").strip():
-        iid = payload.instance_id.strip()
-        if not auth_svc.can_access_instance(admin_user, iid):
+    requested_instance_id = (payload.instance_id or "").strip()
+    if requested_instance_id:
+        if not auth_svc.can_access_instance(admin_user, requested_instance_id):
             raise HTTPException(403, "Você não tem acesso a esta instância.")
         with instances_lock:
-            if iid not in instances:
-                raise HTTPException(404, f"Instância '{iid}' não encontrada.")
-            inst = dict(instances[iid])
-        scope_id = f"instance:{iid}"
-        api_key = (inst.get(key_field) or "").strip()
-        if not api_key and (inst.get("llm_provider") or "").strip().lower() == provider:
-            api_key = (inst.get("llm_api_key") or "").strip()
+            if requested_instance_id not in instances:
+                raise HTTPException(404, f"Instância '{requested_instance_id}' não encontrada.")
+            inst = dict(instances[requested_instance_id])
+        scope_id = f"instance:{requested_instance_id}"
+        if raw_key and not _is_masked_secret(raw_key):
+            api_key = raw_key
+        else:
+            api_key = (inst.get(key_field) or "").strip()
+            if not api_key and (inst.get("llm_provider") or "").strip().lower() == provider:
+                api_key = (inst.get("llm_api_key") or "").strip()
+            if not api_key:
+                # Fallback apenas para a chave do MESMO provedor na IA Global
+                global_key = (ai_config.get(key_field) or "").strip()
+                if not global_key and (ai_config.get("llm_provider") or "").strip().lower() == provider:
+                    global_key = (ai_config.get("llm_api_key") or "").strip()
+                if global_key:
+                    api_key = global_key
+                    scope_id = "global"
+    elif raw_key and not _is_masked_secret(raw_key):
+        api_key = raw_key
     else:
         api_key = (ai_config.get(key_field) or "").strip()
         if not api_key and (ai_config.get("llm_provider") or "").strip().lower() == provider:
@@ -1336,7 +1347,7 @@ def test_message(request: Request, payload: TestMessagePayload, _: str = Securit
     else:
         ai = _resolve_ai_settings(inst)
         if not ai["api_key"]:
-            raise HTTPException(400, "API Key da OpenAI não configurada.")
+            raise HTTPException(400, "API Key de IA não configurada.")
         message = generate_message(
             openai_key=ai["api_key"],
             prompt=inst["prompt"],
@@ -1348,7 +1359,7 @@ def test_message(request: Request, payload: TestMessagePayload, _: str = Securit
             provider=ai["provider"],
         )
         if not message:
-            raise HTTPException(500, "Erro ao gerar mensagem com OpenAI.")
+            raise HTTPException(500, "Erro ao gerar mensagem com a IA configurada.")
 
     success, err = send_whatsapp_message(
         api_url=inst["api_url"],
@@ -1405,7 +1416,7 @@ def preview_prompt(request: Request, instance_id: str, payload: PreviewPromptPay
         contacts = list(inst.get("contacts", []))
     ai = _resolve_ai_settings(inst)
     if not ai["api_key"]:
-        raise HTTPException(400, "API Key da OpenAI não configurada.")
+        raise HTTPException(400, "API Key de IA não configurada.")
 
     count = max(1, min(payload.count, 5))
 
@@ -1581,7 +1592,7 @@ def start_generate_queue(request: Request, instance_id: str, payload: GenerateQu
         if not inst["contacts"]:
             raise HTTPException(400, "Nenhum contato carregado.")
         if not _resolve_openai_key(inst):
-            raise HTTPException(400, "API Key da OpenAI não configurada.")
+            raise HTTPException(400, "API Key de IA não configurada.")
         _apply_global_ai_defaults(instance_id)
         if inst["queue_status"] == "generating":
             raise HTTPException(400, "Geração já em andamento.")

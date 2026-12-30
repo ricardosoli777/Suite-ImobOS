@@ -30,8 +30,29 @@ import {
   type TimingConfig,
   type KnowledgeFile,
   type CrmLista,
+  type AiCatalogResult,
+  type SdrConfig,
+  fetchAiModelCatalog,
   updateCampaignContext,
 } from "@/lib/api";
+
+const LLM_PROVIDER_OPTIONS: { id: string; label: string; shortLabel: string; placeholder: string }[] = [
+  { id: "gemini", label: "Google Gemini (AI Studio — principal)", shortLabel: "Google Gemini (AI Studio)", placeholder: "AIza..." },
+  { id: "openai", label: "OpenAI", shortLabel: "OpenAI", placeholder: "sk-proj-..." },
+  { id: "anthropic", label: "Anthropic", shortLabel: "Anthropic", placeholder: "sk-ant-..." },
+  { id: "groq", label: "Groq (histórico)", shortLabel: "Groq", placeholder: "gsk_..." },
+];
+
+const LLM_DEFAULT_MODELS: Record<string, string[]> = {
+  gemini: ["gemini-3.8-flash", "gemini-2.5-flash"],
+  openai: ["gpt-4.1-nano", "gpt-5.5"],
+  anthropic: ["claude-sonnet-4-20250514"],
+  groq: ["openai/gpt-oss-120b"],
+};
+
+function isMaskedSecret(value: string): boolean {
+  return value.startsWith("********");
+}
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type QueueItem = { name: string; phone: string; message: string; skipped: boolean };
@@ -1665,12 +1686,18 @@ export default function InstancePage() {
   const [maxAiTurns, setMaxAiTurns]                   = useState(8);
   const [aiResponseDelay, setAiResponseDelay]         = useState(3);
   const [handoffKeywords, setHandoffKeywords]         = useState<string>("");
-  const [sdrModel, setSdrModel]                       = useState<string>("openai/gpt-oss-120b");
-  const [llmProvider, setLlmProvider]                 = useState<string>("groq");
-  const [llmApiKey, setLlmApiKey]                     = useState<string>("");
+  const [sdrModel, setSdrModel]                       = useState<string>("gemini-3.8-flash");
+  const [llmProvider, setLlmProvider]                 = useState<string>("gemini");
+  const [keyGemini, setKeyGemini]                     = useState<string>("");
   const [keyOpenai, setKeyOpenai]                     = useState<string>("");
   const [keyAnthropic, setKeyAnthropic]               = useState<string>("");
   const [keyGroq, setKeyGroq]                         = useState<string>("");
+  const [catalogLoading, setCatalogLoading]           = useState(false);
+  const [catalog, setCatalog]                         = useState<AiCatalogResult | null>(null);
+  const [catalogNotice, setCatalogNotice]             = useState("");
+  const [catalogError, setCatalogError]               = useState("");
+  const catalogReqSeqRef                              = useRef(0);
+  const lastAutoCatalogSigRef                         = useRef("");
   const [followupEnabled, setFollowupEnabled]         = useState(false);
   const [followupDelayHours, setFollowupDelayHours]   = useState(24);
   const [followupMax, setFollowupMax]                 = useState(3);
@@ -1900,7 +1927,7 @@ export default function InstancePage() {
       timingLoadedRef.current = true;
        if (d?.can_manage_credentials) {
           getCredentials(id).then((cred) => {
-            if (cred?.llm_api_key !== undefined) setLlmApiKey(cred.llm_api_key);
+            if (cred?.key_gemini !== undefined) setKeyGemini(cred.key_gemini);
             if (cred?.key_openai !== undefined) setKeyOpenai(cred.key_openai);
             if (cred?.key_anthropic !== undefined) setKeyAnthropic(cred.key_anthropic);
             if (cred?.key_groq !== undefined) setKeyGroq(cred.key_groq);
@@ -1908,7 +1935,7 @@ export default function InstancePage() {
          getMetaWebhookInfo(id).then(setMetaWebhookInfo).catch(() => {});
          getWebhookUrl(id).then(setWebhookInfo).catch(() => {});
       } else {
-        setLlmApiKey("");
+        setKeyGemini("");
         setKeyOpenai("");
         setKeyAnthropic("");
         setKeyGroq("");
@@ -1984,7 +2011,92 @@ export default function InstancePage() {
     const timer = setTimeout(() => { handleSaveSdr(); }, 1500);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [llmProvider, sdrModel, keyOpenai, keyAnthropic, keyGroq, autoReleaseMinutes]);
+  }, [llmProvider, sdrModel, keyGemini, keyOpenai, keyAnthropic, keyGroq, autoReleaseMinutes]);
+
+  const getActiveLlmKey = useCallback((provider: string) => {
+    if (provider === "gemini") return keyGemini;
+    if (provider === "anthropic") return keyAnthropic;
+    if (provider === "groq") return keyGroq;
+    return keyOpenai;
+  }, [keyGemini, keyAnthropic, keyGroq, keyOpenai]);
+
+  const setActiveLlmKey = useCallback((provider: string, value: string) => {
+    if (provider === "gemini") setKeyGemini(value);
+    else if (provider === "anthropic") setKeyAnthropic(value);
+    else if (provider === "groq") setKeyGroq(value);
+    else setKeyOpenai(value);
+  }, []);
+
+  const loadModelCatalog = useCallback(async (provider: string, rawKey: string, forceRefresh: boolean) => {
+    const seq = ++catalogReqSeqRef.current;
+    setCatalogLoading(true);
+    if (forceRefresh) {
+      setCatalogNotice("");
+      setCatalogError("");
+    }
+    try {
+      const trimmed = rawKey.trim();
+      const apiKeyToSend = trimmed && !isMaskedSecret(trimmed) ? trimmed : "";
+      const result = await fetchAiModelCatalog({
+        provider,
+        api_key: apiKeyToSend,
+        instance_id: id,
+        force_refresh: forceRefresh,
+      });
+      if (seq !== catalogReqSeqRef.current) return;
+      setCatalog(result);
+      if (result.status === "ok") {
+        setCatalogError("");
+        setSdrModel((current) => {
+          if (current && !result.models.includes(current)) {
+            setCatalogNotice(
+              `O modelo salvo (${current}) não apareceu nesta conta. Sua escolha foi mantida até você selecionar outro modelo abaixo.`,
+            );
+            return current;
+          }
+          setCatalogNotice(
+            `${result.compatibleCount} modelo(s) compatível(is) carregado(s) em ${result.pagesFetched} página(s).`,
+          );
+          if (!current && result.models.length > 0) return result.models[0];
+          return current;
+        });
+      } else if (result.status === "missing_key") {
+        setCatalogNotice("");
+        if (forceRefresh) {
+          setCatalogError(result.error || "Configure a chave de API do provedor antes de atualizar o catálogo de modelos.");
+        } else {
+          setCatalogError("");
+        }
+      } else {
+        setCatalogNotice("");
+        setCatalogError(result.error || "Não foi possível carregar modelos compatíveis para esta chave.");
+      }
+    } catch (err) {
+      if (seq !== catalogReqSeqRef.current) return;
+      if (forceRefresh) {
+        setCatalogError(err instanceof Error ? err.message : "Erro ao consultar catálogo de modelos.");
+      }
+    } finally {
+      if (seq === catalogReqSeqRef.current) {
+        setCatalogLoading(false);
+      }
+    }
+  }, [id]);
+
+  // Busca automática do catálogo dinâmico ao abrir o card ou colar/trocar chave/provedor
+  useEffect(() => {
+    if (tab !== "sdr" || !showLlmSettings || !canManageCredentials) return;
+    const rawKey = getActiveLlmKey(llmProvider).trim();
+    const hasNewKey = rawKey.length >= 20 && !isMaskedSecret(rawKey);
+    const sig = `${llmProvider}:${hasNewKey ? rawKey : isMaskedSecret(rawKey) ? "masked" : "fallback"}`;
+    if (lastAutoCatalogSigRef.current === sig) return;
+    const delay = hasNewKey ? 700 : 120;
+    const timer = setTimeout(() => {
+      lastAutoCatalogSigRef.current = sig;
+      void loadModelCatalog(llmProvider, rawKey, false);
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [tab, showLlmSettings, canManageCredentials, llmProvider, getActiveLlmKey, loadModelCatalog]);
 
 
   const saveWaSettings = async (override?: typeof waSettings) => {
@@ -2242,10 +2354,9 @@ export default function InstancePage() {
     }
   };
 
-  const handleSaveSdr = async () => {
-    setSdrSaving(true); setSdrSaved(false); setSdrSaveError(false);
+  const buildSdrPayload = (overrides: Partial<SdrConfig> = {}): SdrConfig => {
     const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
-    const payload = {
+    return {
       inbound_ai_enabled: sdrEnabled,
       qualification_prompt: qualificationPrompt,
       max_ai_turns: maxAiTurns,
@@ -2260,14 +2371,20 @@ export default function InstancePage() {
       tts_enabled: ttsEnabled,
       ...(canManageCredentials ? {
         llm_provider: llmProvider,
-        llm_api_key: llmApiKey,
+        llm_api_key: getActiveLlmKey(llmProvider),
+        key_gemini: keyGemini,
         key_openai: keyOpenai,
         key_anthropic: keyAnthropic,
         key_groq: keyGroq,
       } : {}),
+      ...overrides,
     };
+  };
+
+  const handleSaveSdr = async () => {
+    setSdrSaving(true); setSdrSaved(false); setSdrSaveError(false);
     try {
-      await updateSdrConfig(id, payload);
+      await updateSdrConfig(id, buildSdrPayload());
       setSdrSaved(true);
       setTimeout(() => setSdrSaved(false), 2000);
     } catch {
@@ -3098,7 +3215,24 @@ export default function InstancePage() {
                 <span className="text-[#6B5E55] text-lg">{showLlmSettings ? "▲" : "▼"}</span>
               </button>
 
-              {showLlmSettings && <div className="mt-5 pt-5 border-t border-[#D4CFC9]">
+              {showLlmSettings && (() => {
+                const activeProviderMeta = LLM_PROVIDER_OPTIONS.find((p) => p.id === llmProvider) ?? LLM_PROVIDER_OPTIONS[0];
+                const activeKeyValue = getActiveLlmKey(llmProvider);
+                const activeCatalog = catalog && catalog.provider === llmProvider ? catalog : null;
+                const incompatibleModels = activeCatalog ? activeCatalog.items.filter((item) => !item.compatible) : [];
+                const baseModels =
+                  activeCatalog && activeCatalog.status === "ok"
+                    ? activeCatalog.models
+                    : LLM_DEFAULT_MODELS[llmProvider] || [];
+                const modelOptions = Array.from(new Set([sdrModel, ...baseModels].filter(Boolean)));
+                const savedMissing = Boolean(
+                  activeCatalog &&
+                    activeCatalog.status === "ok" &&
+                    sdrModel &&
+                    !activeCatalog.models.includes(sdrModel),
+                );
+                return (
+                <div className="mt-5 pt-5 border-t border-[#D4CFC9]">
 
               {/* Provedor LLM */}
               <div className="mb-4">
@@ -3107,14 +3241,23 @@ export default function InstancePage() {
                   value={llmProvider}
                   onChange={(e) => {
                     if (!canManageCredentials) return;
-                    setLlmProvider(e.target.value);
-                    setSdrModel(e.target.value === "groq" ? "openai/gpt-oss-120b" : "gpt-5.5");
+                    const nextProvider = e.target.value;
+                    setCatalog(null);
+                    setCatalogNotice("");
+                    setCatalogError("");
+                    lastAutoCatalogSigRef.current = "";
+                    setLlmProvider(nextProvider);
+                    const defaults = LLM_DEFAULT_MODELS[nextProvider] || [];
+                    if (defaults[0]) setSdrModel(defaults[0]);
                   }}
                   disabled={!canManageCredentials}
                   className="w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
                 >
-                  <option value="openai">OpenAI</option>
-                  <option value="groq">Groq (ultra-rápido)</option>
+                  {LLM_PROVIDER_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
                 {!canManageCredentials && (
                   <p className="text-[#6B5E55] text-xs mt-1">Provedor e chaves são gerenciados por admin.</p>
@@ -3124,53 +3267,82 @@ export default function InstancePage() {
               {/* API Key do provedor */}
               <div className="mb-4">
                 <label className="block text-sm font-medium text-[#6B5E55] mb-1.5">
-                  API Key — {llmProvider === "anthropic" ? "Anthropic" : llmProvider === "groq" ? "Groq" : "OpenAI"}
+                  API Key — {activeProviderMeta.shortLabel}
                 </label>
-                {llmProvider === "openai" && (
-                  <input type="text" autoComplete="off" spellCheck={false} data-lpignore="true" data-form-type="other" value={keyOpenai} onChange={(e) => setKeyOpenai(e.target.value)}
-                    placeholder="sk-proj-..."
-                    disabled={!canManageCredentials}
-                    className="w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] placeholder-[#3D4F5A] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
-                  />
-                )}
-                {llmProvider === "anthropic" && (
-                  <input type="text" autoComplete="off" spellCheck={false} data-lpignore="true" data-form-type="other" value={keyAnthropic} onChange={(e) => setKeyAnthropic(e.target.value)}
-                    placeholder="sk-ant-..."
-                    disabled={!canManageCredentials}
-                    className="w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] placeholder-[#3D4F5A] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
-                  />
-                )}
-                {llmProvider === "groq" && (
-                  <input type="text" autoComplete="off" spellCheck={false} data-lpignore="true" data-form-type="other" value={keyGroq} onChange={(e) => setKeyGroq(e.target.value)}
-                    placeholder="gsk_..."
-                    disabled={!canManageCredentials}
-                    className="w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] placeholder-[#3D4F5A] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
-                  />
-                )}
-                <p className="text-[#6B5E55] text-xs mt-1">Chave própria desta instância. Se vazio, usa a chave da IA Global (conta mestre) como reserva.</p>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-form-type="other"
+                  value={activeKeyValue}
+                  onChange={(e) => setActiveLlmKey(llmProvider, e.target.value)}
+                  placeholder={activeProviderMeta.placeholder}
+                  disabled={!canManageCredentials}
+                  className="secret-input api-key-input w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] placeholder-[#3D4F5A] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
+                />
+                <p className="text-[#6B5E55] text-xs mt-1">
+                  Chave própria desta instância. Se vazio, usa a chave do mesmo provedor na IA Global (conta mestre).
+                </p>
               </div>
 
               {/* Modelo */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-[#6B5E55] mb-1.5">Modelo</label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-sm font-medium text-[#6B5E55]">Modelo</label>
+                  {canManageCredentials && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const raw = activeKeyValue.trim();
+                        lastAutoCatalogSigRef.current = `${llmProvider}:${raw || "fallback"}`;
+                        void loadModelCatalog(llmProvider, raw, true);
+                      }}
+                      disabled={catalogLoading}
+                      className="text-xs font-semibold text-[#CC3300] hover:text-[#991F00] disabled:opacity-50"
+                    >
+                      {catalogLoading ? "Consultando catálogo..." : "Atualizar catálogo de modelos"}
+                    </button>
+                  )}
+                </div>
                 <select
                   value={sdrModel}
                   onChange={(e) => { if (canManageCredentials) setSdrModel(e.target.value); }}
                   disabled={!canManageCredentials}
                   className="w-full bg-[#F0EDE8] border border-[#D4CFC9] text-[#1A1410] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#CC3300] disabled:opacity-50"
                 >
-                  {llmProvider === "openai" && (<>
-                    <option value="gpt-4.1-nano">GPT-4.1 Nano (mais econômico)</option>
-                    <option value="gpt-5.5">GPT-5.5 (máxima qualidade)</option>
-                  </>)}
-                  {llmProvider === "anthropic" && (<>
-                    <option value="claude-opus-4-8">Claude Opus 4.8 (máxima qualidade)</option>
-                  </>)}
-                  {llmProvider === "groq" && (<>
-                    <option value="openai/gpt-oss-120b">GPT-OSS 120B (recomendado)</option>
-                  </>)}
+                  {modelOptions.map((model) => (
+                    <option key={model} value={model}>
+                      {model}
+                      {savedMissing && model === sdrModel ? " (salvo — ausente nesta conta)" : ""}
+                    </option>
+                  ))}
                 </select>
-                <p className="text-[#6B5E55] text-xs mt-1">Modelo usado pelo agente desta instância.</p>
+                {catalogNotice && (
+                  <p className="text-[#6B5E55] text-xs mt-1.5">{catalogNotice}</p>
+                )}
+                {catalogError && (
+                  <p className="text-[#F87171] text-xs mt-1.5">{catalogError}</p>
+                )}
+                {!catalogNotice && !catalogError && (
+                  <p className="text-[#6B5E55] text-xs mt-1">
+                    Modelo usado pelo agente desta instância. Ao informar a chave, o catálogo é buscado automaticamente via GET /models (sem geração paga).
+                  </p>
+                )}
+                {incompatibleModels.length > 0 && (
+                  <details className="text-xs text-[#6B5E55] mt-2">
+                    <summary className="cursor-pointer">
+                      Outros modelos da conta ({incompatibleModels.length} incompatível(is) com chat SDR)
+                    </summary>
+                    <ul className="mt-1 space-y-1 pl-4">
+                      {incompatibleModels.map((item) => (
+                        <li key={item.id}>
+                          <span className="font-mono">{item.id}</span> ({item.modality}: {item.incompatibilityReason || "incompatível"})
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
 
               <div className="flex items-center gap-3 pt-1">
@@ -3184,7 +3356,9 @@ export default function InstancePage() {
                 {sdrSaved && <span className="text-xs text-[#CC3300]">✓ Salvo</span>}
                 {sdrSaveError && <span className="text-xs text-[#F87171]">Erro ao salvar — tente novamente</span>}
               </div>
-              </div>}
+              </div>
+                );
+              })()}
             </div>
 
             {/* Card: Informações da Instância WhatsApp */}
@@ -3663,9 +3837,8 @@ export default function InstancePage() {
                   onClick={async () => {
                     const v = !sdrEnabled;
                     setSdrEnabled(v);
-                    const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
                     try {
-                      await updateSdrConfig(id, { inbound_ai_enabled: v, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: followupEnabled, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: ttsEnabled });
+                      await updateSdrConfig(id, buildSdrPayload({ inbound_ai_enabled: v }));
                       setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
                     } catch {
                       setSdrEnabled(!v);
@@ -3812,9 +3985,8 @@ Critérios para disqualify:
                   onClick={async () => {
                     const v = !followupEnabled;
                     setFollowupEnabled(v);
-                    const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
                     try {
-                      await updateSdrConfig(id, { inbound_ai_enabled: sdrEnabled, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: v, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: ttsEnabled });
+                      await updateSdrConfig(id, buildSdrPayload({ followup_enabled: v }));
                       setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
                     } catch {
                       setFollowupEnabled(!v);
@@ -3882,9 +4054,8 @@ Critérios para disqualify:
                   onClick={async () => {
                     const v = !ttsEnabled;
                     setTtsEnabled(v);
-                    const keywords = handoffKeywords.split(",").map((k: string) => k.trim()).filter(Boolean);
                     try {
-                      await updateSdrConfig(id, { inbound_ai_enabled: sdrEnabled, qualification_prompt: qualificationPrompt, max_ai_turns: maxAiTurns, ai_response_delay: aiResponseDelay, auto_handoff_keywords: keywords, model: sdrModel, llm_provider: llmProvider, llm_api_key: llmApiKey, key_openai: keyOpenai, key_anthropic: keyAnthropic, key_groq: keyGroq, followup_enabled: followupEnabled, followup_delay_hours: followupDelayHours, followup_max: followupMax, auto_release_minutes: autoReleaseMinutes, scoring_criteria: scoringCriteria, tts_enabled: v });
+                      await updateSdrConfig(id, buildSdrPayload({ tts_enabled: v }));
                       setSdrSaved(true); setTimeout(() => setSdrSaved(false), 2000);
                     } catch {
                       setTtsEnabled(!v);

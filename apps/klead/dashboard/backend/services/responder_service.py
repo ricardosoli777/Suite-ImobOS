@@ -338,7 +338,7 @@ def _qualify_gemini(api_key: str, model: str, system_prompt: str, history: list)
         "contents": contents,
         "generationConfig": {
             "temperature": 0.7,
-            "maxOutputTokens": 600,
+            "maxOutputTokens": 1200,
             "responseMimeType": "application/json",
         },
     }

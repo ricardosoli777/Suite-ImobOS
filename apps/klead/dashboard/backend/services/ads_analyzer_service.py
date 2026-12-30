@@ -198,37 +198,35 @@ def analyze_meta_ads(metrics: dict[str, Any], ai_settings: dict[str, Any]) -> di
         f"{metrics_text}"
     )
 
-    # OpenAI ou Groq
-    from openai import OpenAI
-    from services.openai_service import create_chat_completion
-    is_groq = provider == "groq"
-    kwargs = {"base_url": "https://api.groq.com/openai/v1"} if is_groq else {}
-    client = OpenAI(api_key=api_key, timeout=60, max_retries=1, **kwargs)
+    from services.openai_service import complete_chat
 
+    messages = [
+        {"role": "system", "content": _SYSTEM_PROMPT},
+        {"role": "user", "content": user_message},
+    ]
     try:
-        resp = create_chat_completion(
-            client, is_groq, tokens=1500,
-            model=model,
-            messages=[
-                {"role": "system", "content": _SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            response_format={"type": "json_object"},
+        raw = complete_chat(
+            provider,
+            api_key,
+            model,
+            messages=messages,
+            tokens=1500,
             temperature=0.3,
+            json_mode=True,
         )
     except Exception:
         # Fallback sem json_object (alguns modelos Groq/legados não suportam)
-        resp = create_chat_completion(
-            client, is_groq, tokens=1500,
-            model=model,
-            messages=[
-                {"role": "system", "content": _SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
+        raw = complete_chat(
+            provider,
+            api_key,
+            model,
+            messages=messages,
+            tokens=1500,
             temperature=0.3,
+            json_mode=False,
         )
 
-    return _extract_json(resp.choices[0].message.content)
+    return _extract_json(raw)
 
 
 # ── Sistema de chat com o agente Meta Ads ─────────────────────────────────────
@@ -424,15 +422,13 @@ def chat_meta_ads(
     pixel_text      = _build_pixel_quality_text(pixel_data) if pixel_data else ""
     system          = _CHAT_SYSTEM_PREFIX.format(metrics_text=_build_metrics_text(metrics) + ads_text + comparison_text + pixel_text)
 
-    from openai import OpenAI
-    from services.openai_service import create_chat_completion
-    is_groq = provider == "groq"
-    kwargs = {"base_url": "https://api.groq.com/openai/v1"} if is_groq else {}
-    client = OpenAI(api_key=api_key, timeout=60, max_retries=1, **kwargs)
-    resp = create_chat_completion(
-        client, is_groq, tokens=600,
-        model=model,
+    from services.openai_service import complete_chat
+    return complete_chat(
+        provider,
+        api_key,
+        model,
         messages=[{"role": "system", "content": system}] + messages,
+        tokens=600,
         temperature=0.5,
+        json_mode=False,
     )
-    return resp.choices[0].message.content.strip()

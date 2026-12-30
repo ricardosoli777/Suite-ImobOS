@@ -95,6 +95,129 @@ def create_chat_completion(client: OpenAI, use_groq: bool, tokens: int = 220, **
 _create_chat_completion = create_chat_completion
 
 
+def complete_chat(
+    provider: str,
+    api_key: str,
+    model: str,
+    messages: list[dict],
+    tokens: int = 400,
+    temperature: float = 0.4,
+    json_mode: bool = False,
+) -> str:
+    """
+    Executa chamada de chat de forma unificada para Gemini, Anthropic, OpenAI e Groq.
+
+    Nunca inclui api_key em URLs ou mensagens de erro e nunca faz fallback cruzado
+    entre provedores.
+    """
+    selected_provider = (provider or "groq").strip().lower()
+    selected_model = (model or "").strip() or PROVIDER_DEFAULT_MODELS.get(selected_provider, "openai/gpt-oss-120b")
+    clean_key = (api_key or "").strip()
+    if not clean_key:
+        raise ValueError("API key não configurada")
+
+    if selected_provider == "gemini":
+        if not is_valid_model_id(selected_model):
+            raise ValueError("Identificador de modelo inválido")
+        sys_parts = [
+            str(m.get("content", ""))
+            for m in messages
+            if m.get("role") == "system" and str(m.get("content", "")).strip()
+        ]
+        contents = [
+            {
+                "role": "model" if m.get("role") == "assistant" else "user",
+                "parts": [{"text": str(m.get("content", ""))}],
+            }
+            for m in messages
+            if m.get("role") != "system"
+        ]
+        if not contents:
+            contents = [{"role": "user", "parts": [{"text": "Olá"}]}]
+        gen_config: dict = {
+            "temperature": temperature,
+            "maxOutputTokens": max(tokens, 1200),
+        }
+        if json_mode:
+            gen_config["responseMimeType"] = "application/json"
+        payload: dict = {"contents": contents, "generationConfig": gen_config}
+        if sys_parts:
+            payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(sys_parts)}]}
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{quote(selected_model, safe='')}:generateContent"
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": clean_key, "Content-Type": "application/json"},
+            json=payload,
+            timeout=60,
+            allow_redirects=False,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Gemini HTTP {resp.status_code}")
+        candidates = resp.json().get("candidates") or []
+        parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+        raw_text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict) and not p.get("thought"))
+        return raw_text.strip()
+
+    if selected_provider == "anthropic":
+        if not is_valid_model_id(selected_model):
+            raise ValueError("Identificador de modelo inválido")
+        sys_parts = [
+            str(m.get("content", ""))
+            for m in messages
+            if m.get("role") == "system" and str(m.get("content", "")).strip()
+        ]
+        conv_messages = [
+            {
+                "role": "assistant" if m.get("role") == "assistant" else "user",
+                "content": str(m.get("content", "")),
+            }
+            for m in messages
+            if m.get("role") != "system"
+        ]
+        if not conv_messages:
+            conv_messages = [{"role": "user", "content": "Olá"}]
+        payload = {
+            "model": selected_model,
+            "max_tokens": tokens,
+            "messages": conv_messages,
+        }
+        if sys_parts:
+            payload["system"] = "\n\n".join(sys_parts)
+        resp = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": clean_key,
+                "anthropic-version": "2023-06-01",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=60,
+            allow_redirects=False,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Anthropic HTTP {resp.status_code}")
+        blocks = resp.json().get("content") or []
+        raw_text = "".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+        return raw_text.strip()
+
+    use_groq = selected_provider == "groq"
+    client = OpenAI(
+        api_key=clean_key,
+        timeout=60,
+        max_retries=1,
+        **({"base_url": GROQ_BASE_URL} if use_groq else {}),
+    )
+    kwargs: dict = {
+        "model": selected_model,
+        "messages": messages,
+        "temperature": temperature,
+    }
+    if json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+    resp = create_chat_completion(client, use_groq, tokens=tokens, **kwargs)
+    return (resp.choices[0].message.content or "").strip()
+
+
 def generate_message(
     openai_key: str,
     prompt: str,

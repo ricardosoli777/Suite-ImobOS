@@ -336,3 +336,254 @@ class TestMainConfigAndCatalogEndpoint:
         body = resp.json()
         assert body["status"] == "ok"
         assert body["models"] == ["gemini-9-live"]
+
+
+class TestUnifiedGeminiChatTranscriptionAndSdr:
+    def test_complete_chat_gemini_and_anthropic(self):
+        gemini_resp = _fake_response(200, {
+            "candidates": [{
+                "content": {
+                    "parts": [
+                        {"text": "pensando...", "thought": True},
+                        {"text": '{"interesse": "Alto"}'},
+                    ]
+                }
+            }]
+        })
+        with patch("services.openai_service.requests.post", return_value=gemini_resp) as post_mock:
+            out = openai_service.complete_chat(
+                "gemini",
+                "AIza-chat-secret",
+                "gemini-2.5-flash",
+                messages=[
+                    {"role": "system", "content": "Seja objetivo."},
+                    {"role": "user", "content": "Analise"},
+                ],
+                tokens=400,
+                temperature=0.3,
+                json_mode=True,
+            )
+        assert out == '{"interesse": "Alto"}'
+        assert "AIza-chat-secret" not in post_mock.call_args.args[0]
+        assert post_mock.call_args.kwargs["headers"]["x-goog-api-key"] == "AIza-chat-secret"
+        assert post_mock.call_args.kwargs["json"]["generationConfig"]["responseMimeType"] == "application/json"
+        assert post_mock.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"] == 1200
+
+        with patch("services.openai_service.requests.post", return_value=_fake_response(403, {"error": "AIza-chat-secret"})):
+            with pytest.raises(RuntimeError) as exc_info:
+                openai_service.complete_chat("gemini", "AIza-chat-secret", "gemini-2.5-flash", [{"role": "user", "content": "Oi"}])
+        assert "AIza-chat-secret" not in str(exc_info.value)
+
+        ant_resp = _fake_response(200, {"content": [{"type": "text", "text": "Resposta Anthropic"}]})
+        with patch("services.openai_service.requests.post", return_value=ant_resp) as ant_mock:
+            ant_out = openai_service.complete_chat(
+                "anthropic",
+                "sk-ant-secret",
+                "claude-sonnet-4-20250514",
+                messages=[{"role": "system", "content": "Regra"}, {"role": "user", "content": "Oi"}],
+                tokens=300,
+            )
+        assert ant_out == "Resposta Anthropic"
+        assert ant_mock.call_args.kwargs["headers"]["x-api-key"] == "sk-ant-secret"
+
+    def test_campaign_resolve_generation_key_gemini_no_cross_fallback(self):
+        from services.campaign_service import _resolve_generation_key
+
+        assert _resolve_generation_key({"llm_provider": "gemini", "key_gemini": "AIza-inst", "key_openai": "sk-oai"}) == "AIza-inst"
+        assert _resolve_generation_key({"llm_provider": "gemini", "key_gemini": "", "llm_api_key": "", "key_openai": "sk-oai", "openai_key": "sk-oai2"}) == ""
+        assert _resolve_generation_key({"llm_provider": "anthropic", "key_anthropic": "", "key_openai": "sk-oai"}) == ""
+        assert _resolve_generation_key({"llm_provider": "groq", "key_groq": "gsk_1"}) == "gsk_1"
+
+    def test_transcribe_audio_with_gemini_inlinedata(self):
+        from services.transcription_service import transcribe_audio
+
+        gemini_resp = _fake_response(200, {
+            "candidates": [{"content": {"parts": [{"text": "Olá, tenho interesse no apartamento."}]}}]
+        })
+        with patch("services.transcription_service.requests.post", return_value=gemini_resp) as post_mock, \
+             patch("openai.OpenAI") as oai_cls:
+            text = transcribe_audio(
+                b"OggS-fake-audio",
+                "voice.ogg",
+                llm_provider="gemini",
+                llm_api_key="AIza-audio-key",
+                openai_key="",
+                gemini_model="gemini-2.5-flash",
+                mimetype="audio/ogg; codecs=opus",
+            )
+        assert text == "Olá, tenho interesse no apartamento."
+        oai_cls.assert_not_called()
+        assert "AIza-audio-key" not in post_mock.call_args.args[0]
+        assert post_mock.call_args.kwargs["headers"]["x-goog-api-key"] == "AIza-audio-key"
+        parts = post_mock.call_args.kwargs["json"]["contents"][0]["parts"]
+        assert parts[1]["inlineData"]["mimeType"] == "audio/ogg"
+
+    def test_sdr_patch_persists_gemini_and_ignores_masked_key(self):
+        from fastapi.testclient import TestClient
+        import main
+
+        iid = "inst-gemini-sdr-test"
+        main.instances[iid] = main._make_instance("http://evo", "evo-k", "", "prompt", llm_provider="groq", key_groq="gsk_old")
+        try:
+            client = TestClient(main.app)
+            admin_user = {"email": "admin@imobos.win", "funcao": "superadmin"}
+            headers = {"X-API-Key": os.environ["DASHBOARD_SECRET"], "X-Auth-Token": "tok-test"}
+            with patch("services.auth_service.verify_token", return_value=admin_user), \
+                 patch("services.auth_service.can_access_instance", return_value=True), \
+                 patch("routers.conversations.require_instance_access", return_value=admin_user), \
+                 patch.object(main.app.state, "save_instance_config"):
+                r1 = client.patch(
+                    f"/instance/{iid}/sdr",
+                    headers=headers,
+                    json={
+                        "inbound_ai_enabled": True,
+                        "qualification_prompt": "Qualifique",
+                        "model": "gemini-2.5-flash",
+                        "llm_provider": "gemini",
+                        "llm_api_key": "AIza-new-sdr-key",
+                        "key_gemini": "AIza-new-sdr-key",
+                    },
+                )
+                assert r1.status_code == 200
+                assert main.instances[iid]["llm_provider"] == "gemini"
+                assert main.instances[iid]["key_gemini"] == "AIza-new-sdr-key"
+                assert main.instances[iid]["llm_api_key"] == "AIza-new-sdr-key"
+                assert main.instances[iid]["model"] == "gemini-2.5-flash"
+                assert main.instances[iid]["llm_model"] == "gemini-2.5-flash"
+
+                # Envio subsequente com máscara não pode sobrescrever llm_api_key
+                r2 = client.patch(
+                    f"/instance/{iid}/sdr",
+                    headers=headers,
+                    json={
+                        "inbound_ai_enabled": True,
+                        "qualification_prompt": "Qualifique",
+                        "model": "gemini-2.5-flash",
+                        "llm_provider": "gemini",
+                        "llm_api_key": "********-key",
+                        "key_gemini": "********-key",
+                    },
+                )
+                assert r2.status_code == 200
+                assert main.instances[iid]["key_gemini"] == "AIza-new-sdr-key"
+                assert main.instances[iid]["llm_api_key"] == "AIza-new-sdr-key"
+
+                # Trocar para provedor sem chave com máscara limpa llm_api_key (sem vazar máscara)
+                r3 = client.patch(
+                    f"/instance/{iid}/sdr",
+                    headers=headers,
+                    json={
+                        "inbound_ai_enabled": True,
+                        "qualification_prompt": "Qualifique",
+                        "model": "claude-sonnet-4-20250514",
+                        "llm_provider": "anthropic",
+                        "llm_api_key": "********-key",
+                    },
+                )
+                assert r3.status_code == 200
+                assert main.instances[iid]["llm_api_key"] == ""
+        finally:
+            main.instances.pop(iid, None)
+
+    def test_models_endpoint_instance_falls_back_to_same_provider_global_only(self):
+        from fastapi.testclient import TestClient
+        import main
+
+        iid = "inst-catalog-fb"
+        main.instances[iid] = main._make_instance("http://evo", "evo-k", "", "prompt", llm_provider="gemini", key_openai="sk-oai-inst")
+        old_cfg = dict(main.ai_config)
+        try:
+            main.ai_config.clear()
+            main.ai_config.update({**main._default_ai_config(), "key_gemini": "AIza-global-fb", "key_openai": "sk-oai-global"})
+            client = TestClient(main.app)
+            with patch("routers.instances._require_admin", return_value={"email": "admin@imobos.win", "funcao": "superadmin"}), \
+                 patch("routers.instances.auth_svc.can_access_instance", return_value=True), \
+                 patch("services.model_catalog_service.requests.get", return_value=_fake_response(200, {
+                     "models": [{"name": "models/gemini-2.5-flash", "supportedGenerationMethods": ["generateContent"]}]
+                 })) as get_mock:
+                resp = client.post(
+                    "/settings/ai/models",
+                    headers={"X-API-Key": os.environ["DASHBOARD_SECRET"]},
+                    json={"provider": "gemini", "instance_id": iid, "force_refresh": True},
+                )
+            assert resp.status_code == 200
+            assert resp.json()["models"] == ["gemini-2.5-flash"]
+            assert get_mock.call_args.kwargs["headers"]["x-goog-api-key"] == "AIza-global-fb"
+
+            # Anthropic sem chave própria nem global -> missing_key (nunca cruza para OpenAI/Gemini)
+            with patch("routers.instances._require_admin", return_value={"email": "admin@imobos.win", "funcao": "superadmin"}), \
+                 patch("routers.instances.auth_svc.can_access_instance", return_value=True), \
+                 patch("services.model_catalog_service.requests.get") as no_get:
+                resp2 = client.post(
+                    "/settings/ai/models",
+                    headers={"X-API-Key": os.environ["DASHBOARD_SECRET"]},
+                    json={"provider": "anthropic", "instance_id": iid, "force_refresh": True},
+                )
+            assert resp2.status_code == 200
+            assert resp2.json()["status"] == "missing_key"
+            no_get.assert_not_called()
+        finally:
+            main.instances.pop(iid, None)
+            main.ai_config.clear()
+            main.ai_config.update(old_cfg)
+
+    def test_summary_suggest_and_ads_analyzer_use_gemini_without_openai_client(self):
+        from fastapi.testclient import TestClient
+        from services import ads_analyzer_service
+        import main
+
+        iid = "inst-gem-ops"
+        phone = "5511999990000"
+        main.instances[iid] = main._make_instance("http://evo", "evo-k", "", "prompt", llm_provider="gemini", key_gemini="AIza-ops", model="gemini-2.5-flash")
+        main.conversations[iid] = {
+            phone: {
+                "name": "Lead Teste",
+                "stage": "qualifying",
+                "score": 50,
+                "messages": [
+                    {"role": "user", "content": "Qual o valor do apartamento?"},
+                    {"role": "assistant", "content": "Depende da planta, busca 2 ou 3 dorms?"},
+                ],
+            }
+        }
+        try:
+            client = TestClient(main.app)
+            summary_resp = _fake_response(200, {
+                "candidates": [{"content": {"parts": [{"text": '{"interesse":"Alto","principais_temas":["valor"],"perguntas_feitas":["valor?"],"sentimento":"positivo","proxima_acao":"Agendar visita","score_estimado":80}'}]}}],
+            })
+            suggest_resp = _fake_response(200, {
+                "candidates": [{"content": {"parts": [{"text": '{"sugestoes":["Opcao 1","Opcao 2","Opcao 3"],"analise":"Lead quente"}'}]}}],
+            })
+            ads_resp = _fake_response(200, {
+                "candidates": [{"content": {"parts": [{"text": '{"resumo":"OK","pontos_fortes":[],"atencao":[],"critico":[]}'}]}}],
+            })
+            admin_user = {"email": "admin@imobos.win", "funcao": "superadmin"}
+            headers = {"X-API-Key": os.environ["DASHBOARD_SECRET"], "X-Auth-Token": "tok-test"}
+            with patch("services.auth_service.verify_token", return_value=admin_user), \
+                 patch("services.auth_service.can_access_instance", return_value=True), \
+                 patch("routers.conversations.require_instance_access", return_value=admin_user), \
+                 patch("services.openai_service.requests.post", side_effect=[summary_resp, suggest_resp, ads_resp]), \
+                 patch("openai.OpenAI") as oai_cls:
+                rs1 = client.get(
+                    f"/conversations/{iid}/{phone}/summary",
+                    headers=headers,
+                )
+                assert rs1.status_code == 200
+                assert rs1.json()["interesse"] == "Alto"
+
+                rs2 = client.post(
+                    f"/conversations/{iid}/{phone}/suggest",
+                    headers=headers,
+                )
+                assert rs2.status_code == 200
+                assert len(rs2.json()["sugestoes"]) == 3
+
+                ads_out = ads_analyzer_service.analyze_meta_ads(
+                    {"campaigns": []},
+                    {"provider": "gemini", "model": "gemini-2.5-flash", "api_key": "AIza-ops"},
+                )
+                assert ads_out["resumo"] == "OK"
+                oai_cls.assert_not_called()
+        finally:
+            main.instances.pop(iid, None)
+            main.conversations.pop(iid, None)

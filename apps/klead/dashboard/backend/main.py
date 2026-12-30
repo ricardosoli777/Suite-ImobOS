@@ -1956,6 +1956,8 @@ def _handle_audio_inbound(
         llm_provider="groq" if groq_key else ai["provider"],
         llm_api_key=groq_key or ai["api_key"],
         openai_key=inst.get("openai_key", "") or (ai["api_key"] if ai["provider"] == "openai" else ""),
+        gemini_model=ai["model"] if ai["provider"] == "gemini" else "",
+        mimetype=mimetype,
     )
     if not transcribed:
         logger.info(f"[SDR][Audio] Transcricao vazia para {phone}")
