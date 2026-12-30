@@ -60,35 +60,54 @@ const POINTS_VERT = `
     float mouthY = -0.4826;
 
     // Upper lip arch (group 6): lifts upward & curls slightly forward on spoken syllables
-    if (grp > 5.5) {
+    if (grp > 5.5 && grp < 6.5) {
       float lipW = 1.0 - smoothstep(0.03, 0.26, abs(pos.x));
-      pos.y += uMouthOpen * 0.044 * lipW;
-      pos.z += uMouthOpen * 0.016 * lipW;
+      pos.y += uMouthOpen * 0.050 * lipW;
+      pos.z += uMouthOpen * 0.020 * lipW;
       pos.x *= 1.0 - uMouthRound * 0.095 * lipW;
-      bri *= 1.0 + uMouthOpen * 0.18 * lipW;
-      pulse += lipW * uMouthOpen * 0.35;
+      bri *= 1.24 + uMouthOpen * 0.24 * lipW;
+      pulse += 0.22 + lipW * uMouthOpen * 0.40;
     }
 
-    // Lower lip + jaw + chin (group 2): drops cleanly down to part lips open
-    if (grp > 1.5 && grp < 2.5) {
+    // Lower lip + jaw + chin (group 2) & sculpted goatee (group 8): drop in lockstep
+    if ((grp > 1.5 && grp < 2.5) || (grp > 7.5 && grp < 8.5)) {
       float latW = 1.0 - smoothstep(0.08, 0.44, abs(pos.x));
       float isLowerLip = 1.0 - smoothstep(0.0, 0.14, max(0.0, mouthY - pos.y));
-      float dropDist = mix(0.072, 0.108, isLowerLip);
+      float dropDist = mix(0.074, 0.114, isLowerLip);
       pos.y -= uMouthOpen * dropDist * latW;
-      pos.z -= uMouthOpen * mix(0.030, 0.012, isLowerLip) * latW;
+      pos.z -= uMouthOpen * mix(0.028, 0.010, isLowerLip) * latW;
       pos.x *= 1.0 - uMouthRound * 0.085 * isLowerLip * latW;
-      bri *= 1.0 + uMouthOpen * 0.16 * isLowerLip * latW;
-      pulse += isLowerLip * uMouthOpen * 0.28;
+      if (grp > 7.5 && grp < 8.5) {
+        bri *= 1.18 + uSpeaking * 0.12;
+        pulse += 0.14;
+      } else {
+        bri *= 1.08 + isLowerLip * (0.20 + uMouthOpen * 0.22 * latW);
+        pulse += isLowerLip * (0.16 + uMouthOpen * 0.30);
+      }
     }
 
-    // Optical eye irises (group 3): cursor gaze tracking + blink + squint
-    if (grp > 2.5 && grp < 3.5) {
+    // Eyebrow arches (group 7): prominent sculpted brows responsive to thinking & speech
+    if (grp > 6.5 && grp < 7.5) {
+      float innerW = 1.0 - smoothstep(0.08, 0.30, abs(pos.x));
+      pos.y += uSpeaking * 0.010 * (0.5 + 0.5 * uMouthOpen) - uThinking * 0.018 * innerW;
+      bri *= 1.28 + uThinking * 0.18 + uSpeaking * 0.12;
+      pulse += 0.20 + uThinking * 0.25;
+    }
+
+    // Optical eye irises (group 3) & crimson laser ray streaks (group 9)
+    if ((grp > 2.5 && grp < 3.5) || (grp > 8.5 && grp < 9.5)) {
       float eyeCenterY = 0.0552;
       float closeAmt = clamp(uBlink + uSquint * (1.0 - uBlink), 0.0, 0.94);
-      pos.x += uEyeLook.x * 0.020;
-      pos.y = eyeCenterY + (pos.y - eyeCenterY) * (1.0 - closeAmt * 0.92) + uEyeLook.y * 0.011;
-      bri *= (0.98 + uLevel * 0.28) * (1.0 - closeAmt * 0.72);
-      pulse += 0.40 + uThinking * 0.35;
+      pos.x += uEyeLook.x * 0.022;
+      pos.y = eyeCenterY + (pos.y - eyeCenterY) * (1.0 - closeAmt * 0.92) + uEyeLook.y * 0.012;
+      if (grp > 8.5 && grp < 9.5) {
+        pos.z += uLevel * 0.045 + uThinking * 0.025 + uSpeaking * 0.030;
+        bri *= (0.72 + uLevel * 0.72 + uThinking * 0.42 + uSpeaking * 0.36) * (1.0 - closeAmt * 0.85);
+        pulse += 0.65 + uLevel * 0.35;
+      } else {
+        bri *= (1.18 + uLevel * 0.40) * (1.0 - closeAmt * 0.72);
+        pulse += 0.70 + uThinking * 0.30;
+      }
     }
 
     // Cranial inner neural cortex nodes (group 4)
@@ -119,15 +138,18 @@ const POINTS_VERT = `
     vec4 mvPos = uView * worldPos;
     float dist = max(0.9, -mvPos.z);
 
-    float baseSize = 3.05;
-    if (grp > 0.5 && grp < 1.5) baseSize = 3.55;
-    else if (grp > 1.5 && grp < 2.5) baseSize = 3.85;
-    else if (grp > 5.5) baseSize = 4.0;
-    else if (grp > 2.5 && grp < 3.5) baseSize = 4.25;
-    else if (grp > 3.5 && grp < 4.5) baseSize = 4.35 + pulse * 1.8;
-    else if (grp > 4.5 && grp < 5.5) baseSize = 2.5;
+    float baseSize = 3.20;
+    if (grp > 0.5 && grp < 1.5) baseSize = 3.85;
+    else if (grp > 1.5 && grp < 2.5) baseSize = 4.10;
+    else if (grp > 5.5 && grp < 6.5) baseSize = 4.65;
+    else if (grp > 6.5 && grp < 7.5) baseSize = 4.75;
+    else if (grp > 7.5 && grp < 8.5) baseSize = 3.95;
+    else if (grp > 2.5 && grp < 3.5) baseSize = 4.95;
+    else if (grp > 8.5 && grp < 9.5) baseSize = 5.40 + uLevel * 1.4;
+    else if (grp > 3.5 && grp < 4.5) baseSize = 4.45 + pulse * 1.7;
+    else if (grp > 4.5 && grp < 5.5) baseSize = 2.65;
 
-    gl_PointSize = clamp((baseSize + bri * 1.55 + uLevel * 0.60) * uPixelRatio * (2.6 / dist), 1.35, 7.8);
+    gl_PointSize = clamp((baseSize + bri * 1.65 + uLevel * 0.65) * uPixelRatio * (2.6 / dist), 1.45, 9.2);
     gl_Position = uProjection * mvPos;
 
     vDepth = smoothstep(-0.55, 0.52, worldPos.z);
@@ -160,17 +182,33 @@ const POINTS_FRAG = `
     float r2 = r * r;
     float pin = exp(-r2 * 16.5);
     float halo = exp(-r2 * 5.8) * 0.30;
-    float alpha = (pin + halo) * vBrightness * 0.80 * mix(0.32, 1.0, vDepth);
+    float alpha = (pin + halo) * vBrightness * 0.88 * mix(0.38, 1.0, vDepth);
 
-    vec3 col = mix(uPrimaryColor * 0.84, uCoreColor, clamp(vBrightness * 0.66 + vPulse * 0.35, 0.0, 1.0));
+    vec3 col = mix(uPrimaryColor * 0.86, uCoreColor, clamp(vBrightness * 0.68 + vPulse * 0.34, 0.0, 1.0));
     if (vGroup > 2.5 && vGroup < 3.5) {
-      col = mix(col, vec3(1.0, 0.94, 0.84), 0.45);
-      alpha *= 1.12;
+      vec3 crimson = vec3(1.0, 0.09, 0.14);
+      vec3 hotCore = vec3(1.0, 0.56, 0.50);
+      col = mix(crimson, hotCore, clamp(pin * 0.72 + vPulse * 0.25, 0.0, 1.0));
+      alpha = clamp((pin * 1.25 + halo * 0.95) * vBrightness, 0.0, 1.0);
+    } else if (vGroup > 8.5 && vGroup < 9.5) {
+      vec3 rayRed = vec3(1.0, 0.05, 0.10);
+      vec3 rayHot = vec3(1.0, 0.42, 0.36);
+      col = mix(rayRed, rayHot, clamp(pin * 0.55 + vPulse * 0.20, 0.0, 1.0));
+      alpha = clamp((pin * 0.95 + halo * 1.15) * vBrightness * 0.85, 0.0, 0.95);
+    } else if (vGroup > 6.5 && vGroup < 7.5) {
+      col = mix(uPrimaryColor * 0.95, vec3(0.96, 0.98, 1.0), 0.55);
+      alpha = clamp(alpha * 1.22, 0.0, 0.96);
+    } else if (vGroup > 7.5 && vGroup < 8.5) {
+      col = mix(vec3(0.56, 0.63, 0.72), vec3(0.86, 0.91, 0.97), clamp(vBrightness * 0.62, 0.0, 1.0));
+      alpha = clamp(alpha * 1.15, 0.0, 0.92);
+    } else if (vGroup > 5.5 && vGroup < 6.5) {
+      col = mix(uPrimaryColor * 0.98, vec3(0.97, 0.99, 1.0), 0.48);
+      alpha = clamp(alpha * 1.18, 0.0, 0.95);
     } else if (vGroup > 4.5 && vGroup < 5.5) {
-      alpha *= 0.45;
+      alpha *= 0.48;
     }
 
-    gl_FragColor = vec4(col * (0.94 + uLevel * 0.14), clamp(alpha, 0.0, 0.92));
+    gl_FragColor = vec4(col * (0.98 + uLevel * 0.16), clamp(alpha, 0.0, 0.98));
   }
 `;
 
@@ -286,10 +324,119 @@ function makeRotationXYAndTranslate(rx: number, ry: number, tx: number, ty: numb
   ]);
 }
 
-const COLOR_BASE: [number, number, number] = [1.0, 0.604, 0.388]; // #ff9a63
-const COLOR_THINK: [number, number, number] = [0.984, 0.749, 0.141]; // #fbbf24
-const COLOR_SPEAK: [number, number, number] = [1.0, 0.667, 0.431]; // #ffaa6e
-const COLOR_GOLD: [number, number, number] = [1.0, 0.824, 0.557]; // #ffd28e
+const COLOR_BASE: [number, number, number] = [0.788, 0.839, 0.910]; // #c9d6e8 platinum silver
+const COLOR_THINK: [number, number, number] = [0.918, 0.945, 0.984]; // #eaf1fb bright steel
+const COLOR_SPEAK: [number, number, number] = [0.847, 0.894, 0.961]; // #d8e4f5 luminous silver
+const COLOR_GOLD: [number, number, number] = [0.965, 0.976, 1.0]; // #f6f9ff icy platinum core
+
+function buildSculptedFeaturePoints(): Float32Array {
+  const out: number[] = [];
+  let s = 1337;
+  const rnd = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  const push = (x: number, y: number, z: number, grp: number, bri: number) => {
+    out.push(x, y, z, grp, bri, rnd());
+  };
+
+  // Sculpted eyebrows (group 7) — bold angular arches right above each eye
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 95; i++) {
+      const t = i / 94;
+      const absX = 0.095 + t * 0.275;
+      const x = side * absX + (rnd() - 0.5) * 0.008;
+      const arch = Math.sin(t * Math.PI * 0.92) * 0.032;
+      const tilt = (1 - t) * -0.018;
+      const thick = (1 - t * 0.52) * 0.034;
+      const y = 0.165 + arch + tilt + (rnd() - 0.5) * thick;
+      const z = 0.506 - (absX - 0.10) * 0.175 + (rnd() - 0.5) * 0.014;
+      push(x, y, z, 7, 0.92 + rnd() * 0.28);
+    }
+  }
+
+  // Fuller upper lip arc (group 6) & lower lip arc (group 2)
+  for (let i = 0; i < 160; i++) {
+    const t = (i / 159) * 2 - 1;
+    const x = t * 0.205 + (rnd() - 0.5) * 0.006;
+    const arch = Math.cos(t * Math.PI * 0.5);
+    const cupidsBow = Math.exp(-Math.pow((Math.abs(t) - 0.18) * 5.0, 2)) * 0.014 - Math.exp(-Math.pow(t * 7.0, 2)) * 0.008;
+    const y = -0.464 + rnd() * (0.044 * arch + 0.010) + cupidsBow;
+    const z = 0.562 - t * t * 0.092 + (rnd() - 0.5) * 0.010;
+    push(x, y, z, 6, 0.95 + arch * 0.28);
+  }
+  for (let i = 0; i < 160; i++) {
+    const t = (i / 159) * 2 - 1;
+    const x = t * 0.190 + (rnd() - 0.5) * 0.006;
+    const fullness = Math.cos(t * Math.PI * 0.5);
+    const y = -0.498 - rnd() * (0.046 * fullness + 0.012);
+    const z = 0.556 - t * t * 0.088 + (rnd() - 0.5) * 0.010;
+    push(x, y, z, 2, 0.92 + fullness * 0.28);
+  }
+
+  // Sculpted goatee + mustache frame (group 8, anchored to jaw drop)
+  // Upper mustache frame sits above upper lip arch so mouth slit stays razor-clean
+  for (let i = 0; i < 90; i++) {
+    const t = (i / 89) * 2 - 1;
+    const x = t * 0.185 + (rnd() - 0.5) * 0.008;
+    const droop = Math.abs(t) * 0.036;
+    const y = -0.398 - droop + (rnd() - 0.5) * 0.022;
+    const z = 0.558 - t * t * 0.082 + (rnd() - 0.5) * 0.012;
+    push(x, y, z, 6, 0.72 + rnd() * 0.26);
+  }
+  // Soul patch beneath lower lip
+  for (let i = 0; i < 42; i++) {
+    const x = (rnd() - 0.5) * 0.085;
+    const y = -0.555 - rnd() * 0.048;
+    const z = 0.530 - x * x * 1.4 + (rnd() - 0.5) * 0.010;
+    push(x, y, z, 8, 0.80 + rnd() * 0.25);
+  }
+  // Chin goatee + jawline connectors
+  for (let i = 0; i < 190; i++) {
+    const u = rnd();
+    const v = rnd();
+    const halfW = 0.155 - v * 0.065;
+    const x = (u * 2 - 1) * halfW;
+    const y = -0.605 - v * 0.205;
+    const z = 0.526 - x * x * 2.1 - v * 0.055 + (rnd() - 0.5) * 0.012;
+    push(x, y, z, 8, 0.78 + rnd() * 0.30);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 42; i++) {
+      const t = i / 41;
+      const x = side * (0.165 - t * 0.030) + (rnd() - 0.5) * 0.012;
+      const y = -0.455 - t * 0.165;
+      const z = 0.495 - t * 0.015 + (rnd() - 0.5) * 0.012;
+      push(x, y, z, 8, 0.72 + rnd() * 0.24);
+    }
+  }
+
+  // Subtle crimson laser-glow rays from both eyes (group 9)
+  const eyes: Array<[number, number, number]> = [
+    [-0.2489, 0.0561, 0.398],
+    [0.2532, 0.0533, 0.396],
+  ];
+  for (const [ex, ey, ez] of eyes) {
+    // Dense crimson iris halo
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const r = 0.016 + rnd() * 0.032;
+      push(ex + Math.cos(a) * r * 1.35, ey + Math.sin(a) * r * 0.65, ez + 0.012 + rnd() * 0.02, 9, 0.92 + rnd() * 0.22);
+    }
+    // Thin horizontal anamorphic laser streak + forward glow
+    for (let i = 0; i < 44; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const frac = Math.floor(i / 2) / 21;
+      const distX = frac * 0.145;
+      const x = ex + side * distX;
+      const y = ey + (rnd() - 0.5) * (0.014 * (1 - frac * 0.65));
+      const z = ez + 0.020 + (1 - frac) * 0.055;
+      push(x, y, z, 9, Math.max(0.28, (1 - frac * 0.72) * 0.95));
+    }
+  }
+
+  return new Float32Array(out);
+}
 
 export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: NeuralHeadCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -442,10 +589,15 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
       .then((buf) => {
         if (disposed || !gl) return;
         const header = new Uint32Array(buf, 0, 2);
-        pointCount = header[0];
+        const basePointCount = header[0];
         lineVertexCount = header[1];
-        const ptData = new Float32Array(buf, 8, pointCount * 6);
-        const lineOffset = 8 + pointCount * 6 * 4;
+        const basePtData = new Float32Array(buf, 8, basePointCount * 6);
+        const extraPtData = buildSculptedFeaturePoints();
+        const ptData = new Float32Array(basePtData.length + extraPtData.length);
+        ptData.set(basePtData, 0);
+        ptData.set(extraPtData, basePtData.length);
+        pointCount = basePointCount + extraPtData.length / 6;
+        const lineOffset = 8 + basePointCount * 6 * 4;
         const lnData = new Float32Array(buf, lineOffset, lineVertexCount * 4);
 
         ptBuffer = gl.createBuffer();
@@ -615,7 +767,7 @@ export function NeuralHeadCanvas({ telemetryRef, reducedMotion, onError }: Neura
     <canvas
       ref={canvasRef}
       className="neural-canvas"
-      aria-label="Max — rosto neural 3D masculino em partículas estilo Jarvis responsivo à voz"
+      aria-label="Zod — rosto neural 3D prateado em nuvem de pontos responsivo à voz"
     />
   );
 }
