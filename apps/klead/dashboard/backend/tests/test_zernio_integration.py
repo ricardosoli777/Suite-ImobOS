@@ -310,3 +310,102 @@ def test_build_zernio_tracking_event_all_6_stages():
         if stage_key == "venda":
             assert payload["value"] == 520000.0
             assert payload["currency"] == "BRL"
+
+
+class _FakeResp:
+    def __init__(self, status_code: int, body: dict):
+        self.status_code = status_code
+        self._body = body
+
+    def json(self):
+        return self._body
+
+
+def test_list_authorized_accounts_v2_data_enriched_with_v1_metadata():
+    def _fake_get(url, headers=None, timeout=None):
+        if "/v2/accounts" in url:
+            return _FakeResp(200, {
+                "data": [
+                    {
+                        "id": "acc_fb_123",
+                        "platform": "facebook",
+                        "displayName": "Minha Pagina",
+                        "username": "minhapagina",
+                        "status": "connected",
+                    },
+                    {
+                        "id": "acc_ig_456",
+                        "platform": "instagram",
+                        "displayName": "Meu IG",
+                        "username": "meuig",
+                        "status": "connected",
+                    },
+                ],
+                "pagination": {"page": 1},
+            })
+        return _FakeResp(200, {
+            "accounts": [
+                {
+                    "_id": "acc_fb_123",
+                    "metadata": {
+                        "selectedPageId": "9988776655",
+                        "selectedPageName": "Pagina Oficial FB",
+                        "leadgenSubscribed": True,
+                    },
+                }
+            ]
+        })
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, accounts, detail = zernio_svc.list_authorized_accounts("zn_test_key")
+
+    assert ok is True
+    assert detail == ""
+    assert len(accounts) == 2
+    fb, ig = accounts[0], accounts[1]
+    assert fb["id"] == "acc_fb_123"
+    assert fb["name"] == "Minha Pagina"
+    assert fb["page_id"] == "9988776655"
+    assert fb["page_name"] == "Pagina Oficial FB"
+    assert fb["leadgen_subscribed"] is True
+    assert ig["id"] == "acc_ig_456"
+    assert ig["page_id"] == ""
+    assert ig["leadgen_subscribed"] is None
+
+
+def test_list_authorized_accounts_v2_survives_v1_failure():
+    def _fake_get(url, headers=None, timeout=None):
+        if "/v2/accounts" in url:
+            return _FakeResp(200, {
+                "data": [{"id": "acc_1", "platform": "facebook", "displayName": "FB Teste", "status": "connected"}],
+            })
+        raise RuntimeError("v1 timeout")
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, accounts, detail = zernio_svc.list_authorized_accounts("zn_test_key")
+
+    assert ok is True
+    assert detail == ""
+    assert len(accounts) == 1
+    assert accounts[0]["id"] == "acc_1"
+    assert accounts[0]["page_id"] == ""
+    assert accounts[0]["leadgen_subscribed"] is None
+
+
+def test_list_authorized_accounts_legacy_accounts_envelope():
+    def _fake_get(url, headers=None, timeout=None):
+        if "/v2/accounts" in url:
+            return _FakeResp(200, {
+                "accounts": [{"_id": "acc_legacy", "platform": "facebook", "name": "Conta Legada", "pageId": "112233"}],
+            })
+        return _FakeResp(404, {})
+
+    with patch("services.zernio_service.requests.get", side_effect=_fake_get):
+        ok, accounts, detail = zernio_svc.list_authorized_accounts("zn_test_key")
+
+    assert ok is True
+    assert detail == ""
+    assert len(accounts) == 1
+    assert accounts[0]["id"] == "acc_legacy"
+    assert accounts[0]["name"] == "Conta Legada"
+    assert accounts[0]["page_id"] == "112233"

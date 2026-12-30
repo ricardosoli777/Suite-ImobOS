@@ -316,8 +316,14 @@ export type ZernioAccountItem = {
   id?: string;
   _id?: string;
   name?: string;
+  displayName?: string;
+  username?: string;
   platform?: string;
   pageId?: string;
+  page_id?: string;
+  page_name?: string;
+  leadgen_subscribed?: boolean | null;
+  status?: string;
 };
 
 export async function getZernioStatus(instance_id: string): Promise<ZernioStatusResponse> {

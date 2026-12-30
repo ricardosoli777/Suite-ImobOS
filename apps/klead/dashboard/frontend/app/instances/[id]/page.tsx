@@ -202,6 +202,7 @@ function ZernioIntegrationCard({
   const [saving, setSaving] = useState(false);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accounts, setAccounts] = useState<ZernioAccountItem[]>([]);
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -303,8 +304,9 @@ function ZernioIntegrationCard({
         return;
       }
       setAccounts(res.accounts || []);
-    } catch {
-      setErrorMsg("Falha ao consultar contas autorizadas na Zernio.");
+      setAccountsLoaded(true);
+    } catch (err) {
+      setErrorMsg(err instanceof Error && err.message ? err.message : "Falha ao consultar contas autorizadas na Zernio.");
     } finally {
       setLoadingAccounts(false);
     }
@@ -321,6 +323,7 @@ function ZernioIntegrationCard({
         return;
       }
       setAccounts([]);
+      setAccountsLoaded(false);
       setMessage("Integração Zernio desconectada. Leads e histórico foram preservados.");
       await loadStatus();
     } catch {
@@ -468,14 +471,69 @@ function ZernioIntegrationCard({
             </div>
           </div>
 
+          {accountsLoaded && accounts.length === 0 && (
+            <p className="text-xs text-[#6B5E55]">
+              Nenhuma conta conectada encontrada para esta API Key na Zernio.
+            </p>
+          )}
+
           {accounts.length > 0 && (
-            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-1">
+            <div className="rounded-xl border border-[#D4CFC9] bg-[#E8E4DF] p-2.5 text-xs space-y-2">
               <p className="font-semibold text-[#1A1410]">Contas autorizadas ({accounts.length}):</p>
-              {accounts.map((acc, idx) => (
-                <p key={acc.id || acc._id || idx} className="text-[#6B5E55] font-mono">
-                  {(acc.id || acc._id || "—")} · {acc.name || acc.platform || "conta"}
-                </p>
-              ))}
+              {accounts.map((acc, idx) => {
+                const accId = (acc.id || acc._id || "").trim();
+                const accPageId = (acc.page_id || acc.pageId || "").trim();
+                const label = acc.page_name || acc.name || acc.displayName || acc.username || "Conta";
+                return (
+                  <div
+                    key={accId || idx}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D4CFC9] bg-[#F0EDE8] px-2.5 py-2"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-[#1A1410]">{label}</span>
+                        {acc.platform && (
+                          <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8E4DF] text-[#6B5E55] border border-[#D4CFC9]">
+                            {acc.platform}
+                          </span>
+                        )}
+                        {acc.leadgen_subscribed === true && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#2E7D32]/15 text-[#2E7D32] border border-[#2E7D32]/30">
+                            Lead Ads ativo
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                        Account ID: {accId || "—"}
+                      </p>
+                      {accPageId && (
+                        <p className="text-[11px] text-[#6B5E55] font-mono break-all">
+                          Page ID: {accPageId}
+                        </p>
+                      )}
+                    </div>
+                    {accId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountId(accId);
+                          if (accPageId) setPageId(accPageId);
+                          setDirty(true);
+                          setErrorMsg("");
+                          setMessage(
+                            accPageId
+                              ? "Account ID e Page ID preenchidos. Clique em Salvar para confirmar."
+                              : "Account ID preenchido. Clique em Salvar para confirmar."
+                          );
+                        }}
+                        className="shrink-0 bg-[#CC3300] hover:bg-[#991F00] text-[#F0EDE8] font-semibold px-2.5 py-1.5 rounded-lg text-[11px] transition-colors"
+                      >
+                        Usar esta conta
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 

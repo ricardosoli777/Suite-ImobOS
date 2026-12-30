@@ -31,6 +31,7 @@ from services import pg_pool
 logger = logging.getLogger("klead.zernio")
 
 ZERNIO_API_BASE = "https://api.zernio.com/v2"
+ZERNIO_V1_API_BASE = "https://zernio.com/api/v1"
 MAX_WEBHOOK_BYTES = 262144  # 256 KiB
 MAX_CLOCK_SKEW_SECONDS = 300
 INTAKE_AUTHORITIES = ("meta_manual", "zernio", "shadow_compare")
@@ -400,17 +401,74 @@ def list_authorized_accounts(api_key: str) -> tuple[bool, list[dict[str, Any]], 
     key = (api_key or "").strip()
     if not key:
         return False, [], "zernio_api_key_missing"
+    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
     try:
         resp = requests.get(
             f"{ZERNIO_API_BASE}/accounts",
-            headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+            headers=headers,
             timeout=15,
         )
         if resp.status_code != 200:
             return False, [], f"http_{resp.status_code}"
         body = resp.json()
-        raw_items = body.get("accounts") if isinstance(body, dict) else body if isinstance(body, list) else []
-        accounts = raw_items if isinstance(raw_items, list) else []
+        if isinstance(body, dict):
+            if isinstance(body.get("data"), list):
+                raw_items = body["data"]
+            elif isinstance(body.get("accounts"), list):
+                raw_items = body["accounts"]
+            else:
+                raw_items = []
+        elif isinstance(body, list):
+            raw_items = body
+        else:
+            raw_items = []
+
+        # Enriquecimento best-effort via v1 para obter selectedPageId/Name/leadgenSubscribed
+        v1_meta_by_id: dict[str, dict[str, Any]] = {}
+        try:
+            r_v1 = requests.get(f"{ZERNIO_V1_API_BASE}/accounts", headers=headers, timeout=6)
+            if r_v1.status_code == 200:
+                b_v1 = r_v1.json()
+                v1_items = b_v1.get("accounts") if isinstance(b_v1, dict) else b_v1 if isinstance(b_v1, list) else []
+                if isinstance(v1_items, list):
+                    for v1_item in v1_items:
+                        if not isinstance(v1_item, dict):
+                            continue
+                        vid = str(v1_item.get("_id") or v1_item.get("id") or "").strip()
+                        meta = v1_item.get("metadata")
+                        if vid and isinstance(meta, dict):
+                            v1_meta_by_id[vid] = meta
+        except Exception as exc:
+            logger.debug(f"[ZERNIO] Enriquecimento v1 indisponível (mantendo lista v2): {type(exc).__name__}")
+
+        accounts: list[dict[str, Any]] = []
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            acc_id = str(item.get("id") or item.get("_id") or "").strip()
+            meta = v1_meta_by_id.get(acc_id) or (item.get("metadata") if isinstance(item.get("metadata"), dict) else {})
+            display_name = str(item.get("displayName") or "").strip()
+            username = str(item.get("username") or "").strip()
+            name = str(display_name or item.get("name") or username or "").strip()
+            platform = str(item.get("platform") or "").strip()
+            page_id = str(meta.get("selectedPageId") or item.get("pageId") or item.get("page_id") or "").strip()
+            page_name = str(meta.get("selectedPageName") or "").strip()
+            leadgen_sub = bool(meta.get("leadgenSubscribed")) if "leadgenSubscribed" in meta else None
+            status = str(item.get("status") or "").strip()
+
+            normalized = dict(item)
+            normalized.update({
+                "id": acc_id,
+                "name": name,
+                "displayName": display_name,
+                "username": username,
+                "platform": platform,
+                "page_id": page_id,
+                "page_name": page_name,
+                "leadgen_subscribed": leadgen_sub,
+                "status": status,
+            })
+            accounts.append(normalized)
         return True, accounts, ""
     except Exception as exc:
         logger.warning(f"[ZERNIO] Erro ao listar contas autorizadas: {type(exc).__name__}")
