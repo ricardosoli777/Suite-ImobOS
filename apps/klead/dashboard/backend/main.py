@@ -539,6 +539,9 @@ app.add_middleware(
 from routers.auth import router as _auth_router
 app.include_router(_auth_router)
 
+from routers.oidc import router as _oidc_router
+app.include_router(_oidc_router)
+
 from routers.assignments import router as _assignments_router
 app.include_router(_assignments_router)
 

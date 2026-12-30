@@ -20,6 +20,8 @@ async function handler(req: NextRequest, ctx: Context) {
   // Passa token de autenticação do usuário para o backend
   const authToken = req.cookies.get("klead_token")?.value || req.headers.get("x-auth-token") || "";
   if (authToken) headers["X-Auth-Token"] = authToken;
+  const cookie = req.headers.get("cookie");
+  if (cookie) headers["Cookie"] = cookie;
 
   const contentType = req.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
@@ -35,12 +37,15 @@ async function handler(req: NextRequest, ctx: Context) {
     method: req.method,
     headers,
     body: hasBody ? req.body : undefined,
+    redirect: "manual",
     // @ts-expect-error -- "duplex" é exigido pelo undici (fetch do Node) ao
     // enviar um corpo em streaming, mas ainda não está no tipo do RequestInit.
     duplex: hasBody ? "half" : undefined,
   });
 
   const responseHeaders: Record<string, string> = {};
+  const location = upstream.headers.get("location");
+  if (location) responseHeaders["Location"] = location;
   const ct = upstream.headers.get("content-type");
   if (ct) responseHeaders["Content-Type"] = ct;
   const cd = upstream.headers.get("content-disposition");
@@ -58,7 +63,8 @@ async function handler(req: NextRequest, ctx: Context) {
     responseHeaders["X-Accel-Buffering"] = "no";
   }
 
-  const response = new NextResponse(upstream.body, {
+  const isNoBodyStatus = [204, 301, 302, 303, 304, 307, 308].includes(upstream.status);
+  const response = new NextResponse(isNoBodyStatus ? null : upstream.body, {
     status: upstream.status,
     headers: responseHeaders,
   });

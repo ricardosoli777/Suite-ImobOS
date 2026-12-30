@@ -17,6 +17,13 @@ export default function LoginPage() {
   const [magicError, setMagicError] = useState("");
   const [magicConsuming, setMagicConsuming] = useState(false);
 
+  // SSO OIDC (Keycloak)
+  const [oidcEnabled, setOidcEnabled] = useState(false);
+  const [oidcLabel, setOidcLabel] = useState("imobOS (SSO)");
+  const [oidcError, setOidcError] = useState("");
+  const [oidc2faMode, setOidc2faMode] = useState(false);
+  const [showLocalForm, setShowLocalForm] = useState(true);
+
   // Segundo passo do 2FA (quando a conta tem autenticador ativo)
   const [pending2fa, setPending2fa] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -30,8 +37,9 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/proxy/auth/2fa/verify", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pending_token: pending2fa, code: totpCode.trim() }),
+        body: JSON.stringify({ pending_token: oidc2faMode ? "" : pending2fa, code: totpCode.trim() }),
       });
       if (!res.ok) {
         setTotpError(res.status === 429
@@ -55,6 +63,42 @@ export default function LoginPage() {
     const v = params.get("verified");
     if (v === "1") setVerifiedBanner("ok");
     else if (v === "0") setVerifiedBanner("fail");
+
+    const oidcErr = params.get("oidc_error");
+    if (oidcErr) {
+      const messages: Record<string, string> = {
+        account_not_linked: "Esta conta imobOS (SSO) ainda não está vinculada a um usuário do CRM.",
+        account_inactive: "Sua conta no CRM está inativa ou não encontrada.",
+        invalid_state: "Sessão de login expirada ou inválida. Tente entrar novamente.",
+        idp_unavailable: "Serviço de login único indisponível no momento. Tente novamente ou use o login local.",
+        idp_denied: "Autenticação cancelada ou negada no login único.",
+        auth_failed: "Não foi possível validar o retorno do login único. Tente novamente.",
+        disabled: "Login único (SSO) não está habilitado neste ambiente.",
+      };
+      setOidcError(messages[oidcErr] || "Não foi possível concluir o login único (SSO).");
+      window.history.replaceState({}, "", "/login");
+    }
+
+    if (params.get("oidc_2fa") === "1") {
+      setOidc2faMode(true);
+      setTotpCode("");
+      setTotpError("");
+      window.history.replaceState({}, "", "/login");
+    }
+
+    fetch("/api/proxy/auth/oidc/config", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg && cfg.enabled) {
+          setOidcEnabled(true);
+          if (cfg.provider_label) setOidcLabel(String(cfg.provider_label));
+          if (!v && !params.get("magic_token")) {
+            setShowLocalForm(false);
+          }
+        }
+      })
+      .catch(() => {});
 
     // Chegou pelo e-mail do magic link — troca o token pela sessão via proxy
     const magicToken = params.get("magic_token");
@@ -206,8 +250,14 @@ export default function LoginPage() {
           </div>
         )}
 
+        {oidcError && (
+          <div className="mb-4 bg-[#3D0A00] border border-[#CC3300]/30 rounded-xl px-4 py-3 text-[#CC3300] text-sm">
+            {oidcError}
+          </div>
+        )}
+
         <div className="bg-[#E8E4DF] rounded-2xl border border-[#D4CFC9] p-6">
-          {pending2fa ? (
+          {(pending2fa || oidc2faMode) ? (
             <form onSubmit={handleVerify2fa} className="space-y-4">
               <div className="text-center mb-2">
                 <p className="text-[#1A1410] font-semibold text-sm">Verificação em duas etapas</p>
@@ -236,7 +286,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setPending2fa(""); setTotpCode(""); setTotpError(""); }}
+                onClick={() => { setPending2fa(""); setOidc2faMode(false); setTotpCode(""); setTotpError(""); }}
                 className="w-full border border-[#D4CFC9] text-[#6B5E55] hover:text-[#1A1410] py-3 rounded-xl text-sm transition-colors"
               >
                 Voltar
@@ -248,81 +298,114 @@ export default function LoginPage() {
               <p className="text-[#6B5E55] text-sm">Validando seu link de acesso...</p>
             </div>
           ) : !forgotMode && !magicMode ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1.5">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                  placeholder="seu@email.com"
-                  className="w-full bg-[#F0EDE8] border border-[#D4CFC9] rounded-xl px-4 py-3 text-[#1A1410] text-sm placeholder-[#6B5E55] focus:outline-none focus:border-[#CC3300] transition-colors"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1.5">
-                  Senha ou senha temporaria
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  placeholder="Digite sua senha temporaria ou atual"
-                  className="w-full bg-[#F0EDE8] border border-[#D4CFC9] rounded-xl px-4 py-3 text-[#1A1410] text-sm placeholder-[#6B5E55] focus:outline-none focus:border-[#CC3300] transition-colors"
-                />
-              </div>
-
-              {error && (
-                <div className="bg-red-900/30 border border-red-700/50 rounded-xl px-4 py-3 text-red-400 text-sm">
-                  {error}
+            <div className="space-y-4">
+              {oidcEnabled && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOidcError("");
+                      window.location.href = "/api/proxy/auth/oidc/login";
+                    }}
+                    className="w-full bg-[#CC3300] hover:bg-[#991F00] text-white font-semibold py-3 rounded-xl transition-colors text-sm"
+                  >
+                    Entrar com {oidcLabel}
+                  </button>
+                  <p className="text-center text-[#6B5E55] text-xs">
+                    Use a mesma conta central da suíte imobOS (sem senha separada para o CRM).
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowLocalForm((prev) => !prev)}
+                    className="w-full border border-[#D4CFC9] hover:border-[#CC3300] text-[#6B5E55] hover:text-[#1A1410] font-medium py-2.5 rounded-xl transition-colors text-xs"
+                  >
+                    {showLocalForm ? "Ocultar login local (e-mail e senha)" : "Usar login local (e-mail e senha)"}
+                  </button>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#CC3300] hover:bg-[#991F00] disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors text-sm"
-              >
-                {loading ? "Entrando..." : "Entrar"}
-              </button>
+              {showLocalForm && (
+                <form onSubmit={handleLogin} className={`space-y-4 ${oidcEnabled ? "pt-3 border-t border-[#D4CFC9]" : ""}`}>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1.5">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      required
+                      placeholder="seu@email.com"
+                      className="w-full bg-[#F0EDE8] border border-[#D4CFC9] rounded-xl px-4 py-3 text-[#1A1410] text-sm placeholder-[#6B5E55] focus:outline-none focus:border-[#CC3300] transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#6B5E55] uppercase tracking-wide mb-1.5">
+                      Senha ou senha temporaria
+                    </label>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      required
+                      placeholder="Digite sua senha temporaria ou atual"
+                      className="w-full bg-[#F0EDE8] border border-[#D4CFC9] rounded-xl px-4 py-3 text-[#1A1410] text-sm placeholder-[#6B5E55] focus:outline-none focus:border-[#CC3300] transition-colors"
+                    />
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMagicMode(true);
-                  setMagicEmail(email);
-                  setMagicSent(false);
-                  setMagicError("");
-                }}
-                className="w-full border border-[#D4CFC9] hover:border-[#CC3300] text-[#6B5E55] hover:text-[#CC3300] font-semibold py-3 rounded-xl transition-colors text-sm"
-              >
-                ✉ Entrar sem senha (link por e-mail)
-              </button>
+                  {error && (
+                    <div className="bg-red-900/30 border border-red-700/50 rounded-xl px-4 py-3 text-red-400 text-sm">
+                      {error}
+                    </div>
+                  )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setForgotMode(true);
-                  setForgotEmail(email);
-                  setForgotSent(false);
-                  setForgotError("");
-                }}
-                className="w-full text-[#6B5E55] hover:text-[#CC3300] text-xs transition-colors pt-1"
-              >
-                Esqueci minha senha
-              </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className={`w-full disabled:opacity-50 font-semibold py-3 rounded-xl transition-colors text-sm ${
+                      oidcEnabled
+                        ? "border border-[#D4CFC9] bg-[#F0EDE8] text-[#1A1410] hover:border-[#CC3300]"
+                        : "bg-[#CC3300] hover:bg-[#991F00] text-white"
+                    }`}
+                  >
+                    {loading ? "Entrando..." : "Entrar"}
+                  </button>
 
-              <p className="text-center text-[#6B5E55] text-xs pt-2">
-                Ainda não tem conta?{" "}
-                <button type="button" onClick={() => router.push("/plans")} className="text-[#CC3300] hover:underline">
-                  Ver planos e assinar
-                </button>
-              </p>
-            </form>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMagicMode(true);
+                      setMagicEmail(email);
+                      setMagicSent(false);
+                      setMagicError("");
+                    }}
+                    className="w-full border border-[#D4CFC9] hover:border-[#CC3300] text-[#6B5E55] hover:text-[#CC3300] font-semibold py-3 rounded-xl transition-colors text-sm"
+                  >
+                    ✉ Entrar sem senha (link por e-mail)
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(true);
+                      setForgotEmail(email);
+                      setForgotSent(false);
+                      setForgotError("");
+                    }}
+                    className="w-full text-[#6B5E55] hover:text-[#CC3300] text-xs transition-colors pt-1"
+                  >
+                    Esqueci minha senha
+                  </button>
+
+                  <p className="text-center text-[#6B5E55] text-xs pt-2">
+                    Ainda não tem conta?{" "}
+                    <button type="button" onClick={() => router.push("/plans")} className="text-[#CC3300] hover:underline">
+                      Ver planos e assinar
+                    </button>
+                  </p>
+                </form>
+              )}
+            </div>
           ) : magicMode ? (
             <div>
               <h2 className="text-[#1A1410] font-bold mb-1">Entrar sem senha</h2>

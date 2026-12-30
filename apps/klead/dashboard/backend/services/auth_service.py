@@ -781,6 +781,21 @@ def invalidate_token(token: str):
         _save_blacklist()
 
 
+def revoke_user_sessions(email: str) -> bool:
+    """Revoga imediatamente todas as sessões JWT ativas do usuário incrementando token_version."""
+    key = (email or "").strip().lower()
+    if not key:
+        return False
+    with _lock:
+        user = _users.get(key)
+        if not user:
+            return False
+        user["token_version"] = int(user.get("token_version", 0)) + 1
+        user["updated_at"] = _now()
+        _save()
+        return True
+
+
 # ── Usuários ───────────────────────────────────────────────────────────────────
 
 # Rate limit de login por conta — complementa o limite por IP (slowapi), que

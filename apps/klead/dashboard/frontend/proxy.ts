@@ -9,6 +9,7 @@ const PUBLIC_PATHS = [
   "/api/proxy/auth/register", "/api/proxy/auth/plans-public",
   "/api/proxy/auth/magic-link", "/api/proxy/auth/magic-login",
   "/api/proxy/auth/2fa/verify",
+  "/api/proxy/auth/oidc/",
   "/api/proxy/billing/checkout",
 ];
 

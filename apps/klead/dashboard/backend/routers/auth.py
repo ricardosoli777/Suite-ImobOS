@@ -107,7 +107,7 @@ class TotpDisablePayload(BaseModel):
 
 
 class TotpVerifyPayload(BaseModel):
-    pending_token: str
+    pending_token: str = ""
     code: str
 
 
@@ -246,10 +246,13 @@ def auth_magic_login(request: Request, payload: MagicLoginPayload, response: Res
 @limiter.limit("10/minute")
 def auth_2fa_verify(request: Request, payload: TotpVerifyPayload, response: Response):
     """Segundo passo do login quando a conta tem 2FA: valida o token pendente
-    (prova do 1º fator) + o código do autenticador, e então emite a sessão."""
-    user = auth_svc.consume_totp_pending_token(payload.pending_token, payload.code)
+    (prova do 1º fator, no corpo ou no cookie HttpOnly klead_oidc_2fa) + o código
+    do autenticador, e então emite a sessão."""
+    pending_token = (payload.pending_token or "").strip() or request.cookies.get("klead_oidc_2fa", "")
+    user = auth_svc.consume_totp_pending_token(pending_token, payload.code)
     if not user:
         raise HTTPException(401, "Código de verificação inválido ou expirado.")
+    response.delete_cookie("klead_oidc_2fa", **auth_cookie_options())
     logger.info(f"[AUTH] Login concluído com 2FA: {user['email']}")
     return _issue_session(user, response)
 
