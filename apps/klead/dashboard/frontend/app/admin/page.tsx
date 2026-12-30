@@ -19,24 +19,11 @@ function timeAgo(iso: string) {
 
 type ConnStatus = "idle" | "checking" | "connected" | "disconnected" | "error";
 
-// Links de divulgação: cada um é uma página individual do plano com checkout
-// embutido e preview próprio ao colar no WhatsApp/Instagram (/planos/[slug]).
-// Os links antigos de query (/plans?plano=...) continuam funcionando.
-const LINKS_DIVULGACAO: { nome: string; path: string }[] = [
-  { nome: "Lite Mensal — R$ 29,88/mês", path: "/planos/lite-mensal" },
-  { nome: "Lite Avulso — R$ 39,88 (30 dias)", path: "/planos/lite-avulso" },
-  { nome: "Lite Semestral — R$ 149,88", path: "/planos/lite-semestral" },
-  { nome: "Lite Anual — R$ 249,88", path: "/planos/lite-anual" },
-  { nome: "User — R$ 69,88/mês", path: "/planos/user" },
-  { nome: "Pro — R$ 199,88/mês", path: "/planos/pro" },
-];
-
 export default function AdminPage() {
   const [data, setData] = useState<AdminOverview | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [connStatus, setConnStatus] = useState<Record<string, ConnStatus>>({});
-  const [copiedLink, setCopiedLink] = useState("");
 
   const load = async () => {
     try {
@@ -104,32 +91,6 @@ export default function AdminPage() {
             </Link>
           </div>
         )}
-
-        {/* Links de divulgação */}
-        <div className="mb-6 rounded-2xl border border-[#D4CFC9] bg-[#E8E4DF] p-4">
-          <p className="text-[#1A1410] font-bold text-sm mb-1">Links de divulgação</p>
-          <p className="text-[#6B5E55] text-xs mb-3">
-            Cada link abre a página de planos com o checkout daquele plano já aberto — use em anúncios, bio e stories.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {LINKS_DIVULGACAO.map(l => (
-              <button
-                key={l.path}
-                onClick={() => {
-                  navigator.clipboard.writeText(`${window.location.origin}${l.path}`);
-                  setCopiedLink(l.path);
-                  setTimeout(() => setCopiedLink(""), 2000);
-                }}
-                className="flex items-center justify-between gap-2 border border-[#D4CFC9] bg-[#F0EDE8] hover:border-[#CC3300] rounded-lg px-3 py-2 text-left transition-colors"
-              >
-                <span className="text-[#1A1410] text-xs font-semibold truncate">{l.nome}</span>
-                <span className={`text-[10px] font-bold shrink-0 ${copiedLink === l.path ? "text-green-700" : "text-[#CC3300]"}`}>
-                  {copiedLink === l.path ? "Copiado!" : "Copiar link"}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         {loading ? (
           <p className="text-[#6B5E55] text-sm">Carregando...</p>
