@@ -143,14 +143,8 @@ export function createServerAuth(config: OidcAuthConfig, db: Database) {
             accountSubject: ({ profile }) => oidcSubject(profile),
             mapProfileToUser: async (profile) => {
               const sub = oidcSubject(profile);
-              if (!sub) {
-                throw new APIError('FORBIDDEN', { code: NOT_STAFF, message: REFUSAL_NOT_AUTHORIZED });
-              }
-              if (allowedSubs.size > 0 && !allowedSubs.has(sub)) {
-                throw new APIError('FORBIDDEN', { code: NOT_STAFF, message: REFUSAL_NOT_AUTHORIZED });
-              }
               const user = mapOidcProfile(profile);
-              if (user.email && !user.emailVerified) {
+              if (sub && user.email && !user.emailVerified) {
                 await clearEmailVerified(db, { accountId: sub, email: user.email });
               }
               return user;

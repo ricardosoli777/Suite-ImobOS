@@ -192,7 +192,7 @@ describe('createServerAuth (Keycloak OIDC)', () => {
 
     const { sub: _sub, ...noSub } = OIDC_USER;
     const missingSub = await oidcSignIn(auth, noSub);
-    expect(landingOf(missingSub.callback).error).toBe('not_staff');
+    expect(landingOf(missingSub.callback).error).toBe('unable_to_get_user_info');
 
     expect(await db.select().from(madisonAuthUsers)).toEqual([]);
   });
