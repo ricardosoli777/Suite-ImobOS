@@ -184,17 +184,19 @@ describe('createServerAuth (Keycloak OIDC)', () => {
     const unverified = await oidcSignIn(auth, { ...OIDC_USER, email_verified: false });
     expect(landingOf(unverified.callback)).toEqual({ path: '/', error: 'email_not_verified' });
 
-    const stranger = await oidcSignIn(auth, { ...OIDC_USER, sub: 'other-sub', email: 'stranger@outside.example' });
+    const stranger = await oidcSignIn(auth, { ...OIDC_USER, email: 'stranger@outside.example' });
     expect(landingOf(stranger.callback).error).toBe('not_staff');
 
     const wrongSub = await oidcSignIn(auth, { ...OIDC_USER, sub: 'different-uuid' });
-    expect(landingOf(wrongSub.callback).error).toBe('not_staff');
+    expect(landingOf(wrongSub.callback).error).toBe('unable_to_get_user_info');
 
     const { sub: _sub, ...noSub } = OIDC_USER;
     const missingSub = await oidcSignIn(auth, noSub);
     expect(landingOf(missingSub.callback).error).toBe('unable_to_get_user_info');
 
     expect(await db.select().from(madisonAuthUsers)).toEqual([]);
+    expect(await db.select().from(madisonAuthAccounts)).toEqual([]);
+    expect(await db.select().from(madisonAuthSessions)).toEqual([]);
   });
 
   it('maps Keycloak profile safely', () => {

@@ -140,7 +140,13 @@ export function createServerAuth(config: OidcAuthConfig, db: Database) {
             pkce: true,
             authentication: 'basic',
             overrideUserInfo: true,
-            accountSubject: ({ profile }) => oidcSubject(profile),
+            accountSubject: ({ profile }) => {
+              const sub = oidcSubject(profile);
+              if (!sub) return '';
+              // Fail closed before user creation so disallowed subs never create orphan rows or touch existing users.
+              if (allowedSubs.size > 0 && !allowedSubs.has(sub)) return '';
+              return sub;
+            },
             mapProfileToUser: async (profile) => {
               const sub = oidcSubject(profile);
               const user = mapOidcProfile(profile);
