@@ -24,6 +24,11 @@ const schema = z.object({
   // Preserve the legacy Nodemailer Gmail preset when an existing .env omits it.
   GMAIL_SMTP_PORT: z.coerce.number().refine(value => value === 465 || value === 587, "Use 465 ou 587 para Gmail").default(465),
   EMAIL_FROM: z.string().default("DMFlow <login@dmflow.example.com>"),
+  // MP-019 / MP-022 — SSO OIDC opcional via Keycloak (Authorization Code + PKCE S256).
+  OIDC_ISSUER: z.string().default(""),
+  OIDC_CLIENT_ID: z.string().default(""),
+  OIDC_CLIENT_SECRET: z.string().default(""),
+  OIDC_REDIRECT_URI: z.string().default(""),
 });
 
 const configured = schema.parse(process.env);

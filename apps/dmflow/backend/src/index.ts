@@ -12,6 +12,7 @@ import { env } from "./env";
 import { requireAuth } from "./lib/auth";
 import { activatePendingZernioWebhooks } from "./lib/zernio-webhook";
 import { authRoutes } from "./routes/auth";
+import { oidcRoutes } from "./routes/oidc";
 import { contactRoutes } from "./routes/contacts";
 import { flowRoutes } from "./routes/flows";
 import { instagramAccountRoutes } from "./routes/instagram-accounts";
@@ -64,6 +65,7 @@ async function bootstrap() {
   await app.register(externalAutomationRoutes);
   await app.register(webhookRoutes);
   await app.register(authRoutes);
+  await app.register(oidcRoutes);
   await app.register(linkRedirectRoutes);
   await app.register(zernioRoutes);
 

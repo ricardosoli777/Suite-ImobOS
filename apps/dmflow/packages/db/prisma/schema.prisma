@@ -32,6 +32,7 @@ model User {
   phone String?
   emailVerifiedAt DateTime?
   authSessions AuthSession[]
+  oidcIdentities OidcIdentity[]
   id          String            @id @default(uuid())
   email       String            @unique
   createdAt   DateTime          @default(now())
@@ -133,6 +134,21 @@ model MagicLinkToken {
   createdAt DateTime  @default(now())
 
   @@map("magic_link_tokens")
+}
+
+// MP-019 / MP-022 — vínculo explícito (iss, sub) entre identidade OIDC (Keycloak)
+// e usuário local do DMFlow. Deny-by-default: proibida união automática por e-mail.
+model OidcIdentity {
+  id        String   @id @default(uuid())
+  issuer    String
+  subject   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([issuer, subject])
+  @@index([userId])
+  @@map("oidc_identities")
 }
 
 // RF17 — substitui a antiga linha única `Setting("instagram_connection")`:
