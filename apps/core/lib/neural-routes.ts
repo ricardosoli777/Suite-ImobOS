@@ -82,6 +82,41 @@ export const NEURAL_FUNCTION_DECLARATIONS = [
       required: ["modulo", "alvo"],
     },
   },
+  {
+    name: "registrar_aprendizado",
+    description:
+      "Salva na memória permanente do Zod uma preferência, correção de postura/estilo, regra ou detalhe operacional ensinado pelo usuário para uso contínuo nas próximas conversas.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        fato: {
+          type: "STRING",
+          description: "Resumo claro e curto (1 frase) do que deve ser lembrado.",
+        },
+        categoria: {
+          type: "STRING",
+          enum: ["preferencia", "operacao", "estilo", "equipe", "regra"],
+          description: "Categoria do aprendizado.",
+        },
+      },
+      required: ["fato", "categoria"],
+    },
+  },
+  {
+    name: "remover_aprendizado",
+    description:
+      "Remove da memória permanente do Zod um aprendizado anterior quando o usuário pedir para esquecer ou substituir.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        termo: {
+          type: "STRING",
+          description: "Palavra-chave curta que identifica o aprendizado a remover.",
+        },
+      },
+      required: ["termo"],
+    },
+  },
 ];
 
 export const MODULE_ID_ALIAS: Record<string, NeuralSuiteNavId | null> = {

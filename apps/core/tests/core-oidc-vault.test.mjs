@@ -8,16 +8,20 @@ import path from "node:path";
 import {
   bindCoreIdentity,
   clearSavedGeminiApiKey,
+  clearZodMemories,
   consumeOidcAuthState,
   createCoreSession,
   createOidcAuthState,
   getNeuralPublicConfig,
   getSavedGeminiApiKey,
   getValidCoreSession,
+  listZodMemories,
   maskApiKey,
+  removeZodMemory,
   resolveBoundCoreIdentity,
   revokeCoreSessionsBySubject,
   saveNeuralConfig,
+  saveZodMemory,
   signVaultCookie,
   verifyVaultCookie,
 } from "../lib/core-vault.ts";
@@ -194,4 +198,31 @@ test("validação OIDC JWT (RS256, nonce, alg=none, issuer, audience e logout_to
     nowSec,
   });
   assert.equal(logoutClaims.sub, "sub-jwt-1");
+});
+
+test("memória persistente do Zod salva, deduplica, remove e sobrevive entre leituras", async () => {
+  await withTempVault(() => {
+    const owner = "https://auth.imobos.win/realms/imobos|sub-ricardo";
+    assert.deepEqual(listZodMemories(owner), []);
+
+    const first = saveZodMemory(owner, { text: "Chamar Ricardo sempre de senhor.", category: "estilo" });
+    assert.equal(first.deduplicated, false);
+    assert.equal(first.total, 1);
+
+    const dup = saveZodMemory(owner, { text: "chamar ricardo sempre de senhor.", category: "preferencia" });
+    assert.equal(dup.deduplicated, true);
+    assert.equal(dup.total, 1);
+    assert.equal(dup.entry.category, "preferencia");
+
+    saveZodMemory(owner, { text: "BM ORicaSoares concentra as contas principais.", category: "operacao" });
+    assert.equal(listZodMemories(owner).length, 2);
+
+    const rem = removeZodMemory(owner, { term: "ORicaSoares" });
+    assert.equal(rem.removed, 1);
+    assert.equal(rem.remaining, 1);
+
+    const cleared = clearZodMemories(owner);
+    assert.equal(cleared, 1);
+    assert.deepEqual(listZodMemories(owner), []);
+  });
 });

@@ -486,6 +486,63 @@ export function NeuralCommandCenter() {
         const data = await refreshStatus();
         return data ?? { ok: false, error: "Erro ao verificar módulos." };
       }
+      if (name === "registrar_aprendizado") {
+        const fato = String(args.fato ?? "").trim();
+        const categoria = String(args.categoria ?? "preferencia").trim();
+        if (!fato) return { ok: false, error: "Aprendizado vazio." };
+        try {
+          const res = await fetch("/api/v1/neural/memory", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: fato, category: categoria }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            total?: number;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error ?? `HTTP ${res.status}` };
+          }
+          pushHistory("action", "→ memória atualizada");
+          return {
+            ok: true,
+            salvo: true,
+            total: data.total ?? 1,
+            observacao: "Aprendizado salvo na memória permanente para as próximas conversas.",
+          };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : "Erro ao salvar memória." };
+        }
+      }
+      if (name === "remover_aprendizado") {
+        const termo = String(args.termo ?? "").trim();
+        if (!termo) return { ok: false, error: "Termo vazio." };
+        try {
+          const res = await fetch("/api/v1/neural/memory", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ term: termo }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            removed?: number;
+            remaining?: number;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error ?? `HTTP ${res.status}` };
+          }
+          pushHistory("action", "→ memória removida");
+          return {
+            ok: true,
+            removidos: data.removed ?? 0,
+            restantes: data.remaining ?? 0,
+          };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : "Erro ao remover memória." };
+        }
+      }
       return { ok: false, error: `Ferramenta desconhecida: ${name}` };
     },
     [isLocalhost, pushHistory, refreshStatus]
@@ -898,6 +955,16 @@ export function NeuralCommandCenter() {
     const lower = clean.toLowerCase();
 
     if (
+      /^(lembra|lembre|anota|anote|salva na mem[oó]ria|salve na mem[oó]ria)\b/i.test(clean)
+    ) {
+      await executeAction("registrar_aprendizado", { fato: clean, categoria: "preferencia" });
+      pushHistory("model", "Anotado, senhor. Vou manter isso em mente nas próximas conversas.");
+    } else if (/^(esquece|esque[çc]a)\b/i.test(clean)) {
+      const termo =
+        clean.replace(/^(esquece|esque[çc]a)\s*(que|sobre|de|o|a)?\s*/i, "").trim() || clean;
+      await executeAction("remover_aprendizado", { termo });
+      pushHistory("model", "Feito, senhor. Removi esse ponto da memória.");
+    } else if (
       lower.includes("fluxo") ||
       lower.includes("dmflow") ||
       lower.includes("automação") ||

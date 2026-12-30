@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getNeuralPublicConfig } from "@/lib/core-vault";
+import { getNeuralPublicConfig, listZodMemories, resolveZodOwnerKey } from "@/lib/core-vault";
 import {
-  NEURAL_SYSTEM_INSTRUCTION,
   WS_BIDI_CONSTRAINED_URL,
+  buildNeuralSystemInstruction,
   discoverLiveModels,
   extractGeminiApiKey,
   mintBidiEphemeralToken,
@@ -14,12 +14,26 @@ import { getCoreSessionFromRequest, isCoreOidcEnabled } from "@/lib/oidc";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  if (isCoreOidcEnabled() && !getCoreSessionFromRequest(req)) {
+  const session = getCoreSessionFromRequest(req);
+  if (isCoreOidcEnabled() && !session) {
     return NextResponse.json(
       { error: "Sessão necessária. Faça login novamente." },
       { status: 401, headers: { "Cache-Control": "no-store" } }
     );
   }
+
+  const ownerKey = resolveZodOwnerKey(session);
+  const memories = listZodMemories(ownerKey);
+  const rawName = (session?.name ?? "").trim();
+  const userName =
+    rawName && !rawName.includes("@") && rawName.toLowerCase() !== "superadmin"
+      ? rawName.split(/\s+/)[0]
+      : "Ricardo";
+  const systemInstruction = buildNeuralSystemInstruction({
+    userName,
+    preferredAddress: "senhor",
+    memories,
+  });
 
   const apiKey = extractGeminiApiKey(req);
   if (!apiKey) {
@@ -63,7 +77,8 @@ export async function POST(req: Request) {
         model: info.liveModels[0],
         voice: chosenVoice,
         wsUrl: WS_BIDI_CONSTRAINED_URL,
-        systemInstruction: NEURAL_SYSTEM_INSTRUCTION,
+        systemInstruction,
+        memoryCount: memories.length,
         availableLiveModels: info.liveModels,
       },
       { status: 200, headers: { "Cache-Control": "no-store" } }

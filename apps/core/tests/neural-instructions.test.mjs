@@ -15,8 +15,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const coreRoot = path.dirname(__dirname);
 const neuralConfigSource = fs.readFileSync(path.join(coreRoot, "lib/neural-config.ts"), "utf8");
 
-test("NEURAL_SYSTEM_INSTRUCTION cobre pt-BR, DMFlow /flows, Madison com aprovação humana, nova aba e honestidade", () => {
+test("NEURAL_SYSTEM_INSTRUCTION cobre postura humanizada para Ricardo (senhor), memória, DMFlow /flows e Madison", () => {
+  assert.match(neuralConfigSource, /Ricardo/);
+  assert.match(neuralConfigSource, /senhor/);
+  assert.match(neuralConfigSource, /NUNCA comece conversas se apresentando/);
+  assert.match(neuralConfigSource, /estou pronto/);
+  assert.match(neuralConfigSource, /O que precisa/);
   assert.match(neuralConfigSource, /português do Brasil \(pt-BR\)/);
+  assert.match(neuralConfigSource, /registrar_aprendizado/);
+  assert.match(neuralConfigSource, /remover_aprendizado/);
   assert.match(neuralConfigSource, /\/flows/);
   assert.match(neuralConfigSource, /dmflow/);
   assert.match(neuralConfigSource, /aprovação humana/);
@@ -54,6 +61,12 @@ test("NEURAL_FUNCTION_DECLARATIONS inclui novas seções no enum de abrir_modulo
   for (const esperada of ["fluxos", "gatilhos", "regras", "chat", "contas_anuncio", "roleta", "conexoes", "configuracoes"]) {
     assert.ok(secoes.includes(esperada), `seção ausente no enum: ${esperada}`);
   }
+  const registrar = NEURAL_FUNCTION_DECLARATIONS.find((fn) => fn.name === "registrar_aprendizado");
+  const remover = NEURAL_FUNCTION_DECLARATIONS.find((fn) => fn.name === "remover_aprendizado");
+  assert.ok(registrar);
+  assert.ok(remover);
+  assert.deepEqual(registrar.parameters.required, ["fato", "categoria"]);
+  assert.deepEqual(remover.parameters.required, ["termo"]);
 });
 
 test("buildOpenModuleObservation avisa sobre Criador por IA e ausência de escrita direta no DMFlow", () => {

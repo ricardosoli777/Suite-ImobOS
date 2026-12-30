@@ -41,6 +41,26 @@ export type CoreSessionRecord = {
   absExpiresAtMs: number;
 };
 
+export type ZodMemoryCategory = "preferencia" | "operacao" | "estilo" | "equipe" | "regra";
+
+export type ZodMemoryEntry = {
+  id: string;
+  text: string;
+  category: ZodMemoryCategory;
+  createdAt: string;
+  updatedAt: string;
+};
+
+const ZOD_MEMORY_CATEGORIES: ReadonlySet<ZodMemoryCategory> = new Set([
+  "preferencia",
+  "operacao",
+  "estilo",
+  "equipe",
+  "regra",
+]);
+const MAX_ZOD_MEMORIES_PER_USER = 40;
+const MAX_ZOD_MEMORY_CHARS = 240;
+
 type CoreVaultData = {
   version: 1;
   neural: {
@@ -51,6 +71,7 @@ type CoreVaultData = {
   bindings: Record<string, CoreOidcBinding>;
   authStates: Record<string, CoreOidcAuthState>;
   sessions: Record<string, CoreSessionRecord>;
+  zodMemories: Record<string, ZodMemoryEntry[]>;
 };
 
 export const CORE_SESSION_IDLE_MS = 1800 * 1000; // 30 min (MP-019)
@@ -120,6 +141,7 @@ function emptyVault(): CoreVaultData {
     bindings: {},
     authStates: {},
     sessions: {},
+    zodMemories: {},
   };
 }
 
@@ -140,6 +162,7 @@ function loadVault(): CoreVaultData {
     bindings: parsed.bindings && typeof parsed.bindings === "object" ? { ...parsed.bindings } : {},
     authStates: parsed.authStates && typeof parsed.authStates === "object" ? { ...parsed.authStates } : {},
     sessions: parsed.sessions && typeof parsed.sessions === "object" ? { ...parsed.sessions } : {},
+    zodMemories: parsed.zodMemories && typeof parsed.zodMemories === "object" ? { ...parsed.zodMemories } : {},
   };
 }
 
@@ -450,4 +473,110 @@ export function revokeCoreSessionsBySubject(issuer: string, subject: string): nu
     saveVault(vault);
   }
   return removed;
+}
+
+export function resolveZodOwnerKey(session: CoreSessionRecord | null): string {
+  return session ? bindingKey(session.issuer, session.subject) : "default";
+}
+
+function normalizeZodCategory(raw: unknown): ZodMemoryCategory {
+  const clean = String(raw ?? "").trim().toLowerCase() as ZodMemoryCategory;
+  return ZOD_MEMORY_CATEGORIES.has(clean) ? clean : "preferencia";
+}
+
+export function listZodMemories(ownerKey: string): ZodMemoryEntry[] {
+  try {
+    const vault = loadVault();
+    const entries = Array.isArray(vault.zodMemories[ownerKey]) ? vault.zodMemories[ownerKey] : [];
+    return entries
+      .filter((item): item is ZodMemoryEntry => Boolean(item && typeof item.text === "string" && item.text.trim()))
+      .map((item) => ({ ...item }))
+      .sort((a, b) => String(a.updatedAt ?? "").localeCompare(String(b.updatedAt ?? "")));
+  } catch {
+    return [];
+  }
+}
+
+export function saveZodMemory(
+  ownerKey: string,
+  input: { text: string; category?: ZodMemoryCategory | string }
+): { entry: ZodMemoryEntry; deduplicated: boolean; total: number } {
+  const cleanText = String(input.text ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_ZOD_MEMORY_CHARS);
+  if (!cleanText) {
+    throw new Error("Texto de memória vazio.");
+  }
+  const category = normalizeZodCategory(input.category);
+  const now = new Date().toISOString();
+  const vault = loadVault();
+  const current = Array.isArray(vault.zodMemories[ownerKey]) ? [...vault.zodMemories[ownerKey]] : [];
+  const existingIdx = current.findIndex(
+    (item) => item.text.trim().toLowerCase() === cleanText.toLowerCase()
+  );
+
+  let entry: ZodMemoryEntry;
+  let deduplicated = false;
+  if (existingIdx !== -1) {
+    deduplicated = true;
+    entry = {
+      ...current[existingIdx],
+      text: cleanText,
+      category,
+      updatedAt: now,
+    };
+    current[existingIdx] = entry;
+  } else {
+    entry = {
+      id: randomBytes(6).toString("hex"),
+      text: cleanText,
+      category,
+      createdAt: now,
+      updatedAt: now,
+    };
+    current.push(entry);
+  }
+
+  current.sort((a, b) => String(a.updatedAt ?? "").localeCompare(String(b.updatedAt ?? "")));
+  const trimmed =
+    current.length > MAX_ZOD_MEMORIES_PER_USER
+      ? current.slice(current.length - MAX_ZOD_MEMORIES_PER_USER)
+      : current;
+  vault.zodMemories[ownerKey] = trimmed;
+  saveVault(vault);
+  return { entry, deduplicated, total: trimmed.length };
+}
+
+export function removeZodMemory(
+  ownerKey: string,
+  query: { id?: string; term?: string }
+): { removed: number; remaining: number } {
+  const targetId = String(query.id ?? "").trim();
+  const targetTerm = String(query.term ?? "").trim().toLowerCase();
+  if (!targetId && !targetTerm) {
+    return { removed: 0, remaining: listZodMemories(ownerKey).length };
+  }
+  const vault = loadVault();
+  const current = Array.isArray(vault.zodMemories[ownerKey]) ? vault.zodMemories[ownerKey] : [];
+  const kept = current.filter((item) => {
+    if (targetId && item.id === targetId) return false;
+    if (targetTerm && item.text.toLowerCase().includes(targetTerm)) return false;
+    return true;
+  });
+  const removed = current.length - kept.length;
+  if (removed > 0) {
+    vault.zodMemories[ownerKey] = kept;
+    saveVault(vault);
+  }
+  return { removed, remaining: kept.length };
+}
+
+export function clearZodMemories(ownerKey: string): number {
+  const vault = loadVault();
+  const current = Array.isArray(vault.zodMemories[ownerKey]) ? vault.zodMemories[ownerKey] : [];
+  if (current.length === 0) return 0;
+  delete vault.zodMemories[ownerKey];
+  saveVault(vault);
+  return current.length;
 }
