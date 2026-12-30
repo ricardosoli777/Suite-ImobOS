@@ -1,4 +1,4 @@
-import { constants, createPublicKey, verify, type JsonWebKey } from 'node:crypto';
+import { constants, createPublicKey, verify } from 'node:crypto';
 
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
@@ -22,7 +22,17 @@ const CLOCK_SKEW_SECONDS = 300;
 
 const REFUSAL_NOT_AUTHORIZED = 'Esta conta não está autorizada neste imobOS · Anúncios.';
 
-type JwksEntry = JsonWebKey & { kid?: string; use?: string; alg?: string };
+type JwksEntry = {
+  kty: string;
+  kid?: string;
+  use?: string;
+  alg?: string;
+  n?: string;
+  e?: string;
+  crv?: string;
+  x?: string;
+  y?: string;
+};
 type JwksCache = { issuer: string; expiresAt: number; keys: JwksEntry[] };
 let jwksCache: JwksCache | null = null;
 
@@ -187,7 +197,7 @@ async function fetchJwks(issuer: string, fetchImpl: typeof fetch, forceRefresh: 
   if (!response.ok) throw new Error(`jwks fetch failed (${response.status})`);
   const payload = (await response.json()) as { keys?: unknown };
   if (!Array.isArray(payload.keys)) throw new Error('invalid jwks payload');
-  const keys = payload.keys.filter((k): k is JwksEntry => Boolean(k && typeof k === 'object'));
+  const keys = payload.keys.filter((k): k is JwksEntry => Boolean(k && typeof k === 'object' && typeof (k as { kty?: unknown }).kty === 'string'));
   jwksCache = { issuer, expiresAt: now + JWKS_TTL_MS, keys };
   return keys;
 }
