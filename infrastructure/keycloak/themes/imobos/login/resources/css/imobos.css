@@ -1,0 +1,571 @@
+/* ==========================================================================
+   imobOS Design System v0.2 — Keycloak 26.8.4 Login Theme (extends keycloak.v2)
+   Fonte de tokens: packages/design-system/tokens.json (dark)
+   Sem overrides de templates .ftl para preservar compatibilidade em upgrades.
+   ========================================================================== */
+
+:root,
+html,
+html.pf-v5-theme-dark,
+html.login-pf {
+  color-scheme: dark;
+
+  /* Tokens canônicos imobOS (tema escuro oficial) */
+  --imobos-bg: #17120f;
+  --imobos-surface: #211c19;
+  --imobos-surface-elevated: #28221e;
+  --imobos-border: #3d342f;
+  --imobos-border-subtle: rgba(61, 52, 47, 0.72);
+  --imobos-border-strong: #5a4e47;
+  --imobos-text: #faf7f5;
+  --imobos-muted: #b8afa8;
+  --imobos-primary: #ff9a63;
+  --imobos-primary-hover: #ffac7d;
+  --imobos-primary-active: #f2884f;
+  --imobos-on-primary: #17120f;
+  --imobos-primary-glow: rgba(255, 154, 99, 0.11);
+  --imobos-focus-ring: 0 0 0 3px rgba(255, 154, 99, 0.32);
+  --imobos-grid-dot: rgba(61, 52, 47, 0.36);
+
+  --imobos-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --imobos-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Variáveis Keycloak v2 — neutraliza logo/fundo azul padrão */
+  --keycloak-logo-url: url("../img/imobos-mark.svg");
+  --keycloak-bg-logo-url: none;
+  --keycloak-card-top-color: var(--imobos-primary);
+
+  /* Sobrescreve tokens globais PatternFly 5 (impede modo claro pelo SO) */
+  --pf-v5-global--FontFamily--text: var(--imobos-font-sans);
+  --pf-v5-global--FontFamily--heading: var(--imobos-font-sans);
+  --pf-v5-global--Color--100: var(--imobos-text);
+  --pf-v5-global--Color--200: var(--imobos-muted);
+  --pf-v5-global--Color--light-100: var(--imobos-text);
+  --pf-v5-global--BackgroundColor--100: var(--imobos-surface);
+  --pf-v5-global--BackgroundColor--200: var(--imobos-bg);
+  --pf-v5-global--BorderColor--100: var(--imobos-border);
+  --pf-v5-global--BorderColor--200: var(--imobos-border-strong);
+  --pf-v5-global--link--Color: var(--imobos-primary);
+  --pf-v5-global--link--Color--hover: var(--imobos-primary-hover);
+  --pf-v5-global--primary-color--100: var(--imobos-primary);
+  --pf-v5-global--primary-color--200: var(--imobos-primary-hover);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+body#keycloak-bg,
+.login-pf body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--imobos-font-sans);
+  color: var(--imobos-text);
+  background-color: var(--imobos-bg) !important;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% -10%, var(--imobos-primary-glow), transparent 72%),
+    radial-gradient(ellipse 46% 32% at 50% 108%, rgba(255, 154, 99, 0.05), transparent 72%),
+    radial-gradient(circle at 1px 1px, var(--imobos-grid-dot) 1px, transparent 0) !important;
+  background-size: 100% 100%, 100% 100%, 28px 28px !important;
+  background-attachment: fixed !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Container centralizado */
+.pf-v5-c-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background: transparent;
+}
+
+.pf-v5-c-login__container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 20px;
+  grid-template-columns: none;
+  grid-template-areas: none;
+}
+
+/* Cabeçalho com marca oficial imobOS (SVG cubo isométrico + palavra-marca) */
+#kc-header.pf-v5-c-login__header {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+#kc-header-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--imobos-font-sans);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--imobos-text) !important;
+  white-space: nowrap;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+  background: url("../img/imobos-mark.svg") center / contain no-repeat;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 154, 99, 0.14);
+}
+
+#kc-header::after {
+  content: "SSO \00b7  auth.imobos.win";
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--imobos-border-subtle);
+  background: rgba(33, 28, 25, 0.72);
+  color: var(--imobos-muted);
+  font-family: var(--imobos-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* Cartão principal */
+.pf-v5-c-login__main {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(33, 28, 25, 0.88) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--imobos-border-subtle);
+  box-shadow:
+    0 28px 80px -18px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.pf-v5-c-login__main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 154, 99, 0.85) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.pf-v5-c-login__main-header {
+  border-top: none !important;
+  padding: 28px 28px 8px !important;
+  background: transparent !important;
+  display: block;
+  text-align: center;
+}
+
+#kc-page-title.pf-v5-c-title {
+  margin: 0;
+  font-family: var(--imobos-font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--imobos-text) !important;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 18px 28px 22px !important;
+  background: transparent !important;
+}
+
+.pf-v5-c-login__main-footer {
+  padding: 0 28px 18px !important;
+  background: transparent !important;
+}
+
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+
+.pf-v5-c-login__main::after {
+  content: "Acesso unificado para Neural, CRM, DMFlow e m\00f3dulos imobOS.";
+  display: block;
+  padding: 13px 24px 16px;
+  border-top: 1px solid rgba(61, 52, 47, 0.55);
+  background: rgba(23, 18, 15, 0.42);
+  color: var(--imobos-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Formulário e labels */
+.pf-v5-c-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-v5-c-form__group {
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-v5-c-form__group-label {
+  padding: 0 !important;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--imobos-muted) !important;
+  letter-spacing: 0.01em;
+}
+
+/* Inputs PF5 — remove bordas pseudo-elemento padrão para contraste limpo */
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--imobos-bg);
+  --pf-v5-c-form-control--Color: var(--imobos-text);
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--imobos-border) !important;
+  background-color: var(--imobos-bg) !important;
+  color: var(--imobos-text) !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none !important;
+}
+
+.pf-v5-c-form-control:hover {
+  border-color: var(--imobos-border-strong) !important;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: var(--imobos-primary) !important;
+  box-shadow: var(--imobos-focus-ring);
+}
+
+.pf-v5-c-form-control.pf-m-error,
+.pf-v5-c-form-control:has(input[aria-invalid="true"]) {
+  border-color: rgba(248, 113, 113, 0.75) !important;
+}
+
+.pf-v5-c-form-control > input,
+.pf-v5-c-form-control > select,
+.pf-v5-c-form-control > textarea {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--imobos-text) !important;
+  font-family: var(--imobos-font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pf-v5-c-form-control > input::placeholder {
+  color: rgba(184, 175, 168, 0.55);
+}
+
+/* Mantém fundo escuro no preenchimento automático (Chrome/Edge) */
+.pf-v5-c-form-control > input:-webkit-autofill,
+.pf-v5-c-form-control > input:-webkit-autofill:hover,
+.pf-v5-c-form-control > input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--imobos-text) !important;
+  -webkit-box-shadow: 0 0 0 1000px #17120f inset !important;
+  box-shadow: 0 0 0 1000px #17120f inset !important;
+  caret-color: var(--imobos-text);
+  border-radius: 8px;
+}
+
+/* Grupo senha + botão olho */
+.pf-v5-c-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: transparent !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-input-group__item.pf-m-fill .pf-v5-c-form-control {
+  border-radius: 9px 0 0 9px;
+  border-right: none !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 9px 9px 0;
+  border: 1px solid var(--imobos-border) !important;
+  border-left: 1px solid rgba(61, 52, 47, 0.55) !important;
+  background: #1b1613 !important;
+  color: var(--imobos-muted) !important;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+  display: none !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover {
+  background: var(--imobos-surface-elevated) !important;
+  color: var(--imobos-text) !important;
+}
+
+.pf-v5-c-input-group:focus-within .pf-v5-c-form-control,
+.pf-v5-c-input-group:focus-within .pf-v5-c-button.pf-m-control {
+  border-color: var(--imobos-primary) !important;
+}
+
+.pf-v5-c-input-group:focus-within {
+  border-radius: 9px;
+  box-shadow: var(--imobos-focus-ring);
+}
+
+.pf-v5-c-input-group:focus-within .pf-v5-c-form-control:focus-within {
+  box-shadow: none;
+}
+
+/* Botões */
+.pf-v5-c-form__actions {
+  padding-top: 6px !important;
+  margin: 0 !important;
+  gap: 10px;
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 9px !important;
+  border: 1px solid var(--imobos-primary) !important;
+  background: var(--imobos-primary) !important;
+  color: var(--imobos-on-primary) !important;
+  font-family: var(--imobos-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.pf-v5-c-button.pf-m-primary::after,
+.pf-v5-c-button.pf-m-secondary::after,
+.pf-v5-c-button.pf-m-tertiary::after {
+  display: none !important;
+}
+
+.pf-v5-c-button.pf-m-primary:hover:not(:disabled),
+#kc-login:hover:not(:disabled) {
+  background: var(--imobos-primary-hover) !important;
+  border-color: var(--imobos-primary-hover) !important;
+  box-shadow: 0 8px 24px -8px rgba(255, 154, 99, 0.55);
+  transform: translateY(-1px);
+}
+
+.pf-v5-c-button.pf-m-primary:active:not(:disabled),
+#kc-login:active:not(:disabled) {
+  background: var(--imobos-primary-active) !important;
+  transform: translateY(0);
+}
+
+.pf-v5-c-button.pf-m-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pf-v5-c-button.pf-m-secondary,
+.pf-v5-c-button.pf-m-tertiary {
+  min-height: 42px;
+  border-radius: 9px !important;
+  border: 1px solid var(--imobos-border) !important;
+  background: var(--imobos-surface-elevated) !important;
+  color: var(--imobos-text) !important;
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-secondary:hover,
+.pf-v5-c-button.pf-m-tertiary:hover {
+  border-color: var(--imobos-primary) !important;
+  color: var(--imobos-primary) !important;
+}
+
+/* Links e textos auxiliares */
+a,
+.pf-v5-c-button.pf-m-link {
+  color: var(--imobos-primary) !important;
+  text-decoration: none;
+}
+
+a:hover,
+.pf-v5-c-button.pf-m-link:hover {
+  color: var(--imobos-primary-hover) !important;
+  text-decoration: underline;
+}
+
+.pf-v5-c-helper-text,
+.pf-v5-c-helper-text__item-text,
+.pf-v5-u-color-200,
+#kc-content-wrapper p {
+  color: var(--imobos-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text,
+#input-error,
+[id^="input-error-"] .pf-v5-c-helper-text__item-text {
+  color: #fca5a5 !important;
+  font-size: 12px;
+}
+
+/* Alertas (erro / aviso / sucesso / info) */
+.pf-v5-c-alert {
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 16px !important;
+  border: 1px solid var(--imobos-border) !important;
+  background: rgba(255, 154, 99, 0.09) !important;
+  color: var(--imobos-text) !important;
+  box-shadow: none !important;
+}
+
+.pf-v5-c-alert::before {
+  display: none !important;
+}
+
+.pf-v5-c-alert__title,
+.pf-v5-c-alert__description {
+  color: inherit !important;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  background: rgba(127, 29, 29, 0.30) !important;
+  border-color: rgba(248, 113, 113, 0.52) !important;
+  color: #fecaca !important;
+}
+.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: #f87171 !important;
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  background: rgba(120, 53, 15, 0.30) !important;
+  border-color: rgba(245, 158, 11, 0.52) !important;
+  color: #fde68a !important;
+}
+.pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__icon {
+  color: #fbbf24 !important;
+}
+
+.pf-v5-c-alert.pf-m-success {
+  background: rgba(20, 83, 45, 0.32) !important;
+  border-color: rgba(34, 197, 94, 0.52) !important;
+  color: #bbf7d0 !important;
+}
+.pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+  color: #4ade80 !important;
+}
+
+.pf-v5-c-alert.pf-m-info .pf-v5-c-alert__icon {
+  color: var(--imobos-primary) !important;
+}
+
+/* Foco visível por teclado */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--imobos-primary);
+  outline-offset: 2px;
+}
+
+/* Painéis secundários (ex.: OTP, atualização de senha, logout) */
+.pf-v5-c-panel,
+.pf-v5-c-data-list,
+.pf-v5-c-data-list__item,
+.pf-v5-c-tile {
+  background: var(--imobos-bg) !important;
+  border-color: var(--imobos-border) !important;
+  color: var(--imobos-text) !important;
+  border-radius: 10px;
+}
+
+/* Checkboxes */
+.pf-v5-c-check__label {
+  color: var(--imobos-muted);
+  font-size: 13px;
+}
+
+.pf-v5-c-check__input {
+  accent-color: var(--imobos-primary);
+}
+
+/* Responsivo */
+@media (max-width: 520px) {
+  .pf-v5-c-login {
+    padding: 20px 14px;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 24px 20px 6px !important;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 16px 20px 20px !important;
+  }
+
+  .pf-v5-c-login__main-footer {
+    padding: 0 20px 16px !important;
+  }
+
+  #kc-header-wrapper {
+    font-size: 21px;
+  }
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
