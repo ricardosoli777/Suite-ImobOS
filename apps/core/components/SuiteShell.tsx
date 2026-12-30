@@ -67,10 +67,38 @@ export function SuiteShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{ email: string; name: string; role: string } | null>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (pathname === "/" || pathname === "/login") return;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          user?: { email: string; name: string; role: string } | null;
+        };
+        if (data.authenticated && data.user) {
+          setAuthUser(data.user);
+        } else {
+          setAuthUser(null);
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* segue para /login */
+    }
+    window.location.href = "/login";
+  }, []);
 
   const applyTheme = useCallback((next: ThemePref) => {
     setTheme(next);
@@ -150,7 +178,7 @@ export function SuiteShell({ children }: { children: ReactNode }) {
 
   const routeMeta = ROUTE_TITLES[pathname] ?? ROUTE_TITLES["/"];
 
-  if (pathname === "/") {
+  if (pathname === "/" || pathname === "/login") {
     return (
       <>
         <a href="#conteudo-principal" className="imobos-skip-link">
@@ -344,6 +372,20 @@ export function SuiteShell({ children }: { children: ReactNode }) {
                 <GlobeIcon width={13} height={13} />
                 <span className="imobos-mono">{DEFAULT_SUITE_ROOT_DOMAIN}</span>
               </span>
+
+              {authUser && (
+                <button
+                  type="button"
+                  className="imobos-theme-btn"
+                  onClick={() => void handleLogout()}
+                  title={`Sessão ativa: ${authUser.email} — clicar para sair`}
+                >
+                  <span className="imobos-mono" style={{ fontSize: "0.72rem" }}>
+                    {authUser.email}
+                  </span>
+                  <span className="imobos-theme-btn-label">Sair</span>
+                </button>
+              )}
 
               <div
                 className="imobos-theme-segment"

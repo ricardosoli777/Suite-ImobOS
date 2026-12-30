@@ -1,12 +1,15 @@
 /**
  * Shared server-side configuration for imobOS Neural (Gemini Live BidiGenerateContent).
- * Keys are read per request from X-Gemini-Api-Key or process.env.GEMINI_API_KEY
- * and are never persisted or logged.
+ * Keys are read per request from X-Gemini-Api-Key, the encrypted server vault,
+ * or process.env.GEMINI_API_KEY and are never logged or returned in plaintext.
  */
+import { getSavedGeminiApiKey } from "@/lib/core-vault";
 
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 export const WS_BIDI_URL =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+export const WS_BIDI_CONSTRAINED_URL =
+  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
 
 export const DEFAULT_MALE_VOICE = "Algenib";
 
@@ -61,7 +64,46 @@ export function sanitizeSecretMessage(msg: unknown, secrets: string[] = []): str
 
 export function extractGeminiApiKey(req: Request): string {
   const headerKey = (req.headers.get("x-gemini-api-key") ?? "").trim();
-  return headerKey || (process.env.GEMINI_API_KEY ?? "").trim();
+  if (headerKey) return headerKey;
+  const savedKey = getSavedGeminiApiKey();
+  if (savedKey) return savedKey;
+  return (process.env.GEMINI_API_KEY ?? "").trim();
+}
+
+export async function mintBidiEphemeralToken(
+  apiKey: string,
+): Promise<{ token: string; expireTime: string }> {
+  const expireTime = new Date(Date.now() + 30 * 60_000).toISOString();
+  const newSessionExpireTime = new Date(Date.now() + 2 * 60_000).toISOString();
+  const res = await fetch(`${GEMINI_BASE}/auth_tokens`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      uses: 1,
+      expireTime,
+      newSessionExpireTime,
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    name?: string;
+    expireTime?: string;
+    error?: { message?: string };
+  };
+  if (!res.ok || !data?.name) {
+    const msg = data?.error?.message ?? `HTTP ${res.status} ao emitir token efêmero Live`;
+    const err = new Error(sanitizeSecretMessage(msg, [apiKey])) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+  return {
+    token: data.name,
+    expireTime: data.expireTime ?? expireTime,
+  };
 }
 
 export function pickVoice(requestedVoice: unknown): string {

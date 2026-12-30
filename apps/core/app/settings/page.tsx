@@ -1,5 +1,9 @@
 import { SettingsView } from "@/components/SettingsView";
+import { requireCoreServerSession } from "@/lib/oidc";
 
-export default function SettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  await requireCoreServerSession();
   return <SettingsView />;
 }

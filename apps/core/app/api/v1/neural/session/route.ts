@@ -1,22 +1,31 @@
 import { NextResponse } from "next/server";
+import { getNeuralPublicConfig } from "@/lib/core-vault";
 import {
-  DEFAULT_MALE_VOICE,
   NEURAL_SYSTEM_INSTRUCTION,
-  WS_BIDI_URL,
+  WS_BIDI_CONSTRAINED_URL,
   discoverLiveModels,
   extractGeminiApiKey,
+  mintBidiEphemeralToken,
   pickVoice,
   sanitizeSecretMessage,
 } from "@/lib/neural-config";
+import { getCoreSessionFromRequest, isCoreOidcEnabled } from "@/lib/oidc";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (isCoreOidcEnabled() && !getCoreSessionFromRequest(req)) {
+    return NextResponse.json(
+      { error: "Sessão necessária. Faça login novamente." },
+      { status: 401, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const apiKey = extractGeminiApiKey(req);
   if (!apiKey) {
     return NextResponse.json(
       {
-        error: "Informe sua chave GEMINI_API_KEY (botão Chave Gemini no topo) para falar ao vivo.",
+        error: "Salve sua chave Gemini (botão ⚙ Chave Gemini no topo) para falar ao vivo.",
       },
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
@@ -29,7 +38,8 @@ export async function POST(req: Request) {
     body = {};
   }
 
-  const chosenVoice = pickVoice(body?.voice ?? DEFAULT_MALE_VOICE);
+  const savedVoice = getNeuralPublicConfig().voice;
+  const chosenVoice = pickVoice(body?.voice ?? savedVoice);
 
   try {
     const info = await discoverLiveModels(apiKey);
@@ -43,12 +53,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const ephemeral = await mintBidiEphemeralToken(apiKey);
     return NextResponse.json(
       {
         transport: "websocket",
+        authMode: "ephemeral",
+        authToken: ephemeral.token,
+        expireTime: ephemeral.expireTime,
         model: info.liveModels[0],
         voice: chosenVoice,
-        wsUrl: WS_BIDI_URL,
+        wsUrl: WS_BIDI_CONSTRAINED_URL,
         systemInstruction: NEURAL_SYSTEM_INSTRUCTION,
         availableLiveModels: info.liveModels,
       },
@@ -62,7 +76,7 @@ export async function POST(req: Request) {
       [apiKey]
     );
     return NextResponse.json(
-      { error: `Falha ao descobrir modelo Live: ${message}` },
+      { error: `Falha ao iniciar sessão Live: ${message}` },
       { status, headers: { "Cache-Control": "no-store" } }
     );
   }

@@ -1,5 +1,9 @@
 import { NeuralCommandCenter } from "@/components/NeuralCommandCenter";
+import { requireCoreServerSession } from "@/lib/oidc";
 
-export default function OverviewPage() {
+export const dynamic = "force-dynamic";
+
+export default async function OverviewPage() {
+  await requireCoreServerSession();
   return <NeuralCommandCenter />;
 }

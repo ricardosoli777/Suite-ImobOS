@@ -156,9 +156,12 @@ export function NeuralCommandCenter() {
   const [sessionMode, setSessionMode] = useState<"none" | "sim" | "live-ws">("none");
   const [keyOpen, setKeyOpen] = useState(false);
   const [apiKey, setApiKey] = useState("");
+  const [hasSavedKey, setHasSavedKey] = useState(false);
+  const [maskedKey, setMaskedKey] = useState("");
+  const [authUser, setAuthUser] = useState<{ email: string; name: string; role: string } | null>(null);
   const [voice, setVoice] = useState<string>(DEFAULT_MALE_VOICE);
   const [keyDiag, setKeyDiag] = useState<{ text: string; tone: "" | "ok" | "error" }>({
-    text: "Fica apenas em memória nesta aba. Na VPS, será gerenciada em Configurações.",
+    text: "A chave é validada e salva com criptografia (AES-256-GCM) no servidor.",
     tone: "",
   });
   const [checkingKey, setCheckingKey] = useState(false);
@@ -324,6 +327,38 @@ export function NeuralCommandCenter() {
 
   useEffect(() => {
     void refreshStatus();
+    fetch("/api/v1/neural/config", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          hasSavedKey?: boolean;
+          maskedKey?: string;
+          voice?: string;
+        };
+        if (data.voice) setVoice(data.voice);
+        if (data.hasSavedKey) {
+          setHasSavedKey(true);
+          setMaskedKey(data.maskedKey ?? "AIza••••");
+          setKeyDiag({
+            text: `Chave salva com criptografia no servidor (${data.maskedKey ?? "AIza••••"}).`,
+            tone: "ok",
+          });
+        }
+      })
+      .catch(() => {});
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          user?: { email: string; name: string; role: string } | null;
+        };
+        if (data.authenticated && data.user) {
+          setAuthUser(data.user);
+        }
+      })
+      .catch(() => {});
   }, [refreshStatus]);
 
   const flushPlayback = useCallback(() => {
@@ -549,37 +584,70 @@ export function NeuralCommandCenter() {
 
   const handleCheckKey = async () => {
     const clean = apiKey.trim();
-    if (!clean) {
-      setKeyDiag({ text: "Cole sua chave AIza... antes de testar.", tone: "error" });
+    if (!clean && !hasSavedKey) {
+      setKeyDiag({ text: "Cole sua chave AIza... antes de salvar.", tone: "error" });
       return;
     }
     setCheckingKey(true);
-    setKeyDiag({ text: "Validando chave...", tone: "" });
+    setKeyDiag({ text: clean ? "Validando e salvando no servidor..." : "Retestando chave salva...", tone: "" });
     try {
-      const res = await fetch("/api/v1/neural/check-key", {
-        method: "POST",
-        headers: { "X-Gemini-Api-Key": clean },
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        hasLiveSupport?: boolean;
-        recommendedModel?: string;
-        totalModels?: number;
-      };
-      if (!res.ok || !data.ok) {
-        setKeyDiag({ text: data.error ?? `HTTP ${res.status}`, tone: "error" });
-        return;
-      }
-      if (!data.hasLiveSupport) {
-        setKeyDiag({
-          text: `Chave válida (${data.totalModels ?? 0} modelos), sem suporte Live habilitado.`,
-          tone: "error",
+      if (clean) {
+        const res = await fetch("/api/v1/neural/config", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey: clean, voice }),
         });
-        return;
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          hasSavedKey?: boolean;
+          maskedKey?: string;
+          hasLiveSupport?: boolean;
+          recommendedModel?: string;
+          totalModels?: number;
+        };
+        if (!res.ok || !data.ok) {
+          setKeyDiag({ text: data.error ?? `HTTP ${res.status}`, tone: "error" });
+          return;
+        }
+        setHasSavedKey(Boolean(data.hasSavedKey));
+        setMaskedKey(data.maskedKey ?? "");
+        setApiKey("");
+        if (!data.hasLiveSupport) {
+          setKeyDiag({
+            text: `Chave salva (${data.maskedKey ?? "ok"} · ${data.totalModels ?? 0} modelos), mas sem suporte Live.`,
+            tone: "error",
+          });
+          return;
+        }
+        setKeyDiag({
+          text: `Salva com criptografia (${data.maskedKey ?? "ok"}) · Voz pronta (${data.recommendedModel ?? "Live"}).`,
+          tone: "ok",
+        });
+        setErrorMsg("");
+      } else {
+        const res = await fetch("/api/v1/neural/check-key", { method: "POST" });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          hasLiveSupport?: boolean;
+          recommendedModel?: string;
+          totalModels?: number;
+        };
+        if (!res.ok || !data.ok) {
+          setKeyDiag({ text: data.error ?? `HTTP ${res.status}`, tone: "error" });
+          return;
+        }
+        if (!data.hasLiveSupport) {
+          setKeyDiag({
+            text: `Chave salva (${data.totalModels ?? 0} modelos), sem suporte Live habilitado.`,
+            tone: "error",
+          });
+          return;
+        }
+        setKeyDiag({ text: `OK · Voz pronta (${data.recommendedModel ?? "Live"}).`, tone: "ok" });
+        setErrorMsg("");
       }
-      setKeyDiag({ text: `OK · Voz pronta (${data.recommendedModel ?? "Live"}).`, tone: "ok" });
-      setErrorMsg("");
     } catch (err) {
       setKeyDiag({
         text: `Erro: ${err instanceof Error ? err.message : "falha de rede"}`,
@@ -588,6 +656,52 @@ export function NeuralCommandCenter() {
     } finally {
       setCheckingKey(false);
     }
+  };
+
+  const handleRemoveKey = async () => {
+    setApiKey("");
+    if (!hasSavedKey) {
+      setKeyDiag({ text: "Campo limpo.", tone: "" });
+      return;
+    }
+    setCheckingKey(true);
+    try {
+      const res = await fetch("/api/v1/neural/config", { method: "DELETE" });
+      if (res.ok) {
+        setHasSavedKey(false);
+        setMaskedKey("");
+        setKeyDiag({ text: "Chave removida do servidor.", tone: "" });
+      } else {
+        setKeyDiag({ text: "Não foi possível remover a chave salva.", tone: "error" });
+      }
+    } catch {
+      setKeyDiag({ text: "Erro de rede ao remover a chave.", tone: "error" });
+    } finally {
+      setCheckingKey(false);
+    }
+  };
+
+  const handleVoiceChange = async (nextVoice: string) => {
+    setVoice(nextVoice);
+    try {
+      await fetch("/api/v1/neural/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voice: nextVoice }),
+      });
+    } catch {
+      /* mantém preferência local na sessão */
+    }
+  };
+
+  const handleLogout = async () => {
+    stopSession(false);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* redireciona para /login */
+    }
+    window.location.href = "/login";
   };
 
   const startMicPreview = async () => {
@@ -609,9 +723,9 @@ export function NeuralCommandCenter() {
   const startLive = async () => {
     const clean = apiKey.trim();
     stopSession(false);
-    if (!clean) {
+    if (!clean && !hasSavedKey) {
       setKeyOpen(true);
-      setKeyDiag({ text: "Cole sua chave Gemini para iniciar a voz ao vivo.", tone: "error" });
+      setKeyDiag({ text: "Cole e salve sua chave Gemini para iniciar a voz ao vivo.", tone: "error" });
       return;
     }
 
@@ -620,16 +734,17 @@ export function NeuralCommandCenter() {
     setErrorMsg("");
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (clean) headers["X-Gemini-Api-Key"] = clean;
       const res = await fetch("/api/v1/neural/session", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Gemini-Api-Key": clean,
-        },
+        headers,
         body: JSON.stringify({ voice }),
       });
       const sessionData = (await res.json().catch(() => ({}))) as {
         error?: string;
+        authMode?: string;
+        authToken?: string;
         model?: string;
         voice?: string;
         wsUrl?: string;
@@ -645,7 +760,11 @@ export function NeuralCommandCenter() {
         : `models/${sessionData.model}`;
       const chosenVoice = sessionData.voice ?? voice;
 
-      const ws = new WebSocket(`${sessionData.wsUrl}?key=${encodeURIComponent(clean)}`);
+      const wsTarget =
+        sessionData.authMode === "ephemeral" && sessionData.authToken
+          ? `${sessionData.wsUrl}?access_token=${encodeURIComponent(sessionData.authToken)}`
+          : `${sessionData.wsUrl}?key=${encodeURIComponent(clean)}`;
+      const ws = new WebSocket(wsTarget);
       wsRef.current = ws;
       wsReadyRef.current = false;
 
@@ -874,11 +993,22 @@ export function NeuralCommandCenter() {
           >
             <span
               className="neural-key-dot"
-              data-ready={apiKey.trim().length > 10 ? "true" : "false"}
+              data-ready={hasSavedKey || apiKey.trim().length > 10 ? "true" : "false"}
               aria-hidden="true"
             />
-            <span>⚙ Chave Gemini</span>
+            <span>{hasSavedKey ? "⚙ Chave Gemini (Salva)" : "⚙ Chave Gemini"}</span>
           </button>
+
+          {authUser && (
+            <button
+              type="button"
+              className="neural-key-toggle"
+              onClick={() => void handleLogout()}
+              title={`Sessão SSO: ${authUser.email} — clicar para sair`}
+            >
+              <span>Sair</span>
+            </button>
+          )}
 
           {keyOpen && (
             <div ref={popoverRef} id="neural-key-popover" className="neural-key-popover">
@@ -886,7 +1016,7 @@ export function NeuralCommandCenter() {
               <input
                 type="password"
                 className="neural-key-input"
-                placeholder="AIza..."
+                placeholder={hasSavedKey ? `Salva (${maskedKey}) — cole outra para trocar` : "AIza..."}
                 value={apiKey}
                 onChange={(e) => {
                   setApiKey(e.target.value);
@@ -902,17 +1032,15 @@ export function NeuralCommandCenter() {
                   disabled={checkingKey}
                   onClick={() => void handleCheckKey()}
                 >
-                  {checkingKey ? "Testando..." : "Testar chave"}
+                  {checkingKey ? "Validando..." : apiKey.trim() ? "Salvar e testar" : "Testar chave salva"}
                 </button>
                 <button
                   type="button"
                   className="neural-btn neural-btn-sm"
-                  onClick={() => {
-                    setApiKey("");
-                    setKeyDiag({ text: "Chave limpa da memória desta aba.", tone: "" });
-                  }}
+                  disabled={checkingKey}
+                  onClick={() => void handleRemoveKey()}
                 >
-                  Limpar
+                  {hasSavedKey && !apiKey.trim() ? "Remover chave" : "Limpar"}
                 </button>
               </div>
               <label className="neural-field-label" htmlFor="neural-voice-select">
@@ -922,7 +1050,7 @@ export function NeuralCommandCenter() {
                 id="neural-voice-select"
                 className="neural-key-input neural-key-select"
                 value={voice}
-                onChange={(e) => setVoice(e.target.value)}
+                onChange={(e) => void handleVoiceChange(e.target.value)}
               >
                 {MALE_VOICE_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>

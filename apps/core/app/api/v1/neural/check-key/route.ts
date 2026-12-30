@@ -6,10 +6,17 @@ import {
   extractGeminiApiKey,
   sanitizeSecretMessage,
 } from "@/lib/neural-config";
+import { getCoreSessionFromRequest, isCoreOidcEnabled } from "@/lib/oidc";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (isCoreOidcEnabled() && !getCoreSessionFromRequest(req)) {
+    return NextResponse.json(
+      { ok: false, error: "Sessão necessária. Faça login novamente." },
+      { status: 401, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   const apiKey = extractGeminiApiKey(req);
   if (!apiKey) {
     return NextResponse.json(
