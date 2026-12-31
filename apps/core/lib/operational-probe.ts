@@ -4,7 +4,22 @@
  * - Zero acesso direto a bancos de dados externos (`directDbAccess: false`).
  * - Zero vazamento de segredos, tokens, telefones, e-mails ou IDs completos.
  */
-import { readImobosStatusToken } from "./connections-probe.ts";
+import fs from "node:fs";
+
+function readStatusToken(
+  env: Record<string, string | undefined> = typeof process !== "undefined" ? process.env : {}
+): string {
+  const filePath = (env.IMOBOS_STATUS_TOKEN_FILE ?? "").trim();
+  if (filePath) {
+    try {
+      const fromFile = fs.readFileSync(filePath, "utf8").trim();
+      if (fromFile) return fromFile;
+    } catch {
+      /* fallback abaixo */
+    }
+  }
+  return (env.IMOBOS_STATUS_TOKEN ?? "").trim();
+}
 
 export interface OperationalProbeOptions {
   readonly env?: Record<string, string | undefined>;
@@ -45,7 +60,7 @@ async function fetchWithBearer(
 ): Promise<OperationalResult> {
   const checkedAt = new Date().toISOString();
   const env = options.env ?? (typeof process !== "undefined" ? process.env : {});
-  const token = readImobosStatusToken(env);
+  const token = readStatusToken(env);
   if (!token) {
     return {
       ok: false,
