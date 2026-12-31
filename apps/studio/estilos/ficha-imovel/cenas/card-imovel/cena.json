@@ -1,0 +1,22 @@
+{
+  "nome": "Card de Imóvel",
+  "descricao": "Ficha editorial com selo de bairro, título, âncora de preço, chips técnicos e CTA.",
+  "usa3d": false,
+  "durMin": 3,
+  "campos": {
+    "bairro": "Localização / selo superior",
+    "titulo": "Destaque principal do imóvel",
+    "preco": "Valor de venda ou locação",
+    "detalhes": "Lista de até 4 características curtas (ex.: 186 m², 3 suítes)",
+    "cta": "Texto da chamada final"
+  },
+  "exemplo": {
+    "tipo": "card-imovel",
+    "bairro": "ALTO PADRÃO",
+    "titulo": "RESIDENCIAL *HORIZONTE*",
+    "preco": "R$ 1.890.000",
+    "detalhes": ["142 m²", "3 quartos", "2 vagas"],
+    "cta": "Chame no direct",
+    "dur": 4
+  }
+}

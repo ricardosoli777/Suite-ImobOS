@@ -1,0 +1,20 @@
+{
+  "nome": "Barras com Vencedor",
+  "descricao": "Gráfico horizontal animado com destaque automático na maior barra.",
+  "usa3d": false,
+  "durMin": 3,
+  "campos": {
+    "titulo": "Título principal no topo",
+    "barras": "Lista de até 5 itens: { rotulo, valor, texto, vencedor? }"
+  },
+  "exemplo": {
+    "tipo": "barras-vencedor",
+    "titulo": "RETORNO POR *CANAL*",
+    "barras": [
+      { "rotulo": "Instagram", "valor": 32, "texto": "32%", "vencedor": true },
+      { "rotulo": "Anúncios", "valor": 21, "texto": "21%" },
+      { "rotulo": "Email", "valor": 9, "texto": "9%" }
+    ],
+    "dur": 4
+  }
+}

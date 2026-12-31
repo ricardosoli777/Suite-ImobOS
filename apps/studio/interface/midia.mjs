@@ -8,7 +8,8 @@
 // O servidor só baixa o que ELE MESMO achou numa busca (a tela manda banco + id, nunca um endereço).
 // =====================================================================================
 import fs from 'node:fs';
-import { BANCOS, buscar, baixar, lerChaves, gravarChave, apagarChave, testarChave } from '../motor/midia.mjs';
+import path from 'node:path';
+import { BANCOS, buscar, baixar, lerChaves, gravarChave, apagarChave, testarChave, pastaAcervoBroll } from '../motor/midia.mjs';
 
 export function criarMidia({ pastaDoProjeto, log = () => {} }) {
   const achados = new Map(); // "banco:id" → item (das últimas buscas)
@@ -20,8 +21,36 @@ export function criarMidia({ pastaDoProjeto, log = () => {} }) {
     try {
       if (rota === '/api/midia/bancos' && req.method === 'GET') {
         const ch = await lerChaves().catch(() => ({}));
-        json(res, 200, Object.entries(BANCOS).map(([id, b]) => ({ id, nome: b.nome, precisaChave: b.chave, ligado: !b.chave || !!ch[id], tipos: b.tipos, site: b.site, comoPegar: b.comoPegar || '', licenca: b.licenca,
-          chaveFim: ch[id] ? '…' + String(ch[id]).slice(-4) : null })));
+        const acervoAtivo = Boolean(pastaAcervoBroll() && fs.existsSync(pastaAcervoBroll()));
+        json(res, 200, Object.entries(BANCOS).map(([id, b]) => ({
+          id,
+          nome: b.nome,
+          precisaChave: b.chave,
+          ligado: id === 'acervo' ? acervoAtivo : (!b.chave || !!ch[id]),
+          tipos: b.tipos,
+          site: b.site,
+          comoPegar: b.comoPegar || '',
+          licenca: b.licenca,
+          chaveFim: ch[id] ? '…' + String(ch[id]).slice(-4) : null,
+        })));
+        return true;
+      }
+      const mt = rota.match(/^\/api\/midia\/acervo-thumb\/([^/]+)\/([^/]+)$/);
+      if (mt && req.method === 'GET') {
+        const baseDir = pastaAcervoBroll();
+        const cat = decodeURIComponent(mt[1]);
+        const file = decodeURIComponent(mt[2]);
+        if (!baseDir || !/^[a-z0-9-]+$/i.test(cat) || !/^[a-z0-9._-]+\.jpg$/i.test(file)) {
+          res.writeHead(404); res.end(); return true;
+        }
+        const thumbsRoot = path.resolve(baseDir, '.thumbs');
+        const target = path.resolve(thumbsRoot, cat, file);
+        if (!target.startsWith(thumbsRoot + path.sep) || !fs.existsSync(target)) {
+          res.writeHead(404); res.end(); return true;
+        }
+        const data = fs.readFileSync(target);
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Content-Length': data.length });
+        res.end(data);
         return true;
       }
       if (rota === '/api/midia/chave' && req.method === 'POST') {
@@ -41,7 +70,7 @@ export function criarMidia({ pastaDoProjeto, log = () => {} }) {
         const r = await buscar({ texto: d.texto, tipo: d.tipo === 'video' ? 'video' : 'foto', orientacao: ['vertical', 'horizontal'].includes(d.orientacao) ? d.orientacao : 'qualquer',
           bancos: Array.isArray(d.bancos) && d.bancos.length ? d.bancos : null, qtd: Math.max(6, Math.min(30, +d.qtd || 15)) });
         lembrar(r.itens);
-        json(res, 200, { ...r, itens: r.itens.map(({ url, ...resto }) => resto) }); return true; // o endereço do arquivo fica só no servidor
+        json(res, 200, { ...r, itens: r.itens.map(({ url, caminhoLocal, ...resto }) => resto) }); return true; // endereços internos ficam só no servidor
       }
       if (rota === '/api/midia/baixar' && req.method === 'POST') {
         const d = await corpo();

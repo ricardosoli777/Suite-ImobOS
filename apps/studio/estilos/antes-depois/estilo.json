@@ -1,0 +1,29 @@
+{
+  "volktraEstilo": 1,
+  "id": "antes-depois",
+  "nome": "Antes e Depois",
+  "desc": "Comparação dividida com varredura visual entre o cenário antigo (alerta) e o novo (resultado).",
+  "versao": "1.0.0",
+  "autor": "imobOS Studio",
+  "licenca": "MIT",
+  "guia": "GUIA.md",
+  "cenas": {
+    "duelo-split": "cenas/duelo-split"
+  },
+  "estilo": {
+    "paleta": "volktra",
+    "fonteTitulo": "montserrat-900.ttf",
+    "fonteTexto": "poppins-500.ttf",
+    "transicao": "corte",
+    "camera": "suave",
+    "musica": false
+  },
+  "cores": {
+    "nome": "Antes e Depois",
+    "claro": false,
+    "fundo": ["#0b0d12", "#141821"],
+    "acento": "#22c55e",
+    "acento2": "#ef4444",
+    "texto": "#ffffff"
+  }
+}

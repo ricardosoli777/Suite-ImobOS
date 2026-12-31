@@ -20,7 +20,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const AGENTE = 'VolktraEditor/1.0 (editor de video local)';
+export const pastaAcervoBroll = () => (process.env.STUDIO_ACERVO_BROLL_DIR || '').trim();
 export const BANCOS = {
+  acervo: { nome: 'Acervo local (B-rolls)', chave: false, tipos: ['video'], site: '', licenca: 'Licença Pexels (uso livre, acervo privado do servidor)' },
   pexels: { nome: 'Pexels', chave: true, tipos: ['foto', 'video'], site: 'https://www.pexels.com/api/', licenca: 'Licença Pexels (uso livre, inclusive comercial)',
     comoPegar: 'Entre em pexels.com/api, crie a conta grátis e clique em "Your API Key". Copie a chave e cole aqui.' },
   pixabay: { nome: 'Pixabay', chave: true, tipos: ['foto', 'video'], site: 'https://pixabay.com/api/docs/', licenca: 'Licença de conteúdo Pixabay (uso livre, inclusive comercial)',
@@ -28,6 +30,96 @@ export const BANCOS = {
   openverse: { nome: 'Openverse', chave: false, tipos: ['foto'], site: 'https://openverse.org', licenca: 'Creative Commons (veja o crédito)' },
   wikimedia: { nome: 'Wikimedia Commons', chave: false, tipos: ['foto'], site: 'https://commons.wikimedia.org', licenca: 'Licença livre (veja o crédito)' },
 };
+
+const normTxt = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if ((ch === ',' || ch === ';') && !inQ) {
+      out.push(cur.trim()); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function lerCreditosAcervo(baseDir) {
+  const map = new Map();
+  const arq = path.join(baseDir, 'CREDITOS.csv');
+  if (!fs.existsSync(arq)) return map;
+  try {
+    const linhas = fs.readFileSync(arq, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+    if (linhas.length < 2) return map;
+    const hdr = parseCsvLine(linhas[0]).map((h) => normTxt(h));
+    const idxArq = hdr.findIndex((h) => /arquivo|file|nome/.test(h));
+    const idxAutor = hdr.findIndex((h) => /autor|author|creator|fotografo/.test(h));
+    const idxLink = hdr.findIndex((h) => /link|url|pagina|source/.test(h));
+    for (const linha of linhas.slice(1)) {
+      const cols = parseCsvLine(linha);
+      const rawName = idxArq >= 0 ? cols[idxArq] : cols[0];
+      if (!rawName) continue;
+      const key = path.basename(rawName.replace(/\\/g, '/')).toLowerCase();
+      map.set(key, {
+        autor: idxAutor >= 0 ? (cols[idxAutor] || '') : '',
+        pagina: idxLink >= 0 ? (cols[idxLink] || '') : '',
+      });
+    }
+  } catch {}
+  return map;
+}
+
+function listarAcervoBroll() {
+  const baseDir = pastaAcervoBroll();
+  if (!baseDir || !fs.existsSync(baseDir)) return [];
+  const creditos = lerCreditosAcervo(baseDir);
+  const itens = [];
+  let cats = [];
+  try { cats = fs.readdirSync(baseDir, { withFileTypes: true }); } catch { return []; }
+  for (const ent of cats) {
+    if (!ent.isDirectory() || ent.name.startsWith('.')) continue;
+    const cat = ent.name;
+    const catDir = path.join(baseDir, cat);
+    let files = [];
+    try { files = fs.readdirSync(catDir).sort(); } catch { continue; }
+    for (const file of files) {
+      if (!/\.mp4$/i.test(file)) continue;
+      const stem = file.replace(/\.mp4$/i, '');
+      const fullPath = path.join(catDir, file);
+      const cred = creditos.get(file.toLowerCase()) || { autor: '', pagina: '' };
+      const legivel = stem.replace(/[-_]+/g, ' ').replace(/\s+\d{4,}$/, '').trim() || stem;
+      const thumbArq = path.join(baseDir, '.thumbs', cat, `${stem}.jpg`);
+      itens.push({
+        id: `${cat}__${stem}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80),
+        banco: 'acervo',
+        tipo: 'video',
+        categoria: cat,
+        nomeArq: file,
+        caminhoLocal: fullPath,
+        previa: fs.existsSync(thumbArq)
+          ? `/api/midia/acervo-thumb/${encodeURIComponent(cat)}/${encodeURIComponent(stem + '.jpg')}`
+          : '',
+        url: `acervo://${cat}/${file}`,
+        largura: 1080,
+        altura: 1920,
+        autor: cred.autor || 'Pexels',
+        autorUrl: '',
+        pagina: cred.pagina || '',
+        licenca: BANCOS.acervo.licenca,
+        ext: 'mp4',
+        descricao: `${cat.replace(/-/g, ' ')} · ${legivel}`,
+      });
+    }
+  }
+  return itens;
+}
 
 // ---------- chaves (cofre do Windows: o mesmo DPAPI da área YouTube, outro arquivo) ----------
 const pastaMidia = () => { const p = process.env.VOLKTRA_MIDIA_DADOS || path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor', 'midia'); fs.mkdirSync(p, { recursive: true }); return p; };
@@ -71,6 +163,36 @@ function melhorVideo(arqs) {
 // ---------- cada banco → lista no mesmo formato ----------
 // { id, banco, tipo, previa, url, largura, altura, duracao, autor, autorUrl, pagina, licenca, ext }
 const BUSCAR = {
+  async acervo({ texto, tipo, qtd }) {
+    if (tipo !== 'video') return [];
+    const todos = listarAcervoBroll();
+    if (!todos.length) return [];
+    const q = normTxt(texto).trim();
+    if (!q || ['*', 'todos', 'b-roll', 'broll', 'acervo'].includes(q)) {
+      const porCat = new Map();
+      for (const it of todos) {
+        if (!porCat.has(it.categoria)) porCat.set(it.categoria, []);
+        porCat.get(it.categoria).push(it);
+      }
+      const out = [];
+      const grupos = [...porCat.values()];
+      for (let i = 0; out.length < qtd && grupos.some((g) => i < g.length); i++) {
+        for (const g of grupos) if (i < g.length && out.length < qtd) out.push(g[i]);
+      }
+      return out;
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matches = todos.filter((it) => {
+      const hay = normTxt(`${it.categoria} ${it.nomeArq} ${it.descricao}`);
+      return tokens.every((tk) => hay.includes(tk));
+    });
+    if (matches.length) return matches.slice(0, qtd);
+    const parciais = todos.filter((it) => {
+      const hay = normTxt(`${it.categoria} ${it.nomeArq} ${it.descricao}`);
+      return tokens.some((tk) => tk.length >= 2 && hay.includes(tk));
+    });
+    return parciais.slice(0, qtd);
+  },
   async pexels({ texto, tipo, orientacao, qtd }, chave) {
     const ori = orientacao === 'vertical' ? '&orientation=portrait' : orientacao === 'horizontal' ? '&orientation=landscape' : '';
     const base = tipo === 'video' ? 'https://api.pexels.com/videos/search' : 'https://api.pexels.com/v1/search';
@@ -130,11 +252,19 @@ export async function buscar({ texto, tipo = 'foto', orientacao = 'qualquer', ba
   texto = String(texto || '').trim().slice(0, 100);
   if (!texto) throw new Error('Escreva o que quer buscar.');
   const chaves = await lerChaves().catch(() => ({}));
-  const usar = (bancos || Object.keys(BANCOS)).filter((b) => BANCOS[b] && BANCOS[b].tipos.includes(tipo) && (!BANCOS[b].chave || chaves[b]));
+  const acervoAtivo = Boolean(pastaAcervoBroll() && fs.existsSync(pastaAcervoBroll()));
+  const usar = (bancos || Object.keys(BANCOS)).filter((b) => {
+    if (!BANCOS[b] || !BANCOS[b].tipos.includes(tipo)) return false;
+    if (b === 'acervo') return acervoAtivo;
+    return !BANCOS[b].chave || chaves[b];
+  });
   const avisos = [];
-  if (!usar.length) return { itens: [], avisos: [tipo === 'video' ? 'Vídeos só vêm do Pexels e do Pixabay: cadastre a chave grátis de um deles.' : 'Nenhum banco ligado.'], bancos: [] };
-  const listas = await Promise.all(usar.map((b) => cache(JSON.stringify([b, texto.toLowerCase(), tipo, orientacao, qtd]), () => BUSCAR[b]({ texto, tipo, orientacao, qtd }, chaves[b]))
-    .catch((e) => { avisos.push(`${BANCOS[b].nome}: ${e.chave ? 'a chave foi recusada (confira na tela Banco de mídia)' : e.message}`); return []; })));
+  if (!usar.length) return { itens: [], avisos: [tipo === 'video' ? 'Vídeos só vêm do Acervo local, Pexels ou Pixabay: cadastre a chave grátis de um deles.' : 'Nenhum banco ligado.'], bancos: [] };
+  const listas = await Promise.all(usar.map((b) => {
+    const executar = () => BUSCAR[b]({ texto, tipo, orientacao, qtd }, chaves[b]);
+    const p = b === 'acervo' ? executar() : cache(JSON.stringify([b, texto.toLowerCase(), tipo, orientacao, qtd]), executar);
+    return p.catch((e) => { avisos.push(`${BANCOS[b].nome}: ${e.chave ? 'a chave foi recusada (confira na tela Banco de mídia)' : e.message}`); return []; });
+  }));
   const itens = [];
   for (let k = 0; k < Math.max(0, ...listas.map((l) => l.length)); k++) for (const l of listas) if (l[k]) itens.push(l[k]);
   return { itens, avisos, bancos: usar };
@@ -147,6 +277,25 @@ export async function testarChave(banco, chave) {
 /** baixa um resultado para <pasta>\materiais\ e anota o crédito; devolve o caminho relativo ("materiais/pexels-123.jpg") */
 export async function baixar(item, pasta) {
   if (!item?.url || !BANCOS[item.banco]) throw new Error('Resultado inválido.');
+  if (item.banco === 'acervo') {
+    const baseDir = pastaAcervoBroll();
+    if (!baseDir) throw new Error('Acervo local não configurado neste servidor.');
+    const base = path.resolve(baseDir);
+    const src = path.resolve(String(item.caminhoLocal || ''));
+    if (!src.startsWith(base + path.sep) || !fs.existsSync(src)) {
+      throw new Error('Arquivo do acervo local inválido ou indisponível.');
+    }
+    const ext = (String(item.ext || 'mp4').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'mp4').slice(0, 5);
+    const nome = `acervo-${String(item.id).replace(/[^\w-]/g, '').slice(0, 60)}.${ext}`;
+    const dir = path.join(pasta, 'materiais'); fs.mkdirSync(dir, { recursive: true });
+    const arq = path.join(dir, nome), rel = 'materiais/' + nome;
+    if (!fs.existsSync(arq)) fs.copyFileSync(src, arq);
+    const cred = path.join(dir, 'creditos.txt');
+    const linha = `${nome} — Vídeo de ${item.autor || 'Pexels'} (Acervo local) · ${item.licenca} · ${item.pagina || ''}`.trim();
+    const atual = fs.existsSync(cred) ? fs.readFileSync(cred, 'utf8') : '# Créditos das imagens e vídeos baixados dos bancos de mídia livre (coloque na descrição do vídeo quando a licença pedir)\n';
+    if (!atual.includes(nome + ' —')) fs.writeFileSync(cred, atual + linha + '\n');
+    return { arquivo: rel, banco: 'acervo', autor: item.autor, licenca: item.licenca, pagina: item.pagina };
+  }
   const u = new URL(item.url);
   if (u.protocol !== 'https:') throw new Error('Endereço inválido.');
   const ext = (String(item.ext || '').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg').slice(0, 5);
