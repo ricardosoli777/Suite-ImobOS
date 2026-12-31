@@ -61,6 +61,16 @@ const ZOD_MEMORY_CATEGORIES: ReadonlySet<ZodMemoryCategory> = new Set([
 const MAX_ZOD_MEMORIES_PER_USER = 40;
 const MAX_ZOD_MEMORY_CHARS = 240;
 
+export type WhatsappBriefingVault = {
+  enabled: boolean;
+  timeBrt: string;
+  phoneEnc: string | null;
+  instanceId: string;
+  lastSentDateBrt: string | null;
+  lastStatus: string | null;
+  updatedAt: string | null;
+};
+
 type CoreVaultData = {
   version: 1;
   neural: {
@@ -72,6 +82,7 @@ type CoreVaultData = {
   authStates: Record<string, CoreOidcAuthState>;
   sessions: Record<string, CoreSessionRecord>;
   zodMemories: Record<string, ZodMemoryEntry[]>;
+  whatsappBriefing?: WhatsappBriefingVault;
 };
 
 export const CORE_SESSION_IDLE_MS = 1800 * 1000; // 30 min (MP-019)
@@ -142,6 +153,15 @@ function emptyVault(): CoreVaultData {
     authStates: {},
     sessions: {},
     zodMemories: {},
+    whatsappBriefing: {
+      enabled: false,
+      timeBrt: "08:00",
+      phoneEnc: null,
+      instanceId: "",
+      lastSentDateBrt: null,
+      lastStatus: null,
+      updatedAt: null,
+    },
   };
 }
 
@@ -152,6 +172,7 @@ function loadVault(): CoreVaultData {
   }
   const raw = fs.readFileSync(filePath, "utf8");
   const parsed = JSON.parse(raw) as Partial<CoreVaultData>;
+  const wb = parsed.whatsappBriefing;
   return {
     version: 1,
     neural: {
@@ -163,6 +184,15 @@ function loadVault(): CoreVaultData {
     authStates: parsed.authStates && typeof parsed.authStates === "object" ? { ...parsed.authStates } : {},
     sessions: parsed.sessions && typeof parsed.sessions === "object" ? { ...parsed.sessions } : {},
     zodMemories: parsed.zodMemories && typeof parsed.zodMemories === "object" ? { ...parsed.zodMemories } : {},
+    whatsappBriefing: {
+      enabled: Boolean(wb?.enabled),
+      timeBrt: typeof wb?.timeBrt === "string" && /^\d{2}:\d{2}$/.test(wb.timeBrt) ? wb.timeBrt : "08:00",
+      phoneEnc: typeof wb?.phoneEnc === "string" ? wb.phoneEnc : null,
+      instanceId: typeof wb?.instanceId === "string" ? wb.instanceId : "",
+      lastSentDateBrt: typeof wb?.lastSentDateBrt === "string" ? wb.lastSentDateBrt : null,
+      lastStatus: typeof wb?.lastStatus === "string" ? wb.lastStatus : null,
+      updatedAt: typeof wb?.updatedAt === "string" ? wb.updatedAt : null,
+    },
   };
 }
 
@@ -579,4 +609,92 @@ export function clearZodMemories(ownerKey: string): number {
   delete vault.zodMemories[ownerKey];
   saveVault(vault);
   return current.length;
+}
+
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D+/g, "");
+  return digits.length >= 4 ? `…${digits.slice(-4)}` : "";
+}
+
+export function getWhatsappBriefingPhone(): string | null {
+  const vault = loadVault();
+  const enc = vault.whatsappBriefing?.phoneEnc;
+  if (!enc) return null;
+  try {
+    return decryptSecret(enc);
+  } catch {
+    return null;
+  }
+}
+
+export function getWhatsappBriefingConfig(): {
+  enabled: boolean;
+  timeBrt: string;
+  hasPhone: boolean;
+  maskedPhone: string;
+  instanceId: string;
+  lastSentDateBrt: string | null;
+  lastStatus: string | null;
+  updatedAt: string | null;
+} {
+  const vault = loadVault();
+  const wb = vault.whatsappBriefing ?? emptyVault().whatsappBriefing!;
+  let maskedPhone = "";
+  if (wb.phoneEnc) {
+    try {
+      maskedPhone = maskPhone(decryptSecret(wb.phoneEnc));
+    } catch {
+      maskedPhone = "";
+    }
+  }
+  return {
+    enabled: Boolean(wb.enabled),
+    timeBrt: wb.timeBrt || "08:00",
+    hasPhone: Boolean(wb.phoneEnc && maskedPhone),
+    maskedPhone,
+    instanceId: wb.instanceId || "",
+    lastSentDateBrt: wb.lastSentDateBrt ?? null,
+    lastStatus: wb.lastStatus ?? null,
+    updatedAt: wb.updatedAt ?? null,
+  };
+}
+
+export function saveWhatsappBriefingConfig(patch: {
+  enabled?: boolean;
+  timeBrt?: string;
+  phone?: string;
+  clearPhone?: boolean;
+  instanceId?: string;
+}) {
+  const vault = loadVault();
+  const cur = vault.whatsappBriefing ?? emptyVault().whatsappBriefing!;
+  if (patch.enabled !== undefined) cur.enabled = Boolean(patch.enabled);
+  if (patch.timeBrt !== undefined && /^\d{2}:\d{2}$/.test(patch.timeBrt.trim())) {
+    const [hh, mm] = patch.timeBrt.trim().split(":").map(Number);
+    if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) cur.timeBrt = patch.timeBrt.trim();
+  }
+  if (patch.instanceId !== undefined) cur.instanceId = patch.instanceId.trim().slice(0, 80);
+  if (patch.clearPhone) {
+    cur.phoneEnc = null;
+  } else if (patch.phone !== undefined && patch.phone.trim()) {
+    const digits = patch.phone.replace(/\D+/g, "");
+    if (digits.length < 10 || digits.length > 15) {
+      throw new Error("Telefone inválido (use código do país + DDD + número).");
+    }
+    cur.phoneEnc = encryptSecret(digits);
+  }
+  cur.updatedAt = new Date().toISOString();
+  vault.whatsappBriefing = cur;
+  saveVault(vault);
+  return getWhatsappBriefingConfig();
+}
+
+export function markWhatsappBriefingSent(dateBrt: string, status: string): void {
+  const vault = loadVault();
+  const cur = vault.whatsappBriefing ?? emptyVault().whatsappBriefing!;
+  cur.lastSentDateBrt = dateBrt;
+  cur.lastStatus = status.slice(0, 120);
+  cur.updatedAt = new Date().toISOString();
+  vault.whatsappBriefing = cur;
+  saveVault(vault);
 }

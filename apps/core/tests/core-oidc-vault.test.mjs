@@ -15,12 +15,15 @@ import {
   getNeuralPublicConfig,
   getSavedGeminiApiKey,
   getValidCoreSession,
+  getWhatsappBriefingConfig,
+  getWhatsappBriefingPhone,
   listZodMemories,
   maskApiKey,
   removeZodMemory,
   resolveBoundCoreIdentity,
   revokeCoreSessionsBySubject,
   saveNeuralConfig,
+  saveWhatsappBriefingConfig,
   saveZodMemory,
   signVaultCookie,
   verifyVaultCookie,
@@ -224,5 +227,24 @@ test("memória persistente do Zod salva, deduplica, remove e sobrevive entre lei
     const cleared = clearZodMemories(owner);
     assert.equal(cleared, 1);
     assert.deepEqual(listZodMemories(owner), []);
+  });
+});
+
+test("whatsappBriefing cifra telefone em AES-256-GCM e expõe apenas máscara", async () => {
+  await withTempVault((dir) => {
+    const saved = saveWhatsappBriefingConfig({
+      enabled: true,
+      timeBrt: "07:30",
+      phone: "+55 (11) 98765-4321",
+      instanceId: "RamonSDR",
+    });
+    assert.equal(saved.enabled, true);
+    assert.equal(saved.timeBrt, "07:30");
+    assert.equal(saved.hasPhone, true);
+    assert.equal(saved.maskedPhone, "…4321");
+    assert.equal(getWhatsappBriefingPhone(), "5511987654321");
+    const raw = fs.readFileSync(path.join(dir, "core-vault.json"), "utf8");
+    assert.equal(raw.includes("987654321"), false);
+    assert.equal(getWhatsappBriefingConfig().maskedPhone, "…4321");
   });
 });

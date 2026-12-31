@@ -200,3 +200,43 @@ def test_ads_summary_unconfigured_instance(client, monkeypatch):
     data = resp.json()
     assert data["configurado"] is False
     assert data["disponivel"] is True
+
+
+def test_owner_notification_auth_single_phone_masking_and_rate_limit(client, monkeypatch):
+    import main
+
+    main._reset_owner_notify_limit()
+    monkeypatch.delenv("IMOBOS_STATUS_TOKEN", raising=False)
+    monkeypatch.delenv("IMOBOS_STATUS_TOKEN_FILE", raising=False)
+    assert client.post("/imobos/v1/owner-notification", json={}).status_code == 503
+    assert client.get("/imobos/v1/whatsapp-instances").status_code == 503
+
+    monkeypatch.setenv("IMOBOS_STATUS_TOKEN", "test-mobo-token-value")
+    hdr = {"Authorization": "Bearer test-mobo-token-value"}
+    assert client.post("/imobos/v1/owner-notification", json={"phone": "5511999998888", "text": "oi"}).status_code == 401
+
+    fake_insts = {
+        "inst-1": {"provider": "evolution", "name": "Comercial", "api_url": "http://evo:4000", "api_key": "secret-evo-key"}
+    }
+    with patch.dict(main.instances, fake_insts, clear=True):
+        lst = client.get("/imobos/v1/whatsapp-instances", headers=hdr)
+        assert lst.status_code == 200
+        assert "secret-evo-key" not in json.dumps(lst.json())
+        assert lst.json()["instances"][0]["id"] == "inst-1"
+
+        bad = client.post("/imobos/v1/owner-notification", headers=hdr, json={"phone": "5511999998888,5511888887777", "text": "oi"})
+        assert bad.status_code == 400
+
+        with patch.object(main, "send_whatsapp_message", return_value=(True, "ok")) as mock_send:
+            ok = client.post("/imobos/v1/owner-notification", headers=hdr, json={"phone": "+55 (11) 99999-4321", "text": "Resumo teste"})
+            assert ok.status_code == 200
+            raw = json.dumps(ok.json())
+            assert "999994321" not in raw
+            assert "secret-evo-key" not in raw
+            assert ok.json()["masked_phone"] == "…4321"
+            assert mock_send.call_count == 1
+
+            for _ in range(9):
+                assert client.post("/imobos/v1/owner-notification", headers=hdr, json={"phone": "5511999994321", "text": "x"}).status_code == 200
+            limited = client.post("/imobos/v1/owner-notification", headers=hdr, json={"phone": "5511999994321", "text": "x"})
+            assert limited.status_code == 429

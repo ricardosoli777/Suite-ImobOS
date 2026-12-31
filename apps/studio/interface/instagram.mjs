@@ -917,10 +917,59 @@ export function criarInstagram({
     };
   }
 
+  async function aprovarItem(id, d = {}) {
+    const fila = lerFila();
+    const item = fila.find((it) => it.id === id);
+    if (!item) throw Object.assign(new Error('Publicação não encontrada.'), { statusCode: 404 });
+    const midia = coletarMidiaProjeto(item.projetoId);
+    if (!midia) throw Object.assign(new Error('Mídia do projeto não encontrada.'), { statusCode: 404 });
+    const cfg = lerConfig();
+    const chave = await lerChave();
+    if (!chave) throw Object.assign(new Error('Conecte sua chave do Zernio antes de aprovar.'), { statusCode: 400 });
+
+    if (d.legenda !== undefined) item.legenda = String(d.legenda).trim();
+    if (d.accountId) item.accountId = String(d.accountId).trim();
+    if (!item.accountId) item.accountId = cfg.contaPadraoId || '';
+    if (!item.accountId) throw Object.assign(new Error('Selecione a conta do Instagram.'), { statusCode: 400 });
+    const contaObj = (cfg.contasCache || []).find((c) => c.id === item.accountId);
+    if (contaObj) item.username = contaObj.username;
+
+    item.modoEnvio = d.modoEnvio === 'agora' ? 'agora' : 'agendar';
+    item.agendadoPara = item.modoEnvio === 'agora'
+      ? ''
+      : (String(d.agendadoPara || '').trim() || item.agendadoPara || proximoHorarioLivre(cfg, fila));
+
+    const valid = validarLegendaInstagram(item.legenda, {
+      fila,
+      accountId: item.accountId,
+      ignorarId: item.id,
+      exigirUnica24h: true,
+    });
+    if (!valid.ok) throw Object.assign(new Error(valid.erro), { statusCode: 400 });
+    item.legendaHash = valid.hash;
+    item.erro = null;
+
+    try {
+      const resZ = await despacharParaZernio({ apiKey: chave, item, midia });
+      item.zernioPostId = resZ.postId;
+      item.status = resZ.status;
+      item.atualizadoEm = new Date().toISOString();
+      gravarFila(fila);
+      return item;
+    } catch (err) {
+      item.status = 'erro';
+      item.erro = err.message;
+      item.atualizadoEm = new Date().toISOString();
+      gravarFila(fila);
+      throw Object.assign(new Error(err.message), { statusCode: 400 });
+    }
+  }
+
   return {
     rotas,
     rotasPublicas,
     aoTerminarProjeto,
+    aprovarItem,
     resumoOperacional,
     gerarTokenMidia,
     verificarTokenMidia,

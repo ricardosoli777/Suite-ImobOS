@@ -539,6 +539,27 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
           : [stderr, e.resultado?.texto].filter(Boolean).join('\n') || `código ${codigo}`);
       }
       etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
+      const deveRetentarAuto = e.status === 'erro' && !e.cancelado && !e.ajuste && !r.limite && (e.tentativasAuto || 0) < 1;
+      if (deveRetentarAuto) {
+        e.tentativasAuto = (e.tentativasAuto || 0) + 1;
+        etapa(e, 'sistema', 'Tentando novamente automaticamente (1/1) em 15s após falha transitória…');
+        gravar(id);
+        atualizarPedido(id, 'erro');
+        setTimeout(() => {
+          try {
+            const cur = ler(id);
+            if (!cur || cur.status !== 'erro' || cur.cancelado) return;
+            cur.status = 'na-fila';
+            cur.erro = null;
+            fila.push(id);
+            gravar(id);
+            atualizarPedido(id, 'na-fila');
+            proximo();
+          } catch {}
+        }, 15_000).unref();
+        proximo();
+        return;
+      }
       try { opcoes.aoTerminar?.(id, e, { etapa: (t) => etapa(e, 'sistema', t) }); } catch (err) { etapa(e, 'sistema', 'Aviso: ' + err.message); }
       if (!e.cancelado) avisarWindows(e.status === 'pronto' ? `${(opcoes.textoPronto || 'Vídeo pronto!').replace(/!$/, '')}: ${tituloDo(pasta(id))}` : `Parou: ${tituloDo(pasta(id))}`,
         e.status === 'pronto' ? 'Abra o imobOS Studio para conferir.' : e.erro || 'Abra o imobOS Studio para ver o que houve.');

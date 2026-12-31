@@ -188,3 +188,41 @@ test('sincronizarProjeto cria árvore de pastas com cache, faz upload resumable 
 
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('limparProjetosAntigosConfirmados remove apenas mídia pesada após backup confirmado e ignora projetos em uso', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gd-clean-'));
+  const gdDir = path.join(dir, 'gdrive');
+  fs.mkdirSync(gdDir, { recursive: true });
+  const oldProj = path.join(dir, 'video-old');
+  const busyProj = path.join(dir, 'video-busy');
+  fs.mkdirSync(oldProj, { recursive: true });
+  fs.mkdirSync(busyProj, { recursive: true });
+  fs.writeFileSync(path.join(oldProj, 'pedido.json'), '{}');
+  fs.writeFileSync(path.join(oldProj, 'roteiro.txt'), 'ok');
+  fs.writeFileSync(path.join(oldProj, 'video_editado.mp4'), Buffer.alloc(2048));
+  fs.writeFileSync(path.join(busyProj, 'video_editado.mp4'), Buffer.alloc(2048));
+  const oldTime = new Date('2026-12-01T12:00:00Z');
+  fs.utimesSync(oldProj, oldTime, oldTime);
+  fs.utimesSync(busyProj, oldTime, oldTime);
+  fs.writeFileSync(path.join(gdDir, 'historico.json'), JSON.stringify([
+    { projetoId: 'old', status: 'enviado', driveFolderUrl: 'https://drive.google.com/drive/folders/123', pastaDestino: 'imobOS Studio / Vídeos', criadoEm: oldTime.toISOString() },
+    { projetoId: 'busy', status: 'enviado', driveFolderUrl: 'https://drive.google.com/drive/folders/456', pastaDestino: 'imobOS Studio / Vídeos', criadoEm: oldTime.toISOString() },
+  ]));
+
+  const gd = criarGDrive({
+    pastaDados: gdDir,
+    pastaDoProjeto: (id) => path.join(dir, `video-${id}`),
+    cofre: criarCofreMemoria(),
+    obterProjetosEmUso: () => new Set(['busy']),
+  });
+  const res = gd.limparProjetosAntigosConfirmados({ dias: 14, agoraMs: Date.parse('2026-12-31T12:00:00Z') });
+  assert.equal(res.projetosLimpos, 1);
+  assert.equal(res.arquivosRemovidos, 1);
+  assert.equal(res.bytesLiberados, 2048);
+  assert.equal(fs.existsSync(path.join(oldProj, 'video_editado.mp4')), false);
+  assert.equal(fs.existsSync(path.join(oldProj, 'pedido.json')), true);
+  assert.equal(fs.existsSync(path.join(oldProj, 'roteiro.txt')), true);
+  assert.equal(fs.existsSync(path.join(oldProj, 'drive-backup.json')), true);
+  assert.equal(fs.existsSync(path.join(busyProj, 'video_editado.mp4')), true);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

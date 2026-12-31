@@ -10,8 +10,9 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { PASTA_APP } from './janela.mjs';
 import { validarLegendaInstagram } from './instagram.mjs';
+import { criarCofre } from './youtube/cofre.mjs';
 
-const TIPOS_FONTE = new Set(['youtube-canal', 'youtube-busca', 'link-publico', 'pauta']);
+const TIPOS_FONTE = new Set(['youtube-canal', 'youtube-busca', 'instagram-perfil', 'link-publico', 'pauta']);
 const MAX_HISTORICO = 60;
 const MAX_USADOS = 250;
 
@@ -194,14 +195,73 @@ export function criarRadarCron({
   visuais = async () => ({ ESTILO_PADRAO: 'volktra' }),
   slug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
   fetchImpl = globalThis.fetch,
+  cofreMeta = null,
   agora = () => new Date(),
   log = () => {},
 } = {}) {
   const arqConfig = path.join(pastaDados, 'config.json');
   const arqHist = path.join(pastaDados, 'historico.json');
+  const metaVault = cofreMeta || criarCofre({
+    arquivo: path.join(pastaDados, 'meta-cofre.dat'),
+    area: 'Radar Meta',
+    entropia: 'imobOS-Studio-Radar-Meta-v1',
+  });
   let rodando = false;
   let timer = null;
   let ultimoStatusTexto = '';
+
+  async function lerCredenciaisMeta() {
+    try {
+      const d = await metaVault.ler('credenciais');
+      const metaToken = String(d?.metaToken || '').trim();
+      const igBusinessId = String(d?.igBusinessId || '').trim();
+      return {
+        metaToken,
+        igBusinessId,
+        conectado: Boolean(metaToken && igBusinessId),
+        igBusinessIdMascara: igBusinessId ? `…${igBusinessId.slice(-4)}` : '',
+      };
+    } catch {
+      return { metaToken: '', igBusinessId: '', conectado: false, igBusinessIdMascara: '' };
+    }
+  }
+
+  async function coletarInstagramBusinessDiscovery(handleRaw, creds) {
+    const cleanHandle = String(handleRaw || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
+    if (!cleanHandle) return [];
+    const fields = `business_discovery.username(${cleanHandle}){username,followers_count,media.limit(10){id,caption,like_count,comments_count,media_type,permalink,timestamp}}`;
+    const url = `https://graph.facebook.com/v22.0/${encodeURIComponent(creds.igBusinessId)}?fields=${encodeURIComponent(fields)}`;
+    const r = await fetchImpl(url, {
+      headers: { Authorization: `Bearer ${creds.metaToken}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(12_000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const det = String(d?.error?.message || `HTTP ${r.status}`).replace(/EAA[0-9A-Za-z_-]+/g, '[redacted]').slice(0, 140);
+      throw new Error(`Business Discovery falhou para @${cleanHandle}: ${det}`);
+    }
+    const bd = d?.business_discovery || {};
+    const followers = Number(bd.followers_count || 0);
+    const items = Array.isArray(bd?.media?.data) ? bd.media.data : [];
+    return items.map((m) => {
+      const likes = Number(m.like_count || 0);
+      const comments = Number(m.comments_count || 0);
+      const caption = String(m.caption || '').trim();
+      const titulo = caption.split('\n')[0].trim().slice(0, 90) || `Post @${bd.username || cleanHandle}`;
+      return {
+        refKey: `ig:${String(m.id || '')}`,
+        plataforma: 'Instagram',
+        titulo,
+        canal: `@${bd.username || cleanHandle}`,
+        link: String(m.permalink || ''),
+        publicadoEm: String(m.timestamp || ''),
+        descricao: caption.slice(0, 400),
+        views: likes + comments * 5,
+        likes: Number.isFinite(likes) ? likes : null,
+        outlier: followers > 0 ? Number(((likes / followers) * 100).toFixed(2)) : null,
+      };
+    }).filter((x) => x.refKey !== 'ig:');
+  }
 
   function lerConfig() {
     const raw = lerJsonSeguro(arqConfig, {});
@@ -323,6 +383,14 @@ export function criarRadarCron({
               fonteId: f.id,
             });
           }
+        } else if (f.tipo === 'instagram-perfil') {
+          const creds = await lerCredenciaisMeta();
+          if (!creds.conectado) {
+            avisos.push(`Configure Token Meta + IG Business ID em Radar & Cron para monitorar @${String(f.valor || '').replace(/^@+/, '')} via Business Discovery.`);
+            continue;
+          }
+          const items = await coletarInstagramBusinessDiscovery(f.valor, creds);
+          for (const it of items) candidatas.push({ ...it, fonteId: f.id });
         } else if (f.tipo === 'link-publico') {
           if (!infoLink) { avisos.push(`Leitura de link ("${f.rotulo}") indisponível neste ambiente.`); continue; }
           const info = await infoLink(f.valor);
@@ -465,8 +533,9 @@ export function criarRadarCron({
         orientacao: 'vertical',
         roteiro: sec.roteiro,
         musica: null,
-        plataformas: ['instagram'],
+        plataformas: ['instagram', ...(destino !== 'carrossel' && cfg.youtubeUploadAutomatico ? ['youtube'] : [])],
         instagramAuto: true,
+        ...(destino !== 'carrossel' && cfg.youtubeUploadAutomatico ? { youtubeAuto: true } : {}),
         ...(destino === 'carrossel' ? {
           tipo: 'carrossel',
           formatoPost: 'feed',
@@ -638,6 +707,51 @@ export function criarRadarCron({
     };
   }
 
+  function atualizarConfig(d = {}) {
+    const atual = lerConfig();
+    const next = {
+      ...atual,
+      ...(d.ativo !== undefined ? { ativo: Boolean(d.ativo) } : {}),
+      ...(d.modoPublicacao && ['aprovacao', 'piloto-automatico'].includes(d.modoPublicacao) ? { modoPublicacao: d.modoPublicacao } : {}),
+      ...(d.formato && ['video', 'carrossel', 'alternar'].includes(d.formato) ? { formato: d.formato } : {}),
+      ...(Array.isArray(d.diasSemana) ? { diasSemana: [...new Set(d.diasSemana.map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort() } : {}),
+      ...(Array.isArray(d.horarios) ? { horarios: [...new Set(d.horarios.map((h) => String(h || '').trim()).filter((h) => parseHorarioMin(h) !== null))].sort() } : {}),
+      ...(d.maxPorDia !== undefined ? { maxPorDia: Math.max(1, Math.min(6, Number(d.maxPorDia) || 2)) } : {}),
+      ...(d.minViews !== undefined ? { minViews: Math.max(0, Math.min(100_000_000, Number(d.minViews) || 0)) } : {}),
+      ...(d.minOutlier !== undefined ? { minOutlier: Math.max(0, Math.min(1000, Number(d.minOutlier) || 0)) } : {}),
+      ...(d.palavrasChavePerfil !== undefined ? { palavrasChavePerfil: String(d.palavrasChavePerfil || '').slice(0, 300) } : {}),
+      ...(d.nicho !== undefined ? { nicho: String(d.nicho || '').trim().slice(0, 180) } : {}),
+      ...(d.publico !== undefined ? { publico: String(d.publico || '').trim().slice(0, 180) } : {}),
+      ...(d.tom !== undefined ? { tom: String(d.tom || '').trim().slice(0, 180) } : {}),
+      ...(d.chamada !== undefined ? { chamada: String(d.chamada || '').trim().slice(0, 180) } : {}),
+      ...(d.modeloIA !== undefined ? { modeloIA: String(d.modeloIA || '').trim().slice(0, 80) } : {}),
+      ...(d.youtubeUploadAutomatico !== undefined ? { youtubeUploadAutomatico: Boolean(d.youtubeUploadAutomatico) } : {}),
+      ...(d.receitaFabrica && typeof d.receitaFabrica === 'object' ? { receitaFabrica: { ...atual.receitaFabrica, ...d.receitaFabrica } } : {}),
+      ...(Array.isArray(d.fontes) ? { fontes: normalizarFontes(d.fontes) } : {}),
+    };
+    if (!next.diasSemana.length) next.diasSemana = CONFIG_RADAR_PADRAO.diasSemana;
+    if (!next.horarios.length) next.horarios = CONFIG_RADAR_PADRAO.horarios;
+    return gravarConfig(next);
+  }
+
+  function adicionarFonte(fonte = {}) {
+    const tipo = String(fonte.tipo || '').trim();
+    const valor = String(fonte.valor || '').trim().slice(0, 400);
+    if (!TIPOS_FONTE.has(tipo) || !valor) {
+      throw new Error('Fonte inválida: informe tipo (youtube-canal, youtube-busca, instagram-perfil, link-publico ou pauta) e valor.');
+    }
+    const atual = lerConfig();
+    const item = {
+      id: `src-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      tipo,
+      valor,
+      rotulo: String(fonte.rotulo || valor).trim().slice(0, 90),
+      ativo: fonte.ativo !== false,
+    };
+    const next = atualizarConfig({ fontes: [...atual.fontes, item] });
+    return { fonte: item, config: next };
+  }
+
   async function rotas(req, res, rota, url, { json, lerCorpo }) {
     if (!rota.startsWith('/api/radar/')) return false;
     const corpo = async () => JSON.parse((await lerCorpo(req, 120_000)) || '{}');
@@ -646,6 +760,7 @@ export function criarRadarCron({
         const cfg = lerConfig();
         const hist = lerHistorico();
         const brt = partesBrt(agora());
+        const meta = await lerCredenciaisMeta();
         json(res, 200, {
           config: cfg,
           rodando,
@@ -653,6 +768,7 @@ export function criarRadarCron({
           hoje: brt.data,
           criadosHoje: contarExecucoesHoje(hist, brt.data),
           proximaExecucao: calcularProximaExecucao(cfg),
+          metaBusinessDiscovery: { conectado: meta.conectado, igBusinessIdMascara: meta.igBusinessIdMascara },
           historico: [...hist.execucoes].reverse().slice(0, 30),
         }, { 'Cache-Control': 'no-store' });
         return true;
@@ -660,30 +776,27 @@ export function criarRadarCron({
 
       if (rota === '/api/radar/config' && req.method === 'POST') {
         const d = await corpo();
-        const atual = lerConfig();
-        const next = {
-          ...atual,
-          ...(d.ativo !== undefined ? { ativo: Boolean(d.ativo) } : {}),
-          ...(d.modoPublicacao && ['aprovacao', 'piloto-automatico'].includes(d.modoPublicacao) ? { modoPublicacao: d.modoPublicacao } : {}),
-          ...(d.formato && ['video', 'carrossel', 'alternar'].includes(d.formato) ? { formato: d.formato } : {}),
-          ...(Array.isArray(d.diasSemana) ? { diasSemana: [...new Set(d.diasSemana.map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort() } : {}),
-          ...(Array.isArray(d.horarios) ? { horarios: [...new Set(d.horarios.map((h) => String(h || '').trim()).filter((h) => parseHorarioMin(h) !== null))].sort() } : {}),
-          ...(d.maxPorDia !== undefined ? { maxPorDia: Math.max(1, Math.min(6, Number(d.maxPorDia) || 2)) } : {}),
-          ...(d.minViews !== undefined ? { minViews: Math.max(0, Math.min(100_000_000, Number(d.minViews) || 0)) } : {}),
-          ...(d.minOutlier !== undefined ? { minOutlier: Math.max(0, Math.min(1000, Number(d.minOutlier) || 0)) } : {}),
-          ...(d.palavrasChavePerfil !== undefined ? { palavrasChavePerfil: String(d.palavrasChavePerfil || '').slice(0, 300) } : {}),
-          ...(d.nicho !== undefined ? { nicho: String(d.nicho || '').trim().slice(0, 180) } : {}),
-          ...(d.publico !== undefined ? { publico: String(d.publico || '').trim().slice(0, 180) } : {}),
-          ...(d.tom !== undefined ? { tom: String(d.tom || '').trim().slice(0, 180) } : {}),
-          ...(d.chamada !== undefined ? { chamada: String(d.chamada || '').trim().slice(0, 180) } : {}),
-          ...(d.modeloIA !== undefined ? { modeloIA: String(d.modeloIA || '').trim().slice(0, 80) } : {}),
-          ...(d.receitaFabrica && typeof d.receitaFabrica === 'object' ? { receitaFabrica: { ...atual.receitaFabrica, ...d.receitaFabrica } } : {}),
-          ...(Array.isArray(d.fontes) ? { fontes: normalizarFontes(d.fontes) } : {}),
-        };
-        if (!next.diasSemana.length) next.diasSemana = CONFIG_RADAR_PADRAO.diasSemana;
-        if (!next.horarios.length) next.horarios = CONFIG_RADAR_PADRAO.horarios;
-        gravarConfig(next);
+        const next = atualizarConfig(d);
         json(res, 200, { ok: true, config: next, proximaExecucao: calcularProximaExecucao(next) });
+        return true;
+      }
+
+      if (rota === '/api/radar/meta-credenciais' && req.method === 'POST') {
+        const d = await corpo();
+        const metaToken = String(d.metaToken || '').trim();
+        const igBusinessId = String(d.igBusinessId || '').trim().replace(/\D+/g, '');
+        if (!metaToken || !igBusinessId) {
+          json(res, 400, { erro: 'Informe o Token Meta e o IG Business ID numérico.' });
+          return true;
+        }
+        await metaVault.gravar('credenciais', { metaToken, igBusinessId });
+        json(res, 200, { ok: true, conectado: true, igBusinessIdMascara: `…${igBusinessId.slice(-4)}` }, { 'Cache-Control': 'no-store' });
+        return true;
+      }
+
+      if (rota === '/api/radar/meta-credenciais' && req.method === 'DELETE') {
+        await metaVault.apagar('credenciais').catch(() => {});
+        json(res, 200, { ok: true, conectado: false });
         return true;
       }
 
@@ -733,6 +846,8 @@ export function criarRadarCron({
     iniciarTimer,
     pararTimer,
     resumoOperacional,
+    atualizarConfig,
+    adicionarFonte,
     lerConfig,
     gravarConfig,
     lerHistorico,

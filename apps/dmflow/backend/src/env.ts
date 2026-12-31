@@ -29,6 +29,8 @@ const schema = z.object({
   OIDC_CLIENT_ID: z.string().default(""),
   OIDC_CLIENT_SECRET: z.string().default(""),
   OIDC_REDIRECT_URI: z.string().default(""),
+  IMOBOS_STATUS_TOKEN: z.string().default(""),
+  IMOBOS_STATUS_TOKEN_FILE: z.string().default(""),
 });
 
 const configured = schema.parse(process.env);

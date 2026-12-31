@@ -30,11 +30,19 @@ test("NEURAL_SYSTEM_INSTRUCTION cobre persona Mobo para Ricardo (senhor), memór
   assert.match(neuralConfigSource, /consultar_desempenho_anuncios/);
   assert.match(neuralConfigSource, /consultar_publicacoes_conteudo/);
   assert.match(neuralConfigSource, /consultar_briefing_executivo/);
-  assert.match(neuralConfigSource, /\/flows/);
+  assert.match(neuralConfigSource, /consultar_youtube/);
+  assert.match(neuralConfigSource, /criar_criativo_studio/);
+  assert.match(neuralConfigSource, /gerenciar_radar_studio/);
+  assert.match(neuralConfigSource, /aprovar_ou_agendar_post/);
+  assert.match(neuralConfigSource, /criar_rascunho_fluxo_dmflow/);
+  assert.match(neuralConfigSource, /propor_acao_madison/);
+  assert.match(neuralConfigSource, /enviar_resumo_whatsapp/);
+  assert.match(neuralConfigSource, /relatório de hoje/);
+  assert.match(neuralConfigSource, /TUDO o que está programado/);
   assert.match(neuralConfigSource, /dmflow/);
   assert.match(neuralConfigSource, /aprovação humana/);
   assert.match(neuralConfigSource, /nova aba separada/);
-  assert.match(neuralConfigSource, /nunca diga que já criou o fluxo/);
+  assert.match(neuralConfigSource, /Nunca diga que o fluxo já está ativo/);
   assert.match(neuralConfigSource, /consultar_status_suite/);
   assert.match(neuralConfigSource, /consultar_fonte_dados/);
 });
@@ -52,6 +60,7 @@ test("resolveModuleSubroute e resolveCoreSectionNav retornam caminhos verificado
   assert.equal(resolveModuleSubroute("klead", "fontes_de_dados"), "settings/meta");
   assert.equal(resolveModuleSubroute("studio", "instagram"), "#instagram");
   assert.equal(resolveModuleSubroute("studio", "radar"), "#radar");
+  assert.equal(resolveModuleSubroute("studio", "youtube"), "#youtube");
   assert.equal(resolveModuleSubroute("studio", "gdrive"), "#gdrive");
   assert.deepEqual(resolveCoreSectionNav("core", "conexoes"), {
     navId: "connections",
@@ -67,7 +76,7 @@ test("NEURAL_FUNCTION_DECLARATIONS inclui novas seções e ferramentas operacion
   const abrir = NEURAL_FUNCTION_DECLARATIONS.find((fn) => fn.name === "abrir_modulo");
   assert.ok(abrir);
   const secoes = abrir.parameters.properties.secao.enum;
-  for (const esperada of ["fluxos", "gatilhos", "regras", "chat", "contas_anuncio", "roleta", "instagram", "radar", "gdrive", "conexoes", "configuracoes"]) {
+  for (const esperada of ["fluxos", "gatilhos", "regras", "chat", "contas_anuncio", "roleta", "instagram", "radar", "youtube", "gdrive", "conexoes", "configuracoes"]) {
     assert.ok(secoes.includes(esperada), `seção ausente no enum: ${esperada}`);
   }
   for (const tool of [
@@ -75,6 +84,13 @@ test("NEURAL_FUNCTION_DECLARATIONS inclui novas seções e ferramentas operacion
     "consultar_desempenho_anuncios",
     "consultar_publicacoes_conteudo",
     "consultar_briefing_executivo",
+    "consultar_youtube",
+    "criar_criativo_studio",
+    "gerenciar_radar_studio",
+    "aprovar_ou_agendar_post",
+    "criar_rascunho_fluxo_dmflow",
+    "propor_acao_madison",
+    "enviar_resumo_whatsapp",
     "registrar_aprendizado",
     "remover_aprendizado",
   ]) {
@@ -82,19 +98,19 @@ test("NEURAL_FUNCTION_DECLARATIONS inclui novas seções e ferramentas operacion
   }
 });
 
-test("buildOpenModuleObservation usa Mobo e avisa ausência de escrita direta no DMFlow", () => {
+test("buildOpenModuleObservation usa Mobo e orienta uso de criar_rascunho_fluxo_dmflow", () => {
   const obs = buildOpenModuleObservation("dmflow", "fluxos", true);
-  assert.match(obs, /Criador com IA|Criar com IA/);
-  assert.match(obs, /Mobo/);
-  assert.match(obs, /não cria fluxos diretamente/);
+  assert.match(obs, /criar_rascunho_fluxo_dmflow/);
+  assert.match(obs, /draft/);
   const obsBlocked = buildOpenModuleObservation("dmflow", "fluxos", false);
   assert.match(obsBlocked, /bloqueou a nova aba/);
-  assert.match(obsBlocked, /não cria fluxos diretamente/);
 });
 
-test("NeuralCommandCenter removeu o botão Testar com microfone", () => {
+test("NeuralCommandCenter removeu o botão Testar com microfone e a faixa neural-alerts-strip", () => {
   assert.equal(commandCenterSource.includes("Testar com microfone"), false);
   assert.equal(commandCenterSource.includes("startMicPreview"), false);
+  assert.equal(commandCenterSource.includes("neural-alerts-strip"), false);
+  assert.equal(commandCenterSource.includes("proactiveAlerts"), false);
 });
 
 test("NeuralCommandCenter aplica fundo discreto Japão samurai (mobo_edo_bg.jpg) e halo celestial", () => {

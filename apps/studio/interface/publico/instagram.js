@@ -3,6 +3,7 @@ const IG = (() => {
   let status = null;
   let projetos = [];
   let publicacoes = [];
+  let calendario = [];
   let msg = '';
   let msgTipo = '';
   let ocupado = false;
@@ -37,14 +38,16 @@ const IG = (() => {
   }
 
   async function carregarTudo(sincronizar = false) {
-    const [st, pr, pub] = await Promise.all([
+    const [st, pr, pub, cal] = await Promise.all([
       apiJson('/api/instagram/status').catch(() => ({ conectado: false, contas: [], config: { modo: 'aprovacao', diasSemana: [1, 2, 3, 4, 5], horarios: ['10:00', '18:00'] }, proximoSlot: '' })),
       apiJson('/api/instagram/projetos-prontos').catch(() => []),
       apiJson(`/api/instagram/publicacoes${sincronizar ? '?sincronizar=1' : ''}`).catch(() => []),
+      apiJson('/api/calendario-unificado?dias=7').catch(() => null),
     ]);
     status = st;
     projetos = Array.isArray(pr) ? pr : [];
     publicacoes = Array.isArray(pub) ? pub : [];
+    calendario = Array.isArray(cal?.dias) ? cal.dias : [];
     if (!composer.accountId && st.config?.contaPadraoId) composer.accountId = st.config.contaPadraoId;
     if (!composer.agendadoPara && st.proximoSlot) composer.agendadoPara = st.proximoSlot.slice(0, 16);
     if (!composer.projetoId && projetos.length) {
@@ -145,6 +148,24 @@ const IG = (() => {
           </div>
         </div>
       </div>
+
+      ${calendario.length ? `
+        <div class="ig-card" style="margin-bottom:16px">
+          <div class="ig-card-cab">
+            <h2>Calendário semanal (IG · YT Shorts · Drive)</h2>
+            <span class="dica" style="margin:0">Próximos ${calendario.length} dias</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+            ${calendario.map((dia) => `
+              <div style="padding:9px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.02);font-size:12px">
+                <div style="font-weight:700;margin-bottom:4px">${txt(dia.rotulo || dia.data)}</div>
+                <div>IG: ${dia.instagram.publicados}p · ${dia.instagram.agendados}a · ${dia.instagram.rascunhos}r</div>
+                <div>YT: ${dia.youtube.prontos}p · ${dia.youtube.fila}f</div>
+                <div>Drive: ${dia.drive}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : ''}
 
       <div class="ig-card" style="margin-bottom:16px">
         <div class="ig-card-cab">

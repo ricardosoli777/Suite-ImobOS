@@ -4,11 +4,23 @@ window.RADAR = (() => {
   const TIPO_LBL = {
     'youtube-canal': 'Canal YouTube',
     'youtube-busca': 'Busca Outliers YT',
+    'instagram-perfil': 'Perfil IG (Meta)',
     'link-publico': 'Link público',
     'pauta': 'Pauta própria',
   };
 
-  let estado = { config: null, historico: [], proximaExecucao: null, criadosHoje: 0, rodando: false, refsTeste: null, avisosTeste: [] };
+  let estado = {
+    config: null,
+    historico: [],
+    proximaExecucao: null,
+    criadosHoje: 0,
+    rodando: false,
+    refsTeste: null,
+    avisosTeste: [],
+    metaBusinessDiscovery: { conectado: false, igBusinessIdMascara: '' },
+    catalogoFabrica: { meusEstilos: [], formatos: [], skills: [] },
+    calendario: [],
+  };
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   async function req(url, opts = {}) {
@@ -30,8 +42,21 @@ window.RADAR = (() => {
   }
 
   async function carregar() {
-    const d = await req('/api/radar/status');
-    estado = { ...estado, ...d };
+    const [d, fab, cal] = await Promise.all([
+      req('/api/radar/status'),
+      req('/api/fabrica/catalogo').catch(() => null),
+      req('/api/calendario-unificado?dias=7').catch(() => null),
+    ]);
+    estado = {
+      ...estado,
+      ...d,
+      catalogoFabrica: fab ? {
+        meusEstilos: Array.isArray(fab.meusEstilos) ? fab.meusEstilos : [],
+        formatos: Array.isArray(fab.formatos) ? fab.formatos : [],
+        skills: Array.isArray(fab.skills) ? fab.skills : [],
+      } : estado.catalogoFabrica,
+      calendario: Array.isArray(cal?.dias) ? cal.dias : [],
+    };
     const cont = document.getElementById('contador-radar');
     if (cont) cont.textContent = d.config?.ativo ? `${d.criadosHoje}/${d.config.maxPorDia}` : '';
     render();
@@ -58,6 +83,13 @@ window.RADAR = (() => {
       publico: document.getElementById('rd-publico')?.value || '',
       tom: document.getElementById('rd-tom')?.value || '',
       chamada: document.getElementById('rd-chamada')?.value || '',
+      youtubeUploadAutomatico: Boolean(document.getElementById('rd-yt-auto')?.checked),
+      receitaFabrica: {
+        ...(cfg.receitaFabrica || {}),
+        meuEstiloId: document.getElementById('rd-rec-estilo')?.value || '',
+        formatoId: document.getElementById('rd-rec-formato')?.value || '',
+        skillId: document.getElementById('rd-rec-skill')?.value || '',
+      },
       fontes: cfg.fontes || [],
     };
   }
@@ -165,6 +197,10 @@ window.RADAR = (() => {
             <input type="checkbox" id="rd-ativo" ${cfg.ativo ? 'checked' : ''}>
             Ativar criação automática nos horários abaixo
           </label>
+          <label class="rd-switch">
+            <input type="checkbox" id="rd-yt-auto" ${cfg.youtubeUploadAutomatico ? 'checked' : ''}>
+            Enviar vídeos prontos automaticamente para a fila do YouTube Shorts
+          </label>
           <div class="rd-form-2">
             <div class="rd-campo">
               <label>Publicação no Instagram</label>
@@ -246,8 +282,49 @@ window.RADAR = (() => {
               <input class="campo" id="rd-chamada" value="${esc(cfg.chamada)}">
             </div>
           </div>
+          <div class="rd-form-2" style="margin-top:8px">
+            <div class="rd-campo">
+              <label>Estilo padrão (Fábrica)</label>
+              <select class="campo" id="rd-rec-estilo">
+                <option value="">Automático</option>
+                ${(estado.catalogoFabrica?.meusEstilos || []).map((x) => `<option value="${esc(x.id)}" ${cfg.receitaFabrica?.meuEstiloId === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="rd-campo">
+              <label>Formato padrão (Fábrica)</label>
+              <select class="campo" id="rd-rec-formato">
+                <option value="">Automático</option>
+                ${(estado.catalogoFabrica?.formatos || []).map((x) => `<option value="${esc(x.id)}" ${cfg.receitaFabrica?.formatoId === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="rd-campo">
+            <label>Skill padrão (Fábrica)</label>
+            <select class="campo" id="rd-rec-skill">
+              <option value="">Automático</option>
+              ${(estado.catalogoFabrica?.skills || []).map((x) => `<option value="${esc(x.id)}" ${cfg.receitaFabrica?.skillId === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}
+            </select>
+          </div>
         </div>
       </div>
+
+      ${(estado.calendario || []).length ? `
+        <div class="rd-card" style="margin-bottom:16px">
+          <div class="rd-cab">
+            <h2>Calendário semanal unificado (IG · YT Shorts · Drive)</h2>
+            <span class="rd-badge">${estado.calendario.length} dias</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+            ${estado.calendario.map((dia) => `
+              <div style="padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.02);font-size:12px">
+                <div style="font-weight:700;margin-bottom:6px">${esc(dia.rotulo || dia.data)}</div>
+                <div>IG: ${dia.instagram.publicados} pub · ${dia.instagram.agendados} ag · ${dia.instagram.rascunhos} rasc</div>
+                <div>YT: ${dia.youtube.prontos} env · ${dia.youtube.fila} fila</div>
+                <div>Drive: ${dia.drive} backup(s)</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : ''}
 
       <div class="rd-card" style="margin-bottom:16px">
         <div class="rd-cab">
@@ -261,6 +338,7 @@ window.RADAR = (() => {
           <select class="campo" id="rd-src-tipo">
             <option value="youtube-canal">Canal YouTube (@handle ou UC…)</option>
             <option value="youtube-busca">Busca Outliers YouTube</option>
+            <option value="instagram-perfil">Perfil IG (Business Discovery)</option>
             <option value="link-publico">Link público (YT / Reel)</option>
             <option value="pauta">Pauta própria da marca</option>
           </select>
@@ -279,6 +357,18 @@ window.RADAR = (() => {
             </div>`).join('') : '<p class="dica">Nenhuma fonte cadastrada ainda. Adicione canais YouTube de referência, buscas ou pautas próprias.</p>'}
         </div>
         <div class="rd-msg" id="rd-msg-src"></div>
+        <details style="margin-top:10px;font-size:12px;opacity:.92">
+          <summary style="cursor:pointer">Meta Business Discovery (monitorar perfis IG oficiais) — ${estado.metaBusinessDiscovery?.conectado ? `Conectado (${esc(estado.metaBusinessDiscovery.igBusinessIdMascara)})` : 'Opcional'}</summary>
+          <div class="rd-form-2" style="margin-top:8px">
+            <input class="campo" id="rd-meta-igid" placeholder="IG Business Account ID (somente números)" autocomplete="off">
+            <input class="campo" id="rd-meta-token" type="password" placeholder="Token Meta Graph API (criptografado)" autocomplete="off">
+          </div>
+          <div class="rd-acoes" style="margin-top:6px">
+            <button type="button" class="botao fantasma" id="rd-btn-meta-save">Salvar credenciais Meta</button>
+            ${estado.metaBusinessDiscovery?.conectado ? '<button type="button" class="botao fantasma" id="rd-btn-meta-del">Remover</button>' : ''}
+          </div>
+          <div class="rd-msg" id="rd-msg-meta"></div>
+        </details>
         ${(estado.avisosTeste || []).length ? `<div class="dica">${estado.avisosTeste.map((a) => `• ${esc(a)}`).join('<br>')}</div>` : ''}
         ${estado.refsTeste ? `
           <div class="rd-lista">
@@ -356,6 +446,28 @@ window.RADAR = (() => {
     const btnAdd = document.getElementById('rd-btn-add'); if (btnAdd) btnAdd.onclick = adicionarFonte;
     const btnTestar = document.getElementById('rd-btn-testar'); if (btnTestar) btnTestar.onclick = testarFontes;
     const btnRef = document.getElementById('rd-btn-refresh'); if (btnRef) btnRef.onclick = carregar;
+    const btnMetaSave = document.getElementById('rd-btn-meta-save');
+    if (btnMetaSave) btnMetaSave.onclick = async () => {
+      try {
+        const igBusinessId = String(document.getElementById('rd-meta-igid')?.value || '').trim();
+        const metaToken = String(document.getElementById('rd-meta-token')?.value || '').trim();
+        await req('/api/radar/meta-credenciais', { method: 'POST', body: JSON.stringify({ igBusinessId, metaToken }) });
+        await carregar();
+        msg('rd-msg-meta', 'Credenciais Meta Business Discovery salvas com criptografia.', 'ok');
+      } catch (e) {
+        msg('rd-msg-meta', e.message, 'erro');
+      }
+    };
+    const btnMetaDel = document.getElementById('rd-btn-meta-del');
+    if (btnMetaDel) btnMetaDel.onclick = async () => {
+      try {
+        await req('/api/radar/meta-credenciais', { method: 'DELETE' });
+        await carregar();
+        msg('rd-msg-meta', 'Credenciais Meta removidas.', 'ok');
+      } catch (e) {
+        msg('rd-msg-meta', e.message, 'erro');
+      }
+    };
     raiz.querySelectorAll('[data-rm-fonte]').forEach((b) => { b.onclick = () => removerFonte(b.dataset.rmFonte); });
     raiz.querySelectorAll('[data-rm-hist]').forEach((b) => { b.onclick = () => apagarHistorico(b.dataset.rmHist); });
   }

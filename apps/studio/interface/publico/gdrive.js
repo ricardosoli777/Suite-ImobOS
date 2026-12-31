@@ -101,6 +101,7 @@ window.GD = (() => {
           pastaCarrosseis: document.getElementById('gd-car-nome')?.value || 'Carrosséis',
           organizarPorEstilo: Boolean(document.getElementById('gd-por-estilo')?.checked),
           enviarRoteiroELegenda: Boolean(document.getElementById('gd-enviar-txt')?.checked),
+          limparLocalAposDias: Number(document.getElementById('gd-limpar-dias')?.value ?? 14),
         }),
       });
       await carregar();
@@ -210,9 +211,15 @@ window.GD = (() => {
               <input class="campo" id="gd-vid-nome" value="${esc(cfg.pastaVideos || 'Vídeos')}">
             </div>
           </div>
-          <div class="gd-campo">
-            <label>Subpasta de carrosséis</label>
-            <input class="campo" id="gd-car-nome" value="${esc(cfg.pastaCarrosseis || 'Carrosséis')}">
+          <div class="gd-form-2">
+            <div class="gd-campo">
+              <label>Subpasta de carrosséis</label>
+              <input class="campo" id="gd-car-nome" value="${esc(cfg.pastaCarrosseis || 'Carrosséis')}">
+            </div>
+            <div class="gd-campo">
+              <label>Limpar mídia local após backup (dias · 0 = off)</label>
+              <input class="campo" id="gd-limpar-dias" type="number" min="0" max="365" value="${esc(cfg.limparLocalAposDias ?? 14)}">
+            </div>
           </div>
           <div class="gd-preview">
             🎬 ${linhaVideo}<br>
@@ -221,6 +228,7 @@ window.GD = (() => {
           <div class="gd-acoes">
             <button type="button" class="botao primaria" id="gd-btn-salvar">Salvar estrutura</button>
             <button type="button" class="botao fantasma" id="gd-btn-sync" ${estado.conectado ? '' : 'disabled'}>Sincronizar projetos prontos agora</button>
+            <button type="button" class="botao fantasma" id="gd-btn-limpar-antigos">Limpar mídias antigas salvas</button>
           </div>
           <div class="gd-msg" id="gd-msg-cfg"></div>
         </div>
@@ -263,6 +271,17 @@ window.GD = (() => {
     const btnDes = document.getElementById('gd-btn-desconectar'); if (btnDes) btnDes.onclick = () => desconectar(false);
     const btnSalvar = document.getElementById('gd-btn-salvar'); if (btnSalvar) btnSalvar.onclick = salvarConfig;
     const btnSync = document.getElementById('gd-btn-sync'); if (btnSync) btnSync.onclick = sincronizarTodos;
+    const btnLimpar = document.getElementById('gd-btn-limpar-antigos');
+    if (btnLimpar) btnLimpar.onclick = async () => {
+      try {
+        msg('gd-msg-cfg', 'Verificando backups confirmados e limpando mídias antigas…');
+        const d = await req('/api/gdrive/limpar-antigos', { method: 'POST', body: JSON.stringify({ dias: Number(document.getElementById('gd-limpar-dias')?.value ?? 14) }) });
+        const mb = ((d.bytesLiberados || 0) / (1024 * 1024)).toFixed(1);
+        msg('gd-msg-cfg', `Higiene concluída: ${d.projetosLimpos || 0} projeto(s), ${d.arquivosRemovidos || 0} arquivo(s), ${mb} MB liberados.`, 'ok');
+      } catch (e) {
+        msg('gd-msg-cfg', e.message, 'erro');
+      }
+    };
     const btnRef = document.getElementById('gd-btn-refresh'); if (btnRef) btnRef.onclick = carregar;
     raiz.querySelectorAll('[data-gd-reenviar]').forEach((b) => { b.onclick = () => reenviar(b.dataset.gdReenviar); });
   }

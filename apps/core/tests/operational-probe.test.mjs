@@ -5,6 +5,8 @@ import {
   fetchAdsSummary,
   fetchContentSummary,
   fetchLeadsSummary,
+  fetchYouTubeSummary,
+  formatBriefingForWhatsApp,
 } from "../lib/operational-probe.ts";
 
 test("sem IMOBOS_STATUS_TOKEN degrada graciosamente sem vazar erro interno", async () => {
@@ -57,11 +59,12 @@ test("collectExecutiveBriefing consolida leads, melhor anúncio e turnos do Stud
   };
 
   const b = await collectExecutiveBriefing(
-    { hours: 24, datePreset: "last_7d", sync: true },
+    { hours: 24, datePreset: "last_7d", sync: true, turno: "tarde" },
     { env: { IMOBOS_STATUS_TOKEN: token }, fetchImpl: fakeFetch, rootDomain: "imobos.win" }
   );
 
   assert.equal(b.ok, true);
+  assert.equal(b.turno, "tarde");
   assert.equal(JSON.stringify(b).includes(token), false);
   assert.ok(b.alertas_proativos.some((a) => a.module === "crm" && a.severity === "high"));
   assert.ok(b.alertas_proativos.some((a) => a.module === "ads" && /Reel Torre Sul/.test(a.text)));
@@ -69,13 +72,20 @@ test("collectExecutiveBriefing consolida leads, melhor anúncio e turnos do Stud
   assert.ok(b.alertas_proativos.some((a) => a.module === "studio" && /rascunho/.test(a.text)));
   assert.match(b.resumo_falado, /3 lead\(s\) novo\(s\) hoje/);
   assert.match(b.resumo_falado, /Reel Torre Sul/);
-  assert.match(b.resumo_falado, /manhã 1 publicado/);
+  assert.match(b.resumo_falado, /turno da tarde/);
+  assert.equal(b.relatorio_turno.programado.instagram_agendados, 1);
+
+  const wa = formatBriefingForWhatsApp(b);
+  assert.match(wa, /imobOS · Relatório Executivo/);
+  assert.equal(wa.includes(token), false);
 });
 
-test("fetchAdsSummary e fetchContentSummary tratam HTTP 500 sem lançar exceção", async () => {
+test("fetchAdsSummary, fetchContentSummary e fetchYouTubeSummary tratam HTTP 500 sem lançar exceção", async () => {
   const badFetch = async () => new Response("boom", { status: 500 });
   const ads = await fetchAdsSummary({}, { env: { IMOBOS_STATUS_TOKEN: "t" }, fetchImpl: badFetch, rootDomain: "imobos.win" });
   const cnt = await fetchContentSummary({}, { env: { IMOBOS_STATUS_TOKEN: "t" }, fetchImpl: badFetch, rootDomain: "imobos.win" });
+  const yt = await fetchYouTubeSummary({ env: { IMOBOS_STATUS_TOKEN: "t" }, fetchImpl: badFetch, rootDomain: "imobos.win" });
   assert.equal(ads.ok, false);
   assert.equal(cnt.ok, false);
+  assert.equal(yt.ok, false);
 });

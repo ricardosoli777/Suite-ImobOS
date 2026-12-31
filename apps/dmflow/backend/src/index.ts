@@ -28,6 +28,7 @@ import { zernioRoutes } from "./routes/zernio";
 import { webhookCredentialRoutes } from "./routes/webhook-credentials";
 import { mediaRoutes } from "./routes/media";
 import { flowGenerationRoutes } from "./routes/flow-generation";
+import { imobosDraftRoutes } from "./routes/imobos-drafts";
 
 const app = Fastify({ trustProxy: env.TRUSTED_PROXY_CIDRS ? env.TRUSTED_PROXY_CIDRS.split(',').map(value => value.trim()).filter(Boolean) : false, logger: { serializers: { req: safeRequestLog }, redact: ['req.headers.authorization', 'req.headers["x-flow-ai-key"]'] } });
 app.setErrorHandler((error, req, reply) => {
@@ -68,6 +69,7 @@ async function bootstrap() {
   await app.register(oidcRoutes);
   await app.register(linkRedirectRoutes);
   await app.register(zernioRoutes);
+  await app.register(imobosDraftRoutes);
 
   // RF16/RNF10 — tudo daqui pra baixo exige JWT válido + membership no
   // workspace informado em X-Workspace-Id (achado: antes desta wave NENHUMA

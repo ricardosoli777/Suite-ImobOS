@@ -34,6 +34,7 @@ export const CONFIG_DRIVE_PADRAO = {
   pastaCarrosseis: 'Carrosséis',
   organizarPorEstilo: true,
   enviarRoteiroELegenda: true,
+  limparLocalAposDias: 14, // 0 = desativado; remove apenas mídia pesada local após backup confirmado no Drive
   contaEmail: '',
   contaNome: '',
   folderCache: {},
@@ -197,6 +198,7 @@ export function criarGDrive({
   cofre = null,
   oauth = null,
   fluxos = null,
+  obterProjetosEmUso = () => new Set(),
   log = () => {},
 } = {}) {
   const arqConfig = path.join(pastaDados, 'config.json');
@@ -215,15 +217,18 @@ export function criarGDrive({
 
   const emAndamento = new Set();
   let sincronizandoLote = false;
+  let timerLimpeza = null;
 
   function lerConfig() {
     const raw = lerJsonSeguro(arqConfig, {});
+    const diasLimpar = raw?.limparLocalAposDias !== undefined ? Number(raw.limparLocalAposDias) : CONFIG_DRIVE_PADRAO.limparLocalAposDias;
     return {
       ...CONFIG_DRIVE_PADRAO,
       ...(raw && typeof raw === 'object' ? raw : {}),
       ativo: raw?.ativo !== undefined ? Boolean(raw.ativo) : CONFIG_DRIVE_PADRAO.ativo,
       organizarPorEstilo: raw?.organizarPorEstilo !== undefined ? Boolean(raw.organizarPorEstilo) : true,
       enviarRoteiroELegenda: raw?.enviarRoteiroELegenda !== undefined ? Boolean(raw.enviarRoteiroELegenda) : true,
+      limparLocalAposDias: Number.isFinite(diasLimpar) ? Math.max(0, Math.min(365, Math.round(diasLimpar))) : 14,
       pastaRaiz: limparNomePasta(raw?.pastaRaiz, CONFIG_DRIVE_PADRAO.pastaRaiz),
       pastaVideos: limparNomePasta(raw?.pastaVideos, CONFIG_DRIVE_PADRAO.pastaVideos),
       pastaCarrosseis: limparNomePasta(raw?.pastaCarrosseis, CONFIG_DRIVE_PADRAO.pastaCarrosseis),
@@ -536,6 +541,98 @@ export function criarGDrive({
     }
   }
 
+  function limparProjetosAntigosConfirmados({ dias, projetosEmUso = null, agoraMs = Date.now() } = {}) {
+    const cfg = lerConfig();
+    const limiteDias = dias !== undefined ? Math.max(0, Math.min(365, Math.round(Number(dias) || 0))) : cfg.limparLocalAposDias;
+    if (!limiteDias) return { ok: true, projetosLimpos: 0, arquivosRemovidos: 0, bytesLiberados: 0, dias: 0 };
+    const corteMs = agoraMs - limiteDias * 86_400_000;
+    const emUso = projetosEmUso instanceof Set ? projetosEmUso : (obterProjetosEmUso() || new Set());
+    const hist = lerHistorico();
+    const confirmados = new Map();
+    for (const h of hist) {
+      if (h?.status === 'enviado' && h?.projetoId && (h.driveFolderUrl || h.driveFolderId)) {
+        confirmados.set(h.projetoId, h);
+      }
+    }
+    const EXT_MIDIA_PESADA = new Set(['.mp4', '.mov', '.mkv', '.webm', '.wav', '.mp3']);
+    const EXT_SLIDE = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+    let projetosLimpos = 0;
+    let arquivosRemovidos = 0;
+    let bytesLiberados = 0;
+
+    for (const [projetoId, reg] of confirmados.entries()) {
+      if (emUso.has(projetoId)) continue;
+      const pasta = pastaDoProjeto(projetoId);
+      if (!pasta || !fs.existsSync(pasta)) continue;
+      const regTs = Date.parse(reg.criadoEm || '') || 0;
+      const stPasta = fs.statSync(pasta);
+      const refTs = Math.max(regTs, stPasta.mtimeMs || 0);
+      if (regTs > corteMs || stPasta.mtimeMs > corteMs || !refTs) continue;
+
+      let removidosAqui = 0;
+      let bytesAqui = 0;
+      for (const e of fs.readdirSync(pasta, { withFileTypes: true })) {
+        if (!e.isFile()) continue;
+        const ext = path.extname(e.name).toLowerCase();
+        if (!EXT_MIDIA_PESADA.has(ext)) continue;
+        const full = path.join(pasta, e.name);
+        try {
+          const st = fs.statSync(full);
+          fs.unlinkSync(full);
+          removidosAqui += 1;
+          bytesAqui += st.size || 0;
+        } catch {}
+      }
+      const pastaCar = path.join(pasta, 'carrossel');
+      if (fs.existsSync(pastaCar)) {
+        for (const e of fs.readdirSync(pastaCar, { withFileTypes: true })) {
+          if (!e.isFile()) continue;
+          const ext = path.extname(e.name).toLowerCase();
+          if (!EXT_SLIDE.has(ext)) continue;
+          const full = path.join(pastaCar, e.name);
+          try {
+            const st = fs.statSync(full);
+            fs.unlinkSync(full);
+            removidosAqui += 1;
+            bytesAqui += st.size || 0;
+          } catch {}
+        }
+      }
+      if (removidosAqui > 0) {
+        projetosLimpos += 1;
+        arquivosRemovidos += removidosAqui;
+        bytesLiberados += bytesAqui;
+        try {
+          fs.writeFileSync(path.join(pasta, 'drive-backup.json'), JSON.stringify({
+            projetoId,
+            driveFolderUrl: reg.driveFolderUrl || null,
+            pastaDestino: reg.pastaDestino || '',
+            limpoEm: new Date(agoraMs).toISOString(),
+            arquivosRemovidos: removidosAqui,
+            bytesLiberados: bytesAqui,
+          }, null, 2), 'utf8');
+        } catch {}
+      }
+    }
+    if (projetosLimpos > 0) {
+      log(`[gdrive] higiene local: ${projetosLimpos} projeto(s), ${arquivosRemovidos} arquivo(s), ${(bytesLiberados / (1024 * 1024)).toFixed(1)} MB liberados`);
+    }
+    return { ok: true, projetosLimpos, arquivosRemovidos, bytesLiberados, dias: limiteDias };
+  }
+
+  function iniciarLimpezaPeriodica() {
+    if (timerLimpeza) return;
+    timerLimpeza = setInterval(() => {
+      try {
+        const cfg = lerConfig();
+        if (cfg.limparLocalAposDias > 0) limparProjetosAntigosConfirmados({ dias: cfg.limparLocalAposDias });
+      } catch (e) {
+        log(`[gdrive] limpeza periódica falhou: ${e.message}`);
+      }
+    }, 6 * 3600_000);
+    if (typeof timerLimpeza.unref === 'function') timerLimpeza.unref();
+  }
+
   async function resumoOperacional() {
     const cfg = lerConfig();
     const conectado = await estaConectado();
@@ -630,6 +727,7 @@ export function criarGDrive({
             pastaCarrosseis: cfg.pastaCarrosseis,
             organizarPorEstilo: cfg.organizarPorEstilo,
             enviarRoteiroELegenda: cfg.enviarRoteiroELegenda,
+            limparLocalAposDias: cfg.limparLocalAposDias,
           },
           totalEnviados: hist.filter((h) => h.status === 'enviado').length,
           totalErros: hist.filter((h) => h.status === 'erro').length,
@@ -700,6 +798,10 @@ export function criarGDrive({
         if (d.ativo !== undefined) next.ativo = Boolean(d.ativo);
         if (d.organizarPorEstilo !== undefined) next.organizarPorEstilo = Boolean(d.organizarPorEstilo);
         if (d.enviarRoteiroELegenda !== undefined) next.enviarRoteiroELegenda = Boolean(d.enviarRoteiroELegenda);
+        if (d.limparLocalAposDias !== undefined) {
+          const n = Math.round(Number(d.limparLocalAposDias));
+          next.limparLocalAposDias = Number.isFinite(n) ? Math.max(0, Math.min(365, n)) : 14;
+        }
         for (const campo of ['pastaRaiz', 'pastaVideos', 'pastaCarrosseis']) {
           if (d[campo] !== undefined) {
             const val = limparNomePasta(d[campo], CONFIG_DRIVE_PADRAO[campo]);
@@ -718,8 +820,16 @@ export function criarGDrive({
             pastaCarrosseis: next.pastaCarrosseis,
             organizarPorEstilo: next.organizarPorEstilo,
             enviarRoteiroELegenda: next.enviarRoteiroELegenda,
+            limparLocalAposDias: next.limparLocalAposDias,
           },
         });
+        return true;
+      }
+
+      if (rota === '/api/gdrive/limpar-antigos' && req.method === 'POST') {
+        const d = await corpo().catch(() => ({}));
+        const out = limparProjetosAntigosConfirmados({ dias: d.dias });
+        json(res, 200, out);
         return true;
       }
 
@@ -748,6 +858,8 @@ export function criarGDrive({
     sincronizarProjeto,
     sincronizarTodosProntos,
     aoTerminarProjeto,
+    limparProjetosAntigosConfirmados,
+    iniciarLimpezaPeriodica,
     resumoOperacional,
     lerConfig,
     gravarConfig,

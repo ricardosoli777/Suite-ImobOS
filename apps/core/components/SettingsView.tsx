@@ -38,6 +38,78 @@ export function SettingsView() {
   const [livePayload, setLivePayload] = useState<ModulesHealthResponse | null>(null);
   const [loadingPayload, setLoadingPayload] = useState(false);
   const [payloadError, setPayloadError] = useState<string | null>(null);
+  const [waEnabled, setWaEnabled] = useState(false);
+  const [waTime, setWaTime] = useState("08:00");
+  const [waPhone, setWaPhone] = useState("");
+  const [waMasked, setWaMasked] = useState("");
+  const [waInstanceId, setWaInstanceId] = useState("");
+  const [waInstances, setWaInstances] = useState<Array<{ id: string; name: string }>>([]);
+  const [waMsg, setWaMsg] = useState<string | null>(null);
+  const [waBusy, setWaBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/v1/neural/whatsapp-briefing", { cache: "no-store" })
+      .then(async (r) => {
+        if (!r.ok) return;
+        const d = (await r.json()) as {
+          config?: { enabled?: boolean; timeBrt?: string; maskedPhone?: string; instanceId?: string };
+          instances?: Array<{ id: string; name: string }>;
+        };
+        if (d.config) {
+          setWaEnabled(Boolean(d.config.enabled));
+          setWaTime(d.config.timeBrt || "08:00");
+          setWaMasked(d.config.maskedPhone || "");
+          setWaInstanceId(d.config.instanceId || "");
+        }
+        if (Array.isArray(d.instances)) setWaInstances(d.instances);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function saveWhatsappBriefing() {
+    setWaBusy(true);
+    setWaMsg(null);
+    try {
+      const r = await fetch("/api/v1/neural/whatsapp-briefing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enabled: waEnabled,
+          timeBrt: waTime,
+          instanceId: waInstanceId,
+          ...(waPhone.trim() ? { phone: waPhone.trim() } : {}),
+        }),
+      });
+      const d = (await r.json()) as { ok?: boolean; error?: string; config?: { maskedPhone?: string } };
+      if (!r.ok || !d.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+      setWaMasked(d.config?.maskedPhone || waMasked);
+      setWaPhone("");
+      setWaMsg("Resumo matinal salvo com criptografia.");
+    } catch (e) {
+      setWaMsg(e instanceof Error ? e.message : "Erro ao salvar.");
+    } finally {
+      setWaBusy(false);
+    }
+  }
+
+  async function sendWhatsappNow() {
+    setWaBusy(true);
+    setWaMsg(null);
+    try {
+      const r = await fetch("/api/v1/neural/whatsapp-briefing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "send_now", turno: "todos" }),
+      });
+      const d = (await r.json()) as { ok?: boolean; error?: string; maskedPhone?: string };
+      if (!r.ok || !d.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+      setWaMsg(`Resumo enviado para ${d.maskedPhone ?? "seu WhatsApp"}.`);
+    } catch (e) {
+      setWaMsg(e instanceof Error ? e.message : "Erro ao enviar resumo.");
+    } finally {
+      setWaBusy(false);
+    }
+  }
 
   useEffect(() => {
     try {
@@ -256,6 +328,94 @@ export function SettingsView() {
               desligamento individual por módulo.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="imobos-surface-card" aria-labelledby="card-whatsapp-briefing">
+        <div className="imobos-pillar-head">
+          <ShieldIcon width={18} height={18} />
+          <h2 id="card-whatsapp-briefing" className="imobos-section-title">
+            Resumo matinal no WhatsApp (Mobo)
+          </h2>
+        </div>
+        <p className="imobos-muted" style={{ marginTop: "4px" }}>
+          Envia 1 mensagem diária somente para o seu número (cifrado em AES-256-GCM no cofre do Core)
+          com leads novos, melhor anúncio Meta Ads, Instagram, YouTube, Radar e Google Drive.
+        </p>
+        <div className="imobos-kv-list" style={{ marginTop: "10px" }}>
+          <div className="imobos-kv-row">
+            <label htmlFor="wa-enabled" className="imobos-kv-label">
+              Ativar envio diário automático
+            </label>
+            <input
+              id="wa-enabled"
+              type="checkbox"
+              checked={waEnabled}
+              onChange={(e) => setWaEnabled(e.target.checked)}
+            />
+          </div>
+          <div className="imobos-kv-row">
+            <label htmlFor="wa-time" className="imobos-kv-label">
+              Horário (Brasília)
+            </label>
+            <input
+              id="wa-time"
+              type="time"
+              className="imobos-select"
+              value={waTime}
+              onChange={(e) => setWaTime(e.target.value)}
+            />
+          </div>
+          <div className="imobos-kv-row">
+            <label htmlFor="wa-phone" className="imobos-kv-label">
+              Seu WhatsApp (com DDI 55)
+            </label>
+            <input
+              id="wa-phone"
+              type="tel"
+              className="imobos-select"
+              placeholder={waMasked ? `Salvo (${waMasked}) — digite para trocar` : "5511999998888"}
+              value={waPhone}
+              onChange={(e) => setWaPhone(e.target.value)}
+            />
+          </div>
+          <div className="imobos-kv-row" style={{ borderBottom: "none" }}>
+            <label htmlFor="wa-instance" className="imobos-kv-label">
+              Instância Evolution (CRM)
+            </label>
+            <select
+              id="wa-instance"
+              className="imobos-select"
+              value={waInstanceId}
+              onChange={(e) => setWaInstanceId(e.target.value)}
+            >
+              <option value="">Automática (primeira conectada)</option>
+              {waInstances.map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: "10px", marginTop: "12px", flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className="imobos-btn imobos-btn-primary imobos-btn-sm"
+            disabled={waBusy}
+            onClick={() => void saveWhatsappBriefing()}
+          >
+            Salvar resumo matinal
+          </button>
+          <button
+            type="button"
+            className="imobos-btn imobos-btn-sm"
+            disabled={waBusy}
+            onClick={() => void sendWhatsappNow()}
+          >
+            Enviar resumo agora
+          </button>
+          {waMsg && <span className="imobos-muted">{waMsg}</span>}
         </div>
       </section>
 

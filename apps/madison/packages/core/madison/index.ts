@@ -109,6 +109,7 @@ export { readModelChoice, readProviderKeyStatus, readStoredEndpointKey, readStor
 export type { ModelChoice, ProviderKeyStatus } from './secrets/provider-key';
 export { changeModelChoice, changeProviderKey, deleteProviderKey } from './setup/change-provider';
 export { clearMadisonCatalogCache, fetchMadisonProviderCatalog } from './providers/catalog';
+export { activeWorkspaceId } from './active-workspace';
 export { hasWorkingAdAccount } from './setup/contract';
 export type {
   AdsConnection,

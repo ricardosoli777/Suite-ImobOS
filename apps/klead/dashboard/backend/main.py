@@ -775,6 +775,131 @@ async def imobos_ads_summary(request: Request, date_preset: str = "last_7d", ins
     return JSONResponse(summary, status_code=200, headers={"Cache-Control": "no-store"})
 
 
+_OWNER_NOTIFY_LOCK = threading.Lock()
+_OWNER_NOTIFY_COUNT: dict[str, int] = {}
+_OWNER_NOTIFY_DAILY_CAP = 10
+
+
+def _reset_owner_notify_limit() -> None:
+    with _OWNER_NOTIFY_LOCK:
+        _OWNER_NOTIFY_COUNT.clear()
+
+
+def _check_and_bump_owner_notify_limit() -> bool:
+    from datetime import datetime, timezone, timedelta
+    brt = timezone(timedelta(hours=-3))
+    today = datetime.now(brt).strftime("%Y-%m-%d")
+    with _OWNER_NOTIFY_LOCK:
+        for old_key in [k for k in _OWNER_NOTIFY_COUNT if k != today]:
+            _OWNER_NOTIFY_COUNT.pop(old_key, None)
+        count = _OWNER_NOTIFY_COUNT.get(today, 0)
+        if count >= _OWNER_NOTIFY_DAILY_CAP:
+            return False
+        _OWNER_NOTIFY_COUNT[today] = count + 1
+        return True
+
+
+@app.get("/imobos/v1/whatsapp-instances", include_in_schema=False)
+async def imobos_whatsapp_instances(request: Request):
+    """Lista somente leitura das instâncias Evolution configuradas (zero tokens ou telefones)."""
+    auth_err = _verify_imobos_status_bearer(request)
+    if auth_err is not None:
+        return auth_err
+    with instances_lock:
+        items = []
+        for inst_id, c in instances.items():
+            if (c.get("provider") or "evolution") != "evolution":
+                continue
+            has_creds = bool(str(c.get("api_url") or os.getenv("EVO_API_URL") or "").strip()) and bool(
+                str(c.get("api_key") or "").strip()
+            )
+            if not has_creds:
+                continue
+            items.append({
+                "id": str(inst_id),
+                "name": str(c.get("name") or inst_id)[:80],
+                "provider": "evolution",
+                "configured": True,
+            })
+    return JSONResponse({"instances": items}, status_code=200, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/imobos/v1/owner-notification", include_in_schema=False)
+async def imobos_owner_notification(request: Request):
+    """Envio individual do resumo executivo para o proprietário (anti-disparo em massa: 1 telefone, limite diário)."""
+    auth_err = _verify_imobos_status_bearer(request)
+    if auth_err is not None:
+        return auth_err
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "JSON inválido"}, status_code=400, headers={"Cache-Control": "no-store"})
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "error": "Corpo inválido"}, status_code=400, headers={"Cache-Control": "no-store"})
+
+    raw_phone = str(body.get("phone") or "").strip()
+    if "," in raw_phone or ";" in raw_phone or "\n" in raw_phone:
+        return JSONResponse({"ok": False, "error": "Apenas um telefone de destino é permitido."}, status_code=400, headers={"Cache-Control": "no-store"})
+    clean_phone = re.sub(r"\D+", "", raw_phone)
+    if len(clean_phone) < 10 or len(clean_phone) > 15:
+        return JSONResponse({"ok": False, "error": "Telefone inválido (use DDD + número com código do país)."}, status_code=400, headers={"Cache-Control": "no-store"})
+
+    clean_text = str(body.get("text") or "").strip()
+    if not clean_text or len(clean_text) > 2500:
+        return JSONResponse({"ok": False, "error": "Texto deve ter entre 1 e 2500 caracteres."}, status_code=400, headers={"Cache-Control": "no-store"})
+
+    req_inst = str(body.get("instance_id") or "").strip()
+    chosen_id = ""
+    api_url = ""
+    api_key = ""
+    with instances_lock:
+        if req_inst:
+            cand = instances.get(req_inst)
+            if cand and (cand.get("provider") or "evolution") == "evolution":
+                chosen_id = req_inst
+                api_url = str(cand.get("api_url") or os.getenv("EVO_API_URL") or "").strip()
+                api_key = str(cand.get("api_key") or "").strip()
+        else:
+            for iid, cand in instances.items():
+                if (cand.get("provider") or "evolution") != "evolution":
+                    continue
+                u = str(cand.get("api_url") or os.getenv("EVO_API_URL") or "").strip()
+                k = str(cand.get("api_key") or "").strip()
+                if u and k:
+                    chosen_id, api_url, api_key = str(iid), u, k
+                    break
+
+    if not chosen_id or not api_url or not api_key:
+        return JSONResponse(
+            {"ok": False, "error": "Nenhuma instância Evolution configurada para envio."},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    if not _check_and_bump_owner_notify_limit():
+        return JSONResponse(
+            {"ok": False, "error": "Limite diário de notificações executivas atingido (10/dia)."},
+            status_code=429,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    ok, detail = await run_in_threadpool(
+        send_whatsapp_message, api_url, api_key, chosen_id, clean_phone, clean_text
+    )
+    masked = f"…{clean_phone[-4:]}"
+    if not ok:
+        return JSONResponse(
+            {"ok": False, "instance_id": chosen_id, "masked_phone": masked, "error": str(detail or "Falha no envio")[:180]},
+            status_code=502,
+            headers={"Cache-Control": "no-store"},
+        )
+    return JSONResponse(
+        {"ok": True, "instance_id": chosen_id, "masked_phone": masked},
+        status_code=200,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)

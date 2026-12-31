@@ -142,36 +142,77 @@ export async function fetchContentSummary(
   return fetchWithBearer(`${moduleBaseUrl("studio", rootDomain)}/imobos/v1/content-summary?${qs.toString()}`, options);
 }
 
+export async function fetchYouTubeSummary(
+  options: OperationalProbeOptions = {}
+): Promise<OperationalResult> {
+  const env = options.env ?? (typeof process !== "undefined" ? process.env : {});
+  const rootDomain = normalizeRootDomain(options.rootDomain ?? env.NEXT_PUBLIC_SUITE_ROOT_DOMAIN);
+  return fetchWithBearer(`${moduleBaseUrl("studio", rootDomain)}/imobos/v1/youtube-summary`, options);
+}
+
+export type BriefingTurno = "todos" | "manha" | "tarde" | "noite";
+
+function normalizeTurno(raw: string | undefined): BriefingTurno {
+  const v = String(raw ?? "todos").trim().toLowerCase();
+  if (v === "manha" || v === "manhã") return "manha";
+  if (v === "tarde") return "tarde";
+  if (v === "noite") return "noite";
+  return "todos";
+}
+
+function turnoLabel(turno: BriefingTurno): string {
+  if (turno === "manha") return "turno da manhã";
+  if (turno === "tarde") return "turno da tarde";
+  if (turno === "noite") return "turno da noite";
+  return "dia de hoje";
+}
+
 export async function collectExecutiveBriefing(
-  params: { hours?: number; datePreset?: string; sync?: boolean } = {},
+  params: { hours?: number; datePreset?: string; sync?: boolean; turno?: string } = {},
   options: OperationalProbeOptions = {}
 ): Promise<{
   ok: boolean;
   checkedAt: string;
+  turno: BriefingTurno;
   leads: OperationalResult;
   ads: OperationalResult;
   content: OperationalResult;
+  youtube: OperationalResult;
+  relatorio_turno: Record<string, unknown>;
   alertas_proativos: ProactiveAlert[];
   resumo_falado: string;
 }> {
   const checkedAt = new Date().toISOString();
+  const turno = normalizeTurno(params.turno);
   const [leads, ads, content] = await Promise.all([
     fetchLeadsSummary({ hours: params.hours ?? 24 }, options),
     fetchAdsSummary({ datePreset: params.datePreset ?? "last_7d" }, options),
     fetchContentSummary({ sync: params.sync !== false }, options),
   ]);
 
+  const ytData =
+    content.ok && content.data && content.data.youtube && typeof content.data.youtube === "object"
+      ? (content.data.youtube as Record<string, unknown>)
+      : null;
+  const youtube: OperationalResult = ytData
+    ? { ok: true, disponivel: true, checkedAt, data: ytData }
+    : await fetchYouTubeSummary(options);
+
   const alertas: ProactiveAlert[] = [];
   const frases: string[] = [];
+  const label = turnoLabel(turno);
 
+  let leadsHoje = 0;
+  let leadsPeriodo = 0;
+  let semAtrib = 0;
   if (leads.ok && leads.data) {
-    const novosHoje = Number(leads.data.novos_hoje ?? 0);
-    const novosPeriodo = Number(leads.data.novos_periodo ?? 0);
-    const semAtrib = Number(leads.data.sem_atribuicao_periodo ?? 0);
+    leadsHoje = Number(leads.data.novos_hoje ?? 0);
+    leadsPeriodo = Number(leads.data.novos_periodo ?? 0);
+    semAtrib = Number(leads.data.sem_atribuicao_periodo ?? 0);
     frases.push(
-      novosHoje > 0
-        ? `${novosHoje} lead(s) novo(s) hoje (${novosPeriodo} nas últimas ${Number(leads.data.hours ?? 24)}h).`
-        : `Nenhum lead novo hoje (${novosPeriodo} nas últimas ${Number(leads.data.hours ?? 24)}h).`
+      `Recebido: ${leadsHoje} lead(s) novo(s) hoje (${leadsPeriodo} nas últimas ${Number(leads.data.hours ?? 24)}h)${
+        semAtrib > 0 ? `, sendo ${semAtrib} aguardando atribuição` : ""
+      }.`
     );
     if (semAtrib > 0) {
       alertas.push({
@@ -181,25 +222,27 @@ export async function collectExecutiveBriefing(
       });
     }
   } else {
-    frases.push("CRM indisponível para checar leads agora.");
+    frases.push("CRM indisponível para consultar leads agora.");
   }
 
+  let bestAdSummary = "";
   if (ads.ok && ads.data && ads.data.configurado && ads.data.disponivel) {
     const best = ads.data.melhor_anuncio as Record<string, unknown> | null;
     const worst = ads.data.pior_anuncio_alerta as Record<string, unknown> | null;
     if (best && typeof best === "object") {
       const name = String(best.ad_name ?? "");
       if (best.sem_leads_ainda) {
-        frases.push(`Sem leads nos anúncios ativos no período; destaque de cliques: "${name}".`);
+        bestAdSummary = `Sem leads nos anúncios ativos; destaque de cliques: "${name}".`;
       } else {
         const cpl = best.cpl != null ? `R$ ${Number(best.cpl).toFixed(2).replace(".", ",")}` : "n/d";
-        frases.push(`Melhor anúncio: "${name}" (${Number(best.leads ?? 0)} lead(s), CPL ${cpl}).`);
+        bestAdSummary = `Melhor anúncio: "${name}" (${Number(best.leads ?? 0)} lead(s), CPL ${cpl}).`;
         alertas.push({
           module: "ads",
           severity: "info",
           text: `Melhor anúncio: "${name}" com ${Number(best.leads ?? 0)} lead(s) a CPL ${cpl}.`,
         });
       }
+      frases.push(bestAdSummary);
     }
     if (worst && typeof worst === "object") {
       const wName = String(worst.ad_name ?? "");
@@ -211,15 +254,44 @@ export async function collectExecutiveBriefing(
     }
   }
 
+  let igFeito = 0;
+  let igProgramado = 0;
+  let igRascunhos = 0;
+  let igErros = 0;
+  let ytFila = 0;
+  let ytProntosHoje = 0;
+  let radarCriadosHoje = 0;
+  let radarAtivo = false;
+  let driveEnviados = 0;
+
   if (content.ok && content.data) {
     const hoje = (content.data.hoje as Record<string, unknown> | undefined) ?? {};
     const porTurno = (hoje.por_turno as Record<string, Record<string, unknown>> | undefined) ?? {};
-    const manhaPub = Number(porTurno.manha?.publicados ?? 0);
-    const manhaAg = Number(porTurno.manha?.agendados ?? 0);
-    const tardePub = Number(porTurno.tarde?.publicados ?? 0);
-    const tardeAg = Number(porTurno.tarde?.agendados ?? 0);
+    const bucket = turno === "todos" ? hoje : (porTurno[turno] ?? {});
+    igFeito = Number(bucket.publicados ?? 0);
+    igProgramado = Number(bucket.agendados ?? 0);
+    igRascunhos = Number(bucket.rascunhos ?? 0);
+    igErros = Number(bucket.erros ?? 0);
+
+    const cron = (content.data.cron_radar as Record<string, unknown> | null) ?? null;
+    radarAtivo = Boolean(cron?.ativo);
+    radarCriadosHoje = Number(cron?.criadosHoje ?? 0);
+
+    const drive = (content.data.google_drive as Record<string, unknown> | null) ?? null;
+    driveEnviados = Number(drive?.totalEnviados ?? 0);
+
+    const calHoje = (content.data.calendario_hoje as Record<string, unknown> | null) ?? null;
+    const ytHoje = (calHoje?.youtube as Record<string, unknown> | undefined) ?? {};
+    ytProntosHoje = Number(ytHoje.prontos ?? youtube.data?.prontos_hoje ?? 0);
+    ytFila = Number(youtube.data?.total_fila ?? ytHoje.fila ?? 0);
+
     frases.push(
-      `Conteúdo hoje: manhã ${manhaPub} publicado(s)/${manhaAg} agendado(s), tarde ${tardePub} publicado(s)/${tardeAg} agendado(s).`
+      `No ${label}: ${igFeito} publicado(s)/enviado(s) no Instagram, ${igProgramado} programado(s), ${igRascunhos} rascunho(s)${
+        igErros > 0 ? ` e ${igErros} erro(s)` : ""
+      }.`
+    );
+    frases.push(
+      `Produção e nuvem: Radar ${radarAtivo ? `ativo (${radarCriadosHoje} criado(s) hoje)` : "pausado"}, YouTube Shorts com ${ytProntosHoje} enviado(s) hoje e ${ytFila} na fila, Google Drive com ${driveEnviados} backup(s).`
     );
     const studioAlertas = Array.isArray(content.data.alertas) ? content.data.alertas : [];
     for (const a of studioAlertas.slice(0, 4)) {
@@ -232,13 +304,85 @@ export async function collectExecutiveBriefing(
     frases.push("Studio indisponível para checar publicações agora.");
   }
 
+  const relatorio_turno = {
+    turno,
+    label,
+    recebido: {
+      leads_novos_hoje: leadsHoje,
+      leads_ultimas_horas: leadsPeriodo,
+      sem_atribuicao: semAtrib,
+    },
+    anuncios: {
+      resumo: bestAdSummary || null,
+      melhor_anuncio: ads.data?.melhor_anuncio ?? null,
+      pior_anuncio_alerta: ads.data?.pior_anuncio_alerta ?? null,
+    },
+    programado: {
+      instagram_agendados: igProgramado,
+      instagram_rascunhos: igRascunhos,
+      youtube_fila: ytFila,
+      radar_ativo: radarAtivo,
+      radar_proxima: (content.data?.cron_radar as Record<string, unknown> | null)?.proximaExecucao ?? null,
+    },
+    feito: {
+      radar_criados_hoje: radarCriadosHoje,
+      drive_backups_total: driveEnviados,
+      fila_producao: content.data?.fila_producao ?? null,
+    },
+    enviado: {
+      instagram_publicados: igFeito,
+      instagram_erros: igErros,
+      youtube_enviados_hoje: ytProntosHoje,
+    },
+  };
+
   return {
     ok: leads.ok || ads.ok || content.ok,
     checkedAt,
+    turno,
     leads,
     ads,
     content,
+    youtube,
+    relatorio_turno,
     alertas_proativos: alertas,
     resumo_falado: frases.join(" "),
   };
+}
+
+export function formatBriefingForWhatsApp(briefing: {
+  turno?: string;
+  relatorio_turno?: Record<string, unknown>;
+  youtube?: OperationalResult;
+  alertas_proativos?: ProactiveAlert[];
+}): string {
+  const rel = (briefing.relatorio_turno ?? {}) as Record<string, Record<string, unknown>>;
+  const rec = rel.recebido ?? {};
+  const prog = rel.programado ?? {};
+  const feito = rel.feito ?? {};
+  const env = rel.enviado ?? {};
+  const anu = rel.anuncios ?? {};
+  const ytCanais = Array.isArray(briefing.youtube?.data?.canais)
+    ? (briefing.youtube!.data!.canais as Array<Record<string, unknown>>)
+    : [];
+  const ytCanal = ytCanais[0];
+  const lines = [
+    `*imobOS · Relatório Executivo (${String(rel.label ?? briefing.turno ?? "hoje")})*`,
+    "",
+    `• *Leads:* ${Number(rec.leads_novos_hoje ?? 0)} hoje (${Number(rec.leads_ultimas_horas ?? 0)} nas últimas 24h)${
+      Number(rec.sem_atribuicao ?? 0) > 0 ? ` · ${Number(rec.sem_atribuicao)} sem atribuição` : ""
+    }`,
+    anu.resumo ? `• *Meta Ads:* ${String(anu.resumo)}` : "• *Meta Ads:* sem destaque disponível",
+    `• *Instagram:* ${Number(env.instagram_publicados ?? 0)} publicado(s) · ${Number(prog.instagram_agendados ?? 0)} agendado(s) · ${Number(prog.instagram_rascunhos ?? 0)} rascunho(s)`,
+    `• *YouTube:* ${Number(env.youtube_enviados_hoje ?? 0)} enviado(s) hoje · ${Number(prog.youtube_fila ?? 0)} na fila${
+      ytCanal ? ` · ${String(ytCanal.titulo ?? "Canal")}: ${ytCanal.inscritos ?? "—"} inscritos` : ""
+    }`,
+    `• *Radar & Drive:* Radar ${prog.radar_ativo ? "ativo" : "pausado"} (${Number(feito.radar_criados_hoje ?? 0)} criado(s) hoje) · Drive ${Number(feito.drive_backups_total ?? 0)} backup(s)`,
+  ];
+  const altos = (briefing.alertas_proativos ?? []).filter((a) => a.severity === "high").slice(0, 3);
+  if (altos.length > 0) {
+    lines.push("", "*Atenção prioritária:*");
+    for (const a of altos) lines.push(`- ${a.text}`);
+  }
+  return lines.join("\n").slice(0, 2400);
 }

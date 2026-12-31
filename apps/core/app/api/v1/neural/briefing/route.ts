@@ -15,7 +15,8 @@ export async function GET(req: Request) {
   const hours = Number(url.searchParams.get("hours") ?? 24) || 24;
   const datePreset = (url.searchParams.get("date_preset") ?? "last_7d").trim();
   const sync = url.searchParams.get("sincronizar") !== "0";
-  const briefing = await collectExecutiveBriefing({ hours, datePreset, sync });
+  const turno = (url.searchParams.get("turno") ?? "todos").trim();
+  const briefing = await collectExecutiveBriefing({ hours, datePreset, sync, turno });
   return NextResponse.json(briefing, {
     status: 200,
     headers: { "Cache-Control": "no-store" },

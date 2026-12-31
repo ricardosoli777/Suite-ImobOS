@@ -118,7 +118,74 @@ test('criarRadarCron coleta Atom, deduplica, recria roteiro autoral e respeita m
   const r3 = await radar.executarCiclo({ origem: 'manual' });
   assert.equal(r3.ok, false);
   assert.match(r3.motivo, /já foram recriadas/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
 
+test('radar persiste youtubeUploadAutomatico e coleta Instagram Business Discovery via API oficial', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'radar-meta-'));
+  const mem = new Map();
+  const fakeVault = {
+    ler: async (k) => mem.get(k) || null,
+    gravar: async (k, v) => { mem.set(k, v); },
+    apagar: async (k) => { mem.delete(k); },
+  };
+  let seenAuth = '';
+  const radar = criarRadarCron({
+    pastaDados: dir,
+    pastaDoProjeto: (id) => path.join(dir, `video-${id}`),
+    editor: { resumoFila: () => ({ rodando: false }), iniciar: () => ({ status: 'editando' }) },
+    perguntarIA: async () => 'TÍTULO\nTeste\nROTEIRO\nOk\nLEGENDA INSTAGRAM\nOk',
+    cofreMeta: fakeVault,
+    fetchImpl: async (url, init) => {
+      seenAuth = init?.headers?.Authorization || '';
+      assert.match(String(url), /graph\.facebook\.com\/v22\.0\/1784140001/);
+      return {
+        ok: true,
+        json: async () => ({
+          business_discovery: {
+            username: 'referenciaimob',
+            followers_count: 10000,
+            media: {
+              data: [
+                { id: '991', caption: 'Cobertura de alto padrão em Floripa\nDetalhes', like_count: 850, comments_count: 42, permalink: 'https://instagram.com/p/abc', timestamp: '2026-12-30T15:00:00Z' },
+              ],
+            },
+          },
+        }),
+      };
+    },
+  });
+
+  const json = (res, code, obj) => { res.code = code; res.body = obj; };
+  const rMeta = {};
+  await radar.rotas({ method: 'POST' }, rMeta, '/api/radar/meta-credenciais', null, {
+    json,
+    lerCorpo: async () => JSON.stringify({ igBusinessId: '1784140001', metaToken: 'EAAsegredoTeste12345' }),
+  });
+  assert.equal(rMeta.code, 200);
+
+  const rCfg = {};
+  await radar.rotas({ method: 'POST' }, rCfg, '/api/radar/config', null, {
+    json,
+    lerCorpo: async () => JSON.stringify({
+      youtubeUploadAutomatico: true,
+      minViews: 100,
+      fontes: [{ id: 'ig1', tipo: 'instagram-perfil', valor: '@referenciaimob', rotulo: 'Ref IG', ativo: true }],
+    }),
+  });
+  assert.equal(rCfg.body.config.youtubeUploadAutomatico, true);
+
+  const coleta = await radar.coletarReferencias(radar.lerConfig());
+  assert.equal(seenAuth, 'Bearer EAAsegredoTeste12345');
+  assert.equal(coleta.referencias.length, 1);
+  assert.equal(coleta.referencias[0].plataforma, 'Instagram');
+  assert.equal(coleta.referencias[0].refKey, 'ig:991');
+  assert.equal(coleta.referencias[0].elegivel, true);
+
+  const rStatus = {};
+  await radar.rotas({ method: 'GET' }, rStatus, '/api/radar/status', null, { json, lerCorpo: async () => '{}' });
+  assert.equal(JSON.stringify(rStatus.body).includes('EAAsegredoTeste12345'), false);
+  assert.equal(rStatus.body.metaBusinessDiscovery.conectado, true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

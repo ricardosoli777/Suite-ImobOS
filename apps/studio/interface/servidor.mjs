@@ -107,6 +107,49 @@ let aoVivo = null; // criado logo abaixo do editor (live ao vivo nos Cortes: int
 let instagram = null; // criado abaixo (publicação e agendamento Instagram via Zernio)
 let radar = null; // criado abaixo (Radar de alto engajamento + Cron Job automático)
 let gdrive = null; // criado abaixo (backup automático no Google Drive por estilo e carrossel)
+let youtube = null; // criado abaixo (YouTube API oficial + fila de upload Shorts)
+
+async function aoTerminarProjetoYouTube(id, e, { etapa = () => {} } = {}) {
+  if (!e || e.status !== 'pronto') return;
+  const pasta = pastaDoProjeto(id);
+  if (!pasta) return;
+  const ped = lerJsonSeguro(path.join(pasta, 'pedido.json'), null);
+  const ytAuto = Boolean(ped?.youtubeAuto || radar?.lerConfig?.()?.youtubeUploadAutomatico);
+  if (!ytAuto) return;
+  const videoArq = path.join(pasta, 'video_editado.mp4');
+  if (!fs.existsSync(videoArq)) return;
+  const ctx = youtube?.contexto?.();
+  if (!ctx?.servico || !ctx?.uploads) return;
+  const conexoes = ctx.servico.listarConexoes().filter((c) => c.status === 'ok');
+  if (!conexoes.length) {
+    etapa('▶️ YouTube Shorts: nenhum canal conectado.');
+    return;
+  }
+  const canal = conexoes[0];
+  const brief = lerJsonSeguro(path.join(pasta, 'fabrica-brief.json'), {}) || {};
+  const tituloBase = String(ped?.titulo || id).trim();
+  const titulo = (ped?.orientacao !== 'horizontal' && !/#shorts/i.test(tituloBase))
+    ? `${tituloBase.slice(0, 91)} #Shorts`
+    : tituloBase.slice(0, 100);
+  const descricao = String(brief.legendaInstagram || ped?.roteiro || tituloBase).slice(0, 4800);
+  const publicacao = ['privado', 'naoListado', 'publico', 'agendar'].includes(ped?.youtubePublicacao) ? ped.youtubePublicacao : 'privado';
+  const ids = ctx.uploads.adicionar([videoArq], {
+    conexaoId: canal.id,
+    projetos: { [videoArq]: { titulo, pasta, orientacao: ped?.orientacao || 'vertical' } },
+  });
+  const uid = ids[0];
+  if (!uid) return;
+  ctx.uploads.atualizar(uid, { titulo, descricao, paraCriancas: false, publicacao });
+  const thumb = path.join(pasta, 'thumb.jpg');
+  if (fs.existsSync(thumb)) await ctx.uploads.definirThumb(uid, thumb).catch(() => {});
+  if (Array.isArray(canal.permissoes) && canal.permissoes.includes('upload')) {
+    ctx.uploads.enfileirar(uid);
+    etapa(`▶️ Enfileirado no YouTube Shorts (${canal.titulo || 'canal'}) como ${publicacao}`);
+  } else {
+    etapa('▶️ YouTube Shorts salvo como rascunho (libere permissão de Upload em YouTube → Conexões)');
+  }
+}
+
 const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(PROJETOS, 'video-' + id, 'pedido.json'), 'utf8'));
@@ -116,6 +159,7 @@ const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
 }, aoTerminar: (id, e, ctx) => {
   guardarNoPerfil(id, e, ctx);
   instagram?.aoTerminarProjeto?.(id, e, ctx).catch?.((err) => console.error('[instagram] erro no hook pós-render:', err.message));
+  aoTerminarProjetoYouTube(id, e, ctx).catch?.((err) => console.error('[youtube] erro no hook pós-render:', err.message));
   gdrive?.aoTerminarProjeto?.(id, e, ctx).catch?.((err) => console.error('[gdrive] erro no backup pós-render:', err.message));
 } });
 // "⭐ Guardar no perfil" (janela de ajuste): o ajuste deu certo → vira regra do perfil do canal (a IA escreve a regra geral em
@@ -193,14 +237,39 @@ instagram = criarInstagram({
   publicOrigin: PUBLIC_ORIGIN,
   log: (...a) => console.log(...a),
 });
+function obterProjetosEmUso() {
+  const emUso = new Set();
+  try {
+    const f = editor.resumoFila();
+    if (f?.rodando?.id) emUso.add(f.rodando.id);
+    for (const it of (f?.fila || [])) if (it?.id) emUso.add(it.id);
+  } catch {}
+  try {
+    for (const it of (instagram?.lerFila?.() || [])) {
+      if (['rascunho', 'agendado'].includes(it?.status) && it?.projetoId) emUso.add(it.projetoId);
+    }
+  } catch {}
+  try {
+    const ytUploads = youtube?.contexto?.()?.uploads?.listar?.() || [];
+    for (const u of ytUploads) {
+      if (!['rascunho', 'na-fila', 'enviando', 'pausado'].includes(u?.status)) continue;
+      const m = String(u?.arquivo || '').match(/video-([^/\\]+)/);
+      if (m?.[1]) emUso.add(m[1]);
+    }
+  } catch {}
+  return emUso;
+}
+
 gdrive = criarGDrive({
   pastaDados: path.join(PASTA_APP, 'gdrive'),
   pastaDoProjeto: (id) => pastaDoProjeto(id),
   listarProjetos,
   publicOrigin: PUBLIC_ORIGIN,
   porta: PORTA,
+  obterProjetosEmUso,
   log: (...a) => console.log(...a),
 });
+gdrive.iniciarLimpezaPeriodica();
 
 function hostPermitido(req, { allowInternalHealth = false } = {}) {
   if (hostLocal(req, PORTA)) return true;
@@ -220,7 +289,7 @@ const sessaoOk = (req) => {
   }
   return req.headers['x-volktra-sessao'] === SESSAO;
 };
-const youtube = await criarModuloYouTube({
+youtube = await criarModuloYouTube({
   porta: PORTA,
   lerCorpo,
   json,
@@ -228,6 +297,111 @@ const youtube = await criarModuloYouTube({
   hostPermitido: (req) => hostPermitido(req),
   sessaoPermitida: sessaoOk,
 });
+
+function resumoYouTubeOperacional() {
+  const ctx = youtube?.contexto?.();
+  if (!ctx) {
+    return { conectado: false, canais: [], total_fila: 0, prontos_hoje: 0, cota: null, uploads_pendentes: [] };
+  }
+  const conexoes = ctx.servico.listarConexoes();
+  const uploads = ctx.uploads.listar();
+  const cota = ctx.cota.resumo();
+  const hojeBrt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const canais = conexoes.map((c) => {
+    let stats = null;
+    try {
+      const row = ctx.db.prepare('SELECT value FROM settings WHERE key = ?').get('painel_canal:' + c.id);
+      if (row?.value) stats = JSON.parse(row.value);
+    } catch {}
+    let views7d = null;
+    let subs7d = null;
+    try {
+      const corte = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+      const r = ctx.db.prepare('SELECT SUM(views) v, SUM(subs_gained - subs_lost) s FROM analytics_daily WHERE connection_id = ? AND date >= ?').get(c.id, corte);
+      if (r && r.v !== null) views7d = Number(r.v || 0);
+      if (r && r.s !== null) subs7d = Number(r.s || 0);
+    } catch {}
+    return {
+      id: c.id,
+      titulo: c.titulo || 'Canal',
+      status: c.status,
+      pode_upload: Array.isArray(c.permissoes) && c.permissoes.includes('upload'),
+      inscritos: stats?.inscritos ?? null,
+      views_totais: stats?.viewsTotais ?? null,
+      videos: stats?.videos ?? null,
+      views_7d: views7d,
+      saldo_inscritos_7d: subs7d,
+    };
+  });
+  const uploadsPendentes = uploads.filter((u) => ['rascunho', 'na-fila', 'enviando', 'pausado', 'erro'].includes(u.status));
+  const prontosHoje = uploads.filter((u) => u.status === 'pronto' && String(u.atualizadoEm || '').slice(0, 10) === hojeBrt).length;
+  return {
+    conectado: conexoes.some((c) => c.status === 'ok'),
+    canais,
+    total_fila: uploadsPendentes.length,
+    prontos_hoje: prontosHoje,
+    cota: cota ? { usado: cota.usado, limite: cota.limite, esgotada: Boolean(cota.esgotada) } : null,
+    uploads_pendentes: uploadsPendentes.slice(0, 8).map((u) => ({
+      id: u.id,
+      titulo: String(u.meta?.titulo || u.nome || '').slice(0, 80),
+      status: u.status,
+      publicacao: u.meta?.publicacao || 'privado',
+    })),
+  };
+}
+
+function montarCalendarioUnificado(diasN = 7) {
+  const n = Math.max(1, Math.min(14, Math.round(Number(diasN) || 7)));
+  const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const fmtRot = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit' });
+  const baseMs = Date.now();
+  const map = new Map();
+  const dias = [];
+  for (let i = 0; i < n; i++) {
+    const dt = new Date(baseMs + i * 86_400_000);
+    const key = fmtDia.format(dt);
+    const item = {
+      data: key,
+      rotulo: fmtRot.format(dt),
+      instagram: { publicados: 0, agendados: 0, rascunhos: 0, erros: 0 },
+      youtube: { prontos: 0, fila: 0 },
+      drive: 0,
+      radarSlots: [],
+    };
+    map.set(key, item);
+    dias.push(item);
+  }
+  for (const it of (instagram?.lerFila?.() || [])) {
+    const dStr = String(it?.agendadoPara || it?.atualizadoEm || it?.criadoEm || '').slice(0, 10);
+    const b = map.get(dStr);
+    if (!b) continue;
+    if (it.status === 'publicado') b.instagram.publicados += 1;
+    else if (it.status === 'agendado') b.instagram.agendados += 1;
+    else if (it.status === 'rascunho') b.instagram.rascunhos += 1;
+    else if (it.status === 'erro') b.instagram.erros += 1;
+  }
+  for (const u of (youtube?.contexto?.()?.uploads?.listar?.() || [])) {
+    const dStr = String(u?.meta?.publicarEm || u?.atualizadoEm || u?.criadoEm || '').slice(0, 10);
+    const b = map.get(dStr);
+    if (!b) continue;
+    if (u.status === 'pronto') b.youtube.prontos += 1;
+    else if (['rascunho', 'na-fila', 'enviando', 'pausado'].includes(u.status)) b.youtube.fila += 1;
+  }
+  for (const h of (gdrive?.lerHistorico?.() || [])) {
+    if (h?.status !== 'enviado') continue;
+    const dStr = String(h?.criadoEm || '').slice(0, 10);
+    const b = map.get(dStr);
+    if (b) b.drive += 1;
+  }
+  const radCfg = radar?.lerConfig?.();
+  if (radCfg?.ativo && Array.isArray(radCfg.diasSemana) && Array.isArray(radCfg.horarios)) {
+    for (const d of dias) {
+      const dow = new Date(`${d.data}T12:00:00Z`).getUTCDay();
+      if (radCfg.diasSemana.includes(dow)) d.radarSlots = [...radCfg.horarios];
+    }
+  }
+  return { dias };
+}
 radar = criarRadarCron({
   pastaDados: path.join(PASTA_APP, 'radar'),
   pastaDoProjeto: (id) => pastaDoProjeto(id),
@@ -766,6 +940,8 @@ const servidor = http.createServer(async (req, res) => {
       };
       const cronRes = radar ? radar.resumoOperacional() : null;
       const driveRes = gdrive ? await gdrive.resumoOperacional() : null;
+      const ytRes = resumoYouTubeOperacional();
+      const calHoje = montarCalendarioUnificado(1).dias[0] || null;
       const filaProd = editor.resumoFila();
       const alertas = [];
       if (igRes.total_erros_fila > 0) alertas.push(`Há ${igRes.total_erros_fila} publicação(ões) no Instagram com erro.`);
@@ -779,15 +955,187 @@ const servidor = http.createServer(async (req, res) => {
         alertas.push('Nenhum conteúdo publicado ou agendado no turno da tarde hoje.');
       }
       return json(res, 200, {
-        contract_version: '1.0.0',
+        contract_version: '1.1.0',
         module: 'studio',
         observed_at: new Date().toISOString(),
         ...igRes,
         cron_radar: cronRes,
         google_drive: driveRes,
+        youtube: ytRes,
+        calendario_hoje: calHoje,
         fila_producao: filaProd,
         alertas,
       }, { 'Cache-Control': 'no-store' });
+    }
+
+    if (rota === '/imobos/v1/youtube-summary' && req.method === 'GET') {
+      if (!verificarBearerImobos(req, res)) return;
+      return json(res, 200, {
+        contract_version: '1.0.0',
+        module: 'studio',
+        observed_at: new Date().toISOString(),
+        ...resumoYouTubeOperacional(),
+      }, { 'Cache-Control': 'no-store' });
+    }
+
+    if (rota === '/imobos/v1/mobo/criar-criativo' && req.method === 'POST') {
+      if (!verificarBearerImobos(req, res)) return;
+      try {
+        const d = JSON.parse((await lerCorpo(req, 64_000)) || '{}');
+        const tema = String(d.tema || '').trim().slice(0, 300);
+        if (!tema) return json(res, 400, { erro: 'Informe o tema do criativo.' });
+        const formato = d.formato === 'carrossel' ? 'carrossel' : 'video';
+        const objetivo = String(d.objetivo || 'Gerar engajamento e leads qualificados no Direct').trim().slice(0, 200);
+        const chamada = String(d.chamada || 'Comente QUERO para receber os detalhes no Direct').trim().slice(0, 180);
+        const estiloFiltro = String(d.estilo || '').trim().toLowerCase();
+        const cat = fabrica.carregar?.() || null;
+        const estiloObj = estiloFiltro && cat?.meusEstilos
+          ? cat.meusEstilos.find((x) => x.id === estiloFiltro || String(x.nome || '').toLowerCase().includes(estiloFiltro))
+          : null;
+        const receitaTxt = estiloObj ? `Estilo: ${estiloObj.nome} — ${String(estiloObj.o_que_e || '').slice(0, 160)}` : '';
+        const prompt = [
+          'Você é um diretor criativo sênior da marca trabalhando em português do Brasil (pt-BR).',
+          `Crie uma peça autoral no formato ${formato === 'carrossel' ? 'CARROSSEL 4:5 (6-8 slides)' : 'REEL/SHORT vertical 9:16 (30-45s)'}.`,
+          `Tema: ${tema}`,
+          `Objetivo: ${objetivo}`,
+          `CTA final: ${chamada}`,
+          receitaTxt ? `Receita Fábrica: ${receitaTxt}` : '',
+          'Regras: pt-BR natural, sem colchetes pendentes [CONFIRMAR], legenda <= 2000 caracteres com até 5 hashtags.',
+          'Responda com os blocos: TÍTULO, ROTEIRO, LEGENDA INSTAGRAM, PLANO VISUAL.',
+        ].filter(Boolean).join('\n');
+        const textoIA = await perguntarClaude(prompt, { chave: 'mobo-criativo' });
+        const tituloMatch = String(textoIA).match(/(?:^|\n)\s*T[IÍ]TULO\s*[:\-]?\s*\n?([^\n]+)/i);
+        const rotMatch = String(textoIA).match(/(?:^|\n)\s*ROTEIRO\s*[:\-]?\s*\n?([\s\S]*?)(?=\n\s*(?:LEGENDA|PLANO VISUAL)|$)/i);
+        const legMatch = String(textoIA).match(/(?:^|\n)\s*LEGENDA(?:\s+INSTAGRAM)?\s*[:\-]?\s*\n?([\s\S]*?)(?=\n\s*PLANO VISUAL|$)/i);
+        const titulo = (tituloMatch?.[1] || tema).replace(/^["'*#-\s]+|["'*]+$/g, '').trim().slice(0, 72) || tema.slice(0, 72);
+        const roteiro = (rotMatch?.[1] || textoIA).trim();
+        const legendaInstagram = (legMatch?.[1] || `${titulo}\n\n${chamada}`).trim().slice(0, 2100);
+        const { ESTILO_PADRAO } = await visuais();
+        const id = `mobo-${(slug(titulo) || 'criativo').slice(0, 28)}-${Date.now().toString(36).slice(-5)}`;
+        const pasta = pastaDoProjeto(id);
+        await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
+        const destino = formato === 'carrossel' ? 'carrossel' : 'animado';
+        const youtubeShorts = d.youtube_shorts !== false && formato !== 'carrossel';
+        const pedido = {
+          titulo,
+          id,
+          formato: destino,
+          orientacao: 'vertical',
+          roteiro,
+          musica: null,
+          plataformas: ['instagram', ...(youtubeShorts ? ['youtube'] : [])],
+          instagramAuto: true,
+          ...(youtubeShorts ? { youtubeAuto: true } : {}),
+          ...(destino === 'carrossel' ? {
+            tipo: 'carrossel', formatoPost: 'feed', visual: 'volktra', slides: 'auto', fonteTitulo: null, perfil: '', chamadaFinal: chamada, materiais: [],
+          } : {
+            estilo: ESTILO_PADRAO, visual: 'volktra', materiais: [],
+          }),
+          fabrica: {
+            origem: 'mobo-voz',
+            meuEstiloId: estiloObj?.id || null,
+            meuEstiloNome: estiloObj?.nome || null,
+          },
+          videos: [],
+          narracao: null,
+          status: 'aguardando',
+          criadoEm: new Date().toISOString(),
+        };
+        await fsp.writeFile(path.join(pasta, 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
+        await fsp.writeFile(path.join(pasta, 'roteiro.txt'), roteiro, 'utf8');
+        await fsp.writeFile(path.join(pasta, 'fabrica-brief.json'), JSON.stringify({ criadoEm: pedido.criadoEm, titulo, origem: 'mobo-voz', legendaInstagram }, null, 1), 'utf8');
+        let edicaoStatus = 'aguardando';
+        if (d.iniciar_render !== false) {
+          try { edicaoStatus = editor.iniciar(id, '', '')?.status || 'na-fila'; }
+          catch (e) { edicaoStatus = `erro: ${e.message}`; }
+        }
+        return json(res, 201, {
+          ok: true,
+          id,
+          titulo,
+          formato,
+          estilo: estiloObj?.nome || ESTILO_PADRAO,
+          youtube_shorts: youtubeShorts,
+          legenda_resumo: legendaInstagram.slice(0, 180),
+          edicao_status: edicaoStatus,
+          fila: editor.resumoFila(),
+        }, { 'Cache-Control': 'no-store' });
+      } catch (e) {
+        return json(res, 400, { ok: false, erro: e.message }, { 'Cache-Control': 'no-store' });
+      }
+    }
+
+    if (rota === '/imobos/v1/mobo/radar' && req.method === 'POST') {
+      if (!verificarBearerImobos(req, res)) return;
+      try {
+        const d = JSON.parse((await lerCorpo(req, 32_000)) || '{}');
+        const acao = String(d.acao || 'status').trim();
+        if (acao === 'status') return json(res, 200, { ok: true, radar: radar.resumoOperacional() }, { 'Cache-Control': 'no-store' });
+        if (acao === 'pausar') return json(res, 200, { ok: true, config: radar.atualizarConfig({ ativo: false }), radar: radar.resumoOperacional() });
+        if (acao === 'retomar') return json(res, 200, { ok: true, config: radar.atualizarConfig({ ativo: true }), radar: radar.resumoOperacional() });
+        if (acao === 'configurar_youtube_auto') {
+          return json(res, 200, { ok: true, config: radar.atualizarConfig({ youtubeUploadAutomatico: Boolean(d.ativo) }), radar: radar.resumoOperacional() });
+        }
+        if (acao === 'adicionar_fonte') {
+          const out = radar.adicionarFonte({ tipo: d.tipo || 'pauta', valor: d.valor, rotulo: d.rotulo });
+          return json(res, 201, { ok: true, fonte: out.fonte, radar: radar.resumoOperacional() });
+        }
+        if (acao === 'configurar_receita') {
+          const patch = {
+            ...(d.meuEstiloId !== undefined ? { meuEstiloId: String(d.meuEstiloId || '') } : {}),
+            ...(d.formatoId !== undefined ? { formatoId: String(d.formatoId || '') } : {}),
+            ...(d.skillId !== undefined ? { skillId: String(d.skillId || '') } : {}),
+          };
+          return json(res, 200, { ok: true, config: radar.atualizarConfig({ receitaFabrica: patch }), radar: radar.resumoOperacional() });
+        }
+        if (acao === 'rodar_agora') {
+          const out = await radar.executarCiclo({ origem: 'manual', fonteId: String(d.fonteId || '') });
+          return json(res, out.ok ? 201 : 400, out);
+        }
+        return json(res, 400, { ok: false, erro: `Ação desconhecida: ${acao}` });
+      } catch (e) {
+        return json(res, 400, { ok: false, erro: e.message }, { 'Cache-Control': 'no-store' });
+      }
+    }
+
+    if (rota === '/imobos/v1/mobo/publicar' && req.method === 'POST') {
+      if (!verificarBearerImobos(req, res)) return;
+      try {
+        const d = JSON.parse((await lerCorpo(req, 32_000)) || '{}');
+        const acao = String(d.acao || 'listar_pendentes').trim();
+        if (acao === 'listar_pendentes') {
+          const igPend = (instagram?.lerFila?.() || []).filter((x) => x.status === 'rascunho' || x.status === 'erro').map((x) => ({
+            id: x.id, titulo: x.titulo, tipoMidia: x.tipoMidia, status: x.status, agendadoPara: x.agendadoPara,
+          }));
+          const ytPend = (youtube?.contexto?.()?.uploads?.listar?.() || []).filter((u) => ['rascunho', 'pausado', 'erro'].includes(u.status)).map((u) => ({
+            id: u.id, titulo: u.meta?.titulo || u.nome, status: u.status, publicacao: u.meta?.publicacao || 'privado',
+          }));
+          return json(res, 200, { ok: true, instagram_pendentes: igPend, youtube_pendentes: ytPend }, { 'Cache-Control': 'no-store' });
+        }
+        if (d.confirmado !== true) {
+          return json(res, 400, { ok: false, erro: 'Confirmação explícita obrigatória antes de enviar/publicar.' }, { 'Cache-Control': 'no-store' });
+        }
+        if (acao === 'aprovar_instagram' || acao === 'publicar_instagram_agora') {
+          const id = String(d.id || '').trim();
+          if (!id) return json(res, 400, { ok: false, erro: 'Informe o ID do rascunho do Instagram.' });
+          const item = await instagram.aprovarItem(id, {
+            modoEnvio: acao === 'publicar_instagram_agora' ? 'agora' : 'agendar',
+            agendadoPara: d.agendadoPara ? String(d.agendadoPara) : undefined,
+          });
+          return json(res, 200, { ok: true, item }, { 'Cache-Control': 'no-store' });
+        }
+        if (acao === 'enfileirar_youtube') {
+          const uid = String(d.id || '').trim();
+          const ctx = youtube?.contexto?.();
+          if (!ctx?.uploads || !uid) return json(res, 400, { ok: false, erro: 'Informe o ID do upload do YouTube.' });
+          if (d.publicacao) ctx.uploads.atualizar(uid, { publicacao: String(d.publicacao) });
+          const out = ctx.uploads.enfileirar(uid);
+          return json(res, 200, { ok: true, item: out }, { 'Cache-Control': 'no-store' });
+        }
+        return json(res, 400, { ok: false, erro: `Ação desconhecida: ${acao}` });
+      } catch (e) {
+        return json(res, e.statusCode || 400, { ok: false, erro: e.message }, { 'Cache-Control': 'no-store' });
+      }
     }
 
     const url = rawUrl;
@@ -1754,6 +2102,9 @@ const servidor = http.createServer(async (req, res) => {
     if (await editorCenas.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await fabrica.rotas(req, res, rota, url, { json, lerCorpo })) return;
+    if (rota === '/api/calendario-unificado' && req.method === 'GET') {
+      return json(res, 200, montarCalendarioUnificado(url.searchParams.get('dias') || 7), { 'Cache-Control': 'no-store' });
+    }
     if (instagram && await instagram.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (radar && await radar.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (gdrive && await gdrive.rotas(req, res, rota, url, { json, lerCorpo })) return;

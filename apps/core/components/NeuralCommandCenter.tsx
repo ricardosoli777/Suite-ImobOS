@@ -107,7 +107,6 @@ export function NeuralCommandCenter() {
   const [highlightedId, setHighlightedId] = useState<SuiteNavigationId | null>(null);
   const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<Record<string, ModuleStatusItem>>({});
-  const [proactiveAlerts, setProactiveAlerts] = useState<ProactiveAlertItem[]>([]);
   const [metaText, setMetaText] = useState("Consultando status da suíte...");
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<TranscriptEntry[]>([
@@ -266,33 +265,11 @@ export function NeuralCommandCenter() {
     }
   }, []);
 
-  const refreshBriefingAlerts = useCallback(async () => {
-    try {
-      const res = await fetch("/api/v1/neural/briefing?hours=24&date_preset=last_7d&sincronizar=0", { cache: "no-store" });
-      if (!res.ok) return null;
-      const data = (await res.json()) as {
-        alertas_proativos?: ProactiveAlertItem[];
-        resumo_falado?: string;
-      };
-      setProactiveAlerts(Array.isArray(data.alertas_proativos) ? data.alertas_proativos.slice(0, 4) : []);
-      return data;
-    } catch {
-      return null;
-    }
-  }, []);
-
   useEffect(() => {
     void refreshStatus();
-    void refreshBriefingAlerts();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void refreshBriefingAlerts();
-      }
-    }, 5 * 60_000);
     const handleFocus = () => {
       if (Date.now() - lastStatusRefreshRef.current >= 30_000) {
         void refreshStatus();
-        void refreshBriefingAlerts();
       }
     };
     window.addEventListener("focus", handleFocus);
@@ -329,10 +306,9 @@ export function NeuralCommandCenter() {
       })
       .catch(() => {});
     return () => {
-      window.clearInterval(timer);
       window.removeEventListener("focus", handleFocus);
     };
-  }, [refreshStatus, refreshBriefingAlerts]);
+  }, [refreshStatus]);
 
   const flushPlayback = useCallback(() => {
     for (const s of activeSourcesRef.current) {
@@ -555,22 +531,119 @@ export function NeuralCommandCenter() {
       }
       if (name === "consultar_briefing_executivo") {
         const periodo = String(args.periodo_anuncios ?? "last_7d").trim();
-        pushHistory("action", "→ briefing executivo");
+        const turno = String(args.turno ?? "todos").trim();
+        pushHistory("action", `→ relatório (${turno})`);
         try {
           const res = await fetch(
-            `/api/v1/neural/briefing?hours=24&date_preset=${encodeURIComponent(periodo)}&sincronizar=1`,
+            `/api/v1/neural/briefing?hours=24&date_preset=${encodeURIComponent(periodo)}&turno=${encodeURIComponent(turno)}&sincronizar=1`,
             { cache: "no-store" }
           );
-          const data = (await res.json().catch(() => ({}))) as {
-            alertas_proativos?: ProactiveAlertItem[];
-          } & Record<string, unknown>;
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
           if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
-          if (Array.isArray(data.alertas_proativos)) {
-            setProactiveAlerts(data.alertas_proativos.slice(0, 4));
-          }
           return data;
         } catch (err) {
-          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao montar briefing." };
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao montar relatório." };
+        }
+      }
+      if (name === "consultar_youtube") {
+        pushHistory("action", "→ métricas YouTube");
+        try {
+          const res = await fetch("/api/v1/neural/youtube", { cache: "no-store" });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao consultar YouTube." };
+        }
+      }
+      if (name === "criar_criativo_studio") {
+        pushHistory("action", "→ criar criativo no Studio");
+        try {
+          const res = await fetch("/api/v1/neural/actions/studio-creative", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? data.erro ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao criar criativo." };
+        }
+      }
+      if (name === "gerenciar_radar_studio") {
+        pushHistory("action", `→ Radar: ${String(args.acao ?? "status")}`);
+        try {
+          const res = await fetch("/api/v1/neural/actions/studio-radar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? data.erro ?? data.motivo ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro no Radar." };
+        }
+      }
+      if (name === "aprovar_ou_agendar_post") {
+        pushHistory("action", `→ publicar: ${String(args.acao ?? "listar_pendentes")}`);
+        try {
+          const res = await fetch("/api/v1/neural/actions/studio-publish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? data.erro ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro na fila de publicação." };
+        }
+      }
+      if (name === "criar_rascunho_fluxo_dmflow") {
+        pushHistory("action", "→ rascunho de fluxo DMFlow");
+        try {
+          const res = await fetch("/api/v1/neural/actions/dmflow-draft", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? data.erro ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao criar rascunho no DMFlow." };
+        }
+      }
+      if (name === "propor_acao_madison") {
+        pushHistory("action", "→ proposta para Madison");
+        try {
+          const res = await fetch("/api/v1/neural/actions/madison-proposal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? data.erro ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao criar proposta no Madison." };
+        }
+      }
+      if (name === "enviar_resumo_whatsapp") {
+        pushHistory("action", "→ enviar resumo no WhatsApp");
+        try {
+          const res = await fetch("/api/v1/neural/whatsapp-briefing", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "send_now", turno: String(args.turno ?? "todos") }),
+          });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao enviar resumo." };
         }
       }
       if (name === "consultar_status_suite") {
@@ -1325,21 +1398,6 @@ export function NeuralCommandCenter() {
         {errorMsg && (
           <div className="neural-error-banner" role="alert">
             {errorMsg}
-          </div>
-        )}
-
-        {proactiveAlerts.length > 0 && (
-          <div className="neural-alerts-strip" aria-label="Alertas proativos do Mobo">
-            {proactiveAlerts.map((a, idx) => (
-              <span
-                key={`${a.module}-${idx}`}
-                className="neural-alert-chip"
-                data-severity={a.severity}
-                title={a.text}
-              >
-                {a.text}
-              </span>
-            ))}
           </div>
         )}
 
