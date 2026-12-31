@@ -3357,7 +3357,7 @@ function irPara(tela) {
   if (tela === 'animado' && typeof AN !== 'undefined') AN.atualizarEstilos?.();
   if (tela === 'youtube') YT.abrir();
   if (tela === 'midia' && typeof BM !== 'undefined') BM.abrir();
-  if (tela === 'fabrica' && typeof FC !== 'undefined') FC.abrir();
+  if (tela === 'fabrica' && typeof FC !== 'undefined') FC.abrir(); else if (typeof FC !== 'undefined') FC.parar();
   if (tela === 'cenasusuario' && typeof CU !== 'undefined') CU.abrir(); else if (typeof CU !== 'undefined') CU.parar();
   // telas de interface\publico\ferramentas.js
   if (tela === 'thumb' && typeof TH !== 'undefined') TH.abrir();

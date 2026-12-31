@@ -380,6 +380,7 @@ export function criarFabrica({
       ].join('\n') : '',
       skillTxt ? [`SKILL SELECIONADA (${selecao.skillId}):`, skillTxt].join('\n') : '',
       regrasCasa ? ['REGRAS DA FÁBRICA (resumo):', regrasCasa].join('\n') : '',
+      selecao.trilhaId ? `ÁUDIO/TRILHA ESCOLHIDA PELO USUÁRIO (use exatamente este ID): ${selecao.trilhaId}${selecao.trilhaNome ? ` (${selecao.trilhaNome})` : ''}` : '',
       musicasIds.length || efeitosSonorosIds.length ? [
         'ÁUDIOS DISPONÍVEIS NO SERVIDOR (/app/sons — recomende só IDs desta lista):',
         musicasIds.length ? `- Trilhas: ${musicasIds.join(', ')}` : '',
@@ -622,6 +623,8 @@ export function criarFabrica({
             visualId: selecao.visualId || null,
             visualNome: selecao.visualNome || null,
             efeitosIds: Array.isArray(selecao.efeitosIds) ? selecao.efeitosIds.slice(0, 5) : [],
+            trilhaId: selecao.trilhaId || null,
+            trilhaNome: selecao.trilhaNome || null,
             promptSlug: selecao.promptSlug || null,
             skillId: selecao.skillId || null,
           };
