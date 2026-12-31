@@ -30,6 +30,7 @@ import { gerarRoteiro, perguntarClaude } from './roteiro-claude.mjs';
 import { criarFabrica } from './fabrica.mjs';
 import { criarInstagram } from './instagram.mjs';
 import { criarRadarCron } from './radar-cron.mjs';
+import { criarGDrive } from './gdrive.mjs';
 import { criarZipBuffer } from './zip-simples.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -105,6 +106,7 @@ fs.mkdirSync(PROJETOS, { recursive: true });
 let aoVivo = null; // criado logo abaixo do editor (live ao vivo nos Cortes: interface\aovivo.mjs)
 let instagram = null; // criado abaixo (publicação e agendamento Instagram via Zernio)
 let radar = null; // criado abaixo (Radar de alto engajamento + Cron Job automático)
+let gdrive = null; // criado abaixo (backup automático no Google Drive por estilo e carrossel)
 const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(PROJETOS, 'video-' + id, 'pedido.json'), 'utf8'));
@@ -114,6 +116,7 @@ const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
 }, aoTerminar: (id, e, ctx) => {
   guardarNoPerfil(id, e, ctx);
   instagram?.aoTerminarProjeto?.(id, e, ctx).catch?.((err) => console.error('[instagram] erro no hook pós-render:', err.message));
+  gdrive?.aoTerminarProjeto?.(id, e, ctx).catch?.((err) => console.error('[gdrive] erro no backup pós-render:', err.message));
 } });
 // "⭐ Guardar no perfil" (janela de ajuste): o ajuste deu certo → vira regra do perfil do canal (a IA escreve a regra geral em
 // trabalho\regra-perfil.txt; sem ela, vale o próprio pedido) e o edicao.json deste vídeo vira o modelo aprovado do canal
@@ -190,6 +193,14 @@ instagram = criarInstagram({
   publicOrigin: PUBLIC_ORIGIN,
   log: (...a) => console.log(...a),
 });
+gdrive = criarGDrive({
+  pastaDados: path.join(PASTA_APP, 'gdrive'),
+  pastaDoProjeto: (id) => pastaDoProjeto(id),
+  listarProjetos,
+  publicOrigin: PUBLIC_ORIGIN,
+  porta: PORTA,
+  log: (...a) => console.log(...a),
+});
 
 function hostPermitido(req, { allowInternalHealth = false } = {}) {
   if (hostLocal(req, PORTA)) return true;
@@ -228,6 +239,7 @@ radar = criarRadarCron({
     if (!ideias) throw new Error('YouTube Ideias não inicializado.');
     return ideias.buscar(q);
   },
+  obterContextoFabrica: (sel) => fabrica.resumoReceita?.(sel) || '',
   visuais: () => visuais(),
   slug: (t) => slug(t),
   log: (...a) => console.log(...a),
@@ -753,10 +765,12 @@ const servidor = http.createServer(async (req, res) => {
         proximos_agendados: [],
       };
       const cronRes = radar ? radar.resumoOperacional() : null;
+      const driveRes = gdrive ? await gdrive.resumoOperacional() : null;
       const filaProd = editor.resumoFila();
       const alertas = [];
       if (igRes.total_erros_fila > 0) alertas.push(`Há ${igRes.total_erros_fila} publicação(ões) no Instagram com erro.`);
       if (igRes.total_rascunhos_fila > 0) alertas.push(`Há ${igRes.total_rascunhos_fila} rascunho(s) do Instagram aguardando aprovação.`);
+      if (driveRes?.totalErros > 0) alertas.push(`Há ${driveRes.totalErros} falha(s) no backup do Google Drive.`);
       if (cronRes?.ultimaExecucao?.status === 'erro') alertas.push(`Último ciclo do Radar falhou: ${cronRes.ultimaExecucao.motivo}`);
       if (cronRes?.ativo && igRes.turno_atual === 'tarde' && igRes.hoje.por_turno.manha.publicados === 0 && igRes.hoje.por_turno.manha.agendados === 0) {
         alertas.push('Nenhum conteúdo publicado ou agendado no turno da manhã hoje.');
@@ -770,6 +784,7 @@ const servidor = http.createServer(async (req, res) => {
         observed_at: new Date().toISOString(),
         ...igRes,
         cron_radar: cronRes,
+        google_drive: driveRes,
         fila_producao: filaProd,
         alertas,
       }, { 'Cache-Control': 'no-store' });
@@ -888,7 +903,7 @@ const servidor = http.createServer(async (req, res) => {
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(renderLoginGateHtml(url.searchParams.get('sso_error') || ''));
           }
-          if (rota.startsWith('/api/') || rota.startsWith('/projetos/') || rota.startsWith('/thumbs-salvas/') || rota === '/oauth/callback') {
+          if (rota.startsWith('/api/') || rota.startsWith('/projetos/') || rota.startsWith('/thumbs-salvas/') || rota === '/oauth/callback' || rota === '/oauth/drive/callback') {
             return json(res, 401, { erro: 'Autenticação necessária.' });
           }
           res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' });
@@ -1741,6 +1756,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await fabrica.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (instagram && await instagram.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (radar && await radar.rotas(req, res, rota, url, { json, lerCorpo })) return;
+    if (gdrive && await gdrive.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (await imagemIA.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await recorte.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await gerarVoz.rotas(req, res, rota, { json, lerCorpo })) return;

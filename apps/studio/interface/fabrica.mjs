@@ -690,5 +690,28 @@ export function criarFabrica({
     }
   }
 
-  return { rotas, carregar };
+  function resumoReceita(selecao = {}) {
+    const dados = carregar();
+    if (!dados || !selecao || typeof selecao !== 'object') return '';
+    const partes = [];
+    if (selecao.meuEstiloId) {
+      const m = dados.meusEstilos.find((x) => x.id === selecao.meuEstiloId);
+      if (m) partes.push(`Estilo: ${m.nome} — ${String(m.o_que_e || '').slice(0, 160)}`);
+    }
+    if (selecao.formatoId) {
+      const f = dados.formatos.find((x) => x.id === selecao.formatoId);
+      if (f) partes.push(`Formato: ${f.nome} — ${String(f.quando_usar || '').slice(0, 160)}`);
+    }
+    if (selecao.visualId) {
+      const v = dados.visuais.find((x) => x.id === selecao.visualId);
+      if (v) partes.push(`Visual: ${v.nome} (${v.categoria || ''}) — ${String(v.o_que_e || '').slice(0, 140)}`);
+    }
+    if (selecao.skillId) {
+      const s = dados.skills.find((x) => x.id === selecao.skillId);
+      if (s) partes.push(`Skill: ${s.nome} — ${String(s.descricao || '').slice(0, 180)}`);
+    }
+    return partes.join('\n').slice(0, 800);
+  }
+
+  return { rotas, carregar, resumoReceita };
 }

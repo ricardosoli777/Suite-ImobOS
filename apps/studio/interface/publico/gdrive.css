@@ -1,0 +1,35 @@
+/* imobOS Studio — Backup Automático no Google Drive */
+#tela-gdrive { max-width: 1280px; margin: 0 auto; padding-bottom: 48px; }
+
+.gd-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 960px) { .gd-grade { grid-template-columns: 1fr; } }
+
+.gd-card { border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--painel, var(--fundo)); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.gd-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gd-cab h2 { margin: 0; font-size: var(--letra-m); }
+
+.gd-badge { font-size: var(--letra-pp); font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto-2); background: var(--fundo); }
+.gd-badge.ok, .gd-badge.enviado { border-color: color-mix(in srgb, var(--verde) 55%, transparent); color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, transparent); }
+.gd-badge.erro { border-color: color-mix(in srgb, #ef4444 55%, transparent); color: #fca5a5; background: color-mix(in srgb, #ef4444 12%, transparent); }
+
+.gd-campo { display: flex; flex-direction: column; gap: 5px; }
+.gd-campo label { font-size: var(--letra-pp); font-weight: 700; color: var(--texto-2); }
+.gd-form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 680px) { .gd-form-2 { grid-template-columns: 1fr; } }
+
+.gd-switch { display: flex; align-items: center; gap: 8px; font-size: var(--letra-p); font-weight: 600; cursor: pointer; }
+.gd-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gd-msg { font-size: var(--letra-p); min-height: 18px; }
+.gd-msg.ok { color: var(--verde); }
+.gd-msg.erro { color: #fca5a5; }
+
+.gd-preview { border: 1px dashed var(--linha); border-radius: var(--canto-p); background: var(--fundo); padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--texto-2); line-height: 1.65; }
+.gd-redirect { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gd-redirect code { flex: 1; min-width: 200px; padding: 7px 10px; border-radius: var(--canto-p); border: 1px solid var(--linha); background: var(--fundo); font-size: 12px; color: var(--texto); overflow-wrap: anywhere; }
+
+.gd-lista { display: flex; flex-direction: column; gap: 8px; }
+.gd-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--canto-p); border: 1px solid var(--linha); background: var(--fundo); font-size: var(--letra-p); }
+.gd-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.gd-item-tit { font-weight: 700; color: var(--texto); word-break: break-word; }
+.gd-item-meta { font-size: var(--letra-pp); color: var(--texto-3); }
+.gd-item-acoes { display: flex; gap: 6px; flex-wrap: wrap; }

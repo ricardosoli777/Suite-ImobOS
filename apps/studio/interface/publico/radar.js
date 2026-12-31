@@ -192,6 +192,10 @@ window.RADAR = (() => {
           </div>
           <div class="rd-campo">
             <label>Dias da semana</label>
+            <div class="rd-acoes" style="margin-bottom:4px">
+              <button type="button" class="botao fantasma" id="rd-dias-todos">Todos os dias (Dom–Sáb)</button>
+              <button type="button" class="botao fantasma" id="rd-dias-uteis">Seg a Sex</button>
+            </div>
             <div class="rd-dias" id="rd-dias">
               ${DIAS.map((d, i) => `<button type="button" class="rd-dia ${(cfg.diasSemana || []).includes(i) ? 'sel' : ''}" data-dia="${i}">${d}</button>`).join('')}
             </div>
@@ -248,7 +252,10 @@ window.RADAR = (() => {
       <div class="rd-card" style="margin-bottom:16px">
         <div class="rd-cab">
           <h2>Fontes de referência (${fontes.length})</h2>
-          <button type="button" class="botao fantasma" id="rd-btn-testar">Testar fontes agora</button>
+          <div class="rd-acoes">
+            <button type="button" class="botao fantasma" id="rd-btn-pautas-prontas">Carregar 5 pautas imobiliárias</button>
+            <button type="button" class="botao fantasma" id="rd-btn-testar">Testar fontes agora</button>
+          </div>
         </div>
         <div class="rd-nova-fonte">
           <select class="campo" id="rd-src-tipo">
@@ -317,6 +324,33 @@ window.RADAR = (() => {
     `;
 
     raiz.querySelectorAll('#rd-dias .rd-dia').forEach((b) => { b.onclick = () => b.classList.toggle('sel'); });
+    const btnTodos = document.getElementById('rd-dias-todos');
+    if (btnTodos) btnTodos.onclick = () => raiz.querySelectorAll('#rd-dias .rd-dia').forEach((b) => b.classList.add('sel'));
+    const btnUteis = document.getElementById('rd-dias-uteis');
+    if (btnUteis) btnUteis.onclick = () => raiz.querySelectorAll('#rd-dias .rd-dia').forEach((b) => b.classList.toggle('sel', [1, 2, 3, 4, 5].includes(Number(b.dataset.dia))));
+    const btnPautas = document.getElementById('rd-btn-pautas-prontas');
+    if (btnPautas) btnPautas.onclick = async () => {
+      const modelos = [
+        { rotulo: '3 erros na compra de alto padrão', valor: '3 erros silenciosos que fazem compradores perderem dinheiro em imóveis de alto padrão' },
+        { rotulo: 'Aluguel vs Compra em 2027', valor: 'Comparativo direto entre investir em renda fixa ou comprar imóvel de alto padrão em 2027' },
+        { rotulo: 'Checklist da primeira visita', valor: 'Checklist objetivo de 5 pontos para avaliar em uma visita de lançamento imobiliário' },
+        { rotulo: 'Valorização por bairro', valor: 'O que realmente faz um bairro multiplicar o valor do metro quadrado nos próximos 3 anos' },
+        { rotulo: 'Financiamento estratégico', valor: 'Como usar financiamento imobiliário de forma inteligente sem travar o fluxo de caixa' },
+      ];
+      const existentes = new Set((estado.config?.fontes || []).map((f) => f.rotulo));
+      const novas = modelos
+        .filter((m) => !existentes.has(m.rotulo))
+        .map((m, i) => ({ id: `pauta-${Date.now().toString(36)}-${i}`, tipo: 'pauta', valor: m.valor, rotulo: m.rotulo, ativo: true }));
+      if (!novas.length) { msg('rd-msg-src', 'As 5 pautas já estão cadastradas.', 'ok'); return; }
+      try {
+        const d = await req('/api/radar/config', { method: 'POST', body: JSON.stringify({ ...lerConfigForm(), fontes: [...(estado.config?.fontes || []), ...novas] }) });
+        estado.config = d.config;
+        render();
+        msg('rd-msg-src', `${novas.length} pauta(s) adicionada(s). Revise e ative o cron quando quiser.`, 'ok');
+      } catch (e) {
+        msg('rd-msg-src', e.message, 'erro');
+      }
+    };
     const btnSalvar = document.getElementById('rd-btn-salvar'); if (btnSalvar) btnSalvar.onclick = salvarConfig;
     const btnRodar = document.getElementById('rd-btn-rodar'); if (btnRodar) btnRodar.onclick = executarAgora;
     const btnAdd = document.getElementById('rd-btn-add'); if (btnAdd) btnAdd.onclick = adicionarFonte;
