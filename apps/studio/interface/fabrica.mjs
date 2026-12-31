@@ -160,6 +160,19 @@ export function criarFabrica({
     const meusDir = path.join(efDir, 'meus-estilos');
 
     // 1. Meus Modelos (meus-estilos/*/FICHA.json)
+    const meusRoot = path.resolve(meusDir);
+    const resolverImgMeuEstilo = (entName, rel) => {
+      const limpo = String(rel || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (!limpo) return '';
+      const candidatos = [limpo, `${entName}/${limpo}`, `${entName}/imagens/${limpo}`];
+      for (const cand of candidatos) {
+        const alvo = path.resolve(meusRoot, cand);
+        if (alvo.startsWith(meusRoot + path.sep) && fs.existsSync(alvo) && fs.statSync(alvo).isFile()) {
+          return urlImagemSegura('meus-estilos', cand);
+        }
+      }
+      return urlImagemSegura('meus-estilos', limpo);
+    };
     const meusEstilos = [];
     if (fs.existsSync(meusDir)) {
       let dirs = [];
@@ -169,9 +182,9 @@ export function criarFabrica({
         const ficha = lerJsonArquivo(path.join(meusDir, ent.name, 'FICHA.json'), null);
         if (!ficha || typeof ficha !== 'object') continue;
         const imgs = Array.isArray(ficha.imagens)
-          ? ficha.imagens.map((p) => urlImagemSegura('meus-estilos', p)).filter(Boolean)
+          ? ficha.imagens.map((p) => resolverImgMeuEstilo(ent.name, p)).filter(Boolean)
           : [];
-        const capaUrl = ficha.capa ? urlImagemSegura('meus-estilos', ficha.capa) : (imgs[0] || '');
+        const capaUrl = ficha.capa ? resolverImgMeuEstilo(ent.name, ficha.capa) : (imgs[0] || '');
         meusEstilos.push({
           id: ent.name,
           numero: Number(ficha.numero) || 999,
@@ -442,6 +455,20 @@ export function criarFabrica({
           categoriasVisuais: dados.categoriasVisuais,
           familiasEfeitos: dados.familiasEfeitos,
           categoriasPrompts: dados.categoriasPrompts,
+        });
+        return true;
+      }
+
+      if (rota === '/api/fabrica/catalogo' && req.method === 'GET') {
+        const d = carregar();
+        if (!d) {
+          json(res, 200, { meusEstilos: [], formatos: [], skills: [] });
+          return true;
+        }
+        json(res, 200, {
+          meusEstilos: d.meusEstilos.map((x) => ({ id: x.id, numero: x.numero, nome: x.nome })),
+          formatos: d.formatos.map((x) => ({ id: x.id, numero: x.numero, nome: x.nome })),
+          skills: d.skills.map((x) => ({ id: x.id, nome: x.nome })),
         });
         return true;
       }

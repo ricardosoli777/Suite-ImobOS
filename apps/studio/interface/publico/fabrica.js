@@ -73,15 +73,40 @@ const FC = (() => {
     return d;
   }
 
-  function parar() {
+  function pararAudio() {
     if (player) { try { player.pause(); } catch {} }
     tocandoId = null;
     document.querySelectorAll('.fc-play.tocando').forEach((b) => { b.classList.remove('tocando'); b.textContent = '▶'; });
   }
 
+  function parar() {
+    pararAudio();
+    modalAberto = false;
+    lightbox = null;
+    const portal = document.querySelector('#fc-overlays');
+    if (portal) portal.innerHTML = '';
+  }
+
+  function obterPortalOverlays() {
+    let portal = document.querySelector('#fc-overlays');
+    if (!portal) {
+      portal = document.createElement('div');
+      portal.id = 'fc-overlays';
+      document.body.appendChild(portal);
+    }
+    return portal;
+  }
+
+  function focarModal() {
+    requestAnimationFrame(() => {
+      const el = document.querySelector(modalPasso === 1 ? '#fc-tema' : '#fc-res-titulo');
+      if (el) el.focus();
+    });
+  }
+
   function tocarSom(item, btn) {
     const igual = tocandoId === item.id;
-    parar();
+    pararAudio();
     if (igual) return;
     if (!player) {
       player = new Audio();
@@ -301,7 +326,7 @@ const FC = (() => {
                <button type="button" class="botao" id="fc-gerar" ${gerando ? 'disabled' : ''}>${gerando ? '<span class="girando"></span> Gerando com sua IA…' : '✨ Gerar roteiro, som e copy'}</button>`
             : `<div style="display:flex;gap:8px;flex-wrap:wrap">
                  <button type="button" class="botao fantasma" id="fc-modal-editar-brief">← Ajustar briefing</button>
-                 <button type="button" class="botao fantasma" onclick="irPara('lista')">Ver Meus vídeos</button>
+                 <button type="button" class="botao fantasma" id="fc-ver-lista">Ver Meus vídeos</button>
                </div>
                <div style="display:flex;gap:8px;flex-wrap:wrap">
                  <button type="button" class="botao fantasma" id="fc-produzir-carrossel" ${produzindo ? 'disabled' : ''}>🖼️ Enviar Carrossel</button>
@@ -399,10 +424,7 @@ const FC = (() => {
           ${abas.map(([id, rot, qtd]) => `<button type="button" class="fc-tab ${aba === id ? 'ativo' : ''}" data-fc-aba="${id}">${rot}${qtd ? ` <small>${qtd}</small>` : ''}</button>`).join('')}
         </div>
       </div>
-      <div id="fc-conteudo"></div>
-      ${htmlDock()}
-      ${htmlModal()}
-      ${htmlLightbox()}`;
+      <div id="fc-conteudo"></div>`;
   }
 
   async function renderConteudo() {
@@ -474,7 +496,7 @@ const FC = (() => {
         <div id="fc-ef-body"></div>`;
       box.querySelector('#fc-sub-ef').onclick = (e) => {
         const b = e.target.closest('[data-sub]'); if (!b) return;
-        parar(); subEfeitos = b.dataset.sub; desenhar();
+        pararAudio(); subEfeitos = b.dataset.sub; desenhar();
       };
       const body = box.querySelector('#fc-ef-body');
       if (subEfeitos === 'efeitos') {
@@ -489,7 +511,7 @@ const FC = (() => {
           <div id="fc-lista"><p class="dica"><span class="girando"></span> Carregando efeitos…</p></div>`;
         const d = await apiJson(`/api/fabrica/efeitos?${qs.toString()}`);
         cache.efeitos = d.itens || [];
-        body.querySelector('#fc-lista').innerHTML = `<p class="dica" style="margin:0 0 8px">Mostrando ${cache.efeitos.length} de ${d.total || 0} efeitos · ${selecao.efeitos.length}/5 na receita.</p>`
+        body.querySelector('#fc-lista').innerHTML = `<p class="dica" style="margin:0 0 8px">Mostrando ${cache.efeitos.length} de ${d.total || 0} efeitos · <span id="fc-ef-cont">${selecao.efeitos.length}/5</span> na receita.</p>`
           + (cache.efeitos.length ? `<div class="fc-lista">${cache.efeitos.map((x) => {
             const ativo = selecao.efeitos.some((e) => e.id === x.id);
             return `<div class="fc-row ${ativo ? 'sel' : ''}">
@@ -606,20 +628,25 @@ const FC = (() => {
     }
   }
 
-  function ligarEventosModal(raiz) {
-    const bg = raiz.querySelector('#fc-modal-bg');
+  function ligarEventosModal(portal) {
+    const bg = portal.querySelector('#fc-modal-bg');
     if (!bg) return;
-    const fechar = () => { modalAberto = false; desenhar(); };
+    const fechar = () => { modalAberto = false; desenharOverlays(); };
     bg.addEventListener('click', (e) => { if (e.target === bg) fechar(); });
-    raiz.querySelector('#fc-modal-fechar')?.addEventListener('click', fechar);
-    raiz.querySelector('#fc-modal-voltar-vitrine')?.addEventListener('click', fechar);
-    raiz.querySelector('#fc-ir-p1')?.addEventListener('click', () => { modalPasso = 1; desenhar(); });
-    raiz.querySelector('#fc-ir-p2')?.addEventListener('click', () => { modalPasso = 2; desenhar(); });
-    raiz.querySelector('#fc-modal-editar-brief')?.addEventListener('click', () => { modalPasso = 1; desenhar(); });
-    raiz.querySelectorAll('[data-fc-rev]').forEach((b) => { b.onclick = () => { abaRev = b.dataset.fcRev; desenhar(); }; });
+    portal.querySelector('#fc-modal-fechar')?.addEventListener('click', fechar);
+    portal.querySelector('#fc-modal-voltar-vitrine')?.addEventListener('click', fechar);
+    portal.querySelector('#fc-ver-lista')?.addEventListener('click', () => {
+      modalAberto = false;
+      desenharOverlays();
+      if (typeof irPara === 'function') irPara('lista');
+    });
+    portal.querySelector('#fc-ir-p1')?.addEventListener('click', () => { modalPasso = 1; desenharOverlays(); focarModal(); });
+    portal.querySelector('#fc-ir-p2')?.addEventListener('click', () => { modalPasso = 2; desenharOverlays(); focarModal(); });
+    portal.querySelector('#fc-modal-editar-brief')?.addEventListener('click', () => { modalPasso = 1; desenharOverlays(); focarModal(); });
+    portal.querySelectorAll('[data-fc-rev]').forEach((b) => { b.onclick = () => { abaRev = b.dataset.fcRev; desenharOverlays(); }; });
 
     const bind = (sel, obj, key, fn) => {
-      const el = raiz.querySelector(sel);
+      const el = portal.querySelector(sel);
       if (!el) return;
       const on = () => { obj[key] = el.value; if (fn) fn(); };
       el.addEventListener('input', on);
@@ -639,7 +666,7 @@ const FC = (() => {
     bind('#fc-res-plano', resultado, 'planoEfeitos');
     bind('#fc-res-ads', resultado, 'copyMetaAds');
     bind('#fc-res-legenda', resultado, 'legendaInstagram', () => {
-      const m = raiz.querySelector('#fc-leg-meta');
+      const m = portal.querySelector('#fc-leg-meta');
       if (!m) return;
       const n = resultado.legendaInstagram.length;
       const c = /\[CONFIRMAR\]/i.test(`${resultado.roteiro}\n${resultado.legendaInstagram}\n${resultado.copyMetaAds}`);
@@ -647,16 +674,16 @@ const FC = (() => {
       m.innerHTML = `<span>${n} / 2200 caracteres</span><span>${c ? '⚠ Contém [CONFIRMAR] — revise antes de postar' : (n > 2200 ? '⚠ Acima do limite' : '')}</span>`;
     });
 
-    raiz.querySelector('#fc-gerar')?.addEventListener('click', async () => {
+    portal.querySelector('#fc-gerar')?.addEventListener('click', async () => {
       if (!briefing.tema.trim()) {
         resultado.msg = 'Escreva o tema, oferta ou empreendimento.';
         resultado.msgTipo = 'erro';
-        desenhar(); return;
+        desenharOverlays(); return;
       }
       gerando = true;
       resultado.msg = 'Consultando sua IA com a receita e regras da Fábrica…';
       resultado.msgTipo = '';
-      desenhar();
+      desenharOverlays();
       try {
         const d = await apiJson('/api/fabrica/gerar', {
           method: 'POST',
@@ -679,7 +706,7 @@ const FC = (() => {
         resultado.msgTipo = 'erro';
       } finally {
         gerando = false;
-        desenhar();
+        desenharOverlays();
       }
     });
 
@@ -687,12 +714,12 @@ const FC = (() => {
       if (!resultado.roteiro.trim()) {
         resultado.msg = 'Gere ou escreva o roteiro antes de enfileirar.';
         resultado.msgTipo = 'erro';
-        desenhar(); return;
+        desenharOverlays(); return;
       }
       produzindo = true;
       resultado.msg = 'Enfileirando na VPS…';
       resultado.msgTipo = '';
-      desenhar();
+      desenharOverlays();
       try {
         const d = await apiJson('/api/fabrica/produzir', {
           method: 'POST',
@@ -718,11 +745,77 @@ const FC = (() => {
         resultado.msgTipo = 'erro';
       } finally {
         produzindo = false;
-        desenhar();
+        desenharOverlays();
       }
     };
-    raiz.querySelector('#fc-produzir')?.addEventListener('click', () => enviarFila(false));
-    raiz.querySelector('#fc-produzir-carrossel')?.addEventListener('click', () => enviarFila(true));
+    portal.querySelector('#fc-produzir')?.addEventListener('click', () => enviarFila(false));
+    portal.querySelector('#fc-produzir-carrossel')?.addEventListener('click', () => enviarFila(true));
+  }
+
+  function desenharOverlays() {
+    const portal = obterPortalOverlays();
+    const ativa = document.querySelector('#tela-fabrica')?.classList.contains('ativa');
+    if (!ativa) {
+      portal.innerHTML = '';
+      return;
+    }
+    portal.innerHTML = htmlDock() + htmlModal() + htmlLightbox();
+    portal.querySelector('#fc-dock-criar')?.addEventListener('click', () => { modalAberto = true; desenharOverlays(); focarModal(); });
+    portal.querySelector('#fc-dock-limpar')?.addEventListener('click', () => { limparReceita(); atualizarSelecaoVisual(); });
+    portal.querySelectorAll('[data-fc-rm]').forEach((b) => {
+      b.onclick = () => { limparChave(b.dataset.fcRm); atualizarSelecaoVisual(); };
+    });
+    portal.querySelector('#fc-lightbox')?.addEventListener('click', () => { lightbox = null; desenharOverlays(); });
+    ligarEventosModal(portal);
+  }
+
+  function atualizarSelecaoVisual() {
+    const raiz = $raiz();
+    if (raiz) {
+      const btnAbrir = raiz.querySelector('#fc-abrir-modal');
+      if (btnAbrir) {
+        const pillsCount = pillsArray().length;
+        btnAbrir.textContent = `✨ Criar criativo${pillsCount ? ` (${pillsCount})` : ''}`;
+      }
+      raiz.querySelectorAll('[data-fc-pick]').forEach((btn) => {
+        const [tipo, id] = btn.dataset.fcPick.split(':');
+        const sel = tipo === 'meu'
+          ? selecao.meuEstilo?.id === id
+          : tipo === 'fmt'
+            ? selecao.formato?.id === id
+            : selecao.visual?.id === id;
+        btn.classList.toggle('fantasma', !sel);
+        btn.textContent = sel ? '✓ Na receita' : (tipo === 'vis' ? '+ Combinar visual' : '+ Selecionar');
+        btn.closest('.fc-card')?.classList.toggle('sel', sel);
+      });
+      raiz.querySelectorAll('[data-fc-ef]').forEach((btn) => {
+        const sel = selecao.efeitos.some((x) => x.id === btn.dataset.fcEf);
+        btn.classList.toggle('fantasma', !sel);
+        btn.textContent = sel ? '✓ Na receita' : '+ Incluir';
+        btn.closest('.fc-row')?.classList.toggle('sel', sel);
+      });
+      const efCont = raiz.querySelector('#fc-ef-cont');
+      if (efCont) efCont.textContent = `${selecao.efeitos.length}/5`;
+      raiz.querySelectorAll('[data-fc-som]').forEach((btn) => {
+        const sel = selecao.trilha?.id === btn.dataset.fcSom;
+        btn.classList.toggle('fantasma', !sel);
+        btn.textContent = sel ? '✓ Na receita' : '+ Usar';
+        btn.closest('.fc-row')?.classList.toggle('sel', sel);
+      });
+      raiz.querySelectorAll('[data-fc-sk-usar]').forEach((btn) => {
+        const sel = selecao.skill?.id === btn.dataset.fcSkUsar;
+        btn.classList.toggle('fantasma', !sel);
+        btn.textContent = sel ? '✓ Na receita' : (btn.closest('.fc-row') ? '+ Usar' : '+ Usar na receita');
+        btn.closest('.fc-row')?.classList.toggle('sel', sel);
+      });
+      raiz.querySelectorAll('[data-fc-pr]').forEach((btn) => {
+        const sel = selecao.prompt?.slug === btn.dataset.fcPr;
+        btn.classList.toggle('fantasma', !sel);
+        btn.textContent = sel ? '✓ Na receita' : '+ Usar';
+        btn.closest('.fc-row')?.classList.toggle('sel', sel);
+      });
+    }
+    desenharOverlays();
   }
 
   function selecionarItem(token) {
@@ -747,7 +840,7 @@ const FC = (() => {
     raiz.innerHTML = htmlShell();
 
     raiz.querySelectorAll('[data-fc-aba]').forEach((b) => {
-      b.onclick = () => { parar(); aba = b.dataset.fcAba; desenhar(); };
+      b.onclick = () => { pararAudio(); aba = b.dataset.fcAba; desenhar(); };
     });
     const qInput = raiz.querySelector('#fc-q');
     if (qInput) {
@@ -757,21 +850,15 @@ const FC = (() => {
         buscaTimer = setTimeout(() => { renderConteudo().catch(() => {}); }, 160);
       });
     }
-    raiz.querySelector('#fc-abrir-modal')?.addEventListener('click', () => { modalAberto = true; desenhar(); });
-    raiz.querySelector('#fc-dock-criar')?.addEventListener('click', () => { modalAberto = true; desenhar(); });
-    raiz.querySelector('#fc-dock-limpar')?.addEventListener('click', () => { limparReceita(); desenhar(); });
-    raiz.querySelectorAll('[data-fc-rm]').forEach((b) => {
-      b.onclick = () => { limparChave(b.dataset.fcRm); desenhar(); };
-    });
-    raiz.querySelector('#fc-lightbox')?.addEventListener('click', () => { lightbox = null; desenhar(); });
+    raiz.querySelector('#fc-abrir-modal')?.addEventListener('click', () => { modalAberto = true; desenharOverlays(); focarModal(); });
 
     const conteudo = raiz.querySelector('#fc-conteudo');
     conteudo.onclick = async (e) => {
       const zoom = e.target.closest('[data-fc-zoom]');
-      if (zoom) { lightbox = { src: zoom.dataset.fcZoom, alt: zoom.alt || 'Prévia' }; desenhar(); return; }
+      if (zoom) { lightbox = { src: zoom.dataset.fcZoom, alt: zoom.alt || 'Prévia' }; desenharOverlays(); return; }
 
       const pick = e.target.closest('[data-fc-pick]');
-      if (pick) { selecionarItem(pick.dataset.fcPick); desenhar(); return; }
+      if (pick) { selecionarItem(pick.dataset.fcPick); atualizarSelecaoVisual(); return; }
 
       const criarCom = e.target.closest('[data-fc-criar-com]');
       if (criarCom) {
@@ -786,7 +873,7 @@ const FC = (() => {
           const x = (cache.visuais || []).find((it) => it.id === id);
           if (x) selecao.visual = { id: x.id, numero: x.numero, nome: x.nome, categoria: x.categoria };
         }
-        modalAberto = true; modalPasso = 1; desenhar(); return;
+        modalAberto = true; modalPasso = 1; atualizarSelecaoVisual(); focarModal(); return;
       }
 
       const ef = e.target.closest('[data-fc-ef]');
@@ -800,7 +887,7 @@ const FC = (() => {
         } else if (typeof avisar === 'function') {
           avisar('Selecione no máximo 5 efeitos por criativo.'); return;
         }
-        desenhar(); return;
+        atualizarSelecaoVisual(); return;
       }
 
       const play = e.target.closest('[data-fc-play]');
@@ -815,7 +902,7 @@ const FC = (() => {
         const item = [...sonsDados.musicas, ...sonsDados.efeitos].find((x) => x.id === som.dataset.fcSom);
         if (item) {
           selecao.trilha = selecao.trilha?.id === item.id ? null : { id: item.id, nome: item.nome, tipo: item.tipo };
-          desenhar();
+          atualizarSelecaoVisual();
         }
         return;
       }
@@ -833,7 +920,7 @@ const FC = (() => {
       if (skUsar) {
         const id = skUsar.dataset.fcSkUsar;
         selecao.skill = selecao.skill?.id === id ? null : { id, nome: id };
-        desenhar(); return;
+        atualizarSelecaoVisual(); return;
       }
 
       const pr = e.target.closest('[data-fc-pr]');
@@ -841,14 +928,25 @@ const FC = (() => {
         const x = (cache.prompts || []).find((it) => it.slug === pr.dataset.fcPr);
         if (x) {
           selecao.prompt = selecao.prompt?.slug === x.slug ? null : { slug: x.slug, category: x.category };
-          desenhar();
+          atualizarSelecaoVisual();
         }
       }
     };
 
-    ligarEventosModal(raiz);
+    desenharOverlays();
     await renderConteudo();
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (lightbox) {
+      lightbox = null;
+      desenharOverlays();
+    } else if (modalAberto) {
+      modalAberto = false;
+      desenharOverlays();
+    }
+  });
 
   async function abrir() {
     if (!resumo) await carregarResumo();

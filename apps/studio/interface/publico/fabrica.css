@@ -1,5 +1,6 @@
 /* imobOS Studio — Fábrica de Criativos (Vitrine do Catálogo + Gaveta/Modal de Criação) */
 #tela-fabrica { max-width: 1440px; margin: 0 auto; padding-bottom: 96px; }
+#tela-fabrica > #fc-raiz { animation: none !important; transform: none !important; }
 
 .fc-topo { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--imobos-bg, var(--fundo)) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 4px 0 12px; border-bottom: 1px solid var(--linha); margin-bottom: 16px; }
 .fc-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -72,8 +73,8 @@
 .fc-skill-pre { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: var(--letra-pp); line-height: 1.5; background: #0a0b0e; border: 1px solid var(--linha); border-radius: var(--canto-p); padding: 12px; max-height: 360px; overflow: auto; margin-top: 10px; }
 
 /* ---------- dock inferior de receita selecionada ---------- */
-.fc-dock { position: fixed; left: calc(var(--lateral-larg, 268px) + 16px); right: 16px; bottom: 14px; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--canto-m); border: 1px solid color-mix(in srgb, var(--imobos-primary, var(--verde)) 55%, var(--linha)); background: color-mix(in srgb, var(--imobos-surface, var(--painel)) 96%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 12px 36px rgba(0, 0, 0, .5); }
-body.lateral-recolhida .fc-dock { left: 86px; }
+.fc-dock { position: fixed; left: calc(var(--lateral-larg, 268px) + 16px); right: 16px; bottom: 14px; z-index: 45; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--canto-m); border: 1px solid color-mix(in srgb, var(--imobos-primary, var(--verde)) 55%, var(--linha)); background: color-mix(in srgb, var(--imobos-surface, var(--painel)) 96%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 12px 36px rgba(0, 0, 0, .5); }
+body.menu-mini .fc-dock, body.lateral-recolhida .fc-dock { left: calc(var(--lateral-larg, 76px) + 16px); }
 @media (max-width: 900px) { .fc-dock { left: 12px; right: 12px; } }
 .fc-dock-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; align-items: center; }
 .fc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--imobos-primary, var(--verde)) 45%, var(--linha)); background: color-mix(in srgb, var(--imobos-primary, var(--verde)) 12%, var(--fundo)); color: var(--texto); font-size: var(--letra-pp); }
@@ -82,8 +83,8 @@ body.lateral-recolhida .fc-dock { left: 86px; }
 .fc-dock-acoes { display: flex; gap: 8px; flex: none; }
 
 /* ---------- modal de criação (2 passos limpos) ---------- */
-.fc-modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; }
-.fc-modal { width: min(820px, 100%); max-height: 90vh; display: flex; flex-direction: column; border-radius: var(--canto-g); border: 1px solid var(--linha); background: var(--imobos-surface, #1d1916); box-shadow: 0 24px 64px rgba(0, 0, 0, .65); overflow: hidden; }
+.fc-modal-bg { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, .74); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
+.fc-modal { position: relative; z-index: 1; width: min(820px, 100%); max-height: 90vh; display: flex; flex-direction: column; border-radius: var(--canto-g); border: 1px solid var(--linha); background: var(--imobos-surface, #1d1916); color: var(--texto, #faf7f5); box-shadow: 0 24px 64px rgba(0, 0, 0, .65); overflow: hidden; }
 .fc-modal-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--linha); }
 .fc-modal-topo h2 { margin: 0; font-size: var(--letra-m); }
 .fc-modal-corpo { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
@@ -102,6 +103,6 @@ body.lateral-recolhida .fc-dock { left: 86px; }
 .fc-msg.erro { color: #ff6b6b; }
 
 /* ---------- lightbox de quadros ---------- */
-.fc-lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
+.fc-lightbox { position: fixed; inset: 0; z-index: 2100; background: rgba(0, 0, 0, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
 .fc-lightbox img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: var(--canto-m); border: 1px solid var(--linha); background: #000; }
 .fc-lightbox span { color: var(--texto-2); font-size: var(--letra-p); }
