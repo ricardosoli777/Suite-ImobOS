@@ -1656,6 +1656,18 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <span class="erro-msg"></span>
         <button class="botao enviar" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Enviar para criação</span></button>
       </div>
+      <details class="bloco" style="margin-top:18px" id="k-lote-detalhe">
+        <summary style="cursor:pointer;font-weight:700;font-size:15px">⚡ Gerar carrosséis em lote (fila na nuvem)</summary>
+        <p class="dica" style="margin:10px 0 8px">Digite <b>1 tema por linha</b> (até 10 carrosséis). Todos usam o formato, cores, fonte, quantidade de slides e @perfil selecionados acima e entram automaticamente na fila da VPS.</p>
+        <textarea class="campo" id="k-lote-temas" rows="4" placeholder="Ex.:
+3 erros ao financiar o primeiro imóvel
+Quanto custa manter um apartamento de alto padrão
+Checklist antes de assinar o contrato"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap">
+          <span class="erro-msg" id="k-lote-erro"></span>
+          <button class="botao" type="button" id="k-lote-enviar">⚡ Criar e enfileirar lote</button>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -2379,6 +2391,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <button class="chip" data-v="narracao">Narração por cima de imagens</button>
           <button class="chip" data-v="animado">Vídeo animado</button>
           <button class="chip" data-v="tutorial">Tutorial (tela)</button>
+          <button class="chip" data-v="carrossel">Carrossel (slides)</button>
         </div>
         <div class="linha-2" style="margin-top:20px">
           <div>
@@ -2439,6 +2452,8 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div style="display:flex; gap:8px; flex-wrap:wrap">
             <button class="botao fantasma" id="r-outra">↻ Outra versão</button>
             <button class="botao fantasma escondido" id="r-guardar" title="Guarda este roteiro (do jeito que está aqui, com as suas mudanças) como mais um modelo do perfil">⭐ Guardar no perfil</button>
+            <button class="botao fantasma" id="r-para-animado" title="Cria o projeto de vídeo animado com este roteiro e envia direto para a fila na nuvem">✨ Virar vídeo animado</button>
+            <button class="botao fantasma" id="r-para-carrossel" title="Cria o projeto de carrossel com este roteiro e envia direto para a fila na nuvem">🖼 Virar carrossel</button>
             <button class="botao" id="r-copiar">Copiar texto</button>
           </div>
         </div>
@@ -2833,6 +2848,10 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <select class="campo" id="mv-tipo" aria-label="Tipo"></select>
       <select class="campo" id="mv-ordem" aria-label="Ordem"><option value="novo">Mais novos primeiro</option><option value="velho">Mais antigos primeiro</option><option value="mexido">Mexidos por último</option><option value="nome">Nome (A–Z)</option></select>
       <span id="mv-quantos"></span>
+    </div>
+    <div id="mv-fila-bar" class="bloco escondido" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span id="mv-fila-txt" style="font-size:13px"></span>
+      <button type="button" class="botao fantasma escondido" id="mv-fila-enfileirar">▶ Enfileirar pendentes</button>
     </div>
     <div class="grade" id="grade"></div>
   </section>
@@ -5095,6 +5114,67 @@ const R = (() => {
     try { await navigator.clipboard.writeText(txt); } catch { $('#r-saida').select(); document.execCommand('copy'); }
     $('#r-copiar').textContent = 'Copiado ✓'; setTimeout(() => { $('#r-copiar').textContent = 'Copiar texto'; }, 1600);
   };
+  async function enviarRoteiroParaProjeto(destino, botao) {
+    const roteiro = $('#r-saida').value.trim();
+    if (!roteiro) { $('#r-erro').textContent = 'Gere ou escreva um roteiro antes.'; return; }
+    const orig = botao.textContent;
+    botao.disabled = true; botao.textContent = 'Enviando…'; $('#r-erro').textContent = '';
+    try {
+      const r = await fetch('/api/roteiro/para-projeto', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roteiro, destino, modelo: MODELO, iniciar: true }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Não consegui criar o projeto.');
+      await carregarLista();
+      irPara('lista');
+      abrirEdicao(j.id);
+    } catch (e) {
+      $('#r-erro').textContent = e.message;
+    } finally {
+      botao.disabled = false; botao.textContent = orig;
+    }
+  }
+  $('#r-para-animado').onclick = (ev) => enviarRoteiroParaProjeto('animado', ev.currentTarget);
+  $('#r-para-carrossel').onclick = (ev) => enviarRoteiroParaProjeto('carrossel', ev.currentTarget);
+  const btnLoteCarrossel = $('#k-lote-enviar');
+  if (btnLoteCarrossel) btnLoteCarrossel.onclick = async () => {
+    const temas = $('#k-lote-temas').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    $('#k-lote-erro').textContent = '';
+    if (!temas.length) { $('#k-lote-erro').textContent = 'Escreva pelo menos 1 tema (um por linha).'; $('#k-lote-temas').focus(); return; }
+    btnLoteCarrossel.disabled = true;
+    const orig = btnLoteCarrossel.textContent;
+    btnLoteCarrossel.textContent = 'Criando lote…';
+    try {
+      const visual = $('#k-visual .sel')?.dataset.v || 'volktra';
+      const fonte = $('#k-fonte .sel')?.dataset.v || '';
+      const slides = valorUnico($('#k-slides')) || 'auto';
+      const formatoCarrossel = $('#k-formato .sel')?.dataset.v || 'feed';
+      const r = await fetch('/api/carrossel/lote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          temas,
+          formatoCarrossel,
+          visual,
+          fonte,
+          slides,
+          perfil: $('#k-perfil').value.trim(),
+          chamada: $('#k-chamada').value.trim(),
+          modelo: MODELO,
+          iniciar: true,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Falha ao enfileirar lote.');
+      $('#k-lote-temas').value = '';
+      await carregarLista();
+      irPara('lista');
+    } catch (e) {
+      $('#k-lote-erro').textContent = e.message;
+    } finally {
+      btnLoteCarrossel.disabled = false; btnLoteCarrossel.textContent = orig;
+    }
+  };
   return {};
 })();
 
@@ -5565,10 +5645,40 @@ async function carregarLista() {
   PROJETOS = await (await fetch('/api/projetos')).json();
   desenharLista();
 }
+function atualizarBarraFila(lista) {
+  const bar = $('#mv-fila-bar'), txt = $('#mv-fila-txt'), btn = $('#mv-fila-enfileirar');
+  if (!bar || !txt || !btn) return;
+  const rodandoItem = lista.find((p) => p.status === 'editando');
+  const naFila = lista.filter((p) => p.status === 'na-fila').length;
+  const pendentes = lista.filter((p) => !p.editado && p.temPedido && p.status === 'aguardando').length;
+  if (!rodandoItem && !naFila && !pendentes) { bar.classList.add('escondido'); return; }
+  bar.classList.remove('escondido');
+  const partes = [];
+  if (rodandoItem) partes.push(`Processando: <b>${esc(rodandoItem.titulo)}</b>`);
+  if (naFila) partes.push(`${naFila} na fila`);
+  if (pendentes) partes.push(`${pendentes} pendente${pendentes > 1 ? 's' : ''}`);
+  txt.innerHTML = `☁ Fila na nuvem · ${partes.join(' · ')}`;
+  btn.classList.toggle('escondido', !pendentes);
+  btn.textContent = `▶ Enfileirar pendentes (${pendentes})`;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/fila/lote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ todosPendentes: true, modelo: MODELO }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Não deu para enfileirar.');
+      await carregarLista();
+    } catch (e) { avisar(e.message); }
+    finally { btn.disabled = false; }
+  };
+}
 function desenharLista() {
   clearTimeout(timerLista);
   const lista = PROJETOS;
   $('#contador').textContent = lista.length;
+  atualizarBarraFila(lista);
   const vistos = filtrarLista(lista);
   trocarHtml($('#grade'), !lista.length
     ? '<div class="vazio">Nenhum vídeo ainda. Comece em <b>Editar novo vídeo</b>, <b>Vídeo tutorial</b> ou <b>Vídeo animado</b>.</div>'
@@ -5591,7 +5701,12 @@ function desenharLista() {
       // grade de 2 colunas: botão principal (verde) ocupa a linha toda; sobrou um secundário sozinho = ele também
       const sec = acoes.filter(a => a.includes('botao fantasma'));
       if (sec.length % 2) { const i = acoes.lastIndexOf(sec.at(-1)); acoes[i] = acoes[i].replace('botao fantasma', 'botao fantasma largo'); }
-      const rodape = [`<button onclick="fetch('/api/projetos/${p.id}/abrir',{method:'POST'})" title="Abrir a pasta deste vídeo no Explorer">📁 Abrir pasta</button>`];
+      const rodape = INFO_CLAUDE?.modoServidor
+        ? [
+            ...(p.editado && p.tipo === 'carrossel' ? [`<a href="/api/projetos/${p.id}/carrossel.zip" style="text-decoration:none;color:inherit">⬇ Baixar ZIP</a>`] : []),
+            ...(p.editado && !temPecas(p) ? [`<a href="/projetos/${p.id}/video_editado.mp4?baixar=1" style="text-decoration:none;color:inherit">⬇ Baixar MP4</a>`] : []),
+          ]
+        : [`<button onclick="fetch('/api/projetos/${p.id}/abrir',{method:'POST'})" title="Abrir a pasta deste vídeo no Explorer">📁 Abrir pasta</button>`];
       if (p.editado && !['cortes', 'carrossel'].includes(p.tipo) && !p.perfilCanal) rodape.push(`<button onclick="PF.criarDeVideo('${p.id}', ${esc(JSON.stringify(p.titulo))})" title="Este vídeo ficou bom? Vira o padrão de um canal: a IA estuda como ele foi feito e os ajustes que você pediu">⭐ Virar perfil</button>`);
       if (!ocupado && !p.enviandoAgora) rodape.push(`<button class="excluir" onclick="excluirProjeto('${p.id}')" title="${p.tipo === 'cortes' ? 'Excluir só os cortes (mantém o vídeo longo) ou tudo' : 'Apagar este vídeo e a pasta dele (vai para a Lixeira)'}">🗑 Excluir</button>`);
       return `<div class="cartao">

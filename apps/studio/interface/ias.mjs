@@ -828,9 +828,13 @@ export function rodarIA({ ia, modo = 'pergunta', prompt, cwd, modelo = '', esfor
   return { proc, fim };
 }
 
-/** mata a IA e tudo que ela abriu (ffmpeg, navegador...) */
+/** mata a IA e tudo que ela abriu (ffmpeg, navegador...) ou cancela chamada HTTP direta */
 export function pararIA(proc) {
-  if (!proc?.pid) return;
+  if (!proc) return;
+  if (!proc.pid) {
+    if (typeof proc.kill === 'function') { try { proc.kill(); } catch {} }
+    return;
+  }
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { windowsHide: true });
   else proc.kill('SIGTERM');
 }

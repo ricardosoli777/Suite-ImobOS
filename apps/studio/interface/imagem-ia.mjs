@@ -18,11 +18,18 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { adaptador, conferirIA, escolha, modelosDe, pararIA, rodarIA, traduzirErroIA } from './ias.mjs';
+import { API_PROVIDERS, adaptador, conferirIA, escolha, modelosDe, pararIA, primeiroModeloLlm, rodarIA, traduzirErroIA } from './ias.mjs';
 
+const MODO_SERVIDOR = process.env.STUDIO_SERVER_MODE === '1' || process.env.STUDIO_SERVER_MODE === 'true';
 const MAX_APOIOS = 4, MAX_ESPERA = 6 * 60_000, MAX_ESPERA_CODIGO = 15 * 60_000;
 const DESENHISTA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'motor', 'desenhar-imagem.mjs');
 const DESENHAM = {
+  gemini: { codigo: true, faz: '3D, ilustração e arte gráfica (HTML/SVG/Three.js)',
+    aviso: 'Desenha por código no servidor com sua chave Gemini (sem API paga de imagem).' },
+  openai: { codigo: true, faz: '3D, ilustração e arte gráfica (HTML/SVG/Three.js)',
+    aviso: 'Desenha por código no servidor com sua chave OpenAI (sem API paga de imagem).' },
+  anthropic: { codigo: true, faz: '3D, ilustração e arte gráfica (HTML/SVG/Three.js)',
+    aviso: 'Desenha por código no servidor com sua chave Anthropic (sem API paga de imagem).' },
   claude: { codigo: true, faz: '3D, ilustração e arte gráfica',
     aviso: 'Desenha por código: ótimo para 3D, ilustração e objetos, com a sua logo intacta. Não faz foto realista de pessoa. Leva de 2 a 5 minutos e gasta a cota da sua conta Claude.' },
   antigravity: { faz: 'foto e ilustração', raiz: () => path.join(os.homedir(), '.gemini', 'antigravity-cli', 'brain'), ferramenta: 'generate_image',
@@ -119,7 +126,7 @@ export function criarImagemIA({ PROJETOS, slug, enviarArquivo, paraLixeira, log 
     const pedido = String(d.pedido || '').trim().slice(0, 3000);
     if (!pedido) throw new Error('Descreva a imagem que você quer.');
     const ia = Object.hasOwn(DESENHAM, String(d.ia)) ? String(d.ia) : null;
-    if (!ia) throw new Error('Escolha uma IA que cria imagens (Claude Code, Antigravity ou Codex).');
+    if (!ia) throw new Error('Escolha uma IA compatível em Assistentes de IA.');
     if (rodando) throw new Error('Já estou criando uma imagem. Espere terminar.');
     const A = adaptador(ia), D = DESENHAM[ia], formato = FORMATOS[d.formato] ? d.formato : '16x9';
     const trava = rodando = {};
@@ -155,8 +162,11 @@ export function criarImagemIA({ PROJETOS, slug, enviarArquivo, paraLixeira, log 
       if (cancelado) throw new Error('Cancelado.');
       // o modelo que conversa só repassa o pedido: usa o mais econômico (quem desenha é outro modelo, da própria ferramenta)
       const g = escolha(), minha = g.ia === ia, leve = (!D.codigo && Object.keys(modelosDe(ia)).find((m) => /-low$/.test(m))) || '';
+      const modeloImagem = API_PROVIDERS.includes(ia)
+        ? ((minha && g.modelo) || primeiroModeloLlm(ia))
+        : (leve || (minha && g.modelo) || (D.codigo ? 'opus' : ''));
       let rodada = 0;
-      const r0 = rodarIA({ ia, modo: 'imagem', cwd: pasta, modelo: leve || (minha && g.modelo) || (D.codigo ? 'opus' : ''), esforco: D.codigo && minha ? g.esforco : '', imagens,
+      const r0 = rodarIA({ ia, modo: 'imagem', cwd: pasta, modelo: modeloImagem, esforco: D.codigo && minha ? g.esforco : '', imagens,
         prompt: D.codigo ? montarPromptCodigo({ pedido, formato, apoios, base, fonte }) : montarPrompt({ ferramenta: D.ferramenta, pedido, formato, apoios: apoios.map(cheio), base: base && cheio(base) }),
         aoEvento(ev) {
           if (ev.tipo === 'init') { if (ev.conversa) conversa = ev.conversa; aoEvento({ tipo: 'etapa', txt: `${A.nome} conectado. ${D.codigo ? 'Montando a cena (costuma levar uns 5 min)...' : 'Desenhando (costuma levar de 40 s a 2 min)...'}` }); }
@@ -196,7 +206,8 @@ export function criarImagemIA({ PROJETOS, slug, enviarArquivo, paraLixeira, log 
   async function rotas(req, res, rota, { json, lerCorpo }) {
     if (rota !== '/api/imagem-ia' && !rota.startsWith('/api/imagem-ia/')) return false;
     if (rota === '/api/imagem-ia/ias' && req.method === 'GET') {
-      const ias = await Promise.all(Object.keys(DESENHAM).map(async (id) => {
+      const ids = MODO_SERVIDOR ? [...API_PROVIDERS] : ['claude', 'antigravity', 'codex'];
+      const ias = await Promise.all(ids.map(async (id) => {
         const c = await conferirIA(id); return { id, nome: adaptador(id).nome, instalado: c.instalado, conectado: c.conectado === true, faz: DESENHAM[id].faz, aviso: DESENHAM[id].aviso };
       }));
       json(res, 200, { ias, escolhida: escolha().ia }); return true;

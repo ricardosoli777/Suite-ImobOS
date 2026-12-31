@@ -26,6 +26,7 @@ import {
   atualizarCatalogoProvedor,
 } from './ias.mjs';
 import { gerarRoteiro } from './roteiro-claude.mjs';
+import { criarZipBuffer } from './zip-simples.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
 import { criarModuloYouTube, SESSAO, hostLocal } from './youtube/rotas.mjs';
@@ -893,6 +894,156 @@ const servidor = http.createServer(async (req, res) => {
       catch (e) { respondeu = true; enviar({ tipo: 'erro', erro: e.message }); }
       return res.end();
     }
+    // ---------- API: fila na nuvem (resumo e enfileiramento em lote) ----------
+    if (rota === '/api/fila' && req.method === 'GET') {
+      return json(res, 200, { modoServidor: MODO_SERVIDOR, ...editor.resumoFila() }, { 'Cache-Control': 'no-store' });
+    }
+    if (rota === '/api/fila/lote' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 50_000)) || '{}');
+      const modelo = String(d.modelo || '');
+      let ids = Array.isArray(d.ids) ? d.ids.map((x) => slug(String(x || ''))).filter(Boolean).slice(0, 20) : [];
+      if (d.todosPendentes) {
+        const pendentes = [];
+        try {
+          for (const ent of fs.readdirSync(PROJETOS, { withFileTypes: true })) {
+            if (!ent.isDirectory() || !ent.name.startsWith('video-')) continue;
+            const id = ent.name.slice('video-'.length);
+            const pasta = pastaDoProjeto(id);
+            const arqPedido = path.join(pasta, 'pedido.json');
+            if (!fs.existsSync(arqPedido)) continue;
+            let ped = {}; try { ped = JSON.parse(fs.readFileSync(arqPedido, 'utf8')); } catch { continue; }
+            const ed = editor.estado(id);
+            if (ed && ['editando', 'na-fila'].includes(ed.status)) continue;
+            const temSaida = fs.existsSync(path.join(pasta, arquivoFinal(ped)));
+            if (!temSaida && ped.status === 'aguardando') pendentes.push(id);
+          }
+        } catch {}
+        ids = [...new Set([...ids, ...pendentes])].slice(0, 20);
+      }
+      const enfileirados = [], erros = [];
+      for (const id of ids) {
+        try {
+          editor.iniciar(id, '', modelo);
+          enfileirados.push(id);
+        } catch (e) {
+          erros.push({ id, erro: e.message });
+        }
+      }
+      return json(res, 200, { enfileirados, erros, fila: editor.resumoFila() });
+    }
+    // ---------- API: transformar roteiro gerado em projeto (animado ou carrossel) ----------
+    if (rota === '/api/roteiro/para-projeto' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 120_000)) || '{}');
+      const roteiro = String(d.roteiro || '').trim();
+      if (!roteiro) return json(res, 400, { erro: 'O roteiro está vazio.' });
+      const destino = d.destino === 'carrossel' ? 'carrossel' : 'animado';
+      const matchTitulo = roteiro.match(/^T[ÍI]TULO:\s*(.+)$/im);
+      const primeiraLinha = roteiro.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || 'Novo projeto';
+      const titulo = String(d.titulo || matchTitulo?.[1] || primeiraLinha).trim().slice(0, 80);
+      const baseSlug = (slug(titulo) || destino).slice(0, 40).replace(/-+$/, '');
+      const id = `${baseSlug}-${Date.now().toString(36).slice(-5)}`;
+      const pasta = pastaDoProjeto(id);
+      const { PALETAS, ESTILOS, ESTILO_PADRAO } = await visuais();
+      await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
+      const visualOk = PALETAS[d.visual] ? d.visual : 'volktra';
+      const estiloOk = d.estilo && d.estilo !== 'livre' && ESTILOS[d.estilo] ? d.estilo : ESTILO_PADRAO;
+      const pedido = {
+        titulo,
+        id,
+        formato: destino,
+        orientacao: destino === 'carrossel' ? 'vertical' : (d.orientacao === 'horizontal' ? 'horizontal' : 'vertical'),
+        roteiro,
+        musica: null,
+        plataformas: [],
+        ...(destino === 'carrossel' ? {
+          tipo: 'carrossel',
+          formatoPost: d.formatoCarrossel === 'stories' ? 'stories' : 'feed',
+          visual: visualOk,
+          slides: ['auto', '5', '7', '10'].includes(String(d.slides)) ? String(d.slides) : 'auto',
+          fonteTitulo: null,
+          perfil: String(d.perfil || '').trim().slice(0, 40),
+          chamadaFinal: '',
+          materiais: [],
+        } : {
+          estilo: estiloOk,
+          visual: visualOk,
+          materiais: [],
+        }),
+        videos: [],
+        narracao: null,
+        status: 'aguardando',
+        criadoEm: new Date().toISOString(),
+      };
+      await fsp.writeFile(path.join(pasta, 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
+      await fsp.writeFile(path.join(pasta, 'roteiro.txt'), roteiro, 'utf8');
+      let edicao = null;
+      if (d.iniciar !== false) {
+        try { edicao = editor.iniciar(id, '', String(d.modelo || '')); }
+        catch (e) { edicao = { status: 'erro', erro: e.message }; }
+      }
+      return json(res, 201, { id, pasta: `video-${id}`, titulo, destino, edicao });
+    }
+    // ---------- API: criar e enfileirar carrosséis em lote (1 tema por linha, até 10) ----------
+    if (rota === '/api/carrossel/lote' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 100_000)) || '{}');
+      const temas = (Array.isArray(d.temas) ? d.temas : [])
+        .map((t) => String(t || '').trim())
+        .filter(Boolean)
+        .slice(0, 10);
+      if (!temas.length) return json(res, 400, { erro: 'Informe pelo menos 1 tema (um por linha).' });
+      const { PALETAS } = await visuais();
+      const visualOk = PALETAS[d.visual] ? d.visual : 'volktra';
+      const fonteOk = nomeSeguro(d.fonte) && fs.existsSync(path.join(PASTA_FONTES, nomeSeguro(d.fonte))) ? nomeSeguro(d.fonte) : null;
+      const slidesOk = ['auto', '5', '7', '10'].includes(String(d.slides)) ? String(d.slides) : 'auto';
+      const formatoPost = d.formatoCarrossel === 'stories' ? 'stories' : 'feed';
+      const perfilTxt = String(d.perfil || '').trim().slice(0, 40);
+      const chamadaFinal = String(d.chamada || '').trim().slice(0, 120);
+      const criados = [];
+      for (const [idx, tema] of temas.entries()) {
+        const titulo = tema.slice(0, 80);
+        const baseSlug = (slug(titulo) || 'carrossel').slice(0, 36).replace(/-+$/, '');
+        const id = `${baseSlug}-${(Date.now() + idx).toString(36).slice(-5)}`;
+        const pasta = pastaDoProjeto(id);
+        await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
+        const roteiro = [
+          `Assunto do carrossel: ${tema}`,
+          `- Capa forte e direta sobre "${tema}"`,
+          '- Desenvolva os pontos principais de forma clara e objetiva (um por slide)',
+          '- Inclua dica prática ou exemplo real aplicável',
+          chamadaFinal ? `- Final: ${chamadaFinal}` : '- Final pedindo para salvar, compartilhar e comentar',
+        ].join('\n');
+        const pedido = {
+          titulo,
+          id,
+          formato: 'carrossel',
+          orientacao: 'vertical',
+          roteiro,
+          musica: null,
+          plataformas: [],
+          tipo: 'carrossel',
+          formatoPost,
+          visual: visualOk,
+          slides: slidesOk,
+          fonteTitulo: fonteOk,
+          perfil: perfilTxt,
+          chamadaFinal,
+          materiais: [],
+          videos: [],
+          narracao: null,
+          status: 'aguardando',
+          criadoEm: new Date().toISOString(),
+        };
+        await fsp.writeFile(path.join(pasta, 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
+        await fsp.writeFile(path.join(pasta, 'roteiro.txt'), roteiro, 'utf8');
+        let status = 'aguardando', erro = null;
+        if (d.iniciar !== false) {
+          try { editor.iniciar(id, '', String(d.modelo || '')); status = 'na-fila'; }
+          catch (e) { erro = e.message; }
+        }
+        criados.push({ id, titulo, pasta: `video-${id}`, status, erro });
+      }
+      return json(res, 201, { total: criados.length, criados, fila: editor.resumoFila() });
+    }
     // enviar uma fonte: PUT /api/fontes?nome=MinhaFonte.ttf (corpo = arquivo)
     if (rota === '/api/fontes' && req.method === 'PUT') {
       const nome = nomeSeguro(url.searchParams.get('nome'));
@@ -1661,6 +1812,34 @@ const servidor = http.createServer(async (req, res) => {
       if (!alvo.startsWith(PROJETOS + path.sep) || !fs.existsSync(alvo)) return json(res, 404, { erro: 'Arquivo não encontrado.' });
       exec(`explorer /select,"${alvo}"`, { windowsHide: true });
       return json(res, 200, { ok: true });
+    }
+
+    // download de todos os slides de um carrossel em .zip (PKZIP STORE, zero dependências)
+    m = rota.match(/^\/api\/projetos\/([a-z0-9-]+)\/carrossel\.zip$/);
+    if (m && req.method === 'GET') {
+      const pasta = pastaDoProjeto(m[1]);
+      if (!pasta || !fs.existsSync(pasta)) return json(res, 404, { erro: 'Projeto não encontrado.' });
+      const arqJson = path.join(pasta, 'carrossel', 'carrossel.json');
+      if (!fs.existsSync(arqJson)) return json(res, 404, { erro: 'Carrossel ainda não foi gerado.' });
+      let meta; try { meta = JSON.parse(fs.readFileSync(arqJson, 'utf8')); } catch { return json(res, 500, { erro: 'Metadados do carrossel inválidos.' }); }
+      const entries = [];
+      for (const rel of (Array.isArray(meta.slides) ? meta.slides : [])) {
+        const alvo = path.resolve(pasta, String(rel));
+        if (alvo.startsWith(pasta + path.sep) && fs.existsSync(alvo)) {
+          entries.push({ nome: path.basename(alvo), dados: fs.readFileSync(alvo) });
+        }
+      }
+      const legenda = path.join(pasta, 'carrossel', 'legenda-post.txt');
+      if (fs.existsSync(legenda)) entries.push({ nome: 'legenda-post.txt', dados: fs.readFileSync(legenda) });
+      if (!entries.length) return json(res, 404, { erro: 'Nenhum slide encontrado.' });
+      const zipBuf = criarZipBuffer(entries);
+      res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${m[1]}-carrossel.zip`)}`,
+        'Content-Length': zipBuf.length,
+        'Cache-Control': 'no-store',
+      });
+      return res.end(zipBuf);
     }
 
     // vídeo editado (para assistir na interface)

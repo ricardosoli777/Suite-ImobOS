@@ -20,9 +20,18 @@ const NODE_TIMEOUT_MS = 180_000;
 const SYSTEM_BASE_AGENTE = [
   'Você é o assistente de edição de vídeo do imobOS Studio.',
   'Trabalhe de forma autônoma em português do Brasil usando as ferramentas disponíveis (read_file, write_file, edit_file, list_dir, run_node).',
+  'Leia o CLAUDE.md e os guias em .claude/skills/<skill>/SKILL.md antes de montar edicao.json. Use barras normais (/) nos caminhos em Linux.',
   'Regras de segurança: acesse apenas arquivos dentro do diretório do projeto; em run_node passe apenas argumentos para o Node.js (ex.: ["motor/transcrever.mjs", "--pasta", "video-x"]).',
   'Antes de cada ação importante, escreva uma frase curta em português explicando o que está fazendo.',
   'Ao concluir, entregue um resumo objetivo em português.',
+].join('\n');
+
+const SYSTEM_BASE_IMAGEM = [
+  'Você é o diretor de arte do imobOS Studio desenhando imagens por código.',
+  'Trabalhe apenas dentro da pasta atual usando read_file, write_file, edit_file, list_dir e run_node.',
+  'Escreva imagem.html (HTML/SVG/Canvas/three.js) e execute exclusivamente run_node com args: ["desenhar.mjs"].',
+  'Defina window.PRONTO = true quando a cena estiver desenhada. Use barras normais (/) nos caminhos em Linux.',
+  'Ao concluir, responda apenas PRONTO (ou explique o motivo em uma frase curta em português).',
 ].join('\n');
 
 const TOOL_SPECS = [
@@ -101,7 +110,8 @@ export function resolverCaminhoSeguro(cwd, relPath) {
   const root = path.resolve(cwd || '.');
   const raw = String(relPath ?? '.').trim();
   if (!raw || raw.includes('\0')) throw new Error('Caminho inválido.');
-  const target = path.resolve(root, raw);
+  const norm = process.platform !== 'win32' ? raw.replace(/\\/g, '/') : raw;
+  const target = path.resolve(root, norm);
   const rel = path.relative(root, target);
   if (rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new Error(`Acesso negado fora da pasta do projeto: ${raw}`);
@@ -126,11 +136,23 @@ function truncate(text) {
   return s.length > MAX_TOOL_OUTPUT ? `${s.slice(0, MAX_TOOL_OUTPUT)}\n...[cortado]` : s;
 }
 
-function execNodeScript(cwd, args, signal, onChild) {
+function normalizeNodeArg(arg) {
+  const s = String(arg);
+  if (process.platform === 'win32') return s;
+  if (/^(?:motor|projetos|cenas|estilos|fontes|trabalho|carrossel|cortes)\\/i.test(s) || (s.includes('\\') && /\.(?:mjs|js|json|mp4|png|jpe?g|webp|txt|md)$/i.test(s))) {
+    return s.replace(/\\/g, '/');
+  }
+  return s;
+}
+
+function execNodeScript(cwd, args, signal, onChild, { imagemOnly = false } = {}) {
   return new Promise((resolve) => {
-    const cleanArgs = Array.isArray(args) ? args.map((a) => String(a)) : [];
+    const cleanArgs = Array.isArray(args) ? args.map(normalizeNodeArg) : [];
     if (!cleanArgs.length || cleanArgs.some((a) => a.includes('\0'))) {
       return resolve({ ok: false, error: 'Argumentos inválidos para run_node.' });
+    }
+    if (imagemOnly && (cleanArgs.length !== 1 || path.basename(cleanArgs[0]) !== 'desenhar.mjs')) {
+      return resolve({ ok: false, error: 'No modo imagem, run_node só permite executar ["desenhar.mjs"].' });
     }
     let child;
     try {
@@ -165,7 +187,7 @@ function execNodeScript(cwd, args, signal, onChild) {
   });
 }
 
-async function runTool(name, rawArgs, cwd, signal, onChild) {
+async function runTool(name, rawArgs, cwd, signal, onChild, opts = {}) {
   const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {};
   try {
     if (name === 'list_dir') {
@@ -197,7 +219,7 @@ async function runTool(name, rawArgs, cwd, signal, onChild) {
       return { ok: true, path: String(args.path) };
     }
     if (name === 'run_node') {
-      return await execNodeScript(cwd, args.args, signal, onChild);
+      return await execNodeScript(cwd, args.args, signal, onChild, opts);
     }
     return { ok: false, error: `Ferramenta desconhecida: ${name}` };
   } catch (err) {
@@ -272,7 +294,9 @@ async function runGemini({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
   const contents = [{ role: 'user', parts: [{ text: prompt }] }];
-  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : 1;
+  const usaFerramentas = modo === 'agente' || modo === 'imagem';
+  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : modo === 'imagem' ? 12 : 1;
+  const sysPrompt = modo === 'imagem' ? SYSTEM_BASE_IMAGEM : SYSTEM_BASE_AGENTE;
   let finalText = '';
   let tokens = tk();
   let turnos = 0;
@@ -281,8 +305,8 @@ async function runGemini({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
     turnos += 1;
     const payload = {
       contents,
-      ...(modo === 'agente'
-        ? { systemInstruction: { parts: [{ text: SYSTEM_BASE_AGENTE }] }, tools: geminiTools() }
+      ...(usaFerramentas
+        ? { systemInstruction: { parts: [{ text: sysPrompt }] }, tools: geminiTools() }
         : {}),
     };
     const data = await fetchJsonWithTimeout(fetchImpl, url, { method: 'POST', headers, body: JSON.stringify(payload) }, signal);
@@ -304,14 +328,14 @@ async function runGemini({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
       else aoEvento({ tipo: 'mensagem', texto: joined });
     }
 
-    if (modo !== 'agente' || !fnCalls.length) break;
+    if (!usaFerramentas || !fnCalls.length) break;
 
     contents.push({ role: 'model', parts });
     const responseParts = [];
     for (const part of fnCalls) {
       const call = part.functionCall;
       aoEvento({ tipo: 'ferramenta', ...normalizeToolEvent(call.name, call.args || {}) });
-      const result = await runTool(call.name, call.args || {}, cwd, signal, onChild);
+      const result = await runTool(call.name, call.args || {}, cwd, signal, onChild, { imagemOnly: modo === 'imagem' });
       responseParts.push({ functionResponse: { name: call.name, response: result } });
     }
     contents.push({ role: 'user', parts: responseParts });
@@ -322,11 +346,13 @@ async function runGemini({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
 async function runOpenAI({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl, signal, onChild }) {
   const url = 'https://api.openai.com/v1/chat/completions';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` };
+  const usaFerramentas = modo === 'agente' || modo === 'imagem';
+  const sysPrompt = modo === 'imagem' ? SYSTEM_BASE_IMAGEM : SYSTEM_BASE_AGENTE;
   const messages = [
-    ...(modo === 'agente' ? [{ role: 'system', content: SYSTEM_BASE_AGENTE }] : []),
+    ...(usaFerramentas ? [{ role: 'system', content: sysPrompt }] : []),
     { role: 'user', content: prompt },
   ];
-  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : 1;
+  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : modo === 'imagem' ? 12 : 1;
   let finalText = '';
   let tokens = tk();
   let turnos = 0;
@@ -336,7 +362,7 @@ async function runOpenAI({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
     const payload = {
       model,
       messages,
-      ...(modo === 'agente' ? { tools: openaiTools(), tool_choice: 'auto' } : {}),
+      ...(usaFerramentas ? { tools: openaiTools(), tool_choice: 'auto' } : {}),
     };
     const data = await fetchJsonWithTimeout(fetchImpl, url, { method: 'POST', headers, body: JSON.stringify(payload) }, signal);
     const u = data.usage || {};
@@ -352,7 +378,7 @@ async function runOpenAI({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
       else aoEvento({ tipo: 'mensagem', texto: msg.content });
     }
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-    if (modo !== 'agente' || !toolCalls.length) break;
+    if (!usaFerramentas || !toolCalls.length) break;
 
     messages.push({ role: 'assistant', content: msg.content || null, tool_calls: toolCalls });
     for (const tc of toolCalls) {
@@ -360,7 +386,7 @@ async function runOpenAI({ apiKey, model, modo, prompt, cwd, aoEvento, fetchImpl
       let args = {};
       try { args = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {}; } catch {}
       aoEvento({ tipo: 'ferramenta', ...normalizeToolEvent(fnName, args) });
-      const result = await runTool(fnName, args, cwd, signal, onChild);
+      const result = await runTool(fnName, args, cwd, signal, onChild, { imagemOnly: modo === 'imagem' });
       messages.push({ role: 'tool', tool_call_id: tc.id, content: JSON.stringify(result) });
     }
   }
@@ -374,8 +400,10 @@ async function runAnthropic({ apiKey, model, modo, prompt, cwd, aoEvento, fetchI
     'x-api-key': apiKey,
     'anthropic-version': '2023-06-01',
   };
+  const usaFerramentas = modo === 'agente' || modo === 'imagem';
+  const sysPrompt = modo === 'imagem' ? SYSTEM_BASE_IMAGEM : SYSTEM_BASE_AGENTE;
   const messages = [{ role: 'user', content: prompt }];
-  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : 1;
+  const maxTurns = modo === 'agente' ? MAX_AGENT_TURNS : modo === 'imagem' ? 12 : 1;
   let finalText = '';
   let tokens = tk();
   let turnos = 0;
@@ -386,7 +414,7 @@ async function runAnthropic({ apiKey, model, modo, prompt, cwd, aoEvento, fetchI
       model,
       max_tokens: 8192,
       messages,
-      ...(modo === 'agente' ? { system: SYSTEM_BASE_AGENTE, tools: anthropicTools() } : {}),
+      ...(usaFerramentas ? { system: sysPrompt, tools: anthropicTools() } : {}),
     };
     const data = await fetchJsonWithTimeout(fetchImpl, url, { method: 'POST', headers, body: JSON.stringify(payload) }, signal);
     const u = data.usage || {};
@@ -406,13 +434,13 @@ async function runAnthropic({ apiKey, model, modo, prompt, cwd, aoEvento, fetchI
       else aoEvento({ tipo: 'mensagem', texto: joined });
     }
 
-    if (modo !== 'agente' || !toolUses.length) break;
+    if (!usaFerramentas || !toolUses.length) break;
 
     messages.push({ role: 'assistant', content: blocks });
     const toolResults = [];
     for (const tu of toolUses) {
       aoEvento({ tipo: 'ferramenta', ...normalizeToolEvent(tu.name, tu.input || {}) });
-      const result = await runTool(tu.name, tu.input || {}, cwd, signal, onChild);
+      const result = await runTool(tu.name, tu.input || {}, cwd, signal, onChild, { imagemOnly: modo === 'imagem' });
       toolResults.push({
         type: 'tool_result',
         tool_use_id: tu.id,

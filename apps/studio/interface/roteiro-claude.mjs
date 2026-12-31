@@ -22,6 +22,7 @@ const TIPOS = {
   narracao: 'narração em off (a pessoa grava só a voz) por cima de imagens/vídeos',
   animado: 'vídeo animado/explicativo feito do zero (motion graphics, textos e ícones na tela)',
   tutorial: 'tutorial com gravação de tela, passo a passo',
+  carrossel: 'carrossel/post em slides para Instagram e LinkedIn (capa forte + slides objetivos + chamada final)',
 };
 const TONS = {
   informativo: 'informativo e direto', engracado: 'engraçado e leve', polemico: 'polêmico, que gera comentário',
@@ -33,12 +34,16 @@ function montarPrompt(d, perfil = null) {
   const tipo = TIPOS[d.tipo] || TIPOS.fala;
   const tom = TONS[d.tom] || TONS.informativo;
   const dur = DURACOES[d.duracao] || DURACOES[30];
+  const ehCarrossel = d.tipo === 'carrossel';
+  const qtdSlides = Number.parseInt(String(d.slides || ''), 10) || 7;
   return [
-    'Você é roteirista de vídeos para redes sociais (Reels, TikTok, YouTube Shorts, Kwai e YouTube). Escreva em português do Brasil.',
-    'Não use ferramentas: responda só com o roteiro, pronto para o usuário copiar e colar.',
+    'Você é roteirista de conteúdo para redes sociais (Reels, TikTok, YouTube Shorts, Kwai, YouTube e LinkedIn). Escreva em português do Brasil.',
+    'Não use ferramentas: responda só com o roteiro, pronto para o usuário copiar, colar ou transformar em projeto.',
     '',
     `IDEIA DO USUÁRIO: «${String(d.ideia).slice(0, 4000)}»`,
-    `Tipo de vídeo: ${tipo}. Tom: ${tom}. Duração: ${dur}.`,
+    ehCarrossel
+      ? `Tipo de conteúdo: ${tipo}. Tom: ${tom}. Quantidade sugerida: ${qtdSlides} slides (ou entre 6 e 8 slides).`
+      : `Tipo de vídeo: ${tipo}. Tom: ${tom}. Duração: ${dur}.`,
     d.publico ? `Público: ${String(d.publico).slice(0, 300)}.` : '',
     d.chamada ? `Chamada final que o usuário quer: «${String(d.chamada).slice(0, 200)}».` : perfil ? 'Termine com uma chamada para ação no mesmo jeito dos textos-modelo do canal.' : 'Termine com uma chamada para ação que combine com o assunto (comentar, seguir, salvar ou comprar).',
     '',
@@ -48,21 +53,31 @@ function montarPrompt(d, perfil = null) {
     blocoGanchos(),
     '',
     perfil ? 'Regras gerais (quando o perfil do canal mandar diferente, vale o perfil):' : 'Regras de roteiro que funcionam:',
-    '- GANCHO nos primeiros 1,5 segundos: uma frase curta que prende (pergunta, promessa, número ou afirmação forte). Nada de "oi, gente".',
-    '- Frases curtas, faladas, fáceis de ler em voz alta. Uma ideia por frase. Ritmo: algo novo a cada 3 a 6 segundos.',
-    '- Respeite a duração pedida (conte as palavras).',
+    ehCarrossel
+      ? '- SLIDE 1 (CAPA): título curto de alto impacto (até 8 palavras) + subtítulo objetivo que faz arrastar.'
+      : '- GANCHO nos primeiros 1,5 segundos: uma frase curta que prende (pergunta, promessa, número ou afirmação forte). Nada de "oi, gente".',
+    ehCarrossel
+      ? '- Cada slide intermediário deve ter UMA ideia central, texto curto e fácil de ler no celular (no máximo 2 frases ou 3 bullets).'
+      : '- Frases curtas, faladas, fáceis de ler em voz alta. Uma ideia por frase. Ritmo: algo novo a cada 3 a 6 segundos.',
+    ehCarrossel ? '- SLIDE FINAL (CHAMADA): resumo rápido + CTA clara (salvar, comentar ou chamar no direct).' : '- Respeite a duração pedida (conte as palavras).',
     '- Se citar números, leis, preços ou datas, marque com [CONFERIR] para o usuário verificar.',
     ...(d.tipo === 'animado' || d.tipo === 'narracao' ? ['- História com personagens que falam: cada fala numa linha com o nome antes, "MARIA: a fala dela" (o narrador é "NARRADOR:"), sempre com o mesmo nome; o que',
       '  não é falado fica em linhas "Na tela:". É assim que o programa junta a voz de cada personagem.'] : []),
     '',
     'FORMATO DA RESPOSTA (texto simples, sem tabelas, sem markdown com # ou **):',
-    'TÍTULO: <título curto do vídeo>',
+    ehCarrossel ? 'TÍTULO: <título curto do carrossel>' : 'TÍTULO: <título curto do vídeo>',
     '',
-    'ROTEIRO:',
-    perfil ? '<o texto que vai ser falado/mostrado, no formato dos textos-modelo do canal; se eles não tiverem formato próprio, em blocos curtos com o tempo aproximado, ex.: [0:00–0:03] ...>'
-      : '<o texto que vai ser falado/mostrado, em blocos curtos, cada bloco com o tempo aproximado, ex.: [0:00–0:03] ...>',
-    d.tipo === 'animado' || d.tipo === 'tutorial' || d.tipo === 'narracao'
-      ? '<em cada bloco, numa linha começando com "Na tela:", diga o que aparece (texto grande, ícone, cena, passo)>' : '<em cada bloco, numa linha começando com "Na tela:", sugira o texto que pula na tela ou o corte>',
+    ...(ehCarrossel ? [
+      `SLIDE 1 (CAPA): <título e subtítulo de capa>`,
+      `SLIDE 2..${Math.max(2, qtdSlides - 1)}: <conteúdo objetivo de cada slide, um por bloco>`,
+      `SLIDE FINAL (CHAMADA): <fechamento + CTA>`,
+    ] : [
+      'ROTEIRO:',
+      perfil ? '<o texto que vai ser falado/mostrado, no formato dos textos-modelo do canal; se eles não tiverem formato próprio, em blocos curtos com o tempo aproximado, ex.: [0:00–0:03] ...>'
+        : '<o texto que vai ser falado/mostrado, em blocos curtos, cada bloco com o tempo aproximado, ex.: [0:00–0:03] ...>',
+      d.tipo === 'animado' || d.tipo === 'tutorial' || d.tipo === 'narracao'
+        ? '<em cada bloco, numa linha começando com "Na tela:", diga o que aparece (texto grande, ícone, cena, passo)>' : '<em cada bloco, numa linha começando com "Na tela:", sugira o texto que pula na tela ou o corte>',
+    ]),
     '',
     'LEGENDA DO POST:',
     '<2 a 4 linhas para a descrição do post>',

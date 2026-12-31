@@ -539,6 +539,37 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     claudeInstalado,
     /** tem edição rodando ou na fila? (o programa não fecha no meio dela) */
     ocupado: () => !!rodando || fila.length > 0,
+    resumoFila() {
+      const lerTitulo = (id) => {
+        try { return JSON.parse(fs.readFileSync(path.join(pasta(id), 'pedido.json'), 'utf8')).titulo || id; } catch { return id; }
+      };
+      const ativo = rodando ? (() => {
+        const e = ler(rodando.id);
+        if (!e) return null;
+        return {
+          id: rodando.id,
+          titulo: lerTitulo(rodando.id),
+          status: e.status,
+          ia: e.ia || null,
+          modelo: e.modelo || null,
+          inicio: e.inicio || null,
+          andamento: andamento(rodando.id, e),
+          ultimaEtapa: e.etapas?.at(-1)?.texto || null,
+        };
+      })() : null;
+      const itens = fila.map((id, idx) => {
+        const e = ler(id);
+        return {
+          id,
+          titulo: lerTitulo(id),
+          posicao: idx + 1 + (ativo ? 1 : 0),
+          ia: e?.ia || null,
+          modelo: e?.modelo || null,
+          pedidoEm: e?.pedidoEm || null,
+        };
+      });
+      return { rodando: ativo, fila: itens, totalNaFila: itens.length + (ativo ? 1 : 0) };
+    },
     infoClaude: infoIA,
     // estado para a tela (com a posição na fila)
     estado(id) {
@@ -594,8 +625,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
         e.cancelado = true;
         // mata o claude e tudo que ele abriu (ffmpeg, navegador...)
         if (!rodando.proc) return true; // entre uma etapa e outra: para antes da próxima
-        if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(rodando.proc.pid), '/T', '/F'], { windowsHide: true });
-        else rodando.proc.kill('SIGTERM');
+        pararIA(rodando.proc);
         return true;
       }
       return false;

@@ -495,10 +495,15 @@ async function abrirPecas(id) {
       <img src="${url(x.arquivo)}" alt="Slide ${i + 1}" loading="lazy">
       <div class="pc-botoes"><b>${i + 1}</b><a class="botao fantasma" href="${url(x.arquivo, true)}">Baixar</a></div>
     </div>`).join('') || '<div class="vazio">Nada gerado ainda.</div>';
-  const acoes = [`<button class="botao fantasma" onclick="fetch('/api/projetos/${id}/abrir',{method:'POST'})">Abrir pasta</button>`];
+  const acoes = INFO_CLAUDE?.modoServidor ? [] : [`<button class="botao fantasma" onclick="fetch('/api/projetos/${id}/abrir',{method:'POST'})">Abrir pasta</button>`];
   if (cortes) acoes.unshift(`<button class="botao fantasma" onclick="fecharPecas(); RV.abrir('${id}')" title="Ajustar começo e fim e gerar de novo sem o ${nomeIA()}">✂ Revisar tempos</button>`);
   if (cortes) acoes.unshift(`<span class="pc-mais"><select class="campo" id="pc-mais-n"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option></select><button class="botao" id="pc-mais" title="O ${nomeIA()} procura mais momentos na live, sem repetir os cortes que já existem">+ Gerar mais cortes</button></span>`);
-  if (!cortes) acoes.unshift('<button class="botao fantasma" data-copiar="carrossel/legenda-post.txt">Copiar legenda do post</button>', '<button class="botao" id="pc-todos">Baixar todos</button>');
+  if (!cortes) acoes.unshift(
+    '<button class="botao fantasma" data-copiar="carrossel/legenda-post.txt">Copiar legenda do post</button>',
+    INFO_CLAUDE?.modoServidor
+      ? `<a class="botao" href="/api/projetos/${id}/carrossel.zip">⬇ Baixar todos (.zip)</a>`
+      : '<button class="botao" id="pc-todos">Baixar todos</button>'
+  );
   $('#pc-acoes').innerHTML = acoes.join('');
   $$('#m-pecas [data-copiar]').forEach((b) => {
     b.onclick = async () => {
