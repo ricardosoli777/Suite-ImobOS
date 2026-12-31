@@ -20,6 +20,15 @@ import { gerarRoteiro } from './roteiro-claude.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
 import { criarModuloYouTube, SESSAO, hostLocal } from './youtube/rotas.mjs';
+import {
+  criarOidc,
+  SESSION_COOKIE as OIDC_SESSION_COOKIE,
+  STATE_COOKIE as OIDC_STATE_COOKIE,
+  parseCookies as parseOidcCookies,
+  isHttpsRequest,
+  formatCookie,
+  renderLoginGateHtml,
+} from './oidc.mjs';
 import { abrirJanela, abrirNoNavegadorPadrao, criarVigia, garantirIcone, PASTA_APP } from './janela.mjs';
 import { info as infoDoLink, baixar as baixarLink, segundos } from '../motor/ytdlp.mjs';
 import { normalizarLayout } from '../motor/layout.mjs';
@@ -140,9 +149,39 @@ async function visuais() {
 }
 await visuais();
 const PORTA = Number(process.env.PORTA || 4600);
-// área YouTube (APIs oficiais do Google; dados em %APPDATA%\VolktraEditor\youtube) — interface\youtube\
-const youtube = await criarModuloYouTube({ porta: PORTA, lerCorpo, json });
-const sessaoOk = (req) => hostLocal(req, PORTA) && req.headers['x-volktra-sessao'] === SESSAO;
+const MODO_SERVIDOR = process.env.STUDIO_SERVER_MODE === '1' || process.env.STUDIO_SERVER_MODE === 'true';
+const HOST_BIND = process.env.STUDIO_HOST || (MODO_SERVIDOR ? '0.0.0.0' : '127.0.0.1');
+const PUBLIC_ORIGIN = String(process.env.STUDIO_PUBLIC_ORIGIN || '').trim().replace(/\/+$/, '');
+let PUBLIC_HOST = '';
+try { if (PUBLIC_ORIGIN) PUBLIC_HOST = new URL(PUBLIC_ORIGIN).host.toLowerCase(); } catch {}
+const oidc = criarOidc();
+
+function hostPermitido(req, { allowInternalHealth = false } = {}) {
+  if (hostLocal(req, PORTA)) return true;
+  if (!MODO_SERVIDOR) return false;
+  const h = String(req.headers.host || '').toLowerCase();
+  if (PUBLIC_HOST && h === PUBLIC_HOST) return true;
+  if (allowInternalHealth && (h === `imobos_studio_studio:${PORTA}` || h === `studio:${PORTA}` || h === `localhost:${PORTA}` || h === `127.0.0.1:${PORTA}`)) return true;
+  return false;
+}
+
+// área YouTube (APIs oficiais do Google; dados em %APPDATA%\VolktraEditor\youtube ou VOLKTRA_YT_DADOS) — interface\youtube\
+const sessaoOk = (req) => {
+  if (!hostPermitido(req)) return false;
+  if (MODO_SERVIDOR) {
+    if (!oidc.getSessionFromRequest(req)) return false;
+    return req.headers['x-volktra-sessao'] === SESSAO || origemLocal(req);
+  }
+  return req.headers['x-volktra-sessao'] === SESSAO;
+};
+const youtube = await criarModuloYouTube({
+  porta: PORTA,
+  lerCorpo,
+  json,
+  publicOrigin: PUBLIC_ORIGIN || null,
+  hostPermitido: (req) => hostPermitido(req),
+  sessaoPermitida: sessaoOk,
+});
 // tela "Atualizações" (motoratualizar.mjs): conferir/baixar/aplicar a versão nova e o Claude trazer de volta as mudanças do usuário
 const atualizacoes = criarAtualizacoes({ RAIZ, lerCorpo, json, trabalhoRodando: () => trabalhoRodando(), log: (...a) => console.log(...a),
   sessaoOk });
@@ -189,7 +228,11 @@ function pastaDoProjeto(id) {
 // pedido vindo da própria tela do programa? (navegador manda Origin/Sec-Fetch-Site; programa sem navegador não manda nenhum)
 function origemLocal(req) {
   const origem = req.headers.origin;
-  if (origem !== undefined) return origem === `http://localhost:${PORTA}` || origem === `http://127.0.0.1:${PORTA}`;
+  if (origem !== undefined) {
+    if (origem === `http://localhost:${PORTA}` || origem === `http://127.0.0.1:${PORTA}`) return true;
+    if (PUBLIC_ORIGIN && origem === PUBLIC_ORIGIN) return true;
+    return false;
+  }
   const site = req.headers['sec-fetch-site'];
   return site === undefined || site === 'same-origin' || site === 'none';
 }
@@ -576,8 +619,8 @@ async function excluirCortes(id, pasta) {
 // Devolve true se tudo foi para a Lixeira.
 async function paraLixeira(caminhos) {
   if (!caminhos.length) return true;
-  // VOLKTRA_SEM_LIXEIRA=1: testes numa cópia do programa (não enche a Lixeira do usuário com arquivo de teste)
-  const ps = process.env.VOLKTRA_SEM_LIXEIRA !== '1' && await new Promise((ok) => {
+  // VOLKTRA_SEM_LIXEIRA=1 ou Linux/servidor: remove direto sem chamar powershell.exe
+  const ps = process.platform === 'win32' && process.env.VOLKTRA_SEM_LIXEIRA !== '1' && await new Promise((ok) => {
     const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
       'Add-Type -AssemblyName Microsoft.VisualBasic; $F = [Microsoft.VisualBasic.FileIO.FileSystem]; ' +
       'foreach ($c in ($env:VOLKTRA_EXCLUIR | ConvertFrom-Json)) { ' +
@@ -599,15 +642,162 @@ const vigia = MODO_JANELA ? criarVigia({ ocupado: trabalhoRodando, aoFechar: () 
 
 const servidor = http.createServer(async (req, res) => {
   try {
-    // Trava de segurança: só a tela do próprio programa fala com o servidor.
-    // - Host diferente de localhost/127.0.0.1 = outro site apontando um endereço para este PC: recusa tudo.
-    // - Pedido que muda coisas (POST/PUT/DELETE) vindo de outro site aberto no navegador: recusa. Sem isso, qualquer
-    //   página aberta podia mandar um "Editar agora" com um pedido dela e o Claude rodaria comandos neste computador.
-    if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); }
+    const rawUrl = new URL(req.url, `http://${req.headers.host || `127.0.0.1:${PORTA}`}`);
+    const rota = rawUrl.pathname;
+
+    if (MODO_SERVIDOR) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('X-Frame-Options', 'DENY');
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    // Sonda de saúde (Docker Swarm / monitoramento) — sem exigir autenticação
+    if (rota === '/health' && req.method === 'GET') {
+      return json(res, 200, { status: 'ok', module: 'studio' });
+    }
+
+    // Trava de segurança: só o Host esperado (localhost ou STUDIO_PUBLIC_ORIGIN) fala com o servidor.
+    if (!hostPermitido(req)) { res.writeHead(403); return res.end(); }
+
+    const url = rawUrl;
+    const isHttps = isHttpsRequest(req, PUBLIC_ORIGIN);
+
+    // ---------- Autenticação OIDC (Keycloak SSO) ----------
+    if (rota === '/auth/oidc/config' && req.method === 'GET') {
+      return json(res, 200, { enabled: oidc.isConfigured(), loginUrl: '/auth/oidc/login' });
+    }
+    if (rota === '/auth/oidc/me' && req.method === 'GET') {
+      const s = oidc.getSessionFromRequest(req);
+      if (!s) return json(res, 401, { authenticated: false, erro: 'Não autenticado.' });
+      return json(res, 200, { authenticated: true, email: s.email, name: s.name, role: s.role });
+    }
+    if (rota === '/auth/oidc/login' && req.method === 'GET') {
+      if (!oidc.isConfigured()) return json(res, 503, { erro: 'SSO indisponível.' });
+      try {
+        const { authUrl, state } = await oidc.createAuthRequest();
+        res.writeHead(302, {
+          Location: authUrl,
+          'Set-Cookie': formatCookie(OIDC_STATE_COOKIE, state, { maxAge: 600, path: '/auth/oidc', httpOnly: true, sameSite: 'Lax', secure: isHttps }),
+          'Cache-Control': 'no-store',
+        });
+        return res.end();
+      } catch (e) {
+        console.error('[oidc] falha ao iniciar login:', e.message);
+        res.writeHead(302, { Location: '/?sso_error=indisponivel', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+    if (rota === '/auth/oidc/callback' && req.method === 'GET') {
+      const clearStateCookie = formatCookie(OIDC_STATE_COOKIE, '', { maxAge: 0, path: '/auth/oidc', httpOnly: true, sameSite: 'Lax', secure: isHttps });
+      const fail = (reason) => {
+        res.writeHead(302, { Location: `/?sso_error=${encodeURIComponent(reason)}`, 'Set-Cookie': clearStateCookie, 'Cache-Control': 'no-store' });
+        return res.end();
+      };
+      if (!oidc.isConfigured()) return fail('indisponivel');
+      if (url.searchParams.get('error')) return fail('cancelado');
+      const code = url.searchParams.get('code') || '';
+      const state = url.searchParams.get('state') || '';
+      const cookies = parseOidcCookies(req.headers.cookie);
+      const cookieState = cookies[OIDC_STATE_COOKIE] || '';
+      if (!code || !state || !cookieState || cookieState !== state) return fail('estado_invalido');
+      const saved = oidc.consumeAuthState(state);
+      if (!saved) return fail('estado_invalido');
+      let claims;
+      try {
+        const tokens = await oidc.exchangeCodeForTokens(code, saved.codeVerifier);
+        claims = await oidc.verifyIdToken(tokens.id_token, saved.nonce);
+      } catch (e) {
+        console.error('[oidc] falha no callback:', e.message);
+        return fail('token_invalido');
+      }
+      const identity = oidc.resolveIdentity(claims.iss, claims.sub);
+      if (!identity) return fail('acesso_nao_vinculado');
+      const { token } = oidc.createSession({
+        iss: claims.iss,
+        sub: claims.sub,
+        role: identity.role,
+        email: identity.email || claims.email || '',
+        name: identity.name || claims.name || claims.preferred_username || 'Ricardo',
+      });
+      res.writeHead(302, {
+        Location: '/',
+        'Set-Cookie': [
+          clearStateCookie,
+          formatCookie(OIDC_SESSION_COOKIE, token, { maxAge: 30 * 24 * 3600, path: '/', httpOnly: true, sameSite: 'Lax', secure: isHttps }),
+        ],
+        'Cache-Control': 'no-store',
+      });
+      return res.end();
+    }
+    if (rota === '/auth/oidc/backchannel-logout' && req.method === 'POST') {
+      if (!oidc.isConfigured()) return json(res, 503, { erro: 'SSO indisponível.' });
+      const raw = await lerCorpo(req, 64_000);
+      const params = new URLSearchParams(raw);
+      const logoutToken = String(params.get('logout_token') || '').trim();
+      if (!logoutToken) return json(res, 400, { erro: 'logout_token ausente.' });
+      try {
+        const { iss, sub } = await oidc.verifyLogoutToken(logoutToken);
+        oidc.destroySessionsByIdentity(iss, sub);
+        return json(res, 200, { ok: true });
+      } catch {
+        return json(res, 400, { erro: 'logout_token inválido.' });
+      }
+    }
+    if (rota === '/auth/oidc/logout' && (req.method === 'GET' || req.method === 'POST')) {
+      const cookies = parseOidcCookies(req.headers.cookie);
+      const token = cookies[OIDC_SESSION_COOKIE] || '';
+      if (token) oidc.destroySessionToken(token);
+      const clearSession = formatCookie(OIDC_SESSION_COOKIE, '', { maxAge: 0, path: '/', httpOnly: true, sameSite: 'Lax', secure: isHttps });
+      if (req.method === 'POST' && String(req.headers.accept || '').includes('application/json')) {
+        return json(res, 200, { ok: true }, { 'Set-Cookie': clearSession });
+      }
+      res.writeHead(302, { Location: '/', 'Set-Cookie': clearSession, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+
+    // ---------- Gate fail-closed no modo servidor ----------
+    if (MODO_SERVIDOR) {
+      const publicAsset = ['/favicon.svg', '/logo', '/logo.png', '/imobos-theme.css'].includes(rota);
+      if (!publicAsset) {
+        if (!oidc.isConfigured()) {
+          if (rota === '/' || rota === '/index.html') {
+            res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+            return res.end(renderLoginGateHtml('indisponivel'));
+          }
+          return json(res, 503, { erro: 'Autenticação OIDC não configurada neste servidor.' });
+        }
+        const session = oidc.getSessionFromRequest(req);
+        if (!session) {
+          if ((rota === '/' || rota === '/index.html') && req.method === 'GET') {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+            return res.end(renderLoginGateHtml(url.searchParams.get('sso_error') || ''));
+          }
+          if (rota.startsWith('/api/') || rota.startsWith('/projetos/') || rota.startsWith('/thumbs-salvas/') || rota === '/oauth/callback') {
+            return json(res, 401, { erro: 'Autenticação necessária.' });
+          }
+          res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' });
+          return res.end();
+        }
+      }
+    }
+
+    // Pedido que muda coisas (POST/PUT/DELETE) vindo de outro site aberto no navegador: recusa.
     if (!['GET', 'HEAD'].includes(req.method) && !origemLocal(req)) return json(res, 403, { erro: 'Acesso negado.' });
 
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const rota = url.pathname;
+    // Superfícies desktop-only bloqueadas no modo servidor Linux
+    if (MODO_SERVIDOR) {
+      const desktopOnlyPost =
+        (req.method === 'POST' && (
+          rota === '/api/thumbs/abrir' ||
+          rota === '/api/abrir-link' ||
+          rota === '/api/saude/consertar' ||
+          rota === '/api/ias/instalar' ||
+          rota.startsWith('/api/atualizacao/')
+        ));
+      if (desktopOnlyPost) {
+        return json(res, 403, { erro: 'Ação disponível apenas no modo desktop; gerenciado pelo container imobOS no servidor.' });
+      }
+    }
 
     // área YouTube: /api/youtube/* (com token de sessão) e /oauth/callback (volta do login do Google)
     if (await youtube.tratar(req, res, url)) return;
@@ -616,20 +806,20 @@ const servidor = http.createServer(async (req, res) => {
     // telas Saúde do programa e Assistentes de IA: /api/saude/*, /api/oficina, /api/boas-vindas, /api/ias/*
     if (await saude.tratar(req, res, url) || await contasIA.tratar(req, res, url)) return;
 
-    // página principal com o token de sessão da API local do YouTube embutido (só para quem abriu por localhost)
+    // página principal com o token de sessão da API local do YouTube embutido
     if ((rota === '/' || rota === '/index.html') && req.method === 'GET') {
-      if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); }
+      if (!hostPermitido(req)) { res.writeHead(403); return res.end(); }
       const html = (await fsp.readFile(path.join(AQUI, 'publico', 'index.html'), 'utf8')).replace('__VOLKTRA_SESSAO__', SESSAO);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(html);
     }
 
     // janela do programa: "estou aberta" a cada 4 s / "saí" (fechou ou recarregou)
-    if (rota === '/api/janela/sinal' && req.method === 'POST') { if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); } vigia?.sinal(); marcarFoco(url.searchParams.get('foco') === '1'); res.writeHead(204); return res.end(); }
-    if (rota === '/api/janela/saiu' && req.method === 'POST') { if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); } vigia?.saiu(); res.writeHead(204); return res.end(); }
+    if (rota === '/api/janela/sinal' && req.method === 'POST') { if (!hostPermitido(req)) { res.writeHead(403); return res.end(); } if (!MODO_SERVIDOR) { vigia?.sinal(); marcarFoco(url.searchParams.get('foco') === '1'); } res.writeHead(204); return res.end(); }
+    if (rota === '/api/janela/saiu' && req.method === 'POST') { if (!hostPermitido(req)) { res.writeHead(403); return res.end(); } if (!MODO_SERVIDOR) vigia?.saiu(); res.writeHead(204); return res.end(); }
     // link externo clicado dentro da janela do programa: abre no navegador do usuário (onde ele já está logado)
     if (rota === '/api/abrir-link' && req.method === 'POST') {
-      if (!hostLocal(req, PORTA) || req.headers['x-volktra-sessao'] !== SESSAO) return json(res, 403, { erro: 'Acesso negado.' });
+      if (!hostPermitido(req) || req.headers['x-volktra-sessao'] !== SESSAO) return json(res, 403, { erro: 'Acesso negado.' });
       const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
       let u; try { u = new URL(String(d.url || '')); } catch { return json(res, 400, { erro: 'Endereço inválido.' }); }
       if (!['http:', 'https:'].includes(u.protocol)) return json(res, 400, { erro: 'Endereço inválido.' });
@@ -641,8 +831,11 @@ const servidor = http.createServer(async (req, res) => {
       return enviarArquivo(req, res, fs.existsSync(png) ? png : path.join(AQUI, 'logo.jpg'));
     }
 
-    // pasta principal (a interface mostra os caminhos a partir dela)
-    if (rota === '/api/info' && req.method === 'GET') return json(res, 200, { raiz: RAIZ + path.sep, projetos: PROJETOS + path.sep });
+    // pasta principal (a interface mostra os caminhos a partir dela; em servidor não expõe caminho absoluto)
+    if (rota === '/api/info' && req.method === 'GET') {
+      if (MODO_SERVIDOR) return json(res, 200, { raiz: '/studio/', projetos: '/studio/projetos/', modoServidor: true });
+      return json(res, 200, { raiz: RAIZ + path.sep, projetos: PROJETOS + path.sep });
+    }
 
     // ---------- limpar arquivos temporários (interface\limpeza.mjs) ----------
     // POST /api/limpeza/medir = mede quanto dá para liberar (nada é apagado) · POST /api/limpeza/limpar = apaga o que foi medido
@@ -1511,7 +1704,7 @@ async function enviarArquivo(req, res, arq, baixarComo = null) {
 servidor.requestTimeout = 0; // vídeos grandes podem demorar para enviar
 // abre a janela do programa (ou a aba, com --navegador)
 function abrirInterface() {
-  if (ARGS.includes('--sem-navegador') || process.env.VOLKTRA_SEM_NAVEGADOR === '1') return;
+  if (MODO_SERVIDOR || ARGS.includes('--sem-navegador') || process.env.VOLKTRA_SEM_NAVEGADOR === '1') return;
   const end = `http://localhost:${PORTA}`;
   if (ARGS.includes('--navegador')) return abrirNoNavegadorPadrao(end);
   abrirJanela(`${end}/?janela=1`, { log: console.log });
@@ -1537,11 +1730,12 @@ for (const ev of ['unhandledRejection', 'uncaughtException']) process.on(ev, (e)
   console.error('Erro inesperado (o programa continua aberto):', e);
   if (!servidor.listening) process.exit(1); // nem chegou a abrir: não tem o que manter
 });
-servidor.listen(PORTA, '127.0.0.1', () => {
+servidor.listen(PORTA, HOST_BIND, () => {
   try { const n = sincronizarFontes(); if (n) console.log(`  Kit Premium: ${n} fontes copiadas para a biblioteca.`); } catch {}
-  reconferirInstalacao();
+  if (!MODO_SERVIDOR) reconferirInstalacao();
   voltarPendentes(PROJETOS, (t) => console.log('  ' + t)); // editor da tela que parou no meio (programa fechado): volta ao que era
-  console.log(`\n  VolktraEditor rodando em http://localhost:${PORTA}\n  ${MODO_JANELA ? '(fecha junto com a janela do programa)' : '(feche esta janela para desligar)'}\n`);
+  const label = PUBLIC_ORIGIN || `http://${HOST_BIND}:${PORTA}`;
+  console.log(`\n  imobOS Studio rodando em ${label} (modo ${MODO_SERVIDOR ? 'servidor' : 'local'})\n`);
   abrirInterface();
 });
 servidor.on('error', e => {

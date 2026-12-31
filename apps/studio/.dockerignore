@@ -1,0 +1,9 @@
+node_modules
+projetos
+modelos-voz
+.git
+.github
+*.bat
+LEIA-ME.txt
+interface/testes
+interface/youtube/testes

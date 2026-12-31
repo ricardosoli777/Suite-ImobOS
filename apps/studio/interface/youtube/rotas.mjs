@@ -90,15 +90,16 @@ ${ok ? '<script>setTimeout(()=>window.close(),2500)</script>' : ''}</body></html
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /** monta o módulo. Devolve { tratar(req, res, url) → true se a rota era dele } */
-export async function criarModuloYouTube({ porta, lerCorpo, json, log = console.log }) {
+export async function criarModuloYouTube({ porta, lerCorpo, json, log = console.log, publicOrigin = null, hostPermitido = null, sessaoPermitida = null }) {
   let ctx = null, erroInicio = null;
+  const redirectUri = publicOrigin ? `${String(publicOrigin).replace(/\/+$/, '')}/oauth/callback` : `http://127.0.0.1:${porta}/oauth/callback`;
   try {
     const db = await abrirBanco();
     const cofre = criarCofre();
     const cota = criarCota(db);
     const google = criarClienteGoogle({ cota });
     const oauth = criarOAuth();
-    const servico = criarServico({ db, cofre, cota, google, oauth, fluxos: criarFluxos(), redirectUri: `http://127.0.0.1:${porta}/oauth/callback`, abrirNavegador, log });
+    const servico = criarServico({ db, cofre, cota, google, oauth, fluxos: criarFluxos(), redirectUri, abrirNavegador, log });
     const ideias = criarIdeias({ db, servico, cota });
     const lives = criarLives({ db, servico, cota });
     const painel = criarPainel({ db, servico, log });
@@ -158,7 +159,9 @@ export async function criarModuloYouTube({ porta, lerCorpo, json, log = console.
     }
 
     if (!rota.startsWith('/api/youtube/')) return false;
-    if (!hostLocal(req, porta) || !sessaoOk(req)) { json(res, 403, { erro: 'Acesso negado (sessão local inválida). Recarregue a página do VolktraEditor.' }); return true; }
+    const hostOk = hostPermitido ? hostPermitido(req) : hostLocal(req, porta);
+    const authOk = sessaoPermitida ? sessaoPermitida(req) : sessaoOk(req);
+    if (!hostOk || !authOk) { json(res, 403, { erro: 'Acesso negado (sessão inválida). Recarregue a página do Editor de Conteúdo.' }); return true; }
     if (!ctx) { json(res, 503, { erro: erroInicio }); return true; }
     const { servico, cota } = ctx;
     const corpo = async () => JSON.parse((await lerCorpo(req, 100_000)) || '{}');

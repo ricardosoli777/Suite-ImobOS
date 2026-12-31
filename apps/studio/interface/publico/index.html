@@ -697,7 +697,24 @@
     <div class="uso-ia" title="Quanto já foi usado da sua conta (quando a IA informa)"></div>
     </div>
   </div>
-  <div class="lateral-rodape"><span class="ponto"></span> Motor local ligado · 9:16 e 16:9</div>
+  <div class="lateral-rodape">
+    <span class="ponto"></span>
+    <span id="studio-rodape-label">Motor local ligado · 9:16 e 16:9</span>
+    <a id="studio-sso-logout" href="/auth/oidc/logout" style="display:none;margin-left:auto;color:var(--texto-2);text-decoration:none;font-weight:600;border:1px solid var(--linha);border-radius:8px;padding:3px 9px;font-size:11px;">Sair</a>
+  </div>
+  <script>
+    fetch('/auth/oidc/config', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.enabled) {
+          var a = document.getElementById('studio-sso-logout');
+          var l = document.getElementById('studio-rodape-label');
+          if (a) a.style.display = 'inline-block';
+          if (l) l.textContent = 'imobOS SSO · 9:16 e 16:9';
+        }
+      })
+      .catch(function () {});
+  </script>
 </aside>
 
 <main>

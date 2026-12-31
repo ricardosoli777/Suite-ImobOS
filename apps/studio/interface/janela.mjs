@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync, execFile } from 'node:child_process';
 
-export const PASTA_APP = path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor');
+export const PASTA_APP = process.env.VOLKTRA_APP_DATA || path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor');
 
 /** Edge (vem com o Windows) ou Chrome — pelos lugares padrão de instalação (variáveis do Windows, sem caminho fixo) */
 export function acharNavegador() {
