@@ -221,3 +221,10 @@ test('API local só aceita Host localhost/127.0.0.1 na porta certa', () => {
   assert.equal(hostLocal({ headers: { host: 'evil.com:4600' } }, 4600), false);
   assert.equal(hostLocal({ headers: {} }, 4600), false);
 });
+
+test('rotas e mensagens OAuth do YouTube não expõem o nome VolktraEditor', () => {
+  const rotas = fs.readFileSync(new URL('../rotas.mjs', import.meta.url), 'utf8');
+  const servico = fs.readFileSync(new URL('../servico.mjs', import.meta.url), 'utf8');
+  assert.equal(rotas.includes('VolktraEditor'), false);
+  assert.equal(servico.includes('VolktraEditor'), false);
+});

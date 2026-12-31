@@ -654,7 +654,7 @@ export function traduzirErroIA(ia, txt) {
   if (/usage limit|rate limit|limit reached|hit your (\w+ )?limit|limit[^\n]{0,40}resets|out of (extra )?usage|credit balance is too low|quota|overloaded|resource.?exhausted|\b429\b/i.test(t))
     return `O limite de uso da sua conta (${A.nome}) acabou por agora, ou o serviço está ocupado. Espere um pouco e tente de novo.`;
   if (/ENOENT|not recognized|não é reconhecido/i.test(t) && ia === 'claude' && temClaudeDesktop())
-    return 'Você tem o app Claude neste computador, mas o VolktraEditor usa o Claude Code, que é outro programa (a conta é a mesma). Abra o menu "Assistentes de IA" e clique em "Instalar" no Claude Code.';
+    return 'Você tem o app Claude neste computador, mas o imobOS Studio usa o Claude Code, que é outro programa (a conta é a mesma). Abra o menu "Assistentes de IA" e clique em "Instalar" no Claude Code.';
   if (/ENOENT|not recognized|não é reconhecido/i.test(t))
     return `Não encontrei o ${A.nome} neste computador. Abra o menu "Assistentes de IA" e clique em "Instalar" (ou use outra IA).`;
   return t.slice(0, 600);

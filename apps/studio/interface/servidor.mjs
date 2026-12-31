@@ -1327,11 +1327,11 @@ const servidor = http.createServer(async (req, res) => {
       // estilo/transição que este servidor não conhece = servidor aberto antes de o estilo existir:
       // avisar em vez de trocar escondido pelo padrão (foi o que aconteceu com video-iphone/iphone3 em 11/11/2026)
       if (dados.formato === 'animado' && dados.estilo && dados.estilo !== 'livre' && !ESTILOS[dados.estilo])
-        return json(res, 400, { erro: `O estilo "${dados.estilo}" é novo e este servidor foi aberto antes dele existir. Feche a janela do VolktraEditor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
+        return json(res, 400, { erro: `O estilo "${dados.estilo}" é novo e este servidor foi aberto antes dele existir. Feche a janela do imobOS Studio, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
       if (dados.formato === 'carrossel' && dados.visual && !PALETAS[dados.visual])
-        return json(res, 400, { erro: 'Essa paleta de cores é nova e o VolktraEditor foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.' });
+        return json(res, 400, { erro: 'Essa paleta de cores é nova e o imobOS Studio foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.' });
       if (dados.formato === 'animado' && dados.transicao && !TRANSICOES[dados.transicao])
-        return json(res, 400, { erro: `A transição "${dados.transicao}" é nova e este servidor foi aberto antes dela existir. Feche a janela do VolktraEditor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
+        return json(res, 400, { erro: `A transição "${dados.transicao}" é nova e este servidor foi aberto antes dela existir. Feche a janela do imobOS Studio, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
       const pasta = pastaDoProjeto(id);
       // "continuar": o projeto foi criado antes para baixar o vídeo pelo link; agora grava o pedido final mantendo o vídeo
       let existente = null, retomada = false;
@@ -1559,7 +1559,7 @@ const servidor = http.createServer(async (req, res) => {
     if (mb && req.method === 'POST') {
       const { ESTILOS } = await visuais();
       const estiloId = mb[1], x = ESTILOS[estiloId];
-      if (!x) return json(res, 404, { erro: 'Não achei esse estilo. Feche a janela do VolktraEditor, espere uns 30 segundos e abra de novo.' });
+      if (!x) return json(res, 404, { erro: 'Não achei esse estilo. Feche a janela do imobOS Studio, espere uns 30 segundos e abra de novo.' });
       const d = JSON.parse((await lerCorpo(req, 50_000)) || '{}');
       const ajuste = String(d.ajuste || '').trim().slice(0, 2000);
       if (!ajuste) return json(res, 400, { erro: 'Escreva o que você quer mudar no estilo.' });

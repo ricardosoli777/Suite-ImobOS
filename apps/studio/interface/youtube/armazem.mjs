@@ -45,7 +45,7 @@ export async function abrirBanco(arquivo) {
   if (banco && !arquivo) return banco;
   let DatabaseSync;
   try { ({ DatabaseSync } = await import('node:sqlite')); }
-  catch { throw new Error(`A área YouTube precisa do Node 22.13 ou mais novo (este é o ${process.version}). Rode o "Instalar VolktraEditor.bat" de novo.`); }
+  catch { throw new Error(`A área YouTube precisa do Node 22.13 ou mais novo (este é o ${process.version}). Atualize o ambiente do imobOS Studio.`); }
   const db = new DatabaseSync(arquivo || path.join(pastaDados(), 'youtube.db'));
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec(ESQUEMA);

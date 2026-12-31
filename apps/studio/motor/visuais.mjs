@@ -17,7 +17,7 @@ import { somarEstilos } from './estilos.mjs';
 // Estilos, paletas e transições prontos vêm do KIT PREMIUM (premium\visuais.mjs) ou são criados pelo usuário
 // (menu Importar biblioteca / Estilos de vídeo → o Claude acrescenta aqui, nas listas abaixo).
 export const PALETAS = {
-  volktra:  { nome: 'Volktra (preto e verde)', fundo: ['#050605', '#0b160d'], acento: '#22F23C', acento2: '#FFE500', texto: '#FFFFFF', fraco: '#9DB5A1', card: 'rgba(255,255,255,0.06)', borda: 'rgba(34,242,60,0.55)', grade: 'rgba(34,242,60,0.06)' },
+  volktra:  { nome: 'Futurista (preto e verde)', fundo: ['#050605', '#0b160d'], acento: '#22F23C', acento2: '#FFE500', texto: '#FFFFFF', fraco: '#9DB5A1', card: 'rgba(255,255,255,0.06)', borda: 'rgba(34,242,60,0.55)', grade: 'rgba(34,242,60,0.06)' },
 };
 export const PALETA_PADRAO = 'volktra';
 

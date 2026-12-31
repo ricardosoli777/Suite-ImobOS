@@ -541,7 +541,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
       try { opcoes.aoTerminar?.(id, e, { etapa: (t) => etapa(e, 'sistema', t) }); } catch (err) { etapa(e, 'sistema', 'Aviso: ' + err.message); }
       if (!e.cancelado) avisarWindows(e.status === 'pronto' ? `${(opcoes.textoPronto || 'Vídeo pronto!').replace(/!$/, '')}: ${tituloDo(pasta(id))}` : `Parou: ${tituloDo(pasta(id))}`,
-        e.status === 'pronto' ? 'Abra o VolktraEditor para conferir.' : e.erro || 'Abra o VolktraEditor para ver o que houve.');
+        e.status === 'pronto' ? 'Abra o imobOS Studio para conferir.' : e.erro || 'Abra o imobOS Studio para ver o que houve.');
       gravar(id);
       anotarHistorico(id, e);
       atualizarPedido(id, e.status);
