@@ -94,47 +94,130 @@ export function validarLegendaInstagram(legenda, { fila = [], accountId = '', ig
   return { ok: true, erro: null, hash };
 }
 
-function formatarSlotLocal(date) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}:00`;
+function pad2(n) {
+  return String(n).padStart(2, '0');
 }
 
-function parseSlotMs(slotStr) {
+export function normalizarHorario(h) {
+  const m = String(h || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return `${pad2(hh)}:${pad2(mm)}`;
+}
+
+function extrairHoraDeTexto(valor) {
+  if (typeof valor === 'number' && Number.isFinite(valor) && valor >= 0 && valor <= 23) {
+    return Math.floor(valor);
+  }
+  const s = String(valor || '').trim();
+  const mIso = s.match(/T(\d{2}):(\d{2})/);
+  if (mIso) {
+    const h = Number(mIso[1]);
+    return h >= 0 && h <= 23 ? h : null;
+  }
+  const mHm = s.match(/^(\d{1,2}):(\d{2})/);
+  if (mHm) {
+    const h = Number(mHm[1]);
+    return h >= 0 && h <= 23 ? h : null;
+  }
+  return null;
+}
+
+export function classificarTurno(valor) {
+  const h = extrairHoraDeTexto(valor);
+  if (h === null) return 'manha';
+  if (h < 12) return 'manha';
+  if (h <= 18) return 'tarde';
+  return 'noite';
+}
+
+export function descreverPeriodoHorario(valor) {
+  const h = extrairHoraDeTexto(valor);
+  const turno = classificarTurno(h);
+  if (turno === 'manha') {
+    const madrugada = h !== null && h < 5;
+    return {
+      turno,
+      rotulo: madrugada ? 'Madrugada' : 'Manhã',
+      faixa: madrugada ? '00:00–04:59' : '05:00–11:59',
+    };
+  }
+  if (turno === 'tarde') {
+    return { turno, rotulo: 'Tarde', faixa: '12:00–18:59' };
+  }
+  return { turno, rotulo: 'Noite', faixa: '19:00–23:59' };
+}
+
+function partesNaTimezone(dateObj, tz = 'America/Sao_Paulo') {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const parts = fmt.formatToParts(dateObj);
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+  const rawHour = get('hour');
+  return {
+    year: get('year'),
+    month: get('month'),
+    day: get('day'),
+    hour: rawHour === 24 ? 0 : rawHour,
+    minute: get('minute'),
+  };
+}
+
+function parseSlotWallMs(slotStr) {
   const m = String(slotStr || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (!m) return NaN;
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0);
 }
 
-export function proximoHorarioLivre(config = {}, fila = [], agora = new Date()) {
+export function proximoHorarioLivre(config = {}, fila = [], agora = new Date(), { periodo = '' } = {}) {
+  const tz = String(config.timezone || 'America/Sao_Paulo').trim() || 'America/Sao_Paulo';
   const dias = Array.isArray(config.diasSemana) && config.diasSemana.length
     ? [...new Set(config.diasSemana.map((d) => Number(d)).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))]
     : [1, 2, 3, 4, 5];
-  const horarios = Array.isArray(config.horarios) && config.horarios.length
-    ? [...new Set(config.horarios.map((h) => String(h || '').trim()).filter((h) => /^\d{2}:\d{2}$/.test(h)))].sort()
+  const horariosBase = Array.isArray(config.horarios) && config.horarios.length
+    ? [...new Set(config.horarios.map((h) => normalizarHorario(h)).filter(Boolean))].sort()
     : ['10:00', '18:00'];
+  const periodoAlvo = ['manha', 'tarde', 'noite'].includes(periodo) ? periodo : '';
+  const horarios = periodoAlvo
+    ? horariosBase.filter((hm) => classificarTurno(hm) === periodoAlvo)
+    : horariosBase;
+  if (!horarios.length) return null;
 
   const ocupados = (Array.isArray(fila) ? fila : [])
     .filter((it) => ['rascunho', 'agendado'].includes(it.status) && it.agendadoPara)
-    .map((it) => parseSlotMs(it.agendadoPara))
+    .map((it) => parseSlotWallMs(it.agendadoPara))
     .filter((ms) => Number.isFinite(ms));
 
-  const minMs = agora.getTime() + 10 * 60 * 1000;
+  const minParts = partesNaTimezone(new Date(agora.getTime() + 10 * 60 * 1000), tz);
+  const minWallMs = Date.UTC(minParts.year, minParts.month - 1, minParts.day, minParts.hour, minParts.minute, 0, 0);
+  const baseNow = partesNaTimezone(agora, tz);
+
   for (let diaOffset = 0; diaOffset < 60; diaOffset++) {
-    const base = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + diaOffset, 0, 0, 0, 0);
-    if (!dias.includes(base.getDay())) continue;
+    const diaRef = new Date(Date.UTC(baseNow.year, baseNow.month - 1, baseNow.day + diaOffset, 12, 0, 0));
+    const y = diaRef.getUTCFullYear();
+    const m = diaRef.getUTCMonth() + 1;
+    const d = diaRef.getUTCDate();
+    if (!dias.includes(diaRef.getUTCDay())) continue;
     for (const hm of horarios) {
       const [hh, mm] = hm.split(':').map(Number);
-      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) continue;
-      const cand = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm, 0, 0);
-      const candMs = cand.getTime();
-      if (candMs < minMs) continue;
-      if (ocupados.some((o) => Math.abs(o - candMs) <= SLOT_TTL_MS)) continue;
-      return formatarSlotLocal(cand);
+      const candWallMs = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+      if (candWallMs < minWallMs) continue;
+      if (ocupados.some((o) => Math.abs(o - candWallMs) <= SLOT_TTL_MS)) continue;
+      return `${y}-${pad2(m)}-${pad2(d)}T${pad2(hh)}:${pad2(mm)}:00`;
     }
   }
-  const fallback = new Date(agora.getTime() + 60 * 60 * 1000);
-  fallback.setSeconds(0, 0);
-  return formatarSlotLocal(fallback);
+  if (periodoAlvo) return null;
+  const fb = partesNaTimezone(new Date(agora.getTime() + 60 * 60 * 1000), tz);
+  return `${fb.year}-${pad2(fb.month)}-${pad2(fb.day)}T${pad2(fb.hour)}:${pad2(fb.minute)}:00`;
 }
 
 function extrairLegendaDoRoteiro(texto) {
@@ -454,6 +537,7 @@ export function criarInstagram({
       legendaHash: normalizarLegendaHash(legenda),
       modoEnvio: 'agendar',
       agendadoPara: slot,
+      turno: classificarTurno(slot),
       timezone: cfg.timezone || 'America/Sao_Paulo',
       compartilharNoFeed: cfg.compartilharNoFeed !== false,
       status: 'rascunho',
@@ -488,6 +572,21 @@ export function criarInstagram({
     etapa('📲 Rascunho do Instagram salvo para aprovação (Meu canal → Instagram)');
   }
 
+  function montarResumoHorarios(cfg, fila, agora = new Date()) {
+    const horariosDetalhados = (cfg.horarios || []).map((h) => ({ horario: h, ...descreverPeriodoHorario(h) }));
+    const proximoSlot = proximoHorarioLivre(cfg, fila, agora);
+    return {
+      horariosDetalhados,
+      proximoSlot,
+      proximoSlotPeriodo: proximoSlot ? descreverPeriodoHorario(proximoSlot) : null,
+      proximosPorPeriodo: {
+        manha: proximoHorarioLivre(cfg, fila, agora, { periodo: 'manha' }),
+        tarde: proximoHorarioLivre(cfg, fila, agora, { periodo: 'tarde' }),
+        noite: proximoHorarioLivre(cfg, fila, agora, { periodo: 'noite' }),
+      },
+    };
+  }
+
   async function rotas(req, res, rota, url, { json, lerCorpo }) {
     if (!rota.startsWith('/api/instagram/')) return false;
     const corpo = async () => JSON.parse((await lerCorpo(req, 120_000)) || '{}');
@@ -496,6 +595,7 @@ export function criarInstagram({
         const chave = await lerChave();
         const cfg = lerConfig();
         const fila = lerFila();
+        const resumoHorarios = montarResumoHorarios(cfg, fila);
         json(res, 200, {
           conectado: Boolean(chave),
           chaveFim: chave ? `…${chave.slice(-4)}` : null,
@@ -509,7 +609,7 @@ export function criarInstagram({
             timezone: cfg.timezone,
             compartilharNoFeed: cfg.compartilharNoFeed !== false,
           },
-          proximoSlot: proximoHorarioLivre(cfg, fila),
+          ...resumoHorarios,
           totalFila: fila.filter((it) => ['rascunho', 'agendado'].includes(it.status)).length,
         }, { 'Cache-Control': 'no-store' });
         return true;
@@ -569,7 +669,21 @@ export function criarInstagram({
           cfg.diasSemana = dias;
         }
         if (Array.isArray(d.horarios)) {
-          const hrs = [...new Set(d.horarios.map((h) => String(h || '').trim()).filter((h) => /^\d{2}:\d{2}$/.test(h)))].sort();
+          const invalidos = [];
+          const hrsNorm = [];
+          for (const rawH of d.horarios) {
+            const norm = normalizarHorario(rawH);
+            if (!norm) {
+              const txt = String(rawH || '').trim();
+              if (txt) invalidos.push(txt);
+            } else {
+              hrsNorm.push(norm);
+            }
+          }
+          if (invalidos.length) {
+            json(res, 400, { erro: `Horário inválido: "${invalidos[0]}". Use formato 24h (ex.: 10:00, 18:00).` }); return true;
+          }
+          const hrs = [...new Set(hrsNorm)].sort();
           if (!hrs.length) { json(res, 400, { erro: 'Informe pelo menos 1 horário válido (HH:mm).' }); return true; }
           cfg.horarios = hrs;
         }
@@ -581,7 +695,7 @@ export function criarInstagram({
           cfg.contaPadraoUser = found?.username || String(d.contaPadraoUser || '').replace(/^@/, '').trim();
         }
         gravarConfig(cfg);
-        json(res, 200, { ok: true, config: cfg, proximoSlot: proximoHorarioLivre(cfg, lerFila()) });
+        json(res, 200, { ok: true, config: cfg, ...montarResumoHorarios(cfg, lerFila()) });
         return true;
       }
 
@@ -664,9 +778,12 @@ export function criarInstagram({
         try { titulo = JSON.parse(fs.readFileSync(path.join(midia.pasta, 'pedido.json'), 'utf8')).titulo || projetoId; } catch {}
 
         const agoraIso = new Date().toISOString();
+        const periodoReq = ['manha', 'tarde', 'noite'].includes(d.periodo) ? d.periodo : '';
         const agendadoPara = modoEnvio === 'agora'
           ? ''
-          : (String(d.agendadoPara || '').trim() || proximoHorarioLivre(cfg, fila));
+          : (String(d.agendadoPara || '').trim()
+            || (periodoReq ? proximoHorarioLivre(cfg, fila, new Date(), { periodo: periodoReq }) : '')
+            || proximoHorarioLivre(cfg, fila));
         const item = {
           id: `ig-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
           projetoId,
@@ -678,6 +795,7 @@ export function criarInstagram({
           legendaHash: valid.hash,
           modoEnvio,
           agendadoPara,
+          turno: agendadoPara ? classificarTurno(agendadoPara) : classificarTurno(partesBrt(new Date()).horaNum),
           timezone: cfg.timezone || 'America/Sao_Paulo',
           compartilharNoFeed: d.compartilharNoFeed !== undefined ? Boolean(d.compartilharNoFeed) : (cfg.compartilharNoFeed !== false),
           status: 'rascunho',
@@ -723,10 +841,15 @@ export function criarInstagram({
         const contaObj = (cfg.contasCache || []).find((c) => c.id === item.accountId);
         if (contaObj) item.username = contaObj.username;
 
+        const periodoReq = ['manha', 'tarde', 'noite'].includes(d.periodo) ? d.periodo : '';
         item.modoEnvio = d.modoEnvio === 'agora' ? 'agora' : 'agendar';
         item.agendadoPara = item.modoEnvio === 'agora'
           ? ''
-          : (String(d.agendadoPara || '').trim() || item.agendadoPara || proximoHorarioLivre(cfg, fila));
+          : (String(d.agendadoPara || '').trim()
+            || (periodoReq ? proximoHorarioLivre(cfg, fila, new Date(), { periodo: periodoReq }) : '')
+            || item.agendadoPara
+            || proximoHorarioLivre(cfg, fila));
+        item.turno = item.agendadoPara ? classificarTurno(item.agendadoPara) : classificarTurno(partesBrt(new Date()).horaNum);
 
         const valid = validarLegendaInstagram(item.legenda, {
           fila,
@@ -818,18 +941,12 @@ export function criarInstagram({
   }
 
   function partesBrt(dateObj) {
-    const fmtData = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
-    const fmtHora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false });
-    const data = fmtData.format(dateObj);
-    const horaTxt = fmtHora.format(dateObj);
-    const horaNum = Number(horaTxt.split(':')[0] || 0);
-    return { data, horaTxt, horaNum };
-  }
-
-  function classificarTurno(horaNum) {
-    if (horaNum < 12) return 'manha';
-    if (horaNum < 18) return 'tarde';
-    return 'noite';
+    const p = partesNaTimezone(dateObj, 'America/Sao_Paulo');
+    return {
+      data: `${p.year}-${pad2(p.month)}-${pad2(p.day)}`,
+      horaTxt: `${pad2(p.hour)}:${pad2(p.minute)}`,
+      horaNum: p.hour,
+    };
   }
 
   async function resumoOperacional({ sincronizar = false, agora = new Date() } = {}) {
@@ -934,10 +1051,15 @@ export function criarInstagram({
     const contaObj = (cfg.contasCache || []).find((c) => c.id === item.accountId);
     if (contaObj) item.username = contaObj.username;
 
+    const periodoReq = ['manha', 'tarde', 'noite'].includes(d.periodo) ? d.periodo : '';
     item.modoEnvio = d.modoEnvio === 'agora' ? 'agora' : 'agendar';
     item.agendadoPara = item.modoEnvio === 'agora'
       ? ''
-      : (String(d.agendadoPara || '').trim() || item.agendadoPara || proximoHorarioLivre(cfg, fila));
+      : (String(d.agendadoPara || '').trim()
+        || (periodoReq ? proximoHorarioLivre(cfg, fila, new Date(), { periodo: periodoReq }) : '')
+        || item.agendadoPara
+        || proximoHorarioLivre(cfg, fila));
+    item.turno = item.agendadoPara ? classificarTurno(item.agendadoPara) : classificarTurno(partesBrt(new Date()).horaNum);
 
     const valid = validarLegendaInstagram(item.legenda, {
       fila,

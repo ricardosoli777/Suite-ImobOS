@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Writable } from 'node:stream';
-import { criarInstagram, validarLegendaInstagram, proximoHorarioLivre } from '../instagram.mjs';
+import { criarInstagram, validarLegendaInstagram, proximoHorarioLivre, classificarTurno, descreverPeriodoHorario } from '../instagram.mjs';
 import { criarCofre } from '../youtube/cofre.mjs';
 
 test('1. validarLegendaInstagram aplica regra 23 (vazia, >2200, [CONFIRMAR], duplicata 24h)', () => {
@@ -31,15 +31,30 @@ test('1. validarLegendaInstagram aplica regra 23 (vazia, >2200, [CONFIRMAR], dup
   assert.equal(validarLegendaInstagram('Lançamento exclusivo com varanda gourmet!', { fila, accountId: 'acc1', ignorarId: 'ig-1', agora }).ok, true);
 });
 
-test('2. proximoHorarioLivre escolhe próximo dia útil/horário e pula slot ocupado', () => {
-  // 2026-12-30 é quarta-feira (dia 3)
-  const agora = new Date(2026, 11, 30, 9, 0, 0, 0);
-  const cfg = { diasSemana: [1, 2, 3, 4, 5], horarios: ['10:00', '18:00'] };
+test('2. proximoHorarioLivre respeita America/Sao_Paulo e classifica periodos (10h Manha, 18h Tarde, 19h Noite)', () => {
+  assert.equal(classificarTurno(10), 'manha');
+  assert.equal(descreverPeriodoHorario('10:00').rotulo, 'Manhã');
+  assert.equal(classificarTurno(18), 'tarde');
+  assert.equal(descreverPeriodoHorario('18:00').rotulo, 'Tarde');
+  assert.equal(classificarTurno('2026-12-31T18:00:00'), 'tarde');
+  assert.equal(classificarTurno(19), 'noite');
+  assert.equal(descreverPeriodoHorario('19:00').rotulo, 'Noite');
+
+  // 2026-12-30T12:00:00Z == 09:00 BRT (quarta-feira)
+  const agora = new Date('2026-12-30T12:00:00Z');
+  const cfg = { diasSemana: [1, 2, 3, 4, 5], horarios: ['10:00', '18:00'], timezone: 'America/Sao_Paulo' };
   assert.equal(proximoHorarioLivre(cfg, [], agora), '2026-12-30T10:00:00');
   const fila = [{ status: 'agendado', agendadoPara: '2026-12-30T10:00:00' }];
   assert.equal(proximoHorarioLivre(cfg, fila, agora), '2026-12-30T18:00:00');
   const fila2 = [...fila, { status: 'rascunho', agendadoPara: '2026-12-30T18:00:00' }];
   assert.equal(proximoHorarioLivre(cfg, fila2, agora), '2026-12-31T10:00:00');
+
+  // 2026-12-30T19:00:00Z == 16:00 BRT (independente do fuso do servidor)
+  const agoraTarde = new Date('2026-12-30T19:00:00Z');
+  assert.equal(proximoHorarioLivre(cfg, [], agoraTarde), '2026-12-30T18:00:00');
+  assert.equal(proximoHorarioLivre(cfg, [], agoraTarde, { periodo: 'manha' }), '2026-12-31T10:00:00');
+  assert.equal(proximoHorarioLivre(cfg, [], agoraTarde, { periodo: 'tarde' }), '2026-12-30T18:00:00');
+  assert.equal(proximoHorarioLivre(cfg, [], agoraTarde, { periodo: 'noite' }), null);
 });
 
 test('3. Instagram (Zernio): HMAC /pub/zernio, cofre, rascunho, aprovar, cancelar e autopilot seguro', async () => {
@@ -111,6 +126,19 @@ test('3. Instagram (Zernio): HMAC /pub/zernio, cofre, rascunho, aprovar, cancela
     assert.equal(resSt._data.conectado, true);
     assert.equal(resSt._data.chaveFim, '…3456');
     assert.ok(!JSON.stringify(resSt._data).includes('sk_zernio_test_secret_123456'));
+    assert.deepEqual(resSt._data.horariosDetalhados.map((h) => [h.horario, h.turno, h.rotulo]), [
+      ['10:00', 'manha', 'Manhã'],
+      ['18:00', 'tarde', 'Tarde'],
+    ]);
+    assert.ok(resSt._data.proximosPorPeriodo && 'manha' in resSt._data.proximosPorPeriodo && 'tarde' in resSt._data.proximosPorPeriodo);
+
+    // Config rejeita horario invalido com mensagem clara em pt-BR
+    const resBadCfg = {};
+    await ig.rotas({ method: 'POST' }, resBadCfg, '/api/instagram/config', new URL('http://localhost/'), {
+      json, lerCorpo: async () => JSON.stringify({ horarios: ['10:00', '25:99'] }),
+    });
+    assert.equal(resBadCfg._status, 400);
+    assert.match(resBadCfg._data.erro, /Horário inválido/);
 
     // Token assinado HMAC: GET 200, HEAD 200, Range 206, adulterado 403, expirado 403
     const tokenOk = ig.gerarTokenMidia({ projetoId: 'demo-1', arquivoRel: 'video_editado.mp4', ttlSeg: 3600 });
@@ -175,6 +203,11 @@ test('3. Instagram (Zernio): HMAC /pub/zernio, cofre, rascunho, aprovar, cancela
     assert.match(postCall.body.mediaItems[0].url, /^https:\/\/studio\.imobos\.win\/pub\/zernio\//);
     assert.equal(postCall.body.platforms[0].accountId, 'acc_ig_1');
     assert.equal(postCall.body.scheduledFor, '2026-12-31T18:00:00');
+
+    // resumoOperacional classifica post de 18:00 no turno da tarde (nao noite)
+    const resumo18 = await ig.resumoOperacional({ sincronizar: false, agora: new Date('2026-12-31T15:00:00Z') });
+    assert.equal(resumo18.hoje.por_turno.tarde.agendados, 1);
+    assert.equal(resumo18.hoje.por_turno.noite.agendados, 0);
 
     // Cancelar -> chama DELETE /posts/post_z_99
     const resDel = {};

@@ -47,3 +47,15 @@
 .ig-item-erro { font-size: var(--letra-pp); color: #fca5a5; margin-top: 6px; }
 .ig-item-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .ig-item-acoes .botao { padding: 6px 11px; font-size: var(--letra-p); white-space: nowrap; }
+
+.ig-periodos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.ig-periodo-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto-2); }
+.ig-periodo-chip.manha { border-color: color-mix(in srgb, #f59e0b 55%, transparent); color: #fcd34d; background: color-mix(in srgb, #f59e0b 12%, transparent); }
+.ig-periodo-chip.tarde { border-color: color-mix(in srgb, #fb923c 55%, transparent); color: #fdba74; background: color-mix(in srgb, #fb923c 12%, transparent); }
+.ig-periodo-chip.noite { border-color: color-mix(in srgb, #818cf8 55%, transparent); color: #c7d2fe; background: color-mix(in srgb, #818cf8 12%, transparent); }
+.ig-periodo-chip.invalido { border-color: color-mix(in srgb, #ef4444 55%, transparent); color: #fca5a5; background: color-mix(in srgb, #ef4444 12%, transparent); }
+.ig-data-periodo { font-size: var(--letra-pp); font-weight: 700; color: var(--texto-2); min-height: 16px; }
+.ig-data-periodo.manha { color: #fcd34d; }
+.ig-data-periodo.tarde { color: #fdba74; }
+.ig-data-periodo.noite { color: #c7d2fe; }
+.ig-slot-atalhos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }

@@ -57,6 +57,80 @@ const IG = (() => {
     atualizarContador();
   }
 
+  function periodoDeHorario(valor) {
+    const s = String(valor || '').trim();
+    const mIso = s.match(/T(\d{2}):(\d{2})/);
+    const mHm = s.match(/^(\d{1,2}):(\d{2})/);
+    const m = mIso || mHm;
+    if (!m) return null;
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    if (!Number.isInteger(h) || !Number.isInteger(min) || h < 0 || h > 23 || min < 0 || min > 59) return null;
+    const hhmm = `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    if (h < 12) {
+      return { turno: 'manha', rotulo: h < 5 ? 'Madrugada' : 'Manhã', icone: h < 5 ? '🌙' : '☀️', faixa: h < 5 ? '00:00–04:59' : '05:00–11:59', hhmm };
+    }
+    if (h <= 18) {
+      return { turno: 'tarde', rotulo: 'Tarde', icone: '🌇', faixa: '12:00–18:59', hhmm };
+    }
+    return { turno: 'noite', rotulo: 'Noite', icone: '🌙', faixa: '19:00–23:59', hhmm };
+  }
+
+  function formatarSlotBr(slot) {
+    const m = String(slot || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return '—';
+    const [, ano, mes, dia, hh, mm] = m;
+    const p = periodoDeHorario(`${hh}:${mm}`);
+    return `${dia}/${mes}/${ano} às ${hh}:${mm}${p ? ` · ${p.rotulo}` : ''} (Brasília)`;
+  }
+
+  function renderChipsHorarios(str) {
+    const partes = String(str || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (!partes.length) return '<span class="ig-periodo-chip invalido">Informe pelo menos 1 horário (ex.: 10:00, 18:00)</span>';
+    return partes.map((item) => {
+      const p = periodoDeHorario(item);
+      if (!p) return `<span class="ig-periodo-chip invalido">⚠ Inválido: ${txt(item)} (use HH:mm)</span>`;
+      return `<span class="ig-periodo-chip ${p.turno}">${p.icone} ${txt(p.hhmm)} · ${p.rotulo}</span>`;
+    }).join('');
+  }
+
+  function renderProximosPorPeriodo(porPeriodo) {
+    if (!porPeriodo || typeof porPeriodo !== 'object') return '';
+    const itens = [
+      ['manha', '☀️ Manhã'],
+      ['tarde', '🌇 Tarde'],
+      ['noite', '🌙 Noite'],
+    ].filter(([chave]) => porPeriodo[chave]);
+    if (!itens.length) return '';
+    return `<div class="ig-periodos">${itens.map(([chave, label]) => {
+      const slot = porPeriodo[chave];
+      const m = String(slot).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      const resumo = m ? `${m[3]}/${m[2]} ${m[4]}:${m[5]}` : slot;
+      return `<span class="ig-periodo-chip ${chave}">${label}: ${txt(resumo)}</span>`;
+    }).join('')}</div>`;
+  }
+
+  function renderBotoesPeriodo(porPeriodo) {
+    if (!porPeriodo || typeof porPeriodo !== 'object') return '';
+    const opcoes = [
+      ['manha', '☀️ Próximo Manhã'],
+      ['tarde', '🌇 Próximo Tarde'],
+      ['noite', '🌙 Próximo Noite'],
+    ].filter(([chave]) => porPeriodo[chave]);
+    if (!opcoes.length) return '';
+    return `<div class="ig-slot-atalhos">${opcoes.map(([chave, label]) => {
+      const slot = String(porPeriodo[chave]).slice(0, 16);
+      const hm = slot.slice(11, 16);
+      return `<button type="button" class="ig-dia" data-ig-slot="${txt(slot)}">${label} (${txt(hm)})</button>`;
+    }).join('')}</div>`;
+  }
+
+  function textoBadgePeriodoData(valor) {
+    const p = periodoDeHorario(valor);
+    if (!p) return '';
+    return `${p.icone} Período: ${p.rotulo} (${p.hhmm} · Brasília)`;
+  }
+
   function htmlLegMeta(leg) {
     const n = String(leg || '').length;
     const conf = /\[CONFIRMAR\]|\[CONFERIR\]/i.test(leg || '');
@@ -135,12 +209,14 @@ const IG = (() => {
           </div>
           <div class="ig-form-linha">
             <div class="ig-campo">
-              <label for="ig-horarios">Horários (HH:mm, vírgula)</label>
+              <label for="ig-horarios">Horários de publicação (24h, Brasília — ex.: 10:00, 18:00)</label>
               <input class="campo" id="ig-horarios" value="${txt(horariosTxt)}" placeholder="10:00, 18:00">
+              <div class="ig-periodos" id="ig-horarios-preview">${renderChipsHorarios(horariosTxt)}</div>
             </div>
             <div class="ig-campo">
               <label>Próximo horário livre</label>
-              <div class="ig-conta" style="padding:8px 12px"><b>${txt((st.proximoSlot || '').replace('T', ' ').slice(0, 16) || '—')}</b></div>
+              <div class="ig-conta" style="padding:8px 12px"><b>${txt(formatarSlotBr(st.proximoSlot))}</b></div>
+              ${renderProximosPorPeriodo(st.proximosPorPeriodo)}
             </div>
           </div>
           <div class="ig-acoes">
@@ -202,8 +278,9 @@ const IG = (() => {
               </select>
             </div>
             <div class="ig-campo">
-              <label for="ig-data">Data e hora (${txt(cfg.timezone || 'America/Sao_Paulo')})</label>
+              <label for="ig-data">Data e hora (Brasília · ${txt(cfg.timezone || 'America/Sao_Paulo')})</label>
               <input class="campo" type="datetime-local" id="ig-data" value="${txt(composer.agendadoPara)}" ${composer.modoEnvio === 'agora' ? 'disabled' : ''}>
+              ${composer.modoEnvio === 'agora' ? '' : `<div class="ig-data-periodo ${txt(periodoDeHorario(composer.agendadoPara)?.turno || '')}" id="ig-data-periodo">${txt(textoBadgePeriodoData(composer.agendadoPara))}</div>${renderBotoesPeriodo(st.proximosPorPeriodo)}`}
             </div>
           </div>
           <div class="ig-acoes">
@@ -226,7 +303,7 @@ const IG = (() => {
               </div>
               <div class="ig-item-meta">
                 ${it.username ? `@${txt(it.username)} · ` : ''}
-                ${it.agendadoPara ? `Horário: ${txt(it.agendadoPara.replace('T', ' ').slice(0, 16))} · ` : ''}
+                ${it.agendadoPara ? `Horário: ${txt(formatarSlotBr(it.agendadoPara))} · ` : ''}
                 ${it.zernioPostId ? `Zernio ID: <code>${txt(it.zernioPostId)}</code>` : 'Ainda não enviado ao Zernio'}
               </div>
               <p class="ig-item-leg">${txt(it.legenda)}</p>
@@ -305,7 +382,33 @@ const IG = (() => {
     });
     raiz.querySelector('#ig-acc')?.addEventListener('change', (e) => { composer.accountId = e.target.value; });
     raiz.querySelector('#ig-modo-envio')?.addEventListener('change', (e) => { composer.modoEnvio = e.target.value; desenhar(); });
-    raiz.querySelector('#ig-data')?.addEventListener('change', (e) => { composer.agendadoPara = e.target.value; });
+    raiz.querySelector('#ig-horarios')?.addEventListener('input', (e) => {
+      const box = raiz.querySelector('#ig-horarios-preview');
+      if (box) box.innerHTML = renderChipsHorarios(e.target.value);
+    });
+    const atualizarBadgeData = (val) => {
+      const badge = raiz.querySelector('#ig-data-periodo');
+      if (!badge) return;
+      const p = periodoDeHorario(val);
+      badge.className = `ig-data-periodo ${p ? p.turno : ''}`;
+      badge.textContent = textoBadgePeriodoData(val);
+    };
+    raiz.querySelector('#ig-data')?.addEventListener('input', (e) => {
+      composer.agendadoPara = e.target.value;
+      atualizarBadgeData(composer.agendadoPara);
+    });
+    raiz.querySelector('#ig-data')?.addEventListener('change', (e) => {
+      composer.agendadoPara = e.target.value;
+      atualizarBadgeData(composer.agendadoPara);
+    });
+    raiz.querySelectorAll('[data-ig-slot]').forEach((b) => {
+      b.onclick = () => {
+        composer.agendadoPara = b.dataset.igSlot || '';
+        const inp = raiz.querySelector('#ig-data');
+        if (inp) inp.value = composer.agendadoPara;
+        atualizarBadgeData(composer.agendadoPara);
+      };
+    });
     raiz.querySelector('#ig-legenda')?.addEventListener('input', (e) => {
       composer.legenda = e.target.value;
       const meta = htmlLegMeta(composer.legenda);
