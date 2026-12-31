@@ -27,6 +27,7 @@ import {
 } from './ias.mjs';
 import { gerarRoteiro, perguntarClaude } from './roteiro-claude.mjs';
 import { criarFabrica } from './fabrica.mjs';
+import { criarInstagram } from './instagram.mjs';
 import { criarZipBuffer } from './zip-simples.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -100,13 +101,17 @@ const PROJETOS = path.join(RAIZ, 'projetos');   // todos os vídeos (video-*) e 
 fs.mkdirSync(PROJETOS, { recursive: true });
 // botão "Editar agora" (chama o Claude Code). O que conta como "pronto" depende do tipo do pedido (cortes, carrossel...)
 let aoVivo = null; // criado logo abaixo do editor (live ao vivo nos Cortes: interface\aovivo.mjs)
+let instagram = null; // criado abaixo (publicação e agendamento Instagram via Zernio)
 const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(PROJETOS, 'video-' + id, 'pedido.json'), 'utf8'));
     if (p.tipo === 'cortes' && p.revisar && !fs.existsSync(path.join(PROJETOS, 'video-' + id, 'cortes', 'cortes.json'))) return 'edicao.json';
     return saidaDoPedido(p);
   } catch { return 'video_editado.mp4'; }
-}, aoTerminar: guardarNoPerfil });
+}, aoTerminar: (id, e, ctx) => {
+  guardarNoPerfil(id, e, ctx);
+  instagram?.aoTerminarProjeto?.(id, e, ctx).catch?.((err) => console.error('[instagram] erro no hook pós-render:', err.message));
+} });
 // "⭐ Guardar no perfil" (janela de ajuste): o ajuste deu certo → vira regra do perfil do canal (a IA escreve a regra geral em
 // trabalho\regra-perfil.txt; sem ela, vale o próprio pedido) e o edicao.json deste vídeo vira o modelo aprovado do canal
 function guardarNoPerfil(id, e, { etapa }) {
@@ -135,6 +140,13 @@ const fabrica = criarFabrica({
   visuais: () => visuais(),
   slug: (t) => slug(t),
   lerBiblioteca,
+  log: (...a) => console.log(...a),
+});
+instagram = criarInstagram({
+  pastaDados: path.join(PASTA_APP, 'instagram'),
+  pastaDoProjeto: (id) => pastaDoProjeto(id),
+  listarProjetos,
+  publicOrigin: PUBLIC_ORIGIN,
   log: (...a) => console.log(...a),
 });
 const cenasUsuario = criarCenasUsuario({ RAIZ, enviarArquivo: (...a) => enviarArquivo(...a), log: (...a) => console.log(...a) }); // menu Cenas (cenas\)
@@ -678,6 +690,9 @@ const servidor = http.createServer(async (req, res) => {
 
     // Trava de segurança: só o Host esperado (localhost ou STUDIO_PUBLIC_ORIGIN) fala com o servidor.
     if (!hostPermitido(req)) { res.writeHead(403); return res.end(); }
+
+    // Mídias assinadas temporárias (HMAC) para o ingestor do Zernio baixar Reels/carrosséis
+    if (instagram && await instagram.rotasPublicas(req, res, rota)) return;
 
     const url = rawUrl;
     const isHttps = isHttpsRequest(req, PUBLIC_ORIGIN);
@@ -1643,6 +1658,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await editorCenas.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await fabrica.rotas(req, res, rota, url, { json, lerCorpo })) return;
+    if (instagram && await instagram.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (await imagemIA.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await recorte.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await gerarVoz.rotas(req, res, rota, { json, lerCorpo })) return;

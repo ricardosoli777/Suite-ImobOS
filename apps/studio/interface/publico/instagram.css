@@ -1,0 +1,49 @@
+/* imobOS Studio — Publicação e Agendamento Instagram (Zernio) */
+#tela-instagram { max-width: 1280px; margin: 0 auto; padding-bottom: 48px; }
+
+.ig-topo-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .ig-topo-grade { grid-template-columns: 1fr; } }
+
+.ig-card { border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--painel, var(--fundo)); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ig-card-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ig-card-cab h2 { margin: 0; font-size: var(--letra-m); }
+
+.ig-badge { font-size: var(--letra-pp); font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto-2); background: var(--fundo); }
+.ig-badge.ok, .ig-badge.publicado { border-color: color-mix(in srgb, var(--verde) 55%, transparent); color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, transparent); }
+.ig-badge.agendado { border-color: color-mix(in srgb, #38bdf8 55%, transparent); color: #7dd3fc; background: color-mix(in srgb, #38bdf8 12%, transparent); }
+.ig-badge.rascunho { border-color: color-mix(in srgb, #f59e0b 55%, transparent); color: #fbbf24; background: color-mix(in srgb, #f59e0b 12%, transparent); }
+.ig-badge.erro { border-color: color-mix(in srgb, #ef4444 55%, transparent); color: #fca5a5; background: color-mix(in srgb, #ef4444 12%, transparent); }
+
+.ig-conta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--canto-p); border: 1px solid var(--linha); background: var(--fundo); font-size: var(--letra-p); }
+.ig-conta b { color: var(--texto); }
+.ig-detalhes { font-size: var(--letra-pp); color: var(--texto-2); }
+.ig-detalhes summary { cursor: pointer; color: var(--texto-3); font-weight: 600; }
+.ig-chave-linha { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.ig-chave-linha .campo { flex: 1; min-width: 190px; }
+
+.ig-dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.ig-dia { border: 1px solid var(--linha); background: var(--fundo); color: var(--texto-2); border-radius: var(--canto-p); padding: 5px 10px; font-size: var(--letra-pp); cursor: pointer; }
+.ig-dia.sel { border-color: var(--imobos-primary, var(--verde)); background: color-mix(in srgb, var(--imobos-primary, var(--verde)) 18%, var(--fundo)); color: var(--texto); font-weight: 700; }
+
+.ig-campo { display: flex; flex-direction: column; gap: 5px; }
+.ig-campo label { font-size: var(--letra-pp); font-weight: 700; color: var(--texto-2); }
+.ig-campo textarea.campo { min-height: 118px; resize: vertical; }
+.ig-form-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .ig-form-linha { grid-template-columns: 1fr; } }
+
+.ig-meta-leg { display: flex; justify-content: space-between; gap: 8px; font-size: var(--letra-pp); color: var(--texto-3); }
+.ig-meta-leg.alerta { color: #fbbf24; font-weight: 700; }
+.ig-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ig-msg { font-size: var(--letra-p); min-height: 18px; }
+.ig-msg.ok { color: var(--verde); }
+.ig-msg.erro { color: #fca5a5; }
+
+.ig-fila { display: flex; flex-direction: column; gap: 10px; }
+.ig-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; border-radius: var(--canto-m); border: 1px solid var(--linha); background: var(--fundo); align-items: start; }
+@media (max-width: 760px) { .ig-item { grid-template-columns: 1fr; } }
+.ig-item-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--letra-n); margin-bottom: 4px; }
+.ig-item-meta { font-size: var(--letra-pp); color: var(--texto-3); margin-bottom: 6px; }
+.ig-item-leg { font-size: var(--letra-p); color: var(--texto-2); white-space: pre-wrap; max-height: 90px; overflow: hidden; margin: 0; }
+.ig-item-erro { font-size: var(--letra-pp); color: #fca5a5; margin-top: 6px; }
+.ig-item-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ig-item-acoes .botao { padding: 6px 11px; font-size: var(--letra-p); white-space: nowrap; }
