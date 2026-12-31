@@ -18,11 +18,14 @@ RUN npm ci --no-audit --no-fund \
     && npx playwright install chromium \
     && rm -rf /var/lib/apt/lists/*
 
+RUN npm install -g --no-audit --no-fund @google/gemini-cli@0.74.1 \
+    && gemini --version
+
 COPY . .
 
 RUN addgroup --system --gid 1001 studio \
     && adduser --system --uid 1001 --gid 1001 studio \
-    && mkdir -p /app/projetos /app/modelos-voz /data/app-data/auth /data/app-data/youtube \
+    && mkdir -p /app/projetos /app/modelos-voz /data/app-data/auth /data/app-data/youtube /data/app-data/home \
     && chown -R studio:studio /app /data /ms-playwright
 
 USER studio

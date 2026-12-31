@@ -792,6 +792,7 @@ const servidor = http.createServer(async (req, res) => {
           rota === '/api/abrir-link' ||
           rota === '/api/saude/consertar' ||
           rota === '/api/ias/instalar' ||
+          rota === '/api/ias/atualizar' ||
           rota.startsWith('/api/atualizacao/')
         ));
       if (desktopOnlyPost) {
