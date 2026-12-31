@@ -70,7 +70,7 @@ export function criarServico({ db, cofre, cota, google, oauth, fluxos, redirectU
     if (!escoposDados.includes(ESCOPOS.leitura)) throw new Error('Faltou marcar a permissão de ver o canal do YouTube na tela do Google. Tente de novo e deixe todas marcadas.');
     const r = await google.chamar('channels.list', { part: 'snippet', mine: 'true' }, { token: tok.access_token });
     const canal = r.items?.[0];
-    if (!canal) throw new Error('Essa conta do Google não tem canal no YouTube (ou você escolheu a conta errada).');
+    if (!canal) throw new Error('Essa conta do Google não tem canal no YouTube (se o canal for Conta de Marca, selecione o canal na segunda tela do Google em vez do perfil pessoal — e confirme se o e-mail é Proprietário, não apenas Gerente).');
 
     const existente = db.prepare('SELECT * FROM connections WHERE channel_id = ?').get(canal.id);
     if (fluxo.conexaoId && existente && existente.id !== fluxo.conexaoId)

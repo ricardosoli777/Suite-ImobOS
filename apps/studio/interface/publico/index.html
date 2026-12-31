@@ -2760,7 +2760,7 @@ Checklist antes de assinar o contrato"></textarea>
             página inicial <code>https://seu-dominio/</code>, política de privacidade <code>https://seu-dominio/politica-de-privacidade</code>
             e domínio autorizado <code>seu-dominio</code>.
             <br>Depois, em <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Público</a>, clique em <b>"Publicar app"</b> e confirme (status "Em produção"). <b>Não pule esta parte:</b> com o app em "Teste", o Google bloqueia o login com "Erro 403: access_denied" (a não ser que a conta esteja em "Usuários de teste") e ainda desconecta os canais a cada 7 dias.</li>
-          <li><b>Crie o cliente OAuth</b> em <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clientes</a> → "Criar cliente" → tipo <b>App para computador</b> (Desktop app). Copie o <b>ID do cliente</b> e a <b>Chave secreta</b> e cole aqui em cima. Não precisa cadastrar endereço de retorno: o Editor de Conteúdo usa <code id="yt-redirect"></code>, que o Google libera sozinho para apps de computador.</li>
+          <li><b>Crie o cliente OAuth</b> em <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clientes</a> → "Criar cliente" → no modo servidor (<code>https://studio.imobos.win</code>), use o tipo <b>Aplicativo da Web</b> (Web application) e adicione <code id="yt-redirect"></code> em <b>URIs de redirecionamento autorizados</b>. Se você já usa o mesmo projeto para o Google Drive, criar um cliente Web separado só para o YouTube evita conflitos de sessão e escopo com Contas de Marca. Copie o <b>ID do cliente</b> e a <b>Chave secreta</b> e cole aqui em cima. (No modo desktop local, usa-se App para computador.)</li>
           <li class="importante"><b>No login:</b> como o app é seu e não passou pela verificação do Google, aparece o aviso "o Google não verificou este app". É normal: clique em <b>"Avançado" → "Acessar … (não seguro)"</b> e deixe todas as permissões marcadas. Não precisa pedir verificação (vale para até 100 contas).</li>
         </ol>
         <p class="dica" style="margin:14px 0 0">Depois: "Salvar" → "+ Conectar canal" → "Testar credenciais". A cota grátis é de 10.000 créditos por dia por projeto.</p>
@@ -2779,7 +2779,8 @@ Checklist antes de assinar o contrato"></textarea>
         <h3 class="yt-opcao">Erros comuns</h3>
         <ul class="yt-erros">
           <li><b>403 access_denied</b>: o app está em modo Teste. Na opção 1, clique em "Publicar app"; ou crie um projeto Personal novo (opção 2).</li>
-          <li><b>redirect_uri_mismatch</b>: o cliente não é do tipo App para computador. Crie um cliente Desktop.</li>
+          <li><b>redirect_uri_mismatch</b>: no modo servidor, o cliente OAuth precisa ser do tipo <b>Aplicativo da Web</b> com <code id="yt-redirect"></code> cadastrado exatamente em <b>URIs de redirecionamento autorizados</b> (sem barra no final).</li>
+          <li><b>Conta de Marca (Brand Account)</b>: ao conectar, selecione o canal na segunda tela de escolha do Google (não o perfil pessoal) e confirme se o seu e-mail é <b>Proprietário</b> da Conta de Marca, não apenas Gerente.</li>
           <li><b>invalid_client</b>: o Client ID e o Secret não são do mesmo cliente.</li>
           <li><b>API não ativada</b>: ative as duas APIs no projeto que você está usando.</li>
           <li><b>Conectou o canal errado</b>: remova a conexão e conecte de novo com a conta certa.</li>

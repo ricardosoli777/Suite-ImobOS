@@ -73,7 +73,8 @@ test('PKCE S256 e URL de login', async () => {
   assert.equal(u.origin, 'https://accounts.google.com');
   assert.equal(p.get('code_challenge_method'), 'S256');
   assert.equal(p.get('access_type'), 'offline');
-  assert.match(p.get('prompt'), /consent/);
+  assert.equal(p.get('prompt'), 'select_account consent');
+  assert.equal(p.get('include_granted_scopes'), null);
   assert.equal(p.get('redirect_uri'), 'http://127.0.0.1:4600/oauth/callback');
   assert.equal(p.get('state'), 'abc');
 });

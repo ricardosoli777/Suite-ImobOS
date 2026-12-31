@@ -51,7 +51,9 @@ export function urlDeLogin({ clientId, redirectUri, escopos, state, desafio, dic
   u.search = new URLSearchParams({
     client_id: clientId, redirect_uri: redirectUri, response_type: 'code',
     scope: escopos.join(' '), state, code_challenge: desafio, code_challenge_method: 'S256',
-    access_type: 'offline', prompt: 'consent select_account', include_granted_scopes: 'true',
+    // servico.mjs já envia todos os escopos acumulados do YouTube explicitamente;
+    // omitir include_granted_scopes evita herdar escopos de Drive no mesmo Client ID e suprimir o seletor de Conta de Marca.
+    access_type: 'offline', prompt: 'select_account consent',
     ...(dica ? { login_hint: dica } : {}),
   }).toString();
   return u.toString();
