@@ -3386,6 +3386,7 @@ const ehImagem = f => /\.(png|jpe?g|webp|svg|gif)$/i.test(f.name);
 /* ---------- navegação ---------- */
 $$('.menu-item[data-tela]').forEach(b => b.onclick = () => irPara(b.dataset.tela));
 function irPara(tela) {
+  if (typeof window._NARR_GRAV_PARAR === 'function') window._NARR_GRAV_PARAR();
   $$('.menu-item[data-tela]').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
   $$('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + tela));
   if (typeof IN !== 'undefined') { if (tela === 'inicio') IN.abrir(); else IN.parar(); }
@@ -3496,19 +3497,191 @@ function criarListaVideos(zona, alvo, { tutorial = false, semAvisos = false, aoM
 
 /* narração (um arquivo só). gerar() = { para, texto, titulo } do formulário, para o atalho "Gerar a voz pelo texto" (tela Gerar voz) */
 function criarNarracao(zona, alvo, aoMudar, gerar) {
-  const n = { item: null, desenhar, limpar() { n.item = null; desenhar(); }, receber };
-  function receber(arquivo) {
-    n.item = { arquivo, meta: null };
-    const a = new Audio(URL.createObjectURL(arquivo));
-    a.onloadedmetadata = () => { if (n.item) n.item.meta = { dur: a.duration }; desenhar(); };
+  const ICONE_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
+  let audioUrl = null, stream = null, audioCtx = null, rec = null, pedacos = [], relogio = 0, rafVu = 0;
+  let inicioMs = 0, gravando = false, iniciando = false, descartarAoParar = false;
+
+  const barraGrav = document.createElement('div');
+  barraGrav.className = 'narr-grav';
+  barraGrav.dataset.narrGrav = '1';
+  barraGrav.innerHTML = `
+    <button type="button" class="botao fantasma narr-grav-btn" aria-pressed="false">${ICONE_MIC}<span>Gravar minha narração agora</span></button>
+    <span class="narr-grav-tempo escondido">0:00</span>
+    <span class="narr-grav-vu escondido" aria-hidden="true"><i></i></span>
+    <span class="narr-grav-msg" role="status"></span>`;
+  const btnGrav = $('.narr-grav-btn', barraGrav);
+  const elTempo = $('.narr-grav-tempo', barraGrav);
+  const elVu = $('.narr-grav-vu', barraGrav);
+  const elVuBarra = $('i', elVu);
+  const elMsg = $('.narr-grav-msg', barraGrav);
+  zona.after(barraGrav);
+
+  const n = { item: null, desenhar, limpar() { pararGravacao(true); soltarAudioUrl(); n.item = null; msg(''); desenhar(); }, receber };
+
+  function soltarAudioUrl() {
+    if (audioUrl) { try { URL.revokeObjectURL(audioUrl); } catch {} audioUrl = null; }
+  }
+  function msg(txt, erro = false) {
+    elMsg.textContent = txt || '';
+    elMsg.classList.toggle('erro', Boolean(erro && txt));
+  }
+  function atualizarBotaoGrav() {
+    if (gravando) {
+      btnGrav.classList.add('gravando');
+      btnGrav.setAttribute('aria-pressed', 'true');
+      btnGrav.innerHTML = '<span class="narr-grav-ponto" aria-hidden="true"></span><span>Parar gravação</span>';
+      return;
+    }
+    btnGrav.classList.remove('gravando');
+    btnGrav.setAttribute('aria-pressed', 'false');
+    btnGrav.innerHTML = `${ICONE_MIC}<span>${n.item ? 'Regravar narração' : 'Gravar minha narração agora'}</span>`;
+  }
+  function fecharMidia() {
+    cancelAnimationFrame(rafVu); rafVu = 0;
+    clearInterval(relogio); relogio = 0;
+    if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch {} }); stream = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    elVuBarra.style.width = '0';
+    elVuBarra.classList.remove('alto');
+    elTempo.classList.add('escondido');
+    elVu.classList.add('escondido');
+  }
+  function pararGravacao(descartar = false) {
+    descartarAoParar = Boolean(descartar);
+    const estavaGravando = gravando;
+    gravando = false;
+    iniciando = false;
+    btnGrav.disabled = false;
+    if (window._NARR_GRAV_PARAR === pararGravacao) window._NARR_GRAV_PARAR = null;
+    const r = rec;
+    rec = null;
+    if (r && r.state !== 'inactive') {
+      try { r.stop(); } catch { pedacos = []; }
+    } else if (descartar) {
+      pedacos = [];
+    }
+    fecharMidia();
+    atualizarBotaoGrav();
+    if (estavaGravando && descartar) msg('');
+  }
+  function slugTitulo() {
+    try {
+      return String(gerar?.()?.titulo || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    } catch { return ''; }
+  }
+  async function iniciarGravacao() {
+    if (iniciando || gravando) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      msg('Microfone indisponível neste navegador. Use Chrome ou Edge em HTTPS.', true);
+      return;
+    }
+    if (typeof window._NARR_GRAV_PARAR === 'function') window._NARR_GRAV_PARAR();
+    window.DITADO?.parar?.();
+    iniciando = true;
+    btnGrav.disabled = true;
+    msg('Solicitando microfone…');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      });
+    } catch (e) {
+      iniciando = false;
+      btnGrav.disabled = false;
+      const err = e?.name === 'NotAllowedError'
+        ? 'Permissão de microfone bloqueada. Libere no ícone de cadeado do navegador.'
+        : 'Não encontrei um microfone disponível neste dispositivo.';
+      msg(err, true);
+      return;
+    }
+    if (!iniciando) { fecharMidia(); return; }
+    try {
+      const mimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+      const tipo = mimes.find(m => MediaRecorder.isTypeSupported?.(m)) || '';
+      const localRec = new MediaRecorder(stream, { mimeType: tipo || undefined, audioBitsPerSecond: 192000 });
+      pedacos = [];
+      descartarAoParar = false;
+      inicioMs = Date.now();
+      localRec.ondataavailable = e => { if (e.data && e.data.size) pedacos.push(e.data); };
+      localRec.onstop = () => {
+        const descartar = descartarAoParar;
+        const mimeFinal = localRec.mimeType || tipo || 'audio/webm';
+        const durSec = Math.max(0.5, (Date.now() - inicioMs) / 1000);
+        const partes = pedacos;
+        pedacos = [];
+        descartarAoParar = false;
+        if (descartar || !partes.length) return;
+        const blob = new Blob(partes, { type: mimeFinal });
+        if (!blob.size) return;
+        const ext = mimeFinal.includes('ogg') ? 'ogg' : 'webm';
+        const slug = slugTitulo() || 'gravada';
+        const d = new Date();
+        const pad = x => String(x).padStart(2, '0');
+        const nomeArq = `narracao-${slug}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+        const arq = new File([blob], nomeArq, { type: mimeFinal });
+        receber(arq, durSec);
+        msg(`Gravação anexada (${tempo(durSec)}). Ouça abaixo ou clique em Regravar.`);
+      };
+      localRec.start(500);
+      rec = localRec;
+      gravando = true;
+      iniciando = false;
+      btnGrav.disabled = false;
+      window._NARR_GRAV_PARAR = pararGravacao;
+      atualizarBotaoGrav();
+      elTempo.textContent = '0:00';
+      elTempo.classList.remove('escondido');
+      elVu.classList.remove('escondido');
+      msg('Gravando… fale normalmente e clique em Parar gravação ao terminar.');
+      relogio = setInterval(() => { elTempo.textContent = tempo((Date.now() - inicioMs) / 1000); }, 250);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx && stream) {
+        try {
+          audioCtx = new Ctx();
+          const an = audioCtx.createAnalyser(); an.fftSize = 1024;
+          audioCtx.createMediaStreamSource(stream).connect(an);
+          const buf = new Float32Array(an.fftSize);
+          const loop = () => {
+            if (!gravando || !stream) return;
+            an.getFloatTimeDomainData(buf);
+            let pico = 0; for (const x of buf) pico = Math.max(pico, Math.abs(x));
+            elVuBarra.style.width = Math.min(100, pico * 160) + '%';
+            elVuBarra.classList.toggle('alto', pico > 0.88);
+            rafVu = requestAnimationFrame(loop);
+          };
+          loop();
+        } catch {}
+      }
+    } catch (e) {
+      pararGravacao(true);
+      msg(`Não consegui iniciar a gravação (${e?.message || 'erro desconhecido'}).`, true);
+    }
+  }
+  btnGrav.onclick = () => { if (gravando) pararGravacao(false); else iniciarGravacao(); };
+
+  function receber(arquivo, durMedida = null) {
+    soltarAudioUrl();
+    audioUrl = URL.createObjectURL(arquivo);
+    const durInicial = (Number.isFinite(durMedida) && durMedida > 0) ? { dur: durMedida } : null;
+    n.item = { arquivo, meta: durInicial };
+    const a = new Audio(audioUrl);
+    a.onloadedmetadata = () => {
+      if (n.item && Number.isFinite(a.duration) && a.duration > 0) {
+        n.item.meta = { dur: a.duration };
+        desenhar();
+      }
+    };
+    atualizarBotaoGrav();
     desenhar(); aoMudar();
   }
-  ligarSoltar(zona, ehAudio, false, arqs => { if (arqs[0]) receber(arqs[0]); });
+  ligarSoltar(zona, ehAudio, false, arqs => { if (arqs[0]) { msg(''); receber(arqs[0]); } });
   const atalho = document.createElement('p'); atalho.className = 'dica gv-atalho'; atalho.innerHTML = 'Não quer gravar? <button type="button" class="ci-link">Gerar a voz pelo texto</button>';
   $('button', atalho).onclick = () => GV.comecar(gerar());
   alvo.before(atalho);
   function desenhar() {
     alvo.innerHTML = '';
+    atualizarBotaoGrav();
     if (!n.item) return;
     const el = document.createElement('div');
     el.className = 'arquivo audio';
@@ -3516,11 +3689,12 @@ function criarNarracao(zona, alvo, aoMudar, gerar) {
       <div class="miniatura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
       <div class="arq-info">
         <div class="arq-nome">${esc(n.item.arquivo.name)}</div>
-        <div class="arq-meta">${n.item.meta ? tempo(n.item.meta.dur) + ' · ' : ''}${tamanho(n.item.arquivo.size)}</div>
+        <div class="arq-meta">${n.item.meta && Number.isFinite(n.item.meta.dur) ? tempo(n.item.meta.dur) + ' · ' : ''}${tamanho(n.item.arquivo.size)}</div>
+        ${audioUrl ? `<audio controls preload="metadata" src="${audioUrl}"></audio>` : ''}
         <div class="barra escondido"><i></i></div>
       </div>
       <button class="remover" title="Remover">✕</button>`;
-    $('.remover', el).onclick = () => { n.item = null; desenhar(); aoMudar(); };
+    $('.remover', el).onclick = () => { soltarAudioUrl(); n.item = null; msg(''); desenhar(); aoMudar(); };
     n.item.barra = $('.barra', el);
     alvo.append(el);
   }
@@ -4487,6 +4661,9 @@ const AN = (() => {
   function mostrarFala() {
     $('#a-bloco-vozes').classList.toggle('escondido', fala !== 'personagens'); $('#a-bloco-narracao').classList.toggle('escondido', fala === 'nenhuma');
     for (const s of ['#a-soltar-audio', '#a-lista-audio']) $(s).classList.toggle('escondido', !umAudio());
+    const grav = $('#a-bloco-narracao .narr-grav');
+    if (grav) grav.classList.toggle('escondido', !umAudio());
+    if (!umAudio() && typeof window._NARR_GRAV_PARAR === 'function') window._NARR_GRAV_PARAR();
     validar();
   }
   ligarOpcoes($('#a-fala'), v => { fala = v; mostrarFala(); if (v === 'personagens') vozes.abrir(); });

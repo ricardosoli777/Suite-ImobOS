@@ -228,3 +228,19 @@ test('6. ditado por voz universal (ditado.js/css) e upload de book estao plugado
   assert.match(ditJs, /MutationObserver/);
   assert.match(ditCss, /\.dt-mic\.ouvindo/);
 });
+
+test('7. gravador de narracao direto pelo microfone esta integrado em criarNarracao e ditado.css', () => {
+  const html = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
+  const ditCss = fs.readFileSync(path.join(PUBLICO, 'ditado.css'), 'utf8');
+  assert.match(html, /narr-grav-btn/);
+  assert.match(html, /MediaRecorder/);
+  assert.match(html, /Gravar minha narração agora/);
+  assert.match(html, /audio\/webm/);
+  assert.match(html, /window\._NARR_GRAV_PARAR/);
+  assert.match(html, /window\.DITADO\?\.parar\?\.\(\)/);
+  assert.match(html, /Number\.isFinite\(a\.duration\)/);
+  assert.match(html, /<audio controls preload="metadata"/);
+  assert.match(ditCss, /\.narr-grav\b/);
+  assert.match(ditCss, /\.narr-grav-btn\.gravando/);
+  assert.match(ditCss, /\.arquivo\.audio audio/);
+});
