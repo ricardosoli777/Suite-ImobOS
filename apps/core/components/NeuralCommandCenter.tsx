@@ -21,6 +21,12 @@ import {
 
 const VOICE_PLAYBACK_RATE = 0.90;
 
+interface ProactiveAlertItem {
+  module: "crm" | "ads" | "studio";
+  severity: "high" | "medium" | "info";
+  text: string;
+}
+
 const STATE_LABELS: Record<NeuralVisualState, string> = {
   idle: "Em repouso",
   listening: "Ouvindo",
@@ -101,10 +107,11 @@ export function NeuralCommandCenter() {
   const [highlightedId, setHighlightedId] = useState<SuiteNavigationId | null>(null);
   const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<Record<string, ModuleStatusItem>>({});
+  const [proactiveAlerts, setProactiveAlerts] = useState<ProactiveAlertItem[]>([]);
   const [metaText, setMetaText] = useState("Consultando status da suíte...");
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<TranscriptEntry[]>([
-    { id: 0, kind: "system", text: "Zod · imobOS Neural pronto." },
+    { id: 0, kind: "system", text: "Mobo · imobOS Neural pronto." },
   ]);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -259,11 +266,33 @@ export function NeuralCommandCenter() {
     }
   }, []);
 
+  const refreshBriefingAlerts = useCallback(async () => {
+    try {
+      const res = await fetch("/api/v1/neural/briefing?hours=24&date_preset=last_7d&sincronizar=0", { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        alertas_proativos?: ProactiveAlertItem[];
+        resumo_falado?: string;
+      };
+      setProactiveAlerts(Array.isArray(data.alertas_proativos) ? data.alertas_proativos.slice(0, 4) : []);
+      return data;
+    } catch {
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     void refreshStatus();
+    void refreshBriefingAlerts();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshBriefingAlerts();
+      }
+    }, 5 * 60_000);
     const handleFocus = () => {
       if (Date.now() - lastStatusRefreshRef.current >= 30_000) {
         void refreshStatus();
+        void refreshBriefingAlerts();
       }
     };
     window.addEventListener("focus", handleFocus);
@@ -300,9 +329,10 @@ export function NeuralCommandCenter() {
       })
       .catch(() => {});
     return () => {
+      window.clearInterval(timer);
       window.removeEventListener("focus", handleFocus);
     };
-  }, [refreshStatus]);
+  }, [refreshStatus, refreshBriefingAlerts]);
 
   const flushPlayback = useCallback(() => {
     for (const s of activeSourcesRef.current) {
@@ -480,6 +510,68 @@ export function NeuralCommandCenter() {
           observacao:
             "A suíte está em operação, mas a consulta direta por voz a KPIs, leads e conversas ainda não está integrada. Abra o módulo correspondente em nova aba para ver os dados em tempo real.",
         };
+      }
+      if (name === "consultar_leads_novos") {
+        const horas = Math.max(1, Math.min(168, Number(args.horas) || 24));
+        const instancia = String(args.instancia ?? "").trim();
+        const qs = new URLSearchParams({ hours: String(horas) });
+        if (instancia) qs.set("instance_id", instancia);
+        pushHistory("action", `→ leads novos (${horas}h)`);
+        try {
+          const res = await fetch(`/api/v1/neural/leads?${qs.toString()}`, { cache: "no-store" });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao consultar leads." };
+        }
+      }
+      if (name === "consultar_desempenho_anuncios") {
+        const periodo = String(args.periodo ?? "last_7d").trim();
+        const instancia = String(args.instancia ?? "").trim();
+        const qs = new URLSearchParams({ date_preset: periodo });
+        if (instancia) qs.set("instance_id", instancia);
+        pushHistory("action", `→ desempenho Meta Ads (${periodo})`);
+        try {
+          const res = await fetch(`/api/v1/neural/ads?${qs.toString()}`, { cache: "no-store" });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao consultar anúncios." };
+        }
+      }
+      if (name === "consultar_publicacoes_conteudo") {
+        const sync = args.sincronizar === false ? "0" : "1";
+        pushHistory("action", "→ publicações e cron do Studio");
+        try {
+          const res = await fetch(`/api/v1/neural/content?sincronizar=${sync}`, { cache: "no-store" });
+          const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          return { ...data, turno_destaque: String(args.turno ?? "todos") };
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao consultar publicações." };
+        }
+      }
+      if (name === "consultar_briefing_executivo") {
+        const periodo = String(args.periodo_anuncios ?? "last_7d").trim();
+        pushHistory("action", "→ briefing executivo");
+        try {
+          const res = await fetch(
+            `/api/v1/neural/briefing?hours=24&date_preset=${encodeURIComponent(periodo)}&sincronizar=1`,
+            { cache: "no-store" }
+          );
+          const data = (await res.json().catch(() => ({}))) as {
+            alertas_proativos?: ProactiveAlertItem[];
+          } & Record<string, unknown>;
+          if (!res.ok) return { ok: false, erro: data.error ?? `HTTP ${res.status}` };
+          if (Array.isArray(data.alertas_proativos)) {
+            setProactiveAlerts(data.alertas_proativos.slice(0, 4));
+          }
+          return data;
+        } catch (err) {
+          return { ok: false, erro: err instanceof Error ? err.message : "Erro ao montar briefing." };
+        }
       }
       if (name === "consultar_status_suite") {
         pushHistory("action", "→ status da suíte");
@@ -732,22 +824,6 @@ export function NeuralCommandCenter() {
     window.location.href = "/login";
   };
 
-  const startMicPreview = async () => {
-    stopSession(false);
-    unlockAudioSync();
-    try {
-      await ensureMic();
-      sessionModeRef.current = "sim";
-      setSessionMode("sim");
-      updateState("listening");
-    } catch (err) {
-      setErrorMsg(`Microfone indisponível: ${err instanceof Error ? err.message : "erro"}`);
-      sessionModeRef.current = "sim";
-      setSessionMode("sim");
-      updateState("listening");
-    }
-  };
-
   const startLive = async () => {
     const clean = apiKey.trim();
     stopSession(false);
@@ -964,6 +1040,69 @@ export function NeuralCommandCenter() {
         clean.replace(/^(esquece|esque[çc]a)\s*(que|sobre|de|o|a)?\s*/i, "").trim() || clean;
       await executeAction("remover_aprendizado", { termo });
       pushHistory("model", "Feito, senhor. Removi esse ponto da memória.");
+    } else if (lower.includes("lead") && (lower.includes("novo") || lower.includes("novos") || lower.includes("temos") || lower.includes("cheg") || lower.includes("entrou"))) {
+      const r = (await executeAction("consultar_leads_novos", { horas: 24 })) as {
+        ok?: boolean;
+        data?: { novos_hoje?: number; novos_periodo?: number; sem_atribuicao_periodo?: number; total_leads?: number };
+        error?: string;
+      };
+      if (r.ok && r.data) {
+        pushHistory(
+          "model",
+          `Senhor, temos ${r.data.novos_hoje ?? 0} lead(s) novo(s) hoje (${r.data.novos_periodo ?? 0} nas últimas 24h; ${r.data.sem_atribuicao_periodo ?? 0} sem atribuição). Total no CRM: ${r.data.total_leads ?? 0}.`
+        );
+      } else {
+        pushHistory("model", `Não consegui consultar os leads agora: ${r.error ?? "CRM indisponível"}.`);
+      }
+    } else if ((lower.includes("anúncio") || lower.includes("anuncio")) && (lower.includes("melhor") || lower.includes("pior") || lower.includes("desempenho") || lower.includes("cpl") || lower.includes("gast"))) {
+      const r = (await executeAction("consultar_desempenho_anuncios", { periodo: "last_7d" })) as {
+        ok?: boolean;
+        data?: { configurado?: boolean; disponivel?: boolean; motivo?: string; alertas?: string[] };
+        error?: string;
+      };
+      if (r.ok && r.data) {
+        const msg = (r.data.alertas && r.data.alertas.length) ? r.data.alertas.join(" ") : (r.data.motivo || "Sem alertas de anúncios no período.");
+        pushHistory("model", `Senhor: ${msg}`);
+      } else {
+        pushHistory("model", `Não consegui consultar os anúncios agora: ${r.error ?? "indisponível"}.`);
+      }
+    } else if (
+      lower.includes("postado") ||
+      lower.includes("publicado") ||
+      lower.includes("publicação") ||
+      lower.includes("publicacao") ||
+      lower.includes("radar") ||
+      lower.includes("cron") ||
+      ((lower.includes("conteúdo") || lower.includes("conteudo")) && (lower.includes("manhã") || lower.includes("manha") || lower.includes("tarde") || lower.includes("hoje") || lower.includes("noite")))
+    ) {
+      const turno = lower.includes("manhã") || lower.includes("manha") ? "manha" : lower.includes("tarde") ? "tarde" : lower.includes("noite") ? "noite" : "todos";
+      const r = (await executeAction("consultar_publicacoes_conteudo", { turno, sincronizar: true })) as {
+        ok?: boolean;
+        data?: {
+          conta_instagram?: string;
+          hoje?: { por_turno?: Record<string, { publicados?: number; agendados?: number; rascunhos?: number; erros?: number }> };
+          cron_radar?: { ativo?: boolean; proximaExecucao?: string | null };
+        };
+        error?: string;
+      };
+      if (r.ok && r.data) {
+        const pt = r.data.hoje?.por_turno ?? {};
+        const m = pt.manha ?? {};
+        const t = pt.tarde ?? {};
+        const cTxt = r.data.cron_radar?.ativo ? `Cron ativo (próxima: ${r.data.cron_radar.proximaExecucao ?? "n/d"}).` : "Cron pausado.";
+        pushHistory(
+          "model",
+          `Senhor, hoje (@${r.data.conta_instagram || "instagram"}): manhã ${m.publicados ?? 0} publicado(s)/${m.agendados ?? 0} agendado(s); tarde ${t.publicados ?? 0} publicado(s)/${t.agendados ?? 0} agendado(s). ${cTxt}`
+        );
+      } else {
+        pushHistory("model", `Não consegui consultar o Studio agora: ${r.error ?? "indisponível"}.`);
+      }
+    } else if (lower.includes("briefing") || lower.includes("resumo") || lower.includes("como está") || lower.includes("como esta") || lower.includes("alerta")) {
+      const r = (await executeAction("consultar_briefing_executivo", { periodo_anuncios: "last_7d" })) as {
+        ok?: boolean;
+        resumo_falado?: string;
+      };
+      pushHistory("model", r.resumo_falado || "Não consegui montar o briefing agora, senhor.");
     } else if (
       lower.includes("fluxo") ||
       lower.includes("dmflow") ||
@@ -1034,8 +1173,8 @@ export function NeuralCommandCenter() {
       await executeAction("abrir_modulo", { modulo: "ads", secao });
     } else if (lower.includes("prospecção") || lower.includes("prospeccao") || lower.includes("atendimento")) {
       await executeAction("abrir_modulo", { modulo: "oferta-ativa", secao: "atendimento" });
-    } else if (lower.includes("por que zod") || lower.includes("porque zod") || lower.includes("seu nome")) {
-      pushHistory("model", "Zod é um codinome executivo que simboliza foco absoluto, comando direto e precisão estratégica na suíte imobOS.");
+    } else if (lower.includes("por que mobo") || lower.includes("porque mobo") || lower.includes("seu nome")) {
+      pushHistory("model", "Mobo é o seu assistente executivo central na suíte imobOS, focado em leitura operacional e comando rápido.");
     } else if (lower.includes("conexão") || lower.includes("conexoes") || lower.includes("conexões")) {
       await executeAction("abrir_modulo", { modulo: "core", secao: "conexoes" });
     } else if (lower.includes("configuração") || lower.includes("configuracoes") || lower.includes("configurações")) {
@@ -1151,7 +1290,7 @@ export function NeuralCommandCenter() {
         </div>
       </header>
 
-      <section className="neural-stage" aria-label="Zod — assistente neural de voz">
+      <section className="neural-stage" aria-label="Mobo — assistente neural de voz">
         <div className="neural-viewport">
           <div ref={auraRef} className="neural-aura" aria-hidden="true" />
           <NeuralHeadCanvas
@@ -1170,14 +1309,6 @@ export function NeuralCommandCenter() {
           >
             Falar com Mobo
           </button>
-          <button
-            type="button"
-            className="neural-btn"
-            disabled={sessionMode !== "none"}
-            onClick={() => void startMicPreview()}
-          >
-            Testar com microfone
-          </button>
           {sessionMode !== "none" && (
             <button
               type="button"
@@ -1195,6 +1326,21 @@ export function NeuralCommandCenter() {
           </div>
         )}
 
+        {proactiveAlerts.length > 0 && (
+          <div className="neural-alerts-strip" aria-label="Alertas proativos do Mobo">
+            {proactiveAlerts.map((a, idx) => (
+              <span
+                key={`${a.module}-${idx}`}
+                className="neural-alert-chip"
+                data-severity={a.severity}
+                title={a.text}
+              >
+                {a.text}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className="neural-command-zone">
           <form
             className="neural-text-bar"
@@ -1209,8 +1355,8 @@ export function NeuralCommandCenter() {
               type="text"
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
-              placeholder="Ou digite um comando para o Zod..."
-              aria-label="Digite um comando para o Zod no imobOS Neural"
+              placeholder="Ou digite um comando para o Mobo..."
+              aria-label="Digite um comando para o Mobo no imobOS Neural"
             />
             <button type="submit" className="neural-btn">
               Enviar

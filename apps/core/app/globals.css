@@ -2086,6 +2086,46 @@ html[data-imobos-adapter="core"] body {
   overflow-wrap: anywhere;
 }
 
+.neural-alerts-strip {
+  width: min(94vw, 680px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.neural-alert-chip {
+  font-size: 11.5px;
+  line-height: 1.3;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: #e2e8f0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.neural-alert-chip[data-severity="high"] {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.32);
+}
+
+.neural-alert-chip[data-severity="medium"] {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  background: rgba(120, 53, 15, 0.28);
+}
+
+.neural-alert-chip[data-severity="info"] {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #bbf7d0;
+  background: rgba(6, 78, 59, 0.28);
+}
+
 .neural-command-zone {
   width: min(96vw, 940px);
   display: flex;
