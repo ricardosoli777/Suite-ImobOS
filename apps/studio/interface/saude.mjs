@@ -65,9 +65,15 @@ export function criarSaude({ RAIZ, PROJETOS, lerCorpo, json, sessaoOk, trabalhoR
     }
     if (abre) por('placa', 'Placa de vídeo', codificador ? 'ok' : 'aviso', codificador ? `Os vídeos são gravados pela placa ${codificador}` : 'Nenhuma compatível: os vídeos saem pelo processador. Funciona, só é mais lento.');
     const nav = acharNavegador();
-    por('navegador', 'Edge ou Chrome', nav ? 'ok' : 'erro', nav ? (/msedge/i.test(nav) ? 'Microsoft Edge' : 'Google Chrome') : 'Não encontrei. Instale um dos dois: ele desenha os vídeos animados e tutoriais.');
+    const navLabel = nav
+      ? (/msedge/i.test(nav) ? 'Microsoft Edge' : (/chromium|ms-playwright/i.test(nav) ? 'Chromium (Playwright)' : 'Google Chrome'))
+      : 'Não encontrei. Instale um dos dois: ele desenha os vídeos animados e tutoriais.';
+    por('navegador', 'Edge ou Chrome', nav ? 'ok' : 'erro', navLabel);
     const semFonte = FONTES_WIN.filter(([a]) => !fs.existsSync(path.join(RAIZ, 'fontes', a)));
-    por('fontes', 'Fontes da legenda', semFonte.some((f) => f[2]) ? 'erro' : semFonte.length ? 'aviso' : 'ok', semFonte.length ? `Falta: ${semFonte.map((f) => f[1]).join(', ')}.` : 'Arial Black e Impact prontas', semFonte.length ? 'corrigir' : null);
+    const fontesOkTexto = process.platform === 'win32'
+      ? 'Arial Black e Impact prontas'
+      : 'Fontes livres prontas (Montserrat Black / Liberation)';
+    por('fontes', 'Fontes da legenda', semFonte.some((f) => f[2]) ? 'erro' : semFonte.length ? 'aviso' : 'ok', semFonte.length ? `Falta: ${semFonte.map((f) => f[1]).join(', ')}.` : fontesOkTexto, semFonte.length ? 'corrigir' : null);
     const semModelo = MODELOS.filter(([m]) => !temWhisper(m));
     por('modelos', 'Reconhecimento de fala', semModelo.length ? 'aviso' : 'ok', semModelo.length ? `Falta baixar ${semModelo.length === 2 ? 'os modelos' : 'um modelo'} (~${Math.round(semModelo.reduce((a, m) => a + m[1], 0) / 1e6)} MB). Sem ele não tem legenda automática.` : 'Modelos baixados', semModelo.length ? 'corrigir' : null);
     try {
@@ -85,9 +91,18 @@ export function criarSaude({ RAIZ, PROJETOS, lerCorpo, json, sessaoOk, trabalhoR
     (async () => {
       if (id === 'fontes') {
         for (const [a, nome, precisa] of FONTES_WIN) {
-          const destino = path.join(RAIZ, 'fontes', a), origem = path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts', a);
+          const destino = path.join(RAIZ, 'fontes', a);
           if (fs.existsSync(destino)) continue;
-          if (fs.existsSync(origem)) fs.copyFileSync(origem, destino); else if (precisa) throw new Error(`A fonte ${nome} não está neste Windows.`);
+          if (process.platform === 'win32') {
+            const origem = path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts', a);
+            if (fs.existsSync(origem)) fs.copyFileSync(origem, destino); else if (precisa) throw new Error(`A fonte ${nome} não está neste Windows.`);
+          } else {
+            const montserrat = path.join(RAIZ, 'fontes', 'montserrat-900.ttf');
+            const libBold = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf';
+            const alvo = (a === 'impact.ttf' && fs.existsSync(libBold)) ? libBold : montserrat;
+            if (fs.existsSync(alvo)) fs.symlinkSync(alvo, destino);
+            else if (precisa) throw new Error(`Fonte livre de fallback não encontrada para ${nome}.`);
+          }
         }
       } else if (id === 'modelos') {
         const total = MODELOS.reduce((a, m) => a + m[1], 0);

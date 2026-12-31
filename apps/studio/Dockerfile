@@ -23,6 +23,13 @@ RUN npm install -g --no-audit --no-fund @google/gemini-cli@0.74.1 \
 
 COPY . .
 
+RUN ln -sf /app/fontes/montserrat-900.ttf /app/fontes/ariblk.ttf \
+    && if [ -f /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf ]; then \
+         ln -sf /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf /app/fontes/impact.ttf; \
+       else \
+         ln -sf /app/fontes/montserrat-900.ttf /app/fontes/impact.ttf; \
+       fi
+
 RUN addgroup --system --gid 1001 studio \
     && adduser --system --uid 1001 --gid 1001 studio \
     && mkdir -p /app/projetos /app/modelos-voz /data/app-data/auth /data/app-data/youtube /data/app-data/home \

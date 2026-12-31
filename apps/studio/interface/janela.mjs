@@ -10,13 +10,32 @@ import { spawn, spawnSync, execFile } from 'node:child_process';
 
 export const PASTA_APP = process.env.VOLKTRA_APP_DATA || path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor');
 
-/** Edge (vem com o Windows) ou Chrome — pelos lugares padrão de instalação (variáveis do Windows, sem caminho fixo) */
+/** Edge (Windows), Chrome ou Chromium do Playwright (Linux/servidor). */
 export function acharNavegador() {
-  const bases = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
-  const candidatos = [];
-  for (const b of bases) candidatos.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
-  for (const b of bases) candidatos.push(path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
-  return candidatos.find((c) => fs.existsSync(c)) || null;
+  if (process.platform === 'win32') {
+    const bases = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
+    const candidatos = [];
+    for (const b of bases) candidatos.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
+    for (const b of bases) candidatos.push(path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+    return candidatos.find((c) => fs.existsSync(c)) || null;
+  }
+  const pwRoots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    '/ms-playwright',
+    path.join(os.homedir(), '.cache', 'ms-playwright'),
+  ].filter(Boolean);
+  for (const root of pwRoots) {
+    try {
+      const dirs = fs.readdirSync(root).filter((d) => d.startsWith('chromium-')).sort().reverse();
+      for (const d of dirs) {
+        for (const rel of ['chrome-linux/chrome', 'chrome-linux64/chrome']) {
+          const full = path.join(root, d, rel);
+          if (fs.existsSync(full)) return full;
+        }
+      }
+    } catch {}
+  }
+  return ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((c) => fs.existsSync(c)) || null;
 }
 
 /** abre a interface numa janela de programa. Sem Edge/Chrome: abre no navegador padrão (como antes) */

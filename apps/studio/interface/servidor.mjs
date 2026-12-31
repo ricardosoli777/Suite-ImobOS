@@ -1660,7 +1660,11 @@ const servidor = http.createServer(async (req, res) => {
       const achada = [AQUI, RAIZ].flatMap((p) => ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'].map((n) => path.join(p, n))).find((f) => fs.existsSync(f));
       return enviarArquivo(req, res, achada || path.join(RAIZ, 'logo.png'));
     }
-    if (rota === '/fonte.ttf') return enviarArquivo(req, res, path.join(RAIZ, 'fontes', 'ariblk.ttf'));
+    if (rota === '/fonte.ttf') {
+      const ariblk = path.join(RAIZ, 'fontes', 'ariblk.ttf');
+      const fallback = path.join(RAIZ, 'fontes', 'montserrat-900.ttf');
+      return enviarArquivo(req, res, fs.existsSync(ariblk) ? ariblk : fallback);
+    }
     const relPub = rota === '/' ? 'index.html' : path.normalize(rota).replace(/^([/\\])+/, '');
     let arq = path.join(AQUI, 'publico', relPub);
     if (!arq.startsWith(path.join(AQUI, 'publico'))) { res.writeHead(403); return res.end(); }
