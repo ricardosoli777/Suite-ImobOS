@@ -188,6 +188,15 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
         '',
       );
     }
+    if (ped.temBookTexto || ped.fabrica?.temBookTexto || ped.fabrica?.bookImagens?.length) {
+      base.push(
+        '',
+        'BOOK E FOTOS REAIS DO IMÓVEL (materiais/ e book-conteudo.txt nesta pasta):',
+        '- Leia book-conteudo.txt antes de montar cenas/slides e use apenas fatos reais presentes nele (sem inventar metragem, preço ou lazer).',
+        '- Priorize as fotos, plantas e páginas reais já copiadas em materiais/ ao longo do vídeo ou carrossel.',
+        '',
+      );
+    }
     // ESTILO LIVRE: o usuário é o diretor. Executar exatamente o que ele descreveu e provar isso no livre-checklist.md
     if (ped.estilo === 'livre') base.push(
       'ESTILO LIVRE (pedido.estilo = "livre"): o usuário é o DIRETOR e o roteiro é a planta do vídeo. Execute EXATAMENTE o que ele descreveu',

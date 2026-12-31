@@ -226,3 +226,72 @@ test('limparProjetosAntigosConfirmados remove apenas mídia pesada após backup 
   assert.equal(fs.existsSync(path.join(busyProj, 'video_editado.mp4')), true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('enviarMateriaisCriativo e resolverDestinoDrive usam pasta dedicada por criativo', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gd-criativo-'));
+  const bookPath = path.join(dir, 'book-sao-bernardo.pdf');
+  fs.writeFileSync(bookPath, Buffer.from('%PDF-1.4 fake'));
+
+  const cfg = { pastaRaiz: 'imobOS Studio', pastaVideos: 'Vídeos', pastaCarrosseis: 'Carrosséis', pastaCriativos: 'Criativos', organizarPorEstilo: true };
+  const destVid = resolverDestinoDrive({ titulo: 'Vídeo 1', fabrica: { driveCriativo: { pastaNome: 'Empreendimento São Bernardo', driveFolderId: 'fld_sb' } } }, 'video', cfg);
+  assert.deepEqual(destVid.caminho, ['imobOS Studio', 'Criativos', 'Empreendimento São Bernardo']);
+  assert.equal(destVid.driveFolderId, 'fld_sb');
+
+  const destCar = resolverDestinoDrive({ titulo: 'Carrossel 1', driveCriativo: { pastaNome: 'Empreendimento São Bernardo', driveFolderId: 'fld_sb' } }, 'carrossel', cfg);
+  assert.deepEqual(destCar.caminho, ['imobOS Studio', 'Criativos', 'Empreendimento São Bernardo']);
+  assert.equal(destCar.driveFolderId, 'fld_sb');
+
+  const cofre = criarCofreMemoria({
+    'client-id': 'cid',
+    'client-secret': 'csec',
+    'refresh-token': 'rtok',
+    'access-token': 'atok',
+    'access-exp': String(Date.now() + 3600_000),
+  });
+  let seq = 0;
+  const files = new Map();
+  const fetchImpl = async (url, init = {}) => {
+    const u = String(url);
+    const method = init.method || 'GET';
+    if (u.startsWith('https://www.googleapis.com/drive/v3/files?q=')) {
+      const q = decodeURIComponent(new URL(u).searchParams.get('q') || '');
+      const name = (q.match(/name='([^']+)'/) || [])[1] || '';
+      const parent = (q.match(/'([^']+)' in parents/) || [])[1] || 'root';
+      const found = [...files.values()].filter((f) => f.name === name && f.parent === parent);
+      return new Response(JSON.stringify({ files: found }), { status: 200 });
+    }
+    if (u.startsWith('https://www.googleapis.com/drive/v3/files?') && method === 'POST') {
+      const body = JSON.parse(init.body);
+      const id = `folder_${++seq}`;
+      files.set(id, { id, name: body.name, parent: body.parents?.[0] || 'root' });
+      return new Response(JSON.stringify({ id, name: body.name }), { status: 200 });
+    }
+    if (u.startsWith('https://www.googleapis.com/upload/drive/v3/files') && (method === 'POST' || method === 'PATCH')) {
+      const body = JSON.parse(init.body);
+      const id = `file_${++seq}`;
+      files.set(id, { id, name: body.name, parent: body.parents?.[0] || 'root' });
+      return new Response('', { status: 200, headers: { Location: `https://upload.local/${id}` } });
+    }
+    if (u.startsWith('https://upload.local/') && method === 'PUT') {
+      const id = u.match(/upload\.local\/([^?]+)/)?.[1];
+      const f = files.get(id);
+      return new Response(JSON.stringify({ id, name: f.name, webViewLink: `https://drive.google.com/file/d/${id}` }), { status: 200 });
+    }
+    return new Response('unexpected', { status: 500 });
+  };
+
+  const gd = criarGDrive({ pastaDados: path.join(dir, 'gd'), pastaDoProjeto: () => dir, cofre, fetchImpl });
+  const r = await gd.enviarMateriaisCriativo({
+    nomeCriativo: 'Empreendimento São Bernardo',
+    arquivos: [{ nome: 'book-sao-bernardo.pdf', filePath: bookPath }],
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.pastaDestino, 'imobOS Studio / Criativos / Empreendimento São Bernardo');
+  assert.deepEqual(r.arquivosEnviados, ['book-sao-bernardo.pdf']);
+  const names = [...files.values()].map((f) => f.name);
+  assert.ok(names.includes('Criativos'));
+  assert.ok(names.includes('Empreendimento São Bernardo'));
+  assert.ok(names.includes('Materiais'));
+  assert.ok(names.includes('book-sao-bernardo.pdf'));
+  fs.rmSync(dir, { recursive: true, force: true });
+});

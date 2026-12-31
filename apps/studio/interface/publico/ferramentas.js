@@ -375,7 +375,82 @@ const KR = (() => {
   let formato = 'feed', visual = 'volktra', PAL = {}, fonte = 'montserrat-900.ttf';
   const FONTES_TITULO = ['montserrat-900.ttf', 'anton-400.ttf', 'bebas-neue-400.ttf', 'ariblk.ttf', 'archivo-black-400.ttf', 'bricolage-grotesque-800.ttf', 'russo-one-400.ttf', 'permanent-marker-400.ttf', 'dela-gothic-one-400.ttf', 'lilita-one-400.ttf'];
   const mats = [];
+  let bookLoteId = '';
+  let bookDriveUrl = '';
   const validar = () => botao();
+  function renderBookUi(d = null, statusTxt = '') {
+    const st = $('#k-book-status');
+    const dr = $('#k-book-drive');
+    const th = $('#k-book-thumbs');
+    const btnLimpar = $('#k-book-limpar');
+    if (st) st.textContent = statusTxt;
+    if (btnLimpar) btnLimpar.classList.toggle('escondido', !bookLoteId);
+    if (dr) {
+      if (d?.drive?.driveFolderUrl) {
+        bookDriveUrl = d.drive.driveFolderUrl;
+        dr.innerHTML = `<a class="fc-anexo-drive ok" href="${esc(d.drive.driveFolderUrl)}" target="_blank" rel="noopener noreferrer">📁 Pasta no Drive: ${esc(d.drive.pastaDestino || d.drive.pastaNome)} ↗</a>`;
+      } else if (d?.drive?.erro) {
+        dr.innerHTML = `<div class="fc-anexo-drive aviso">⚠ Drive: ${esc(d.drive.erro)}</div>`;
+      } else {
+        dr.innerHTML = '';
+      }
+    }
+    if (th) {
+      const imgs = Array.isArray(d?.imagens) ? d.imagens : [];
+      th.innerHTML = imgs.map((im) => `<div class="fc-anexo-thumb"><img src="${esc(im.url)}" alt="${esc(im.nomeOriginal)}" loading="lazy"><small>${esc(im.pagina ? `Pág. ${im.pagina}` : im.nomeOriginal.slice(0, 14))}</small></div>`).join('');
+    }
+  }
+  $('#k-book-btn')?.addEventListener('click', () => $('#k-book-input')?.click());
+  $('#k-book-limpar')?.addEventListener('click', async () => {
+    const lid = bookLoteId;
+    bookLoteId = ''; bookDriveUrl = '';
+    renderBookUi(null, '');
+    if (lid) fetch(`/api/fabrica/anexos/${encodeURIComponent(lid)}`, { method: 'DELETE' }).catch(() => {});
+  });
+  $('#k-book-input')?.addEventListener('change', async (e) => {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    if (!files.length) return;
+    let last = null;
+    let erro = '';
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      renderBookUi(last, `Enviando e extraindo ${i + 1}/${files.length}: ${file.name}…`);
+      const qs = new URLSearchParams({ nome: file.name });
+      if (bookLoteId) qs.set('loteId', bookLoteId);
+      const cri = $('#k-titulo').value.trim();
+      if (cri) qs.set('criativo', cri);
+      try {
+        const r = await fetch(`/api/fabrica/anexos/upload?${qs.toString()}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.erro || `Erro HTTP ${r.status}`);
+        last = d;
+        bookLoteId = d.loteId || bookLoteId;
+        if (!$('#k-titulo').value.trim() && d.nomeCriativo) {
+          $('#k-titulo').value = d.nomeCriativo;
+          $('#k-titulo').dispatchEvent(new Event('input'));
+        }
+        if (!$('#k-roteiro').value.trim()) {
+          const prev = (d.arquivos || []).map((a) => a.previaTexto).filter(Boolean).join('\n\n').slice(0, 1200);
+          if (prev) {
+            $('#k-roteiro').value = `Baseado no book enviado (${d.nomeCriativo || 'Imóvel'}):\n${prev}`;
+            $('#k-roteiro').dispatchEvent(new Event('input'));
+          }
+        }
+      } catch (err) {
+        erro = err.message;
+      }
+    }
+    const resumoTxt = erro
+      ? `Erro: ${erro}`
+      : `${(last?.arquivos || []).length} arquivo(s) · ${(last?.imagens || []).length} imagem(ns) pronta(s)${last?.textoTotalChars ? ` · ${last.textoTotalChars.toLocaleString('pt-BR')} chars extraídos` : ''}`;
+    renderBookUi(last, resumoTxt);
+    validar();
+  });
   ligarOpcoes($('#k-formato'), (v) => { formato = v; });
   previaPasta($('#k-titulo'), $('#k-pasta'), validar);
   $('#k-roteiro').addEventListener('input', validar);
@@ -450,6 +525,7 @@ const KR = (() => {
       titulo: $('#k-titulo').value.trim(), formato: 'carrossel', orientacao: 'vertical', roteiro: $('#k-roteiro').value,
       musica: null, plataformas: ['instagram'], formatoPost: formato, visual, slides: valorUnico($('#k-slides')),
       fonteTitulo: fonte, perfil: perfil && !perfil.startsWith('@') ? '@' + perfil : perfil, chamadaFinal: $('#k-chamada').value.trim(), modelo: valorUnico($('#k-modelo')) || undefined,
+      anexosLoteId: bookLoteId || undefined,
     }, [], null, mats);
   };
   return {
@@ -458,6 +534,7 @@ const KR = (() => {
       ['#k-titulo', '#k-roteiro', '#k-perfil', '#k-chamada'].forEach((s) => { $(s).value = ''; });
       $('#k-titulo').dispatchEvent(new Event('input'));
       mats.forEach((m) => URL.revokeObjectURL(m.url)); mats.length = 0; desenharMats();
+      bookLoteId = ''; bookDriveUrl = ''; renderBookUi(null, '');
       formato = 'feed'; $$('#k-formato .opcao').forEach((o) => o.classList.toggle('sel', o.dataset.v === 'feed'));
       escolherUnico($('#k-slides'), 'auto'); escolherUnico($('#k-modelo'), ''); validar();
     },

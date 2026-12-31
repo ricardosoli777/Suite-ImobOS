@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { criarFabricaAnexos } from './fabrica-anexos.mjs';
 
 export const pastaFabrica = () => (process.env.STUDIO_FABRICA_DIR || '').trim();
 
@@ -147,9 +148,16 @@ export function criarFabrica({
   visuais,
   slug,
   lerBiblioteca = () => [],
+  obterGDrive = () => null,
+  pastaAnexos = '',
   log = () => {},
 } = {}) {
   let cache = { dir: '', dados: null };
+  const anexos = criarFabricaAnexos({
+    ...(pastaAnexos ? { pastaDados: pastaAnexos } : {}),
+    obterGDrive,
+    log,
+  });
 
   function carregar() {
     const baseDir = pastaFabrica();
@@ -327,8 +335,9 @@ export function criarFabrica({
   function montarPromptFabrica(d, dados) {
     const briefing = d.briefing || d;
     const selecao = d.selecao || {};
-    const tema = String(briefing.tema || '').trim().slice(0, 1500);
-    if (!tema) throw new Error('Informe o tema, oferta ou empreendimento.');
+    const ctxAnexos = d.anexosLoteId ? anexos.resumoParaPrompt(String(d.anexosLoteId)) : null;
+    const tema = String(briefing.tema || ctxAnexos?.nomeCriativo || '').trim().slice(0, 1500);
+    if (!tema) throw new Error('Informe o tema, oferta ou empreendimento (ou envie o book do imóvel).');
     const publico = String(briefing.publico || '').trim().slice(0, 400);
     const funil = String(briefing.funil || 'Topo').trim().slice(0, 80);
     const entrega = ['video', 'lote-ab', 'carrossel'].includes(briefing.entrega) ? briefing.entrega : 'video';
@@ -367,6 +376,16 @@ export function criarFabrica({
       chamada ? `- CTA desejada: ${chamada}` : '- CTA: uma única ação clara compatível com o funil',
       observacoes ? `- Observações: ${observacoes}` : '',
       '',
+      ctxAnexos?.textoConsolidado ? [
+        'BOOK E DOCUMENTOS DO IMÓVEL ENVIADOS PELO USUÁRIO (base factual obrigatória — use estes dados reais e marque qualquer dado ausente com [CONFIRMAR]):',
+        ctxAnexos.textoConsolidado,
+        '',
+      ].join('\n') : '',
+      ctxAnexos?.imagens?.length ? [
+        'IMAGENS REAIS DO IMÓVEL ENVIADAS (serão copiadas para materiais/ — indique nas linhas "Na tela:" quais arquivos usar em cada cena/slide):',
+        ...ctxAnexos.imagens.map((im) => `- materiais/${im.nome} (${im.nomeOriginal})`),
+        '',
+      ].join('\n') : '',
       meuEstilo ? [
         `MODELO DA FÁBRICA SELECIONADO: #${meuEstilo.numero} · ${meuEstilo.nome} (${meuEstilo.linha})`,
         `O que é: ${meuEstilo.o_que_e}`,
@@ -429,6 +448,7 @@ export function criarFabrica({
   async function rotas(req, res, rota, url, { json, lerCorpo }) {
     if (!rota.startsWith('/api/fabrica/')) return false;
     try {
+      if (await anexos.rotas(req, res, rota, url, { json })) return true;
       if (rota === '/api/fabrica/resumo' && req.method === 'GET') {
         const dados = carregar();
         if (!dados) {
@@ -614,6 +634,7 @@ export function criarFabrica({
         const briefing = d.briefing || {};
         const iniciar = d.iniciar !== false;
         const modeloIA = String(d.modeloIA || '');
+        const anexosLoteId = String(d.anexosLoteId || '').trim();
 
         const { ESTILO_PADRAO } = await visuais();
         const variacoes = entrega === 'lote-ab'
@@ -694,6 +715,21 @@ export function criarFabrica({
             legendaInstagram,
             copyMetaAds,
           };
+          let resAn = null;
+          if (anexosLoteId) {
+            resAn = await anexos.aplicarAoProjeto(anexosLoteId, pasta, pedido, { tituloFinal: tituloBase });
+            if (resAn) {
+              fabricaMeta.bookImagens = resAn.imagensCopiadas;
+              fabricaMeta.temBookTexto = resAn.temTextoBook;
+              fabricaMeta.documentos = resAn.documentos;
+              fabricaMeta.driveCriativo = resAn.driveCriativo;
+              pedido.fabrica.driveCriativo = resAn.driveCriativo;
+              pedido.temBookTexto = resAn.temTextoBook;
+              briefCompleto.bookImagens = resAn.imagensCopiadas;
+              briefCompleto.documentos = resAn.documentos;
+              briefCompleto.driveCriativo = resAn.driveCriativo;
+            }
+          }
           await fsp.writeFile(path.join(pasta, 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
           await fsp.writeFile(path.join(pasta, 'roteiro.txt'), roteiroFinal, 'utf8');
           await fsp.writeFile(path.join(pasta, 'fabrica-brief.json'), JSON.stringify(briefCompleto, null, 1), 'utf8');
@@ -703,7 +739,7 @@ export function criarFabrica({
             try { edicao = editor.iniciar(id, '', modeloIA); }
             catch (e) { edicao = { status: 'erro', erro: e.message }; }
           }
-          criados.push({ id, titulo, pasta: `video-${id}`, destino, edicao });
+          criados.push({ id, titulo, pasta: `video-${id}`, destino, edicao, driveCriativo: resAn?.driveCriativo || null });
         }
         log(`[fabrica] ${criados.length} projeto(s) criados (${entrega})`);
         json(res, 201, { criados });
@@ -740,5 +776,12 @@ export function criarFabrica({
     return partes.join('\n').slice(0, 800);
   }
 
-  return { rotas, carregar, resumoReceita };
+  return {
+    rotas,
+    carregar,
+    resumoReceita,
+    montarPromptFabrica,
+    aplicarAnexosAoProjeto: (...a) => anexos.aplicarAoProjeto(...a),
+    anexos,
+  };
 }

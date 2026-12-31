@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { criarFabrica } from '../fabrica.mjs';
+import { extrairZipDocx, limparNomeCriativoDeArquivo } from '../fabrica-anexos.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICO = path.join(HERE, '..', 'publico');
@@ -78,4 +81,150 @@ test('3. criarFabrica resolve imagens relativas de meus-estilos (#113) e expoe /
     else process.env.STUDIO_FABRICA_DIR = prevDir;
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+function montarZipMinimo(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const e of entries) {
+    const nameBuf = Buffer.from(e.name, 'utf8');
+    const raw = Buffer.isBuffer(e.data) ? e.data : Buffer.from(e.data, 'utf8');
+    const comp = e.deflate ? zlib.deflateRawSync(raw) : raw;
+    const method = e.deflate ? 8 : 0;
+    const lh = Buffer.alloc(30 + nameBuf.length);
+    lh.writeUInt32LE(0x04034b50, 0);
+    lh.writeUInt16LE(20, 4);
+    lh.writeUInt16LE(method, 8);
+    lh.writeUInt32LE(comp.length, 18);
+    lh.writeUInt32LE(raw.length, 22);
+    lh.writeUInt16LE(nameBuf.length, 26);
+    nameBuf.copy(lh, 30);
+    locals.push(lh, comp);
+
+    const ch = Buffer.alloc(46 + nameBuf.length);
+    ch.writeUInt32LE(0x02014b50, 0);
+    ch.writeUInt16LE(20, 4);
+    ch.writeUInt16LE(20, 6);
+    ch.writeUInt16LE(method, 10);
+    ch.writeUInt32LE(comp.length, 20);
+    ch.writeUInt32LE(raw.length, 24);
+    ch.writeUInt16LE(nameBuf.length, 28);
+    ch.writeUInt32LE(offset, 42);
+    nameBuf.copy(ch, 46);
+    centrals.push(ch);
+    offset += lh.length + comp.length;
+  }
+  const cdBuf = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cdBuf, eocd]);
+}
+
+test('4. extrairZipDocx extrai texto e imagem embutida sem dependencias externas', () => {
+  const xml = '<?xml version="1.0"?><w:document><w:body><w:p><w:r><w:t>Residencial São Bernardo</w:t></w:r></w:p><w:p><w:r><w:t>3 suítes &amp; 128 m²</w:t></w:r></w:p></w:body></w:document>';
+  const fakeImg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+  const zip = montarZipMinimo([
+    { name: 'word/document.xml', data: xml, deflate: true },
+    { name: 'word/media/fachada.jpg', data: fakeImg, deflate: false },
+  ]);
+  const out = extrairZipDocx(zip);
+  assert.match(out.texto, /Residencial São Bernardo/);
+  assert.match(out.texto, /3 suítes & 128 m²/);
+  assert.equal(out.imagens.length, 1);
+  assert.equal(out.imagens[0].nomeOriginal, 'fachada.jpg');
+  assert.equal(limparNomeCriativoDeArquivo('Book_Empreendimento-Sao_Bernardo.pdf'), 'Book Empreendimento Sao Bernardo');
+});
+
+test('5. fabrica-anexos: upload TXT + JPG, pasta dedicada no Drive, remocao, prompt e copia para materiais/', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-anexos-test-'));
+  const projDir = path.join(tmp, 'video-sb');
+  fs.mkdirSync(projDir, { recursive: true });
+  const driveCalls = [];
+  const mockDrive = {
+    estaConectado: async () => true,
+    enviarMateriaisCriativo: async (args) => {
+      driveCalls.push(args);
+      return {
+        ok: true,
+        conectado: true,
+        pastaNome: args.nomeCriativo,
+        pastaDestino: `imobOS Studio / Criativos / ${args.nomeCriativo}`,
+        driveFolderId: 'fld_sb_123',
+        driveFolderUrl: 'https://drive.google.com/drive/folders/fld_sb_123',
+        arquivosEnviados: args.arquivos.map((a) => a.nome),
+      };
+    },
+  };
+
+  try {
+    const fab = criarFabrica({
+      pastaAnexos: path.join(tmp, 'anexos'),
+      obterGDrive: () => mockDrive,
+    });
+    const callUpload = async (urlStr, buf) => {
+      const req = Readable.from([buf]);
+      req.method = 'PUT';
+      let st = 0; let data = null;
+      const u = new URL(urlStr);
+      await fab.rotas(req, {}, u.pathname, u, { json: (_r, s, d) => { st = s; data = d; }, lerCorpo: async () => '{}' });
+      return { st, data };
+    };
+
+    const r1 = await callUpload(
+      'http://localhost/api/fabrica/anexos/upload?nome=descritivo-sb.txt&criativo=Empreendimento%20S%C3%A3o%20Bernardo',
+      Buffer.from('Apartamento 2 dormitórios, varanda gourmet, entrega 2027.'),
+    );
+    assert.equal(r1.st, 200);
+    assert.equal(r1.data.drive.driveFolderId, 'fld_sb_123');
+    const loteId = r1.data.loteId;
+
+    const r2 = await callUpload(
+      `http://localhost/api/fabrica/anexos/upload?loteId=${loteId}&nome=fachada.png`,
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    );
+    assert.equal(r2.st, 200);
+    assert.equal(r2.data.imagens.length, 1);
+    assert.equal(driveCalls.length, 2);
+    assert.equal(driveCalls[1].driveFolderId, 'fld_sb_123');
+
+    const prompt = fab.montarPromptFabrica({ briefing: { tema: '' }, anexosLoteId: loteId }, null);
+    assert.match(prompt, /varanda gourmet/);
+    assert.match(prompt, /materiais\//);
+
+    const pedido = { titulo: 'Empreendimento São Bernardo', materiais: [] };
+    const ap = await fab.aplicarAnexosAoProjeto(loteId, projDir, pedido, { tituloFinal: 'Empreendimento São Bernardo' });
+    assert.equal(ap.imagensCopiadas.length, 1);
+    assert.equal(ap.temTextoBook, true);
+    assert.equal(ap.driveCriativo.driveFolderId, 'fld_sb_123');
+    assert.equal(fs.existsSync(path.join(projDir, 'book-conteudo.txt')), true);
+    assert.equal(fs.existsSync(path.join(projDir, 'materiais', ap.imagensCopiadas[0])), true);
+
+    // Remocao de imagem individual
+    const imgId = r2.data.imagens[0].id;
+    let stDel = 0; let dataDel = null;
+    const uDel = new URL(`http://localhost/api/fabrica/anexos/${loteId}/item/${imgId}`);
+    await fab.rotas({ method: 'DELETE' }, {}, uDel.pathname, uDel, { json: (_r, s, d) => { stDel = s; dataDel = d; }, lerCorpo: async () => '{}' });
+    assert.equal(stDel, 200);
+    assert.equal(dataDel.imagens.length, 0);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('6. ditado por voz universal (ditado.js/css) e upload de book estao plugados no index.html', () => {
+  const html = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
+  const ditJs = fs.readFileSync(path.join(PUBLICO, 'ditado.js'), 'utf8');
+  const ditCss = fs.readFileSync(path.join(PUBLICO, 'ditado.css'), 'utf8');
+  assert.match(html, /href="\/ditado\.css"/);
+  assert.match(html, /src="\/ditado\.js"/);
+  assert.match(html, /id="k-book-btn"/);
+  assert.match(ditJs, /SpeechRecognition/);
+  assert.match(ditJs, /pt-BR/);
+  assert.match(ditJs, /MutationObserver/);
+  assert.match(ditCss, /\.dt-mic\.ouvindo/);
 });

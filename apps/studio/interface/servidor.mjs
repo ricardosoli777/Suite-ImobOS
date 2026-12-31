@@ -190,6 +190,7 @@ const fabrica = criarFabrica({
   visuais: () => visuais(),
   slug: (t) => slug(t),
   lerBiblioteca,
+  obterGDrive: () => gdrive,
   log: (...a) => console.log(...a),
 });
 const cenasUsuario = criarCenasUsuario({ RAIZ, enviarArquivo: (...a) => enviarArquivo(...a), log: (...a) => console.log(...a) }); // menu Cenas (cenas\)
@@ -1812,6 +1813,13 @@ const servidor = http.createServer(async (req, res) => {
       noPedido(pedido, dados.marca !== undefined ? String(dados.marca) : (await import('../motor/marca.mjs')).marcaPadrao()?.id, { FONTE_PADRAO });
       // perfil de canal escolhido no formulário: grava no pedido e copia os arquivos fixos (webcam do canal, mascote, logo...)
       if (dados.perfilCanal) aplicarNoPedido(pedido, String(dados.perfilCanal), pasta, { temWebcam: !!dados.webcam });
+      if (dados.anexosLoteId) {
+        const resAn = await fabrica.aplicarAnexosAoProjeto(String(dados.anexosLoteId), pasta, pedido, { tituloFinal: pedido.titulo });
+        if (resAn) {
+          pedido.temBookTexto = Boolean(resAn.temTextoBook);
+          if (resAn.driveCriativo) pedido.driveCriativo = resAn.driveCriativo;
+        }
+      }
       await fsp.writeFile(path.join(pasta, 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
       await fsp.writeFile(path.join(pasta, 'roteiro.txt'), pedido.roteiro, 'utf8');
       return json(res, 201, { id, pasta: `projetos\\video-${id}`, arquivos: arquivos.map((a) => ({ ...a, chegou: retomada && chegou(pasta, a) })) });

@@ -21,6 +21,10 @@ RUN npm ci --no-audit --no-fund \
 RUN npm install -g --no-audit --no-fund @google/gemini-cli@0.74.1 \
     && gemini --version
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
 RUN ln -sf /app/fontes/montserrat-900.ttf /app/fontes/ariblk.ttf \
@@ -32,7 +36,7 @@ RUN ln -sf /app/fontes/montserrat-900.ttf /app/fontes/ariblk.ttf \
 
 RUN addgroup --system --gid 1001 studio \
     && adduser --system --uid 1001 --gid 1001 studio \
-    && mkdir -p /app/projetos /app/modelos-voz /data/app-data/auth /data/app-data/youtube /data/app-data/home \
+    && mkdir -p /app/projetos /app/modelos-voz /data/app-data/auth /data/app-data/youtube /data/app-data/home /data/app-data/fabrica-anexos \
     && chown -R studio:studio /app /data /ms-playwright
 
 USER studio

@@ -25,6 +25,11 @@ const MIME_POR_EXT = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.md': 'text/markdown; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
 };
 
 export const CONFIG_DRIVE_PADRAO = {
@@ -32,6 +37,7 @@ export const CONFIG_DRIVE_PADRAO = {
   pastaRaiz: 'imobOS Studio',
   pastaVideos: 'Vídeos',
   pastaCarrosseis: 'Carrosséis',
+  pastaCriativos: 'Criativos',
   organizarPorEstilo: true,
   enviarRoteiroELegenda: true,
   limparLocalAposDias: 14, // 0 = desativado; remove apenas mídia pesada local após backup confirmado no Drive
@@ -98,6 +104,21 @@ export function resolverDestinoDrive(ped = {}, tipoMidia = 'video', cfg = {}) {
   const c = { ...CONFIG_DRIVE_PADRAO, ...(cfg || {}) };
   const raiz = limparNomePasta(c.pastaRaiz, 'imobOS Studio');
   const normTipo = tipoMidia === 'carrossel' ? 'carrossel' : 'video';
+
+  const dc = ped?.fabrica?.driveCriativo || ped?.driveCriativo || null;
+  if (dc && (dc.pastaNome || dc.driveFolderId)) {
+    const pastaCri = limparNomePasta(c.pastaCriativos, 'Criativos');
+    const nomePasta = limparNomePasta(dc.pastaNome || ped?.titulo || ped?.id || 'Criativo', 'Criativo');
+    const estiloCri = normTipo === 'video'
+      ? limparNomePasta(ped?.fabrica?.meuEstiloNome || ped?.fabrica?.formatoNome || ped?.estilo || 'Geral', 'Geral')
+      : null;
+    return {
+      tipoMidia: normTipo,
+      estilo: estiloCri,
+      caminho: [raiz, pastaCri, nomePasta],
+      driveFolderId: String(dc.driveFolderId || ''),
+    };
+  }
 
   if (normTipo === 'carrossel') {
     const pastaCar = limparNomePasta(c.pastaCarrosseis, 'Carrosséis');
@@ -232,6 +253,7 @@ export function criarGDrive({
       pastaRaiz: limparNomePasta(raw?.pastaRaiz, CONFIG_DRIVE_PADRAO.pastaRaiz),
       pastaVideos: limparNomePasta(raw?.pastaVideos, CONFIG_DRIVE_PADRAO.pastaVideos),
       pastaCarrosseis: limparNomePasta(raw?.pastaCarrosseis, CONFIG_DRIVE_PADRAO.pastaCarrosseis),
+      pastaCriativos: limparNomePasta(raw?.pastaCriativos, CONFIG_DRIVE_PADRAO.pastaCriativos),
       folderCache: raw?.folderCache && typeof raw.folderCache === 'object' ? raw.folderCache : {},
     };
   }
@@ -436,23 +458,44 @@ export function criarGDrive({
     const agoraIso = new Date().toISOString();
     try {
       const accessToken = await obterAccessToken();
-      let pastaRes;
-      try {
-        pastaRes = await garantirCaminho(accessToken, destino.caminho, cfg);
-      } catch (e) {
-        if (e.status === 404) {
-          cfg.folderCache = {};
-          gravarConfig(cfg);
+      let pastaRes = destino.driveFolderId
+        ? {
+          folderId: destino.driveFolderId,
+          webViewLink: `https://drive.google.com/drive/folders/${destino.driveFolderId}`,
+        }
+        : null;
+      if (!pastaRes) {
+        try {
           pastaRes = await garantirCaminho(accessToken, destino.caminho, cfg);
-        } else {
-          throw e;
+        } catch (e) {
+          if (e.status === 404) {
+            cfg.folderCache = {};
+            gravarConfig(cfg);
+            pastaRes = await garantirCaminho(accessToken, destino.caminho, cfg);
+          } else {
+            throw e;
+          }
         }
       }
 
       const enviados = [];
+      let tentouRecriarPasta = false;
       for (const arq of coleta.arquivos) {
-        const up = await enviarArquivoResumable(accessToken, { ...arq, parentId: pastaRes.folderId });
-        enviados.push(up.name);
+        try {
+          const up = await enviarArquivoResumable(accessToken, { ...arq, parentId: pastaRes.folderId });
+          enviados.push(up.name);
+        } catch (e) {
+          if (e.status === 404 && !tentouRecriarPasta) {
+            tentouRecriarPasta = true;
+            cfg.folderCache = {};
+            gravarConfig(cfg);
+            pastaRes = await garantirCaminho(accessToken, destino.caminho, cfg);
+            const up = await enviarArquivoResumable(accessToken, { ...arq, parentId: pastaRes.folderId });
+            enviados.push(up.name);
+          } else {
+            throw e;
+          }
+        }
       }
 
       const reg = {
@@ -852,9 +895,82 @@ export function criarGDrive({
     }
   }
 
+  async function enviarMateriaisCriativo({ nomeCriativo, driveFolderId = '', arquivos = [] } = {}) {
+    if (!(await estaConectado())) {
+      return { ok: false, conectado: false, motivo: 'Google Drive não conectado.' };
+    }
+    const cfg = lerConfig();
+    const nomeLimpo = limparNomePasta(nomeCriativo, 'Criativo');
+    const caminhoCriativo = [cfg.pastaRaiz, cfg.pastaCriativos || 'Criativos', nomeLimpo];
+    const accessToken = await obterAccessToken();
+
+    let pastaCriativo = driveFolderId
+      ? {
+        folderId: String(driveFolderId),
+        webViewLink: `https://drive.google.com/drive/folders/${driveFolderId}`,
+      }
+      : null;
+
+    if (!pastaCriativo) {
+      try {
+        pastaCriativo = await garantirCaminho(accessToken, caminhoCriativo, cfg);
+      } catch (e) {
+        if (e.status === 404) {
+          cfg.folderCache = {};
+          gravarConfig(cfg);
+          pastaCriativo = await garantirCaminho(accessToken, caminhoCriativo, cfg);
+        } else {
+          throw e;
+        }
+      }
+    }
+
+    let materiaisFolderId;
+    try {
+      materiaisFolderId = await garantirPasta(accessToken, 'Materiais', pastaCriativo.folderId, cfg);
+    } catch (e) {
+      if (e.status === 404) {
+        cfg.folderCache = {};
+        gravarConfig(cfg);
+        pastaCriativo = await garantirCaminho(accessToken, caminhoCriativo, cfg);
+        materiaisFolderId = await garantirPasta(accessToken, 'Materiais', pastaCriativo.folderId, cfg);
+      } else {
+        throw e;
+      }
+    }
+
+    const enviados = [];
+    for (const arq of (Array.isArray(arquivos) ? arquivos : [])) {
+      if (!arq || !arq.nome) continue;
+      if (arq.textoConteudo === undefined && (!arq.filePath || !fs.existsSync(arq.filePath))) continue;
+      const ext = path.extname(arq.nome).toLowerCase();
+      const mimeType = arq.mimeType || MIME_POR_EXT[ext] || 'application/octet-stream';
+      const up = await enviarArquivoResumable(accessToken, {
+        ...arq,
+        mimeType,
+        parentId: materiaisFolderId,
+      });
+      enviados.push(up.name);
+    }
+
+    log(`[gdrive] materiais criativo "${nomeLimpo}" -> ${caminhoCriativo.join(' / ')}/Materiais (${enviados.length} arquivo(s))`);
+    return {
+      ok: true,
+      conectado: true,
+      pastaNome: nomeLimpo,
+      pastaDestino: caminhoCriativo.join(' / '),
+      driveFolderId: pastaCriativo.folderId,
+      driveFolderUrl: pastaCriativo.webViewLink,
+      materiaisFolderId,
+      arquivosEnviados: enviados,
+    };
+  }
+
   return {
     rotas,
     concluirLogin,
+    estaConectado,
+    enviarMateriaisCriativo,
     sincronizarProjeto,
     sincronizarTodosProntos,
     aoTerminarProjeto,

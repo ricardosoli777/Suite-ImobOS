@@ -49,6 +49,18 @@ const FC = (() => {
     msgTipo: '',
   };
 
+  const anexos = {
+    loteId: '',
+    nomeCriativo: '',
+    arquivos: [],
+    imagens: [],
+    textoTotalChars: 0,
+    drive: null,
+    enviando: false,
+    status: '',
+    erro: '',
+  };
+
   const filtros = {
     q: '',
     meusLinha: '',
@@ -81,6 +93,7 @@ const FC = (() => {
 
   function parar() {
     pararAudio();
+    if (window.DITADO?.parar) window.DITADO.parar();
     modalAberto = false;
     lightbox = null;
     const portal = document.querySelector('#fc-overlays');
@@ -215,6 +228,137 @@ const FC = (() => {
     </div>`;
   }
 
+  function aplicarDadosAnexos(d) {
+    if (!d) return;
+    anexos.loteId = d.loteId || anexos.loteId;
+    anexos.nomeCriativo = d.nomeCriativo || anexos.nomeCriativo;
+    anexos.arquivos = Array.isArray(d.arquivos) ? d.arquivos : [];
+    anexos.imagens = Array.isArray(d.imagens) ? d.imagens : [];
+    anexos.textoTotalChars = Number(d.textoTotalChars || 0);
+    anexos.drive = d.drive || null;
+    if (!briefing.tema.trim() && anexos.nomeCriativo) {
+      briefing.tema = anexos.nomeCriativo;
+    }
+  }
+
+  async function limparAnexos(apagarServidor = true) {
+    const lid = anexos.loteId;
+    anexos.loteId = '';
+    anexos.nomeCriativo = '';
+    anexos.arquivos = [];
+    anexos.imagens = [];
+    anexos.textoTotalChars = 0;
+    anexos.drive = null;
+    anexos.status = '';
+    anexos.erro = '';
+    if (apagarServidor && lid) {
+      await fetch(`/api/fabrica/anexos/${encodeURIComponent(lid)}`, { method: 'DELETE' }).catch(() => {});
+    }
+    desenharOverlays();
+  }
+
+  async function enviarAnexos(fileList) {
+    const lista = [...(fileList || [])].filter(Boolean);
+    if (!lista.length || anexos.enviando) return;
+    anexos.enviando = true;
+    anexos.erro = '';
+    for (let i = 0; i < lista.length; i++) {
+      const file = lista[i];
+      anexos.status = `Enviando e extraindo ${i + 1}/${lista.length}: ${file.name}…`;
+      desenharOverlays();
+      const qs = new URLSearchParams({ nome: file.name });
+      if (anexos.loteId) qs.set('loteId', anexos.loteId);
+      const cri = briefing.tema.trim() || anexos.nomeCriativo || '';
+      if (cri) qs.set('criativo', cri);
+      try {
+        const r = await fetch(`/api/fabrica/anexos/upload?${qs.toString()}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.erro || `Erro HTTP ${r.status}`);
+        aplicarDadosAnexos(d);
+      } catch (e) {
+        anexos.erro = e.message;
+      }
+    }
+    anexos.enviando = false;
+    anexos.status = anexos.erro ? '' : `${anexos.arquivos.length} arquivo(s) · ${anexos.imagens.length} imagem(ns) pronta(s)${anexos.textoTotalChars ? ` · ${anexos.textoTotalChars.toLocaleString('pt-BR')} caracteres extraídos` : ''}`;
+    desenharOverlays();
+  }
+
+  async function removerItemAnexo(itemId) {
+    if (!anexos.loteId || !itemId) return;
+    try {
+      const d = await apiJson(`/api/fabrica/anexos/${encodeURIComponent(anexos.loteId)}/item/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
+      aplicarDadosAnexos(d);
+      anexos.status = anexos.arquivos.length || anexos.imagens.length
+        ? `${anexos.arquivos.length} arquivo(s) · ${anexos.imagens.length} imagem(ns)`
+        : '';
+    } catch (e) {
+      anexos.erro = e.message;
+    }
+    desenharOverlays();
+  }
+
+  function htmlBlocoAnexos() {
+    const driveHtml = anexos.drive?.driveFolderUrl
+      ? `<a class="fc-anexo-drive ok" href="${txt(anexos.drive.driveFolderUrl)}" target="_blank" rel="noopener noreferrer">📁 Pasta no Drive: ${txt(anexos.drive.pastaDestino || anexos.drive.pastaNome)} ↗</a>`
+      : (anexos.drive?.erro
+        ? `<div class="fc-anexo-drive aviso">⚠ Drive: ${txt(anexos.drive.erro)} (arquivos salvos no Studio)</div>`
+        : (anexos.drive?.conectado === false
+          ? `<div class="fc-anexo-drive">Google Drive desconectado — arquivos salvos apenas neste criativo.</div>`
+          : ''));
+
+    const docs = anexos.arquivos.filter((a) => a.tipo !== 'imagem');
+    const docsHtml = docs.length
+      ? `<div class="fc-anexo-docs">${docs.map((a) => `
+          <div class="fc-anexo-doc">
+            <div class="fc-anexo-doc-topo">
+              <span><b>📄 ${txt(a.nome)}</b> · ${a.paginas ? `${a.paginas} pág. · ` : ''}${a.charsTexto ? `${a.charsTexto.toLocaleString('pt-BR')} chars` : 'sem texto'}</span>
+              <button type="button" class="fc-anexo-rm" data-fc-anexo-rm="${txt(a.id)}" title="Remover documento">×</button>
+            </div>
+            ${a.aviso ? `<div class="dica" style="margin:2px 0 0;color:#fbbf24">${txt(a.aviso)}</div>` : ''}
+            ${a.previaTexto ? `<details class="fc-detalhes" style="border-top:0;padding-top:4px"><summary>Ver trecho extraído</summary><pre class="fc-prompt-pre" style="margin-top:4px">${txt(a.previaTexto)}</pre></details>` : ''}
+          </div>`).join('')}</div>`
+      : '';
+
+    const thumbsHtml = anexos.imagens.length
+      ? `<div class="fc-anexo-thumbs">${anexos.imagens.map((im) => `
+          <div class="fc-anexo-thumb">
+            <img src="${txt(im.url)}" alt="${txt(im.nomeOriginal)}" loading="lazy" data-fc-anexo-zoom="${txt(im.url)}">
+            <button type="button" class="fc-anexo-rm" data-fc-anexo-rm="${txt(im.id)}" title="Remover imagem">×</button>
+            <small>${txt(im.pagina ? `Pág. ${im.pagina}` : im.nomeOriginal.slice(0, 14))}</small>
+          </div>`).join('')}</div>`
+      : '';
+
+    return `<div class="fc-campo-bloco">
+      <label>Book do imóvel, imagens e documentos <span class="dica" style="font-weight:400">(específico deste criativo + pasta dedicada no Drive)</span></label>
+      <div class="fc-upload-box" id="fc-upload-drop">
+        <input type="file" id="fc-anexo-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.md,.csv,.json,.docx" hidden>
+        <div class="fc-upload-acoes">
+          <button type="button" class="botao fantasma" id="fc-btn-upload" ${anexos.enviando ? 'disabled' : ''}>${anexos.enviando ? '<span class="girando"></span> Enviando e extraindo…' : '📤 Subir book (PDF), imagens ou documento'}</button>
+          ${(anexos.arquivos.length || anexos.imagens.length) ? '<button type="button" class="botao fantasma" id="fc-btn-limpar-anexos">Limpar anexos</button>' : ''}
+        </div>
+        <small class="dica" style="margin:0">Arraste aqui ou clique · PDF, DOCX, TXT, MD, CSV, JPG, PNG, WEBP. O texto e as fotos alimentam o roteiro, o vídeo e o carrossel.</small>
+        ${anexos.status ? `<div class="fc-msg ok" style="min-height:0">${txt(anexos.status)}</div>` : ''}
+        ${anexos.erro ? `<div class="fc-msg erro" style="min-height:0">${txt(anexos.erro)}</div>` : ''}
+        ${driveHtml}
+      </div>
+      ${docsHtml}
+      ${thumbsHtml}
+    </div>`;
+  }
+
+  function htmlResumoAnexosP2() {
+    if (!anexos.arquivos.length && !anexos.imagens.length) return '';
+    const linkDrive = anexos.drive?.driveFolderUrl
+      ? ` · <a href="${txt(anexos.drive.driveFolderUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--verde)">Abrir pasta no Drive ↗</a>`
+      : '';
+    return `<div class="fc-anexo-drive ok">📎 ${anexos.imagens.length} imagem(ns) e ${anexos.arquivos.filter((a) => a.tipo !== 'imagem').length} documento(s) anexados a este criativo${linkDrive}</div>`;
+  }
+
   function htmlModal() {
     if (!modalAberto) return '';
     const pills = pillsArray();
@@ -230,10 +374,11 @@ const FC = (() => {
         <label for="fc-tema">Tema / Oferta / Empreendimento *</label>
         <textarea class="campo" id="fc-tema" placeholder="Ex.: Lançamento de apartamentos 2 quartos com varanda gourmet perto do metrô">${txt(briefing.tema)}</textarea>
       </div>
+      ${htmlBlocoAnexos()}
       <div class="fc-form-linha">
         <div class="fc-campo-bloco">
           <label for="fc-publico">Público-alvo</label>
-          <input class="campo" id="fc-publico" placeholder="Ex.: Casais 28–42 anos" value="${txt(briefing.publico)}">
+          <input class="campo" id="fc-publico" data-ditado="1" placeholder="Ex.: Casais 28–42 anos" value="${txt(briefing.publico)}">
         </div>
         <div class="fc-campo-bloco">
           <label for="fc-funil">Estágio do funil</label>
@@ -267,11 +412,11 @@ const FC = (() => {
       <div class="fc-form-linha">
         <div class="fc-campo-bloco">
           <label for="fc-chamada">CTA desejada</label>
-          <input class="campo" id="fc-chamada" placeholder="Ex.: Comente VISITA ou Saiba mais" value="${txt(briefing.chamada)}">
+          <input class="campo" id="fc-chamada" data-ditado="1" placeholder="Ex.: Comente VISITA ou Saiba mais" value="${txt(briefing.chamada)}">
         </div>
         <div class="fc-campo-bloco">
           <label for="fc-obs">Observações / Restrições</label>
-          <input class="campo" id="fc-obs" placeholder="Ex.: Sem citar preço, foco no lazer" value="${txt(briefing.observacoes)}">
+          <input class="campo" id="fc-obs" data-ditado="1" placeholder="Ex.: Sem citar preço, foco no lazer" value="${txt(briefing.observacoes)}">
         </div>
       </div>`;
 
@@ -297,9 +442,10 @@ const FC = (() => {
     }
 
     const corpoPasso2 = `
+      ${htmlResumoAnexosP2()}
       <div class="fc-campo-bloco">
         <label for="fc-res-titulo">Título do projeto</label>
-        <input class="campo" id="fc-res-titulo" value="${txt(resultado.titulo)}" placeholder="Ex.: Lançamento Vista Verde">
+        <input class="campo" id="fc-res-titulo" data-ditado="1" value="${txt(resultado.titulo)}" placeholder="Ex.: Lançamento Vista Verde">
       </div>
       <div class="fc-chips" style="margin-bottom:2px">
         ${abasRev.map(([id, rot]) => `<button type="button" class="fc-chip ${abaRev === id ? 'sel' : ''}" data-fc-rev="${id}">${rot}</button>`).join('')}
@@ -631,19 +777,44 @@ const FC = (() => {
   function ligarEventosModal(portal) {
     const bg = portal.querySelector('#fc-modal-bg');
     if (!bg) return;
-    const fechar = () => { modalAberto = false; desenharOverlays(); };
+    const fechar = () => { if (window.DITADO?.parar) window.DITADO.parar(); modalAberto = false; desenharOverlays(); };
     bg.addEventListener('click', (e) => { if (e.target === bg) fechar(); });
     portal.querySelector('#fc-modal-fechar')?.addEventListener('click', fechar);
     portal.querySelector('#fc-modal-voltar-vitrine')?.addEventListener('click', fechar);
     portal.querySelector('#fc-ver-lista')?.addEventListener('click', () => {
+      if (window.DITADO?.parar) window.DITADO.parar();
       modalAberto = false;
       desenharOverlays();
       if (typeof irPara === 'function') irPara('lista');
     });
-    portal.querySelector('#fc-ir-p1')?.addEventListener('click', () => { modalPasso = 1; desenharOverlays(); focarModal(); });
-    portal.querySelector('#fc-ir-p2')?.addEventListener('click', () => { modalPasso = 2; desenharOverlays(); focarModal(); });
-    portal.querySelector('#fc-modal-editar-brief')?.addEventListener('click', () => { modalPasso = 1; desenharOverlays(); focarModal(); });
-    portal.querySelectorAll('[data-fc-rev]').forEach((b) => { b.onclick = () => { abaRev = b.dataset.fcRev; desenharOverlays(); }; });
+    portal.querySelector('#fc-ir-p1')?.addEventListener('click', () => { if (window.DITADO?.parar) window.DITADO.parar(); modalPasso = 1; desenharOverlays(); focarModal(); });
+    portal.querySelector('#fc-ir-p2')?.addEventListener('click', () => { if (window.DITADO?.parar) window.DITADO.parar(); modalPasso = 2; desenharOverlays(); focarModal(); });
+    portal.querySelector('#fc-modal-editar-brief')?.addEventListener('click', () => { if (window.DITADO?.parar) window.DITADO.parar(); modalPasso = 1; desenharOverlays(); focarModal(); });
+    portal.querySelectorAll('[data-fc-rev]').forEach((b) => { b.onclick = () => { if (window.DITADO?.parar) window.DITADO.parar(); abaRev = b.dataset.fcRev; desenharOverlays(); }; });
+
+    const drop = portal.querySelector('#fc-upload-drop');
+    const fileInp = portal.querySelector('#fc-anexo-input');
+    portal.querySelector('#fc-btn-upload')?.addEventListener('click', (e) => { e.stopPropagation(); fileInp?.click(); });
+    portal.querySelector('#fc-btn-limpar-anexos')?.addEventListener('click', (e) => { e.stopPropagation(); limparAnexos(true); });
+    fileInp?.addEventListener('change', (e) => {
+      if (e.target.files?.length) enviarAnexos(e.target.files);
+      e.target.value = '';
+    });
+    if (drop) {
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('por-cima'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('por-cima'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('por-cima');
+        if (e.dataTransfer?.files?.length) enviarAnexos(e.dataTransfer.files);
+      });
+    }
+    portal.querySelectorAll('[data-fc-anexo-rm]').forEach((b) => {
+      b.onclick = (e) => { e.stopPropagation(); removerItemAnexo(b.dataset.fcAnexoRm); };
+    });
+    portal.querySelectorAll('[data-fc-anexo-zoom]').forEach((img) => {
+      img.onclick = (e) => { e.stopPropagation(); lightbox = { src: img.dataset.fcAnexoZoom, alt: img.alt || 'Anexo' }; desenharOverlays(); };
+    });
 
     const bind = (sel, obj, key, fn) => {
       const el = portal.querySelector(sel);
@@ -675,8 +846,8 @@ const FC = (() => {
     });
 
     portal.querySelector('#fc-gerar')?.addEventListener('click', async () => {
-      if (!briefing.tema.trim()) {
-        resultado.msg = 'Escreva o tema, oferta ou empreendimento.';
+      if (!briefing.tema.trim() && !anexos.loteId) {
+        resultado.msg = 'Escreva o tema, oferta ou empreendimento (ou envie o book do imóvel).';
         resultado.msgTipo = 'erro';
         desenharOverlays(); return;
       }
@@ -688,7 +859,7 @@ const FC = (() => {
         const d = await apiJson('/api/fabrica/gerar', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ briefing, selecao: selecaoPayload() }),
+          body: JSON.stringify({ briefing, selecao: selecaoPayload(), anexosLoteId: anexos.loteId || '' }),
         });
         const s = d.secoes || {};
         resultado.titulo = s.titulo || briefing.tema.slice(0, 60);
@@ -734,10 +905,13 @@ const FC = (() => {
             copyMetaAds: resultado.copyMetaAds,
             briefing,
             selecao: selecaoPayload(),
+            anexosLoteId: anexos.loteId || '',
             iniciar: true,
           }),
         });
-        resultado.msg = `${(d.criados || []).length} projeto(s) na fila! Veja em "Meus vídeos".`;
+        const criados = d.criados || [];
+        const pastaDrive = criados.find((c) => c.driveCriativo?.driveFolderUrl)?.driveCriativo;
+        resultado.msg = `${criados.length} projeto(s) na fila!${pastaDrive ? ` Pasta criada no Drive: ${pastaDrive.pastaDestino}.` : ''} Veja em "Meus vídeos".`;
         resultado.msgTipo = 'ok';
         if (typeof carregarLista === 'function') carregarLista();
       } catch (e) {
@@ -767,6 +941,7 @@ const FC = (() => {
     });
     portal.querySelector('#fc-lightbox')?.addEventListener('click', () => { lightbox = null; desenharOverlays(); });
     ligarEventosModal(portal);
+    if (window.DITADO?.atualizar) window.DITADO.atualizar(portal);
   }
 
   function atualizarSelecaoVisual() {

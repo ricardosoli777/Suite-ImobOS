@@ -1,0 +1,78 @@
+/* imobOS Studio — Ditado por voz universal (Web Speech API pt-BR) */
+.dt-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.dt-wrap > textarea.dt-campo,
+.dt-wrap > input.dt-campo {
+  width: 100%;
+  padding-right: 46px !important;
+}
+
+.dt-mic {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--linha, rgba(255, 255, 255, .16));
+  background: color-mix(in srgb, var(--painel, #211c19) 92%, transparent);
+  color: var(--texto-2, #b8afa8);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color .15s, color .15s, background .15s, box-shadow .15s;
+}
+
+.dt-wrap--input > .dt-mic {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dt-mic svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dt-mic:hover {
+  border-color: var(--imobos-primary, var(--verde, #ff9a63));
+  color: var(--texto, #faf7f5);
+}
+
+.dt-mic.ouvindo {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, .2);
+  color: #fca5a5;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, .22);
+  animation: dt-pulso 1.2s ease-in-out infinite;
+}
+
+.dt-status {
+  position: absolute;
+  right: 44px;
+  top: 10px;
+  z-index: 4;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, .18);
+  border: 1px solid rgba(239, 68, 68, .45);
+  color: #fecaca;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.dt-wrap--input > .dt-status {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@keyframes dt-pulso {
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, .08); }
+}

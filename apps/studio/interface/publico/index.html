@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/instagram.css">
 <link rel="stylesheet" href="/radar.css">
 <link rel="stylesheet" href="/gdrive.css">
+<link rel="stylesheet" href="/ditado.css">
 <link rel="stylesheet" href="/programa.css">
 <link rel="stylesheet" href="/inicio.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1607,7 +1608,7 @@ JOÃO: ___">+ Falas de personagens</button>
         <div class="bloco">
           <h2><span class="num">1</span> Nome</h2>
           <p class="dica">Vira o nome da pasta do projeto.</p>
-          <input class="campo" id="k-titulo" placeholder="Ex.: 3 erros do Imposto de Renda" maxlength="80" autocomplete="off">
+          <input class="campo" id="k-titulo" data-ditado="1" placeholder="Ex.: 3 erros do Imposto de Renda" maxlength="80" autocomplete="off">
           <div class="previa-pasta" id="k-pasta">Pasta: <span class="raiz-proj"></span><b>video-…</b></div>
         </div>
         <div class="bloco">
@@ -1636,6 +1637,17 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
             <button class="chip" data-txt="- Frase de impacto: &quot;___&quot;">+ Citação</button>
             <button class="chip" data-txt="- Imagem: materiais/___.png com o texto ___">+ Usar meu material</button>
           </div>
+          <div class="fc-upload-box" id="k-book-box" style="margin-top:12px">
+            <input type="file" id="k-book-input" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.jpg,.jpeg,.png,.webp" hidden>
+            <div class="fc-upload-acoes">
+              <button type="button" class="botao fantasma" id="k-book-btn">📚 Subir book (PDF/DOCX) + criar pasta no Drive</button>
+              <button type="button" class="botao fantasma escondido" id="k-book-limpar">Limpar book</button>
+            </div>
+            <small class="dica" style="margin:0">Extrai texto descritivo e páginas/fotos do imóvel direto para os slides deste carrossel e organiza na pasta dedicada no Google Drive.</small>
+            <div id="k-book-status" class="dica" style="margin:0"></div>
+            <div id="k-book-drive"></div>
+            <div id="k-book-thumbs" class="fc-anexo-thumbs"></div>
+          </div>
         </div>
       <button class="mais-opcoes" type="button" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
@@ -1660,7 +1672,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="atalhos unico" id="k-slides" style="margin-top:0"><button class="chip sel" data-v="auto">Auto</button><button class="chip" data-v="5">5</button><button class="chip" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
           <div class="linha-2">
             <div><div class="rotulo">Seu @ (aparece nos slides)</div><input class="campo" id="k-perfil" maxlength="40" placeholder="@seuperfil"></div>
-            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = o {IA} escolhe"></div>
+            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" data-ditado="1" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = o {IA} escolhe"></div>
           </div>
         </div>
         <div class="bloco so-mais">
@@ -6258,6 +6270,7 @@ fetch('/api/info').then(r => r.json()).then(d => {
 <script src="/instagram.js"></script>
 <script src="/radar.js"></script>
 <script src="/gdrive.js"></script>
+<script src="/ditado.js"></script>
 <script>
 (() => {
   const h = (location.hash || '').replace(/^#/, '').toLowerCase();
