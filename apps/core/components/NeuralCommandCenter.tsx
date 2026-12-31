@@ -235,8 +235,8 @@ export function NeuralCommandCenter() {
       cur.mouthRound = st === "speaking" ? (Math.sin(now * 0.0085) * 0.5 + 0.5) * cur.jawOpen : 0;
 
       if (auraRef.current) {
-        auraRef.current.style.transform = `scale(${(1 + cur.level * 0.12).toFixed(3)})`;
-        auraRef.current.style.opacity = String((0.22 + cur.level * 0.18).toFixed(3));
+        auraRef.current.style.transform = `scale(${(1 + cur.level * 0.14).toFixed(3)})`;
+        auraRef.current.style.opacity = String((0.42 + cur.level * 0.42).toFixed(3));
       }
     };
     raf = requestAnimationFrame(tick);
@@ -1293,6 +1293,7 @@ export function NeuralCommandCenter() {
 
       <section className="neural-stage" aria-label="Mobo — assistente neural de voz">
         <div className="neural-viewport">
+          <div className="neural-halo" aria-hidden="true" />
           <div ref={auraRef} className="neural-aura" aria-hidden="true" />
           <NeuralHeadCanvas
             telemetryRef={telemetryRef}

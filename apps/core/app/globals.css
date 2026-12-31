@@ -1776,8 +1776,8 @@ html[data-imobos-adapter="core"] body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 42% 46% at 50% 42%, rgba(23, 18, 15, 0.56) 0%, rgba(23, 18, 15, 0.18) 58%, rgba(23, 18, 15, 0.58) 100%),
-    linear-gradient(180deg, rgba(23, 18, 15, 0.52) 0%, rgba(23, 18, 15, 0.12) 36%, rgba(23, 18, 15, 0.24) 66%, rgba(23, 18, 15, 0.82) 100%);
+    radial-gradient(ellipse 42% 46% at 50% 42%, rgba(23, 18, 15, 0.36) 0%, rgba(23, 18, 15, 0.14) 58%, rgba(23, 18, 15, 0.56) 100%),
+    linear-gradient(180deg, rgba(23, 18, 15, 0.50) 0%, rgba(23, 18, 15, 0.10) 36%, rgba(23, 18, 15, 0.22) 66%, rgba(23, 18, 15, 0.82) 100%);
 }
 
 .neural-header {
@@ -2009,19 +2009,54 @@ html[data-imobos-adapter="core"] body {
   justify-content: center;
 }
 
+.neural-halo {
+  position: absolute;
+  inset: -6% 4%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 52% 58% at 50% 48%,
+    rgba(255, 241, 226, 0.22) 0%,
+    rgba(255, 168, 112, 0.16) 30%,
+    rgba(206, 218, 240, 0.08) 54%,
+    transparent 76%
+  );
+  filter: blur(34px);
+  pointer-events: none;
+  z-index: 0;
+  animation: neural-float-glow 7s ease-in-out infinite;
+}
+
+@keyframes neural-float-glow {
+  0%, 100% {
+    transform: scale(0.96) translateY(0px);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.05) translateY(-6px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neural-halo {
+    animation: none;
+  }
+}
+
 .neural-aura {
   position: absolute;
-  inset: 8% 16%;
+  inset: 6% 14%;
   border-radius: 999px;
   background: radial-gradient(
     circle at 50% 48%,
-    rgba(255, 130, 62, 0.28),
-    rgba(255, 92, 32, 0.08) 44%,
-    transparent 72%
+    rgba(255, 146, 82, 0.36),
+    rgba(255, 108, 42, 0.14) 46%,
+    transparent 74%
   );
-  filter: blur(26px);
+  filter: blur(30px);
   pointer-events: none;
-  opacity: 0.42;
+  z-index: 0;
+  opacity: 0.46;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
