@@ -1,5 +1,10 @@
 /* VolktraEditor — banco de mídia livre (midia.js) */
-.bm-busca { display: grid; grid-template-columns: minmax(0, 1fr) 130px 170px auto; gap: 8px; align-items: center; }
+.bm-busca { display: grid; grid-template-columns: minmax(0, 1fr) 190px 120px 160px auto; gap: 8px; align-items: center; }
+.bm-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bm-cats:empty { display: none; }
+.bm-cat { border: 1px solid var(--linha); background: var(--fundo); color: var(--texto-2); border-radius: 999px; padding: 5px 12px; font-size: var(--letra-p); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.bm-cat:hover { border-color: var(--verde); color: var(--texto); }
+.bm-cat.sel { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 18%, var(--fundo)); color: var(--texto); font-weight: 600; }
 .bm-destino { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: var(--letra-p); color: var(--texto-2); }
 .bm-destino label { display: flex; gap: 8px; align-items: center; }
 .bm-destino select { max-width: 340px; }
@@ -8,7 +13,7 @@
 .bm-grade > .dica { grid-column: 1 / -1; margin: 0; }
 .bm-item { display: flex; flex-direction: column; border-radius: var(--canto-m); overflow: hidden; background: var(--fundo); border: 1px solid var(--linha); }
 .bm-img { position: relative; aspect-ratio: 4 / 3; background: #0a0a0a; }
-.bm-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bm-img img, .bm-img video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bm-banco, .bm-dur { position: absolute; top: 6px; padding: 2px 7px; border-radius: var(--canto-p); font-size: var(--letra-pp); font-weight: 700; background: rgba(0, 0, 0, .7); color: #fff; }
 .bm-banco { left: 6px; } .bm-dur { right: 6px; color: var(--verde); }
 .bm-info { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px 4px; font-size: var(--letra-p); color: var(--texto-2); min-width: 0; }

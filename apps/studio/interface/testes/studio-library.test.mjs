@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Writable } from 'node:stream';
 import { lerPacote, listarPacotes, cenaDePacote } from '../../motor/estilos.mjs';
-import { buscar, baixar } from '../../motor/midia.mjs';
+import { buscar, baixar, resumoAcervoBroll } from '../../motor/midia.mjs';
 import { criarMidia } from '../midia.mjs';
 
 const STUDIO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -56,6 +57,22 @@ test('2. Banco de mídia "acervo" busca B-rolls locais, copia com créditos e bl
     assert.equal(r.itens[0].banco, 'acervo');
     assert.equal(r.itens[0].autor, 'Maria Silva');
     assert.match(r.itens[0].previa, /^\/api\/midia\/acervo-thumb\/imoveis\//);
+    assert.match(r.itens[0].previaVideo, /^\/api\/midia\/acervo-video\/imoveis\//);
+
+    // Resumo do acervo com nomes amigáveis em pt-BR
+    const resumo = resumoAcervoBroll();
+    assert.equal(resumo.ativo, true);
+    assert.equal(resumo.total, 1);
+    assert.deepEqual(resumo.categorias, [{ id: 'imoveis', nome: 'Imóveis', qtd: 1 }]);
+
+    // Busca vazia com categoria no acervo local
+    const rVazio = await buscar({ texto: '', tipo: 'video', bancos: ['acervo'], categoria: 'imoveis' });
+    assert.equal(rVazio.itens.length, 1);
+    assert.equal(rVazio.itens[0].id, r.itens[0].id);
+
+    // Categoria inexistente não retorna itens de outra categoria
+    const rOutraCat = await buscar({ texto: '', tipo: 'video', bancos: ['acervo'], categoria: 'escritorio' });
+    assert.equal(rOutraCat.itens.length, 0);
 
     // Copia para materiais/ e anota creditos.txt
     const copied = await baixar(r.itens[0], projDir);
@@ -70,7 +87,7 @@ test('2. Banco de mídia "acervo" busca B-rolls locais, copia com créditos e bl
       /inválido|indisponível/i
     );
 
-    // API interface/midia.mjs não vaza caminhoLocal e serve thumbnail
+    // API interface/midia.mjs não vaza caminhoLocal e serve thumbnail + vídeo com Range
     const midiaApi = criarMidia({ pastaDoProjeto: () => projDir });
     const json = (res, status, data) => { res._status = status; res._data = data; };
 
@@ -78,17 +95,20 @@ test('2. Banco de mídia "acervo" busca B-rolls locais, copia com créditos e bl
     await midiaApi.rotas({ method: 'GET' }, resBancos, '/api/midia/bancos', { json, lerCorpo: async () => '{}' });
     const acervoBanco = resBancos._data.find((b) => b.id === 'acervo');
     assert.equal(acervoBanco.ligado, true);
+    assert.equal(acervoBanco.totalItens, 1);
+    assert.deepEqual(acervoBanco.categorias, [{ id: 'imoveis', nome: 'Imóveis', qtd: 1 }]);
 
     const resBusca = {};
     await midiaApi.rotas(
       { method: 'POST' },
       resBusca,
       '/api/midia/buscar',
-      { json, lerCorpo: async () => JSON.stringify({ texto: 'imoveis', tipo: 'video', bancos: ['acervo'] }) }
+      { json, lerCorpo: async () => JSON.stringify({ texto: '', tipo: 'video', bancos: ['acervo'], categoria: 'imoveis' }) }
     );
     assert.equal(resBusca._status, 200);
     assert.equal(resBusca._data.itens[0].caminhoLocal, undefined);
     assert.equal(resBusca._data.itens[0].url, undefined);
+    assert.match(resBusca._data.itens[0].previaVideo, /^\/api\/midia\/acervo-video\/imoveis\//);
 
     let thumbStatus = 0;
     let thumbBuf = null;
@@ -103,6 +123,39 @@ test('2. Banco de mídia "acervo" busca B-rolls locais, copia com créditos e bl
     );
     assert.equal(thumbStatus, 200);
     assert.ok(thumbBuf && thumbBuf.length === 4);
+
+    // Helper para stream de vídeo
+    const chamarVideo = async (rota, headers = {}) => {
+      let status = 0;
+      let respHeaders = {};
+      const chunks = [];
+      await new Promise((resolve, reject) => {
+        const res = new Writable({
+          write(chunk, _enc, cb) { chunks.push(Buffer.from(chunk)); cb(); },
+        });
+        res.writeHead = (s, h = {}) => { status = s; respHeaders = h; };
+        res.on('finish', resolve);
+        res.on('error', reject);
+        midiaApi.rotas({ method: 'GET', headers }, res, rota, { json, lerCorpo: async () => '{}' }).catch(reject);
+      });
+      return { status, headers: respHeaders, body: Buffer.concat(chunks) };
+    };
+
+    const vidFull = await chamarVideo('/api/midia/acervo-video/imoveis/apartamento-luxo-12345.mp4');
+    assert.equal(vidFull.status, 200);
+    assert.equal(vidFull.headers['Content-Type'], 'video/mp4');
+    assert.equal(vidFull.body.toString('utf8'), 'fake-mp4-data');
+
+    const vidRange = await chamarVideo('/api/midia/acervo-video/imoveis/apartamento-luxo-12345.mp4', { range: 'bytes=0-3' });
+    assert.equal(vidRange.status, 206);
+    assert.equal(vidRange.headers['Content-Range'], 'bytes 0-3/13');
+    assert.equal(vidRange.body.toString('utf8'), 'fake');
+
+    const vidBadRange = await chamarVideo('/api/midia/acervo-video/imoveis/apartamento-luxo-12345.mp4', { range: 'bytes=99-100' });
+    assert.equal(vidBadRange.status, 416);
+
+    const vidTraversal = await chamarVideo('/api/midia/acervo-video/../segredo.mp4');
+    assert.equal(vidTraversal.status, 404);
   } finally {
     if (prev === undefined) delete process.env.STUDIO_ACERVO_BROLL_DIR;
     else process.env.STUDIO_ACERVO_BROLL_DIR = prev;

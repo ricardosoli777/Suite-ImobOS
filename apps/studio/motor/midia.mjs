@@ -76,6 +76,44 @@ function lerCreditosAcervo(baseDir) {
   return map;
 }
 
+const ROTULOS_ACERVO = {
+  'celular-e-mensagens': 'Celular e mensagens',
+  'cidade-e-movimento': 'Cidade e movimento',
+  'contas-e-dinheiro': 'Contas e dinheiro',
+  'dinheiro-e-vendas': 'Dinheiro e vendas',
+  'escrita-e-papel': 'Escrita e papel',
+  escritorio: 'Escritório',
+  imoveis: 'Imóveis',
+  'pessoas-reagindo': 'Pessoas reagindo',
+  'tecnologia-e-telas': 'Tecnologia e telas',
+  'telefone-e-chamadas': 'Telefone e chamadas',
+};
+const rotuloCategoriaAcervo = (cat) => {
+  if (ROTULOS_ACERVO[cat]) return ROTULOS_ACERVO[cat];
+  const limpo = String(cat || '').replace(/[-_]+/g, ' ').trim();
+  return limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : cat;
+};
+
+export function resumoAcervoBroll() {
+  const baseDir = pastaAcervoBroll();
+  if (!baseDir || !fs.existsSync(baseDir)) return { ativo: false, total: 0, categorias: [] };
+  const categorias = [];
+  let total = 0;
+  let ents = [];
+  try { ents = fs.readdirSync(baseDir, { withFileTypes: true }); } catch { return { ativo: false, total: 0, categorias: [] }; }
+  for (const ent of ents) {
+    if (!ent.isDirectory() || ent.name.startsWith('.')) continue;
+    let qtd = 0;
+    try { qtd = fs.readdirSync(path.join(baseDir, ent.name)).filter((f) => /\.mp4$/i.test(f)).length; } catch { continue; }
+    if (qtd > 0) {
+      categorias.push({ id: ent.name, nome: rotuloCategoriaAcervo(ent.name), qtd });
+      total += qtd;
+    }
+  }
+  categorias.sort((a, b) => a.id.localeCompare(b.id));
+  return { ativo: true, total, categorias };
+}
+
 function listarAcervoBroll() {
   const baseDir = pastaAcervoBroll();
   if (!baseDir || !fs.existsSync(baseDir)) return [];
@@ -106,6 +144,7 @@ function listarAcervoBroll() {
         previa: fs.existsSync(thumbArq)
           ? `/api/midia/acervo-thumb/${encodeURIComponent(cat)}/${encodeURIComponent(stem + '.jpg')}`
           : '',
+        previaVideo: `/api/midia/acervo-video/${encodeURIComponent(cat)}/${encodeURIComponent(file)}`,
         url: `acervo://${cat}/${file}`,
         largura: 1080,
         altura: 1920,
@@ -114,7 +153,7 @@ function listarAcervoBroll() {
         pagina: cred.pagina || '',
         licenca: BANCOS.acervo.licenca,
         ext: 'mp4',
-        descricao: `${cat.replace(/-/g, ' ')} · ${legivel}`,
+        descricao: `${rotuloCategoriaAcervo(cat)} · ${legivel}`,
       });
     }
   }
@@ -163,12 +202,16 @@ function melhorVideo(arqs) {
 // ---------- cada banco → lista no mesmo formato ----------
 // { id, banco, tipo, previa, url, largura, altura, duracao, autor, autorUrl, pagina, licenca, ext }
 const BUSCAR = {
-  async acervo({ texto, tipo, qtd }) {
+  async acervo({ texto, tipo, qtd, categoria = '' }) {
     if (tipo !== 'video') return [];
-    const todos = listarAcervoBroll();
+    let todos = listarAcervoBroll();
+    if (!todos.length) return [];
+    const catFiltro = String(categoria || '').trim();
+    if (catFiltro) todos = todos.filter((it) => it.categoria === catFiltro);
     if (!todos.length) return [];
     const q = normTxt(texto).trim();
     if (!q || ['*', 'todos', 'b-roll', 'broll', 'acervo'].includes(q)) {
+      if (catFiltro) return todos.slice(0, qtd);
       const porCat = new Map();
       for (const it of todos) {
         if (!porCat.has(it.categoria)) porCat.set(it.categoria, []);
@@ -248,20 +291,28 @@ const BUSCAR = {
 };
 
 /** busca em vários bancos ao mesmo tempo; intercala os resultados (1º de cada banco, 2º de cada...). avisos = bancos que falharam */
-export async function buscar({ texto, tipo = 'foto', orientacao = 'qualquer', bancos = null, qtd = 12 } = {}) {
+export async function buscar({ texto, tipo = 'foto', orientacao = 'qualquer', bancos = null, qtd = 12, categoria = '' } = {}) {
   texto = String(texto || '').trim().slice(0, 100);
-  if (!texto) throw new Error('Escreva o que quer buscar.');
   const chaves = await lerChaves().catch(() => ({}));
   const acervoAtivo = Boolean(pastaAcervoBroll() && fs.existsSync(pastaAcervoBroll()));
-  const usar = (bancos || Object.keys(BANCOS)).filter((b) => {
-    if (!BANCOS[b] || !BANCOS[b].tipos.includes(tipo)) return false;
-    if (b === 'acervo') return acervoAtivo;
-    return !BANCOS[b].chave || chaves[b];
-  });
+  let usar;
+  if (!texto) {
+    if (acervoAtivo && tipo === 'video' && (!bancos || bancos.includes('acervo'))) {
+      usar = ['acervo'];
+    } else {
+      throw new Error('Escreva o que quer buscar.');
+    }
+  } else {
+    usar = (bancos || Object.keys(BANCOS)).filter((b) => {
+      if (!BANCOS[b] || !BANCOS[b].tipos.includes(tipo)) return false;
+      if (b === 'acervo') return acervoAtivo;
+      return !BANCOS[b].chave || chaves[b];
+    });
+  }
   const avisos = [];
   if (!usar.length) return { itens: [], avisos: [tipo === 'video' ? 'Vídeos só vêm do Acervo local, Pexels ou Pixabay: cadastre a chave grátis de um deles.' : 'Nenhum banco ligado.'], bancos: [] };
   const listas = await Promise.all(usar.map((b) => {
-    const executar = () => BUSCAR[b]({ texto, tipo, orientacao, qtd }, chaves[b]);
+    const executar = () => BUSCAR[b]({ texto, tipo, orientacao, qtd, categoria }, chaves[b]);
     const p = b === 'acervo' ? executar() : cache(JSON.stringify([b, texto.toLowerCase(), tipo, orientacao, qtd]), executar);
     return p.catch((e) => { avisos.push(`${BANCOS[b].nome}: ${e.chave ? 'a chave foi recusada (confira na tela Banco de mídia)' : e.message}`); return []; });
   }));

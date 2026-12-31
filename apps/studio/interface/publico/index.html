@@ -2261,9 +2261,9 @@ Checklist antes de assinar o contrato"></textarea>
 
   <section class="tela" id="tela-midia">
     <h1>Banco de <em>mídia</em></h1>
-    <p class="sub">Fotos e vídeos <b>livres de direitos</b> para ilustrar os seus vídeos, direto dos bancos oficiais (Pexels, Pixabay, Openverse e Wikimedia Commons). Baixa para a pasta <b>materiais</b> do vídeo, com o crédito do autor. Nada é gerado por IA.</p>
+    <p class="sub">Vídeos do <b>Acervo local (B-rolls)</b> prontos no servidor, além de fotos e vídeos livres de direitos dos bancos oficiais (Pexels, Pixabay, Openverse e Wikimedia Commons). Copia ou baixa para a pasta <b>materiais</b> do vídeo, com o crédito do autor. Nada é gerado por IA.</p>
     <div class="bloco largo"><h2>Buscar</h2><div id="bm-busca-tela"></div></div>
-    <div class="bloco largo"><h2>Bancos</h2><p class="dica" style="margin-left:0">O Pexels e o Pixabay pedem uma chave grátis da sua conta (fica guardada no cofre do Windows, só neste PC). Openverse e Wikimedia Commons funcionam sem chave, só com fotos.</p><div class="bm-chaves" id="bm-chaves"></div></div>
+    <div class="bloco largo"><h2>Bancos</h2><p class="dica" style="margin-left:0">O Acervo local funciona na hora, sem chave. O Pexels e o Pixabay pedem uma chave grátis da sua conta (guardada no cofre criptografado do servidor). Openverse e Wikimedia Commons funcionam sem chave, só com fotos.</p><div class="bm-chaves" id="bm-chaves"></div></div>
   </section>
 
   <section class="tela" id="tela-sons">
@@ -2490,6 +2490,14 @@ Checklist antes de assinar o contrato"></textarea>
     <div class="formulario">
       <h1>Importar <em>biblioteca</em></h1>
       <p class="sub">Anexe um vídeo de exemplo com a edição que você gosta. A IA estuda quadro a quadro (cores, letras, ritmo, transições, efeitos) e cria um <b>estilo de edição novo</b>, que aparece no <b>Vídeo animado → Estilo de edição</b>. Ele aprende só o jeito de editar: logos, personagens, fotos e músicas do exemplo não são copiados.</p>
+      <div class="bloco largo" style="margin-bottom:14px">
+        <p class="dica" style="margin:0 0 10px">Esta tela serve apenas para criar <b>estilos novos</b> a partir de um vídeo de exemplo. Para acessar o acervo já instalado no servidor:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="botao" onclick="irPara('estilos')">Estilos de vídeo</button>
+          <button type="button" class="botao fantasma" onclick="irPara('midia')">Banco de mídia (Acervo local)</button>
+          <button type="button" class="botao fantasma" onclick="irPara('sons')">Sons e músicas</button>
+        </div>
+      </div>
 
       <div class="form-grade">
       <div class="bloco">

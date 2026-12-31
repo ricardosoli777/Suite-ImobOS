@@ -9,7 +9,7 @@
 // =====================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
-import { BANCOS, buscar, baixar, lerChaves, gravarChave, apagarChave, testarChave, pastaAcervoBroll } from '../motor/midia.mjs';
+import { BANCOS, buscar, baixar, lerChaves, gravarChave, apagarChave, testarChave, pastaAcervoBroll, resumoAcervoBroll } from '../motor/midia.mjs';
 
 export function criarMidia({ pastaDoProjeto, log = () => {} }) {
   const achados = new Map(); // "banco:id" → item (das últimas buscas)
@@ -21,17 +21,18 @@ export function criarMidia({ pastaDoProjeto, log = () => {} }) {
     try {
       if (rota === '/api/midia/bancos' && req.method === 'GET') {
         const ch = await lerChaves().catch(() => ({}));
-        const acervoAtivo = Boolean(pastaAcervoBroll() && fs.existsSync(pastaAcervoBroll()));
+        const resumo = resumoAcervoBroll();
         json(res, 200, Object.entries(BANCOS).map(([id, b]) => ({
           id,
           nome: b.nome,
           precisaChave: b.chave,
-          ligado: id === 'acervo' ? acervoAtivo : (!b.chave || !!ch[id]),
+          ligado: id === 'acervo' ? resumo.ativo : (!b.chave || !!ch[id]),
           tipos: b.tipos,
           site: b.site,
           comoPegar: b.comoPegar || '',
           licenca: b.licenca,
           chaveFim: ch[id] ? '…' + String(ch[id]).slice(-4) : null,
+          ...(id === 'acervo' ? { totalItens: resumo.total, categorias: resumo.categorias } : {}),
         })));
         return true;
       }
@@ -53,6 +54,59 @@ export function criarMidia({ pastaDoProjeto, log = () => {} }) {
         res.end(data);
         return true;
       }
+      const mv = rota.match(/^\/api\/midia\/acervo-video\/([^/]+)\/([^/]+)$/);
+      if (mv && req.method === 'GET') {
+        const baseDir = pastaAcervoBroll();
+        let cat = '', file = '';
+        try { cat = decodeURIComponent(mv[1]); file = decodeURIComponent(mv[2]); } catch { res.writeHead(400); res.end(); return true; }
+        if (!baseDir || !/^[a-z0-9-]+$/i.test(cat) || !/^[a-z0-9._-]+\.mp4$/i.test(file)) {
+          res.writeHead(404); res.end(); return true;
+        }
+        const root = path.resolve(baseDir);
+        const target = path.resolve(root, cat, file);
+        if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) {
+          res.writeHead(404); res.end(); return true;
+        }
+        const stat = fs.statSync(target);
+        const total = stat.size;
+        const range = String(req.headers?.range || '');
+        if (range) {
+          const rm = range.match(/^bytes=(\d*)-(\d*)$/);
+          if (!rm) {
+            res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+            res.end(); return true;
+          }
+          let start = rm[1] === '' ? 0 : parseInt(rm[1], 10);
+          let end = rm[2] === '' ? total - 1 : parseInt(rm[2], 10);
+          if (rm[1] === '' && rm[2] !== '') {
+            const suffix = parseInt(rm[2], 10);
+            start = Math.max(0, total - suffix);
+            end = total - 1;
+          }
+          if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= total || end < start) {
+            res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+            res.end(); return true;
+          }
+          end = Math.min(end, total - 1);
+          res.writeHead(206, {
+            'Content-Type': 'video/mp4',
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Content-Length': end - start + 1,
+            'Cache-Control': 'private, max-age=3600',
+          });
+          fs.createReadStream(target, { start, end }).pipe(res);
+          return true;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'video/mp4',
+          'Accept-Ranges': 'bytes',
+          'Content-Length': total,
+          'Cache-Control': 'private, max-age=3600',
+        });
+        fs.createReadStream(target).pipe(res);
+        return true;
+      }
       if (rota === '/api/midia/chave' && req.method === 'POST') {
         const d = await corpo();
         if (!BANCOS[d.banco]?.chave) return json(res, 400, { erro: 'Esse banco não usa chave.' }), true;
@@ -67,8 +121,16 @@ export function criarMidia({ pastaDoProjeto, log = () => {} }) {
       if (m && req.method === 'DELETE') { await apagarChave(m[1]); json(res, 200, { ok: true }); return true; }
       if (rota === '/api/midia/buscar' && req.method === 'POST') {
         const d = await corpo();
-        const r = await buscar({ texto: d.texto, tipo: d.tipo === 'video' ? 'video' : 'foto', orientacao: ['vertical', 'horizontal'].includes(d.orientacao) ? d.orientacao : 'qualquer',
-          bancos: Array.isArray(d.bancos) && d.bancos.length ? d.bancos : null, qtd: Math.max(6, Math.min(30, +d.qtd || 15)) });
+        const bancosReq = Array.isArray(d.bancos) && d.bancos.length ? d.bancos : null;
+        const qtdPadrao = bancosReq && bancosReq.length === 1 && bancosReq[0] === 'acervo' ? 48 : 15;
+        const r = await buscar({
+          texto: d.texto,
+          tipo: d.tipo === 'video' ? 'video' : 'foto',
+          orientacao: ['vertical', 'horizontal'].includes(d.orientacao) ? d.orientacao : 'qualquer',
+          bancos: bancosReq,
+          categoria: typeof d.categoria === 'string' ? d.categoria.trim() : '',
+          qtd: Math.max(6, Math.min(150, +d.qtd || qtdPadrao)),
+        });
         lembrar(r.itens);
         json(res, 200, { ...r, itens: r.itens.map(({ url, caminhoLocal, ...resto }) => resto) }); return true; // endereços internos ficam só no servidor
       }
