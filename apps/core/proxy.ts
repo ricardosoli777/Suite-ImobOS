@@ -9,6 +9,7 @@ const PUBLIC_PREFIXES = [
   "/favicon",
   "/neural_head.",
   "/mempo_",
+  "/mobo_edo_bg.",
 ];
 
 export function proxy(request: NextRequest) {

@@ -1742,6 +1742,8 @@ html[data-imobos-adapter="core"] body {
 }
 
 .neural-shell {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1120px;
   min-height: 100dvh;
@@ -1750,6 +1752,32 @@ html[data-imobos-adapter="core"] body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.neural-bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.neural-bg-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/mobo_edo_bg.jpg") center center / cover no-repeat;
+  opacity: 0.42;
+  filter: saturate(0.9) brightness(0.92);
+}
+
+.neural-bg-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 46% at 50% 42%, rgba(23, 18, 15, 0.56) 0%, rgba(23, 18, 15, 0.18) 58%, rgba(23, 18, 15, 0.58) 100%),
+    linear-gradient(180deg, rgba(23, 18, 15, 0.52) 0%, rgba(23, 18, 15, 0.12) 36%, rgba(23, 18, 15, 0.24) 66%, rgba(23, 18, 15, 0.82) 100%);
 }
 
 .neural-header {

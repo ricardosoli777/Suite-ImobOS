@@ -1193,6 +1193,7 @@ export function NeuralCommandCenter() {
 
   return (
     <div className="neural-shell">
+      <div className="neural-bg-scene" aria-hidden="true" />
       <header className="neural-header">
         <div className="neural-brand">
           <span className="neural-brand-mark" aria-hidden="true">

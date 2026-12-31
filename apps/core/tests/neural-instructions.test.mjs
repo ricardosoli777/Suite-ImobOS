@@ -96,3 +96,8 @@ test("NeuralCommandCenter removeu o botão Testar com microfone", () => {
   assert.equal(commandCenterSource.includes("Testar com microfone"), false);
   assert.equal(commandCenterSource.includes("startMicPreview"), false);
 });
+
+test("NeuralCommandCenter aplica fundo discreto Japão samurai (mobo_edo_bg.jpg)", () => {
+  assert.match(commandCenterSource, /neural-bg-scene/);
+  assert.ok(fs.existsSync(path.join(coreRoot, "public/mobo_edo_bg.jpg")));
+});
