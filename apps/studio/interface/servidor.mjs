@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { exec, spawn, spawnSync } from 'node:child_process';
 import { ffmpeg, idLivre } from '../motor/dependencias.mjs';
@@ -28,6 +29,7 @@ import {
 import { gerarRoteiro, perguntarClaude } from './roteiro-claude.mjs';
 import { criarFabrica } from './fabrica.mjs';
 import { criarInstagram } from './instagram.mjs';
+import { criarRadarCron } from './radar-cron.mjs';
 import { criarZipBuffer } from './zip-simples.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -102,6 +104,7 @@ fs.mkdirSync(PROJETOS, { recursive: true });
 // botão "Editar agora" (chama o Claude Code). O que conta como "pronto" depende do tipo do pedido (cortes, carrossel...)
 let aoVivo = null; // criado logo abaixo do editor (live ao vivo nos Cortes: interface\aovivo.mjs)
 let instagram = null; // criado abaixo (publicação e agendamento Instagram via Zernio)
+let radar = null; // criado abaixo (Radar de alto engajamento + Cron Job automático)
 const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(PROJETOS, 'video-' + id, 'pedido.json'), 'utf8'));
@@ -214,6 +217,51 @@ const youtube = await criarModuloYouTube({
   hostPermitido: (req) => hostPermitido(req),
   sessaoPermitida: sessaoOk,
 });
+radar = criarRadarCron({
+  pastaDados: path.join(PASTA_APP, 'radar'),
+  pastaDoProjeto: (id) => pastaDoProjeto(id),
+  editor,
+  perguntarIA: perguntarClaude,
+  infoLink: infoDoLink,
+  buscarYouTubeIdeias: (q) => {
+    const ideias = youtube?.contexto?.()?.ideias;
+    if (!ideias) throw new Error('YouTube Ideias não inicializado.');
+    return ideias.buscar(q);
+  },
+  visuais: () => visuais(),
+  slug: (t) => slug(t),
+  log: (...a) => console.log(...a),
+});
+
+function lerTokenStatusImobos() {
+  const filePath = String(process.env.IMOBOS_STATUS_TOKEN_FILE || '').trim();
+  if (filePath) {
+    try {
+      const content = fs.readFileSync(filePath, 'utf8').trim();
+      if (content) return content;
+    } catch {}
+  }
+  return String(process.env.IMOBOS_STATUS_TOKEN || '').trim();
+}
+
+function verificarBearerImobos(req, res) {
+  const expected = lerTokenStatusImobos();
+  if (!expected) {
+    json(res, 503, { error: 'status adapter not configured' }, { 'Cache-Control': 'no-store' });
+    return false;
+  }
+  const auth = String(req.headers.authorization || '');
+  const idx = auth.indexOf(' ');
+  const scheme = idx > 0 ? auth.slice(0, idx).toLowerCase() : '';
+  const provided = idx > 0 ? auth.slice(idx + 1).trim() : '';
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (scheme !== 'bearer' || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    json(res, 401, { error: 'unauthorized' }, { 'Cache-Control': 'no-store' });
+    return false;
+  }
+  return true;
+}
 // tela "Atualizações" (motoratualizar.mjs): conferir/baixar/aplicar a versão nova e o Claude trazer de volta as mudanças do usuário
 const atualizacoes = criarAtualizacoes({ RAIZ, lerCorpo, json, trabalhoRodando: () => trabalhoRodando(), log: (...a) => console.log(...a),
   sessaoOk });
@@ -693,6 +741,39 @@ const servidor = http.createServer(async (req, res) => {
 
     // Mídias assinadas temporárias (HMAC) para o ingestor do Zernio baixar Reels/carrosséis
     if (instagram && await instagram.rotasPublicas(req, res, rota)) return;
+
+    // Resumo operacional somente leitura v1 para o imobOS Neural (Mobo)
+    if (rota === '/imobos/v1/content-summary' && req.method === 'GET') {
+      if (!verificarBearerImobos(req, res)) return;
+      const sync = rawUrl.searchParams.get('sincronizar') === '1';
+      const igRes = instagram ? await instagram.resumoOperacional({ sincronizar: sync }) : {
+        conectado_instagram: false, conta_instagram: '', modo_instagram: 'aprovacao',
+        hoje_data: '', agora_brt: '', turno_atual: 'manha', total_rascunhos_fila: 0, total_erros_fila: 0,
+        hoje: { publicados: 0, agendados: 0, rascunhos: 0, erros: 0, por_turno: { manha: { publicados: 0, agendados: 0, rascunhos: 0, erros: 0, itens: [] }, tarde: { publicados: 0, agendados: 0, rascunhos: 0, erros: 0, itens: [] }, noite: { publicados: 0, agendados: 0, rascunhos: 0, erros: 0, itens: [] } } },
+        proximos_agendados: [],
+      };
+      const cronRes = radar ? radar.resumoOperacional() : null;
+      const filaProd = editor.resumoFila();
+      const alertas = [];
+      if (igRes.total_erros_fila > 0) alertas.push(`Há ${igRes.total_erros_fila} publicação(ões) no Instagram com erro.`);
+      if (igRes.total_rascunhos_fila > 0) alertas.push(`Há ${igRes.total_rascunhos_fila} rascunho(s) do Instagram aguardando aprovação.`);
+      if (cronRes?.ultimaExecucao?.status === 'erro') alertas.push(`Último ciclo do Radar falhou: ${cronRes.ultimaExecucao.motivo}`);
+      if (cronRes?.ativo && igRes.turno_atual === 'tarde' && igRes.hoje.por_turno.manha.publicados === 0 && igRes.hoje.por_turno.manha.agendados === 0) {
+        alertas.push('Nenhum conteúdo publicado ou agendado no turno da manhã hoje.');
+      }
+      if (cronRes?.ativo && igRes.turno_atual === 'noite' && igRes.hoje.por_turno.tarde.publicados === 0 && igRes.hoje.por_turno.tarde.agendados === 0) {
+        alertas.push('Nenhum conteúdo publicado ou agendado no turno da tarde hoje.');
+      }
+      return json(res, 200, {
+        contract_version: '1.0.0',
+        module: 'studio',
+        observed_at: new Date().toISOString(),
+        ...igRes,
+        cron_radar: cronRes,
+        fila_producao: filaProd,
+        alertas,
+      }, { 'Cache-Control': 'no-store' });
+    }
 
     const url = rawUrl;
     const isHttps = isHttpsRequest(req, PUBLIC_ORIGIN);
@@ -1659,6 +1740,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await fabrica.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (instagram && await instagram.rotas(req, res, rota, url, { json, lerCorpo })) return;
+    if (radar && await radar.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (await imagemIA.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await recorte.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await gerarVoz.rotas(req, res, rota, { json, lerCorpo })) return;
@@ -1965,6 +2047,7 @@ servidor.listen(PORTA, HOST_BIND, () => {
   voltarPendentes(PROJETOS, (t) => console.log('  ' + t)); // editor da tela que parou no meio (programa fechado): volta ao que era
   const label = PUBLIC_ORIGIN || `http://${HOST_BIND}:${PORTA}`;
   console.log(`\n  imobOS Studio rodando em ${label} (modo ${MODO_SERVIDOR ? 'servidor' : 'local'})\n`);
+  if (radar) radar.iniciarTimer();
   abrirInterface();
 });
 servidor.on('error', e => {

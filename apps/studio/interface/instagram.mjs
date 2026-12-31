@@ -441,7 +441,7 @@ export function criarInstagram({
 
     const cfg = lerConfig();
     const legenda = legendaSugeridaProjeto(pasta) || String(ped.titulo || '').trim();
-    const slot = proximoHorarioLivre(cfg, fila);
+    const slot = String(ped.radar?.agendadoPara || '').trim() || proximoHorarioLivre(cfg, fila);
     const agoraIso = new Date().toISOString();
     const baseItem = {
       id: `ig-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -463,9 +463,12 @@ export function criarInstagram({
       atualizadoEm: agoraIso,
     };
 
+    const modoEfetivo = ['aprovacao', 'piloto-automatico'].includes(ped.radar?.modoPublicacao)
+      ? ped.radar.modoPublicacao
+      : cfg.modo;
     const apiKey = await lerChave();
     const check = validarLegendaInstagram(legenda, { fila, accountId: cfg.contaPadraoId, exigirUnica24h: true });
-    if (cfg.modo === 'piloto-automatico' && apiKey && cfg.contaPadraoId && check.ok) {
+    if (modoEfetivo === 'piloto-automatico' && apiKey && cfg.contaPadraoId && check.ok) {
       try {
         const resZ = await despacharParaZernio({ apiKey, item: baseItem, midia });
         baseItem.zernioPostId = resZ.postId;
@@ -782,10 +785,143 @@ export function criarInstagram({
     }
   }
 
+  let ultimoSyncMs = 0;
+
+  async function sincronizarComZernio({ forcar = false } = {}) {
+    const agora = Date.now();
+    if (!forcar && agora - ultimoSyncMs < 60_000) return false;
+    const chave = await lerChave();
+    if (!chave) return false;
+    ultimoSyncMs = agora;
+    try {
+      const fila = lerFila();
+      const d = await zernioReq(chave, '/posts?limit=30');
+      const remotos = Array.isArray(d.posts) ? d.posts : (Array.isArray(d) ? d : []);
+      const porId = new Map(remotos.map((p) => [String(p._id || p.id || ''), p]));
+      let mudou = false;
+      for (const it of fila) {
+        if (!it.zernioPostId || !porId.has(it.zernioPostId)) continue;
+        const rp = porId.get(it.zernioPostId);
+        const novo = traduzirStatusZernio(rp.status, it.modoEnvio);
+        if (novo !== it.status) {
+          it.status = novo;
+          it.atualizadoEm = new Date().toISOString();
+          mudou = true;
+        }
+      }
+      if (mudou) gravarFila(fila);
+      return mudou;
+    } catch (e) {
+      log(`[instagram] falha ao sincronizar posts: ${e.message}`);
+      return false;
+    }
+  }
+
+  function partesBrt(dateObj) {
+    const fmtData = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const fmtHora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false });
+    const data = fmtData.format(dateObj);
+    const horaTxt = fmtHora.format(dateObj);
+    const horaNum = Number(horaTxt.split(':')[0] || 0);
+    return { data, horaTxt, horaNum };
+  }
+
+  function classificarTurno(horaNum) {
+    if (horaNum < 12) return 'manha';
+    if (horaNum < 18) return 'tarde';
+    return 'noite';
+  }
+
+  async function resumoOperacional({ sincronizar = false, agora = new Date() } = {}) {
+    if (sincronizar) await sincronizarComZernio({ forcar: false });
+    const chave = await lerChave();
+    const cfg = lerConfig();
+    const fila = lerFila();
+    const ref = partesBrt(agora);
+
+    const turnoVazio = () => ({ publicados: 0, agendados: 0, rascunhos: 0, erros: 0, itens: [] });
+    const porTurno = { manha: turnoVazio(), tarde: turnoVazio(), noite: turnoVazio() };
+    const proximos = [];
+    let totalRascunhos = 0;
+    let totalErros = 0;
+
+    for (const it of fila) {
+      if (!it || it.status === 'cancelado') continue;
+      if (it.status === 'rascunho') totalRascunhos += 1;
+      if (it.status === 'erro') totalErros += 1;
+
+      const slotLocal = String(it.agendadoPara || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+      let itemData = '';
+      let itemHora = 0;
+      if (slotLocal) {
+        itemData = slotLocal[1];
+        itemHora = Number(slotLocal[2]);
+      } else {
+        const refTs = Date.parse(it.atualizadoEm || it.criadoEm || '');
+        if (Number.isFinite(refTs)) {
+          const p = partesBrt(new Date(refTs));
+          itemData = p.data;
+          itemHora = p.horaNum;
+        }
+      }
+
+      if (it.status === 'agendado') {
+        proximos.push({
+          id: it.id,
+          titulo: String(it.titulo || it.projetoId || '').slice(0, 90),
+          tipoMidia: it.tipoMidia || 'reel',
+          status: it.status,
+          agendadoPara: it.agendadoPara || '',
+        });
+      }
+
+      if (itemData === ref.data) {
+        const bucket = porTurno[classificarTurno(itemHora)];
+        if (it.status === 'publicado') bucket.publicados += 1;
+        else if (it.status === 'agendado') bucket.agendados += 1;
+        else if (it.status === 'rascunho') bucket.rascunhos += 1;
+        else if (it.status === 'erro') bucket.erros += 1;
+        if (bucket.itens.length < 5) {
+          bucket.itens.push({
+            id: it.id,
+            titulo: String(it.titulo || it.projetoId || '').slice(0, 90),
+            tipoMidia: it.tipoMidia || 'reel',
+            status: it.status,
+            agendadoPara: it.agendadoPara || '',
+            erro: it.erro ? String(it.erro).slice(0, 140) : null,
+          });
+        }
+      }
+    }
+
+    proximos.sort((a, b) => String(a.agendadoPara).localeCompare(String(b.agendadoPara)));
+    const resumoHoje = {
+      publicados: porTurno.manha.publicados + porTurno.tarde.publicados + porTurno.noite.publicados,
+      agendados: porTurno.manha.agendados + porTurno.tarde.agendados + porTurno.noite.agendados,
+      rascunhos: porTurno.manha.rascunhos + porTurno.tarde.rascunhos + porTurno.noite.rascunhos,
+      erros: porTurno.manha.erros + porTurno.tarde.erros + porTurno.noite.erros,
+      por_turno: porTurno,
+    };
+
+    return {
+      conectado_instagram: Boolean(chave),
+      conta_instagram: cfg.contaPadraoUser || '',
+      modo_instagram: cfg.modo || 'aprovacao',
+      hoje_data: ref.data,
+      agora_brt: `${ref.data} ${ref.horaTxt}`,
+      turno_atual: classificarTurno(ref.horaNum),
+      total_rascunhos_fila: totalRascunhos,
+      total_erros_fila: totalErros,
+      hoje: resumoHoje,
+      proximos_agendados: proximos.slice(0, 5),
+    };
+  }
+
   return {
     rotas,
     rotasPublicas,
     aoTerminarProjeto,
+    resumoOperacional,
     gerarTokenMidia,
     verificarTokenMidia,
     coletarMidiaProjeto,

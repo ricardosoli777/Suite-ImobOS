@@ -1,0 +1,38 @@
+/* imobOS Studio — Radar de Alto Engajamento & Cron Job Automático */
+#tela-radar { max-width: 1280px; margin: 0 auto; padding-bottom: 48px; }
+
+.rd-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 960px) { .rd-grade { grid-template-columns: 1fr; } }
+
+.rd-card { border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--painel, var(--fundo)); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rd-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rd-cab h2 { margin: 0; font-size: var(--letra-m); }
+
+.rd-badge { font-size: var(--letra-pp); font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto-2); background: var(--fundo); }
+.rd-badge.ativo, .rd-badge.criado { border-color: color-mix(in srgb, var(--verde) 55%, transparent); color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, transparent); }
+.rd-badge.pulado { border-color: color-mix(in srgb, #f59e0b 55%, transparent); color: #fbbf24; background: color-mix(in srgb, #f59e0b 12%, transparent); }
+.rd-badge.erro { border-color: color-mix(in srgb, #ef4444 55%, transparent); color: #fca5a5; background: color-mix(in srgb, #ef4444 12%, transparent); }
+
+.rd-form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 680px) { .rd-form-2 { grid-template-columns: 1fr; } }
+.rd-campo { display: flex; flex-direction: column; gap: 5px; }
+.rd-campo label { font-size: var(--letra-pp); font-weight: 700; color: var(--texto-2); }
+.rd-dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-dia { border: 1px solid var(--linha); background: var(--fundo); color: var(--texto-2); border-radius: var(--canto-p); padding: 5px 10px; font-size: var(--letra-pp); cursor: pointer; }
+.rd-dia.sel { border-color: var(--imobos-primary, var(--verde)); background: color-mix(in srgb, var(--imobos-primary, var(--verde)) 18%, var(--fundo)); color: var(--texto); font-weight: 700; }
+
+.rd-switch { display: flex; align-items: center; gap: 8px; font-size: var(--letra-p); font-weight: 600; cursor: pointer; }
+.rd-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rd-msg { font-size: var(--letra-p); min-height: 18px; }
+.rd-msg.ok { color: var(--verde); }
+.rd-msg.erro { color: #fca5a5; }
+
+.rd-lista { display: flex; flex-direction: column; gap: 8px; }
+.rd-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--canto-p); border: 1px solid var(--linha); background: var(--fundo); font-size: var(--letra-p); }
+.rd-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.rd-item-tit { font-weight: 700; color: var(--texto); word-break: break-word; }
+.rd-item-meta { font-size: var(--letra-pp); color: var(--texto-3); }
+.rd-nova-fonte { display: grid; grid-template-columns: 145px minmax(0, 1fr) 150px auto; gap: 8px; }
+@media (max-width: 900px) { .rd-nova-fonte { grid-template-columns: 1fr; } }
+.rd-ref-ok { color: var(--verde); font-weight: 700; }
+.rd-ref-nao { color: #fbbf24; }

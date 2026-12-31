@@ -1,0 +1,330 @@
+/* imobOS Studio — Tela Radar de Alto Engajamento & Cron Job */
+window.RADAR = (() => {
+  const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const TIPO_LBL = {
+    'youtube-canal': 'Canal YouTube',
+    'youtube-busca': 'Busca Outliers YT',
+    'link-publico': 'Link público',
+    'pauta': 'Pauta própria',
+  };
+
+  let estado = { config: null, historico: [], proximaExecucao: null, criadosHoje: 0, rodando: false, refsTeste: null, avisosTeste: [] };
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function req(url, opts = {}) {
+    const r = await fetch(url, {
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      ...opts,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || `HTTP ${r.status}`);
+    return d;
+  }
+
+  function msg(id, texto, tipo = '') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = texto || '';
+    el.className = `rd-msg ${tipo}`;
+  }
+
+  async function carregar() {
+    const d = await req('/api/radar/status');
+    estado = { ...estado, ...d };
+    const cont = document.getElementById('contador-radar');
+    if (cont) cont.textContent = d.config?.ativo ? `${d.criadosHoje}/${d.config.maxPorDia}` : '';
+    render();
+  }
+
+  function lerConfigForm() {
+    const cfg = estado.config || {};
+    const dias = [...document.querySelectorAll('#rd-dias .rd-dia.sel')].map((b) => Number(b.dataset.dia));
+    const horarios = String(document.getElementById('rd-horarios')?.value || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => /^\d{2}:\d{2}$/.test(s));
+    return {
+      ativo: Boolean(document.getElementById('rd-ativo')?.checked),
+      modoPublicacao: document.getElementById('rd-modo')?.value || 'aprovacao',
+      formato: document.getElementById('rd-formato')?.value || 'alternar',
+      diasSemana: dias.length ? dias : [1, 2, 3, 4, 5],
+      horarios: horarios.length ? horarios : ['08:30', '16:30'],
+      maxPorDia: Number(document.getElementById('rd-max-dia')?.value || 2),
+      minViews: Number(document.getElementById('rd-min-views')?.value || 0),
+      minOutlier: Number(document.getElementById('rd-min-outlier')?.value || 0),
+      palavrasChavePerfil: document.getElementById('rd-keywords')?.value || '',
+      nicho: document.getElementById('rd-nicho')?.value || '',
+      publico: document.getElementById('rd-publico')?.value || '',
+      tom: document.getElementById('rd-tom')?.value || '',
+      chamada: document.getElementById('rd-chamada')?.value || '',
+      fontes: cfg.fontes || [],
+    };
+  }
+
+  async function salvarConfig() {
+    try {
+      msg('rd-msg-cfg', 'Salvando agenda…');
+      const next = lerConfigForm();
+      const d = await req('/api/radar/config', { method: 'POST', body: JSON.stringify(next) });
+      estado.config = d.config;
+      estado.proximaExecucao = d.proximaExecucao;
+      render();
+      msg('rd-msg-cfg', 'Agenda e filtros salvos.', 'ok');
+    } catch (e) {
+      msg('rd-msg-cfg', e.message, 'erro');
+    }
+  }
+
+  async function adicionarFonte() {
+    const tipo = document.getElementById('rd-src-tipo')?.value || 'youtube-canal';
+    const valor = String(document.getElementById('rd-src-valor')?.value || '').trim();
+    const rotulo = String(document.getElementById('rd-src-rotulo')?.value || '').trim() || valor;
+    if (!valor) { msg('rd-msg-src', 'Preencha o canal, busca, link ou pauta.', 'erro'); return; }
+    const fontes = [...(estado.config?.fontes || []), { id: `src-${Date.now().toString(36)}`, tipo, valor, rotulo, ativo: true }];
+    try {
+      const d = await req('/api/radar/config', { method: 'POST', body: JSON.stringify({ ...lerConfigForm(), fontes }) });
+      estado.config = d.config;
+      render();
+      msg('rd-msg-src', 'Fonte adicionada.', 'ok');
+    } catch (e) {
+      msg('rd-msg-src', e.message, 'erro');
+    }
+  }
+
+  async function removerFonte(id) {
+    const fontes = (estado.config?.fontes || []).filter((f) => f.id !== id);
+    try {
+      const d = await req('/api/radar/config', { method: 'POST', body: JSON.stringify({ fontes }) });
+      estado.config = d.config;
+      render();
+    } catch (e) {
+      msg('rd-msg-src', e.message, 'erro');
+    }
+  }
+
+  async function testarFontes() {
+    try {
+      msg('rd-msg-src', 'Buscando referências de alto engajamento…');
+      const d = await req('/api/radar/testar-fontes', { method: 'POST', body: '{}' });
+      estado.refsTeste = d.referencias || [];
+      estado.avisosTeste = d.avisos || [];
+      render();
+      msg('rd-msg-src', `${d.elegiveis} de ${d.total} referência(s) atingiram o corte de engajamento e perfil.`, d.elegiveis ? 'ok' : '');
+    } catch (e) {
+      msg('rd-msg-src', e.message, 'erro');
+    }
+  }
+
+  async function executarAgora() {
+    try {
+      msg('rd-msg-cfg', 'Rodando ciclo do Radar (buscando referência e gerando roteiro autoral)…');
+      const d = await req('/api/radar/executar', { method: 'POST', body: '{}' });
+      await carregar();
+      msg('rd-msg-cfg', `Criativo enfileirado: ${d.registro?.titulo || 'ok'}.`, 'ok');
+    } catch (e) {
+      await carregar().catch(() => {});
+      msg('rd-msg-cfg', e.message, 'erro');
+    }
+  }
+
+  async function apagarHistorico(id) {
+    try {
+      await req(`/api/radar/historico/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await carregar();
+    } catch (e) {
+      msg('rd-msg-cfg', e.message, 'erro');
+    }
+  }
+
+  function render() {
+    const raiz = document.getElementById('rd-raiz');
+    if (!raiz || !estado.config) return;
+    const cfg = estado.config;
+    const fontes = cfg.fontes || [];
+    const hist = estado.historico || [];
+
+    raiz.innerHTML = `
+      <div class="yt-topo">
+        <div>
+          <h1>Radar &amp; <em>Cron</em></h1>
+          <p class="sub">Rastreia conteúdos públicos de alto engajamento alinhados ao seu perfil, recria roteiro + legenda 100% autorais e envia para a fila do Studio e Instagram (Zernio).</p>
+        </div>
+        <div>
+          <span class="rd-badge ${cfg.ativo ? 'ativo' : ''}">${cfg.ativo ? 'Cron ATIVO' : 'Cron PAUSADO'}</span>
+        </div>
+      </div>
+
+      <div class="rd-grade">
+        <div class="rd-card">
+          <div class="rd-cab">
+            <h2>Agenda automática (Brasília)</h2>
+            <span class="rd-badge">${estado.proximaExecucao ? `Próxima: ${esc(estado.proximaExecucao)}` : 'Sem próxima execução'}</span>
+          </div>
+          <label class="rd-switch">
+            <input type="checkbox" id="rd-ativo" ${cfg.ativo ? 'checked' : ''}>
+            Ativar criação automática nos horários abaixo
+          </label>
+          <div class="rd-form-2">
+            <div class="rd-campo">
+              <label>Publicação no Instagram</label>
+              <select class="campo" id="rd-modo">
+                <option value="aprovacao" ${cfg.modoPublicacao === 'aprovacao' ? 'selected' : ''}>Aprovação prévia (rascunho seguro)</option>
+                <option value="piloto-automatico" ${cfg.modoPublicacao === 'piloto-automatico' ? 'selected' : ''}>Piloto automático (agenda via Zernio)</option>
+              </select>
+            </div>
+            <div class="rd-campo">
+              <label>Formato das peças</label>
+              <select class="campo" id="rd-formato">
+                <option value="alternar" ${cfg.formato === 'alternar' ? 'selected' : ''}>Alternar Reel e Carrossel</option>
+                <option value="video" ${cfg.formato === 'video' ? 'selected' : ''}>Só Reel / Short (9:16)</option>
+                <option value="carrossel" ${cfg.formato === 'carrossel' ? 'selected' : ''}>Só Carrossel (4:5)</option>
+              </select>
+            </div>
+            <div class="rd-campo">
+              <label>Horários (HH:mm separados por vírgula)</label>
+              <input class="campo" id="rd-horarios" value="${esc((cfg.horarios || []).join(', '))}" placeholder="08:30, 16:30">
+            </div>
+            <div class="rd-campo">
+              <label>Máximo de peças por dia</label>
+              <input class="campo" id="rd-max-dia" type="number" min="1" max="6" value="${esc(cfg.maxPorDia)}">
+            </div>
+          </div>
+          <div class="rd-campo">
+            <label>Dias da semana</label>
+            <div class="rd-dias" id="rd-dias">
+              ${DIAS.map((d, i) => `<button type="button" class="rd-dia ${(cfg.diasSemana || []).includes(i) ? 'sel' : ''}" data-dia="${i}">${d}</button>`).join('')}
+            </div>
+          </div>
+          <div class="rd-acoes">
+            <button type="button" class="botao primaria" id="rd-btn-salvar">Salvar agenda e filtros</button>
+            <button type="button" class="botao fantasma" id="rd-btn-rodar" ${estado.rodando ? 'disabled' : ''}>Rodar 1 ciclo agora</button>
+          </div>
+          <div class="rd-msg" id="rd-msg-cfg"></div>
+        </div>
+
+        <div class="rd-card">
+          <div class="rd-cab">
+            <h2>Filtro de engajamento e perfil</h2>
+            <span class="rd-badge">Hoje: ${estado.criadosHoje}/${cfg.maxPorDia}</span>
+          </div>
+          <div class="rd-form-2">
+            <div class="rd-campo">
+              <label>Mínimo de views (corte de viralidade)</label>
+              <input class="campo" id="rd-min-views" type="number" min="0" step="10000" value="${esc(cfg.minViews)}">
+            </div>
+            <div class="rd-campo">
+              <label>Outlier mínimo (views ÷ inscritos, busca YT)</label>
+              <input class="campo" id="rd-min-outlier" type="number" min="0" step="0.5" value="${esc(cfg.minOutlier)}">
+            </div>
+          </div>
+          <div class="rd-campo">
+            <label>Palavras-chave do seu perfil (vírgula — filtra relevância)</label>
+            <input class="campo" id="rd-keywords" value="${esc(cfg.palavrasChavePerfil)}" placeholder="imóveis, alto padrão, lançamento, investimento, corretor">
+          </div>
+          <div class="rd-form-2">
+            <div class="rd-campo">
+              <label>Nicho</label>
+              <input class="campo" id="rd-nicho" value="${esc(cfg.nicho)}">
+            </div>
+            <div class="rd-campo">
+              <label>Público-alvo</label>
+              <input class="campo" id="rd-publico" value="${esc(cfg.publico)}">
+            </div>
+          </div>
+          <div class="rd-form-2">
+            <div class="rd-campo">
+              <label>Tom de voz</label>
+              <input class="campo" id="rd-tom" value="${esc(cfg.tom)}">
+            </div>
+            <div class="rd-campo">
+              <label>CTA final</label>
+              <input class="campo" id="rd-chamada" value="${esc(cfg.chamada)}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rd-card" style="margin-bottom:16px">
+        <div class="rd-cab">
+          <h2>Fontes de referência (${fontes.length})</h2>
+          <button type="button" class="botao fantasma" id="rd-btn-testar">Testar fontes agora</button>
+        </div>
+        <div class="rd-nova-fonte">
+          <select class="campo" id="rd-src-tipo">
+            <option value="youtube-canal">Canal YouTube (@handle ou UC…)</option>
+            <option value="youtube-busca">Busca Outliers YouTube</option>
+            <option value="link-publico">Link público (YT / Reel)</option>
+            <option value="pauta">Pauta própria da marca</option>
+          </select>
+          <input class="campo" id="rd-src-valor" placeholder="@canal, termo de busca, URL pública ou tema da pauta">
+          <input class="campo" id="rd-src-rotulo" placeholder="Nome curto (opcional)">
+          <button type="button" class="botao primaria" id="rd-btn-add">Adicionar</button>
+        </div>
+        <div class="rd-lista">
+          ${fontes.length ? fontes.map((f) => `
+            <div class="rd-item">
+              <div class="rd-item-info">
+                <div class="rd-item-tit">${esc(f.rotulo)} <span class="rd-badge">${esc(TIPO_LBL[f.tipo] || f.tipo)}</span></div>
+                <div class="rd-item-meta">${esc(f.valor)}</div>
+              </div>
+              <button type="button" class="botao fantasma" data-rm-fonte="${esc(f.id)}">Remover</button>
+            </div>`).join('') : '<p class="dica">Nenhuma fonte cadastrada ainda. Adicione canais YouTube de referência, buscas ou pautas próprias.</p>'}
+        </div>
+        <div class="rd-msg" id="rd-msg-src"></div>
+        ${(estado.avisosTeste || []).length ? `<div class="dica">${estado.avisosTeste.map((a) => `• ${esc(a)}`).join('<br>')}</div>` : ''}
+        ${estado.refsTeste ? `
+          <div class="rd-lista">
+            ${estado.refsTeste.length ? estado.refsTeste.map((r) => `
+              <div class="rd-item">
+                <div class="rd-item-info">
+                  <div class="rd-item-tit">${esc(r.titulo)} <span class="rd-badge">${esc(r.plataforma)}</span></div>
+                  <div class="rd-item-meta">
+                    ${r.views !== null ? `${Number(r.views).toLocaleString('pt-BR')} views · ` : ''}
+                    ${r.outlier ? `outlier ${Number(r.outlier).toFixed(1)}x · ` : ''}
+                    score ${r.scoreEngajamento} ·
+                    <span class="${r.elegivel ? 'rd-ref-ok' : 'rd-ref-nao'}">${r.elegivel ? 'Elegível (alto engajamento + perfil)' : 'Abaixo do corte'}</span>
+                  </div>
+                </div>
+                ${r.link ? `<a class="botao fantasma" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}
+              </div>`).join('') : '<p class="dica">Nenhuma referência retornada.</p>'}
+          </div>` : ''}
+      </div>
+
+      <div class="rd-card">
+        <div class="rd-cab">
+          <h2>Histórico de execuções (${hist.length})</h2>
+          <button type="button" class="botao fantasma" id="rd-btn-refresh">Atualizar</button>
+        </div>
+        <div class="rd-lista">
+          ${hist.length ? hist.map((ex) => `
+            <div class="rd-item">
+              <div class="rd-item-info">
+                <div class="rd-item-tit">
+                  ${esc(ex.titulo || ex.motivo || ex.erro || 'Execução')}
+                  <span class="rd-badge ${esc(ex.status)}">${esc(ex.status)}</span>
+                  ${ex.formato ? `<span class="rd-badge">${esc(ex.formato)}</span>` : ''}
+                </div>
+                <div class="rd-item-meta">
+                  ${esc(ex.criadoEm ? new Date(ex.criadoEm).toLocaleString('pt-BR') : '')} · origem: ${esc(ex.origem || 'manual')}
+                  ${ex.refTitulo ? ` · ref: ${esc(ex.refTitulo)}${ex.refViews ? ` (${Number(ex.refViews).toLocaleString('pt-BR')} views)` : ''}` : ''}
+                </div>
+              </div>
+              <button type="button" class="botao fantasma" data-rm-hist="${esc(ex.id)}">Limpar</button>
+            </div>`).join('') : '<p class="dica">Nenhuma execução registrada ainda.</p>'}
+        </div>
+      </div>
+    `;
+
+    raiz.querySelectorAll('#rd-dias .rd-dia').forEach((b) => { b.onclick = () => b.classList.toggle('sel'); });
+    const btnSalvar = document.getElementById('rd-btn-salvar'); if (btnSalvar) btnSalvar.onclick = salvarConfig;
+    const btnRodar = document.getElementById('rd-btn-rodar'); if (btnRodar) btnRodar.onclick = executarAgora;
+    const btnAdd = document.getElementById('rd-btn-add'); if (btnAdd) btnAdd.onclick = adicionarFonte;
+    const btnTestar = document.getElementById('rd-btn-testar'); if (btnTestar) btnTestar.onclick = testarFontes;
+    const btnRef = document.getElementById('rd-btn-refresh'); if (btnRef) btnRef.onclick = carregar;
+    raiz.querySelectorAll('[data-rm-fonte]').forEach((b) => { b.onclick = () => removerFonte(b.dataset.rmFonte); });
+    raiz.querySelectorAll('[data-rm-hist]').forEach((b) => { b.onclick = () => apagarHistorico(b.dataset.rmHist); });
+  }
+
+  return { abrir: () => carregar().catch((e) => console.error('[radar]', e)) };
+})();
