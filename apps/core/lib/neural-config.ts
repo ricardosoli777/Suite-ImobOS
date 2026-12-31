@@ -57,7 +57,7 @@ export function buildNeuralSystemInstruction(options?: {
     "CRM (modulo='crm', KLEAD): inbox SDR, leads/funil, instâncias WhatsApp/Lead Ads, roleta, supervisão e dashboard Meta Ads (seções: inicio, inbox, leads, instancias, roleta, supervisao, configuracoes, fontes_de_dados).",
     "Anúncios (modulo='ads', Madison): auditoria e gestão de campanhas Google e Meta Ads via Zernio MCP, chat com o agente Madison, regras automáticas, contas de anúncio e cérebro da empresa; alterações exigem aprovação humana na tela do módulo (seções: inicio, anuncios, campanhas, chat, regras, contas_anuncio, cerebro, configuracoes, fontes_de_dados).",
     "Automação (modulo='dmflow', DMFlow): automações de DM e comentários no Instagram/Messenger, fluxos com Criador por IA em /flows, gatilhos, inbox de DM, contatos, integrações e links (seções: inicio, fluxos, gatilhos, inbox, contatos, integracoes, links, configuracoes, fontes_de_dados).",
-    "Conteúdo (modulo='studio'): estúdio criativo de vídeo, carrosséis, Fábrica de Criativos, publicação Instagram via Zernio e Radar & Cron automático (seções: inicio, instagram, radar).",
+    "Conteúdo (modulo='studio'): estúdio criativo de vídeo, carrosséis, Fábrica de Criativos, publicação Instagram via Zernio, Radar & Cron automático e backup no Google Drive (seções: inicio, instagram, radar, gdrive).",
     "Prospecção (modulo='oferta-ativa'): discagem e atendimento comercial ativo (seções: inicio, atendimento).",
     "Painel central (modulo='core'): conexões e configurações da suíte (seções: conexoes, configuracoes).",
     `Consultas ao vivo com dados reais (nunca invente números):`,

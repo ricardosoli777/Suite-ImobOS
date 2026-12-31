@@ -48,6 +48,7 @@ export const NEURAL_FUNCTION_DECLARATIONS = [
             "atendimento",
             "instagram",
             "radar",
+            "gdrive",
             "conexoes",
             "configuracoes",
             "fontes_de_dados",
@@ -250,6 +251,7 @@ export const MODULE_SUBROUTES: Partial<Record<NeuralSuiteNavId, Record<string, s
     inicio: "",
     instagram: "#instagram",
     radar: "#radar",
+    gdrive: "#gdrive",
   },
 };
 
@@ -274,6 +276,7 @@ export const SECTION_LABELS: Record<string, string> = {
   atendimento: "Atendimento",
   instagram: "Instagram (Zernio)",
   radar: "Radar & Cron",
+  gdrive: "Google Drive",
   conexoes: "Conexões",
   configuracoes: "Configurações",
   fontes_de_dados: "Fontes de dados",

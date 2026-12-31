@@ -52,6 +52,7 @@ test("resolveModuleSubroute e resolveCoreSectionNav retornam caminhos verificado
   assert.equal(resolveModuleSubroute("klead", "fontes_de_dados"), "settings/meta");
   assert.equal(resolveModuleSubroute("studio", "instagram"), "#instagram");
   assert.equal(resolveModuleSubroute("studio", "radar"), "#radar");
+  assert.equal(resolveModuleSubroute("studio", "gdrive"), "#gdrive");
   assert.deepEqual(resolveCoreSectionNav("core", "conexoes"), {
     navId: "connections",
     internalPath: "/connections",
@@ -66,7 +67,7 @@ test("NEURAL_FUNCTION_DECLARATIONS inclui novas seções e ferramentas operacion
   const abrir = NEURAL_FUNCTION_DECLARATIONS.find((fn) => fn.name === "abrir_modulo");
   assert.ok(abrir);
   const secoes = abrir.parameters.properties.secao.enum;
-  for (const esperada of ["fluxos", "gatilhos", "regras", "chat", "contas_anuncio", "roleta", "instagram", "radar", "conexoes", "configuracoes"]) {
+  for (const esperada of ["fluxos", "gatilhos", "regras", "chat", "contas_anuncio", "roleta", "instagram", "radar", "gdrive", "conexoes", "configuracoes"]) {
     assert.ok(secoes.includes(esperada), `seção ausente no enum: ${esperada}`);
   }
   for (const tool of [
