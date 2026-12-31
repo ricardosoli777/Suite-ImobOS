@@ -142,13 +142,6 @@ const fabrica = criarFabrica({
   lerBiblioteca,
   log: (...a) => console.log(...a),
 });
-instagram = criarInstagram({
-  pastaDados: path.join(PASTA_APP, 'instagram'),
-  pastaDoProjeto: (id) => pastaDoProjeto(id),
-  listarProjetos,
-  publicOrigin: PUBLIC_ORIGIN,
-  log: (...a) => console.log(...a),
-});
 const cenasUsuario = criarCenasUsuario({ RAIZ, enviarArquivo: (...a) => enviarArquivo(...a), log: (...a) => console.log(...a) }); // menu Cenas (cenas\)
 const editorTela = criarEditorTela({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const animados = criarRotasAnimado({ RAIZ, PROJETOS, pastaDoProjeto: (id) => pastaDoProjeto(id), slug: (t) => slug(t), ffmpeg }); // cortes em pé de animado + foto da thumbnail
@@ -187,6 +180,13 @@ const PUBLIC_ORIGIN = String(process.env.STUDIO_PUBLIC_ORIGIN || '').trim().repl
 let PUBLIC_HOST = '';
 try { if (PUBLIC_ORIGIN) PUBLIC_HOST = new URL(PUBLIC_ORIGIN).host.toLowerCase(); } catch {}
 const oidc = criarOidc();
+instagram = criarInstagram({
+  pastaDados: path.join(PASTA_APP, 'instagram'),
+  pastaDoProjeto: (id) => pastaDoProjeto(id),
+  listarProjetos,
+  publicOrigin: PUBLIC_ORIGIN,
+  log: (...a) => console.log(...a),
+});
 
 function hostPermitido(req, { allowInternalHealth = false } = {}) {
   if (hostLocal(req, PORTA)) return true;
