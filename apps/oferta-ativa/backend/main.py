@@ -1,9 +1,11 @@
 import asyncio
 import csv
+import hmac
 import io
 import json
 import os
 import secrets
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from typing import Set
 from collections import defaultdict, deque
@@ -17,11 +19,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 import pathlib
 
-from models import DB_PATH, init_db, get_all_settings, upsert_settings
+from models import DB_PATH, init_db, get_all_settings, upsert_settings, read_env_or_file
 from dialer import (notify_campaign_activity, originate_trunk_test, hangup_trunk_test,
                     start_campaign, stop_campaign, running_campaigns,
                     cancel_call_timeout)
 from agents import (
+    ARI_BASE, ARI_USER, ARI_PASS,
     get_sip_trunk_channels,
     has_online_available_agent, is_agent_sip_online,
     get_agents, get_agent, get_mode, set_agent_status,
@@ -529,6 +532,71 @@ _OIDC_STATE_COOKIE = "imobos_oferta_oidc_state"
 async def health_check():
     """Sonda de integridade usada pelo Docker Swarm e monitoramento."""
     return {"status": "ok", "module": "oferta-ativa"}
+
+
+async def _probe_asterisk_ari() -> bool:
+    import aiohttp
+    try:
+        timeout = aiohttp.ClientTimeout(total=2.0)
+        auth_obj = aiohttp.BasicAuth(ARI_USER, ARI_PASS) if (ARI_USER or ARI_PASS) else None
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(f"{ARI_BASE}/asterisk/info", auth=auth_obj) as resp:
+                return resp.status == 200
+    except Exception:
+        return False
+
+
+@app.get("/imobos/v1/connections")
+async def imobos_connections_status(request: Request):
+    """Adaptador somente leitura v1 para o painel /connections do imobOS Core."""
+    expected = read_env_or_file("IMOBOS_STATUS_TOKEN", "")
+    if not expected:
+        return JSONResponse(
+            {"error": "status adapter not configured"},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+    auth_header = request.headers.get("authorization", "")
+    parts = auth_header.split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not hmac.compare_digest(parts[1].strip(), expected):
+        return JSONResponse(
+            {"error": "unauthorized"},
+            status_code=401,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    ari_connected = await _probe_asterisk_ari()
+    sip_domain_configured = bool(os.getenv("SIP_AGENT_DOMAIN", "").strip())
+    if ari_connected and sip_domain_configured:
+        status = "healthy"
+        reason = "Asterisk ARI conectado e domínio SIP/WebRTC configurado."
+    elif ari_connected or sip_domain_configured:
+        status = "degraded"
+        reason = (
+            "Asterisk ARI inacessível no momento."
+            if not ari_connected
+            else "Domínio SIP_AGENT_DOMAIN não configurado."
+        )
+    else:
+        status = "unavailable"
+        reason = "Asterisk ARI inacessível e domínio SIP não configurado."
+
+    return JSONResponse(
+        {
+            "contract_version": "1.0.0",
+            "module": "oferta-ativa",
+            "status": status,
+            "sip_webrtc": {
+                "status": status,
+                "ari_connected": ari_connected,
+                "sip_domain_configured": sip_domain_configured,
+                "reason": reason,
+            },
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+        },
+        status_code=200,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/auth/oidc/config")

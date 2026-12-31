@@ -592,6 +592,147 @@ async def health():
     }
 
 
+def _read_imobos_status_token() -> str:
+    file_path = os.getenv("IMOBOS_STATUS_TOKEN_FILE", "").strip()
+    if file_path:
+        try:
+            content = Path(file_path).read_text(encoding="utf-8").strip()
+            if content:
+                return content
+        except OSError:
+            pass
+    return os.getenv("IMOBOS_STATUS_TOKEN", "").strip()
+
+
+def _probe_evolution_reachable(evo_url: str) -> bool:
+    target = (evo_url or "").strip().rstrip("/")
+    if not target:
+        return False
+    try:
+        resp = requests.get(target, timeout=2.0, allow_redirects=False)
+        return resp.status_code < 500
+    except Exception:
+        return False
+
+
+@app.get("/imobos/v1/connections", include_in_schema=False)
+async def imobos_connections_status(request: Request):
+    """Adaptador somente leitura v1 para o painel /connections do imobOS Core.
+    Retorna apenas booleanos e contagens agregadas (zero segredos, zero PII, zero nomes de instância).
+    """
+    expected = _read_imobos_status_token()
+    if not expected:
+        return JSONResponse(
+            {"error": "status adapter not configured"},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+    auth_header = request.headers.get("authorization", "")
+    parts = auth_header.split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not hmac.compare_digest(parts[1].strip(), expected):
+        return JSONResponse(
+            {"error": "unauthorized"},
+            status_code=401,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    vals = list(instances.values())
+    total_instances = len(vals)
+
+    evo_configured = sum(
+        1 for c in vals
+        if (c.get("provider") or "evolution") == "evolution"
+        and (str(c.get("api_key") or "").strip() or str(c.get("api_url") or "").strip())
+    )
+    evo_url = os.getenv("EVO_API_URL", "").strip()
+    if not evo_url:
+        for c in vals:
+            cand = str(c.get("api_url") or "").strip()
+            if cand:
+                evo_url = cand
+                break
+    if not evo_url:
+        evo_url = "http://imobos_crm_evolution_go:4000"
+    evo_reachable = await run_in_threadpool(_probe_evolution_reachable, evo_url)
+    if evo_reachable and evo_configured > 0:
+        evo_status = "healthy"
+    elif evo_configured > 0 or evo_reachable:
+        evo_status = "degraded"
+    else:
+        evo_status = "unconfigured"
+
+    meta_configured = sum(
+        1 for c in vals
+        if any(str(c.get(k) or "").strip() for k in ("meta_token", "meta_page_access_token", "meta_capi_access_token"))
+    )
+    meta_has_ad_account = any(str(c.get("meta_ad_account_id") or "").strip() for c in vals)
+    meta_has_capi = any(
+        bool(c.get("meta_capi_enabled")) and bool(str(c.get("meta_capi_access_token") or "").strip())
+        for c in vals
+    )
+    meta_status = "healthy" if meta_configured > 0 else "unconfigured"
+
+    zernio_configured = sum(
+        1 for c in vals
+        if bool(c.get("zernio_enabled")) and bool(str(c.get("zernio_api_key") or "").strip())
+    )
+    zernio_has_webhook = any(
+        bool(c.get("zernio_enabled")) and bool(str(c.get("zernio_webhook_secret") or "").strip())
+        for c in vals
+    )
+    if zernio_configured > 0 and zernio_has_webhook:
+        zernio_status = "healthy"
+    elif zernio_configured > 0:
+        zernio_status = "degraded"
+    else:
+        zernio_status = "unconfigured"
+
+    ai_families = set()
+    for c in vals:
+        if str(c.get("key_gemini") or "").strip():
+            ai_families.add("gemini")
+        if str(c.get("key_openai") or "").strip() or str(c.get("openai_key") or "").strip():
+            ai_families.add("openai")
+        if str(c.get("key_anthropic") or "").strip():
+            ai_families.add("anthropic")
+        if str(c.get("key_groq") or "").strip():
+            ai_families.add("groq")
+    if not ai_families and any(str(c.get("llm_api_key") or "").strip() for c in vals):
+        ai_families.add("llm")
+
+    return JSONResponse(
+        {
+            "contract_version": "1.0.0",
+            "module": "klead",
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "total_instances": total_instances,
+            "whatsapp_evolution": {
+                "status": evo_status,
+                "configured_count": evo_configured,
+                "evolution_reachable": evo_reachable,
+            },
+            "meta_manual": {
+                "status": meta_status,
+                "configured_count": meta_configured,
+                "has_ad_account": meta_has_ad_account,
+                "has_capi": meta_has_capi,
+            },
+            "zernio_v2": {
+                "status": zernio_status,
+                "configured_count": zernio_configured,
+                "has_webhook_secret": zernio_has_webhook,
+            },
+            "ai_providers": {
+                "status": "healthy" if ai_families else "unconfigured",
+                "providers": sorted(ai_families),
+                "configured_count": len(ai_families),
+            },
+        },
+        status_code=200,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
