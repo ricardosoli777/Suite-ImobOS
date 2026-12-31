@@ -1168,7 +1168,7 @@ export function NeuralCommandCenter() {
             disabled={sessionMode !== "none"}
             onClick={() => void startLive()}
           >
-            Falar com Zod
+            Falar com Mobo
           </button>
           <button
             type="button"
