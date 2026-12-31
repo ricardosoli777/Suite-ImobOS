@@ -169,6 +169,25 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     const ped = (() => { try { return JSON.parse(fs.readFileSync(path.join(pasta(id), 'pedido.json'), 'utf8')); } catch { return {}; } })();
     const ehCortes = ped.tipo === 'cortes';
     if (ped.estilo && ped.estilo !== 'livre') base.push(...regrasDoPacote(ped.estilo)); // estilo importado pronto (.zip)
+    if (ped.fabrica) {
+      const f = ped.fabrica;
+      const zona = f.zonaSegura === 'feed45'
+        ? 'Feed 4:5 (y 285–1635; arte central 1:1 y 443–1521)'
+        : 'Reels 9:16 (faixa estrita y 420–1250)';
+      base.push(
+        '',
+        'DIREÇÃO DA FÁBRICA DE CRIATIVOS (leia fabrica-brief.json nesta pasta antes de montar):',
+        f.meuEstiloNome ? `- Modelo selecionado: ${f.meuEstiloNome} (${f.meuEstiloId || ''})` : '',
+        f.formatoNome ? `- Formato do catálogo: ${f.formatoNome} (${f.formatoId || ''})` : '',
+        f.visualNome ? `- Direção visual: ${f.visualNome} (${f.visualId || ''})` : '',
+        Array.isArray(f.efeitosIds) && f.efeitosIds.length ? `- Efeitos de motion pedidos: ${f.efeitosIds.join(', ')}` : '',
+        f.promptSlug ? `- Referência de animação: ${f.promptSlug}` : '',
+        `- Zona segura obrigatória: ${zona}.`,
+        '- Áudio: use SOMENTE IDs reais da biblioteca /app/sons (sons.json) e mantenha a voz clara acima da trilha.',
+        '- Compliance: nunca invente números, preços, métricas ou promessas; preserve [CONFIRMAR] quando o dado não estiver no briefing.',
+        '',
+      );
+    }
     // ESTILO LIVRE: o usuário é o diretor. Executar exatamente o que ele descreveu e provar isso no livre-checklist.md
     if (ped.estilo === 'livre') base.push(
       'ESTILO LIVRE (pedido.estilo = "livre"): o usuário é o DIRETOR e o roteiro é a planta do vídeo. Execute EXATAMENTE o que ele descreveu',

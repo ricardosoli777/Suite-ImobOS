@@ -25,7 +25,8 @@ import {
   temCatalogoProvedor,
   atualizarCatalogoProvedor,
 } from './ias.mjs';
-import { gerarRoteiro } from './roteiro-claude.mjs';
+import { gerarRoteiro, perguntarClaude } from './roteiro-claude.mjs';
+import { criarFabrica } from './fabrica.mjs';
 import { criarZipBuffer } from './zip-simples.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -127,6 +128,15 @@ const imagemIA = criarImagemIA({ PROJETOS, slug: (t) => slug(t), enviarArquivo: 
 const recorte = criarRecorte({ RAIZ, log: (...a) => console.log(...a) }); // Thumbnail: recorte da pessoa e rostos (motor\recorte.mjs)
 const gerarVoz = criarGerarVoz({ RAIZ, pastaDaVoz: (id) => pastaDaVoz(id), log: (...a) => console.log(...a) }); // menu Gerar voz (motor\gerar-voz.mjs)
 const midia = criarMidia({ pastaDoProjeto: (id) => pastaDoProjeto(id), log: (...a) => console.log(...a) });
+const fabrica = criarFabrica({
+  pastaDoProjeto: (id) => pastaDoProjeto(id),
+  editor,
+  perguntarClaude,
+  visuais: () => visuais(),
+  slug: (t) => slug(t),
+  lerBiblioteca,
+  log: (...a) => console.log(...a),
+});
 const cenasUsuario = criarCenasUsuario({ RAIZ, enviarArquivo: (...a) => enviarArquivo(...a), log: (...a) => console.log(...a) }); // menu Cenas (cenas\)
 const editorTela = criarEditorTela({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const animados = criarRotasAnimado({ RAIZ, PROJETOS, pastaDoProjeto: (id) => pastaDoProjeto(id), slug: (t) => slug(t), ffmpeg }); // cortes em pé de animado + foto da thumbnail
@@ -1632,6 +1642,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await editorTela.rotas(req, res, rota, { json, lerCorpo, slug })) return;
     if (await editorCenas.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
+    if (await fabrica.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (await imagemIA.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await recorte.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await gerarVoz.rotas(req, res, rota, { json, lerCorpo })) return;

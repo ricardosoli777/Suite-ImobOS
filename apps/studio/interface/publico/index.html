@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/ferramentas.css">
 <link rel="stylesheet" href="/editor.css">
 <link rel="stylesheet" href="/midia.css">
+<link rel="stylesheet" href="/fabrica.css">
 <link rel="stylesheet" href="/programa.css">
 <link rel="stylesheet" href="/inicio.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -549,6 +550,10 @@
   <button class="menu-item ativo" data-tela="inicio">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
     Início
+  </button>
+  <button class="menu-item" data-tela="fabrica">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+    Fábrica de Criativos <span class="contador" id="contador-fabrica"></span>
   </button>
   <button class="menu-item menu-grupo" data-grupo="criar" aria-expanded="false" aria-controls="menu-criar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -2259,6 +2264,10 @@ Checklist antes de assinar o contrato"></textarea>
     <div class="cu-grade" id="cu-grade"></div>
   </section>
 
+  <section class="tela" id="tela-fabrica">
+    <div id="fc-raiz"></div>
+  </section>
+
   <section class="tela" id="tela-midia">
     <h1>Banco de <em>mídia</em></h1>
     <p class="sub">Vídeos do <b>Acervo local (B-rolls)</b> prontos no servidor, além de fotos e vídeos livres de direitos dos bancos oficiais (Pexels, Pixabay, Openverse e Wikimedia Commons). Copia ou baixa para a pasta <b>materiais</b> do vídeo, com o crédito do autor. Nada é gerado por IA.</p>
@@ -2494,7 +2503,7 @@ Checklist antes de assinar o contrato"></textarea>
         <p class="dica" style="margin:0 0 10px">Esta tela serve apenas para criar <b>estilos novos</b> a partir de um vídeo de exemplo. Para acessar o acervo já instalado no servidor:</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="botao" onclick="irPara('estilos')">Estilos de vídeo</button>
-          <button type="button" class="botao fantasma" onclick="irPara('midia')">Banco de mídia (Acervo local)</button>
+          <button type="button" class="botao fantasma" onclick="irPara('fabrica')">Fábrica de Criativos</button>
           <button type="button" class="botao fantasma" onclick="irPara('sons')">Sons e músicas</button>
         </div>
       </div>
@@ -3348,6 +3357,7 @@ function irPara(tela) {
   if (tela === 'animado' && typeof AN !== 'undefined') AN.atualizarEstilos?.();
   if (tela === 'youtube') YT.abrir();
   if (tela === 'midia' && typeof BM !== 'undefined') BM.abrir();
+  if (tela === 'fabrica' && typeof FC !== 'undefined') FC.abrir();
   if (tela === 'cenasusuario' && typeof CU !== 'undefined') CU.abrir(); else if (typeof CU !== 'undefined') CU.parar();
   // telas de interface\publico\ferramentas.js
   if (tela === 'thumb' && typeof TH !== 'undefined') TH.abrir();
@@ -6212,6 +6222,7 @@ fetch('/api/info').then(r => r.json()).then(d => {
 <script src="/editor.js"></script>
 <script src="/cenas.js"></script>
 <script src="/midia.js"></script>
+<script src="/fabrica.js"></script>
 <script src="/cenas-usuario.js"></script>
 <script src="/perfis.js"></script>
 <script src="/oficina.js"></script>

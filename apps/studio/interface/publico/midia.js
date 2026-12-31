@@ -144,7 +144,7 @@ const BM = (() => {
   }
   // ---------- chaves ----------
   function montarChaves(raiz) {
-    raiz.innerHTML = bancos.map((b) => `<div class="bm-chave ${b.ligado ? 'ligado' : ''}">
+    raiz.innerHTML = bancos.filter((b) => b.id !== 'acervo' || b.ligado).map((b) => `<div class="bm-chave ${b.ligado ? 'ligado' : ''}">
         <div class="bm-chave-topo"><b>${esc(b.nome)}</b><span class="status ${b.ligado ? 'pronto' : 'aguardando'}">${b.ligado ? 'Ligado' : b.id === 'acervo' ? 'Indisponível' : 'Falta a chave'}</span></div>
         <small>${b.tipos.includes('video') ? (b.tipos.includes('foto') ? 'Fotos e vídeos' : 'Vídeos') : 'Só fotos'} · ${esc(b.licenca)}</small>
         ${b.id === 'acervo'
