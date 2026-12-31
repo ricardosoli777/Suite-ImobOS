@@ -615,11 +615,7 @@ def _probe_evolution_reachable(evo_url: str) -> bool:
         return False
 
 
-@app.get("/imobos/v1/connections", include_in_schema=False)
-async def imobos_connections_status(request: Request):
-    """Adaptador somente leitura v1 para o painel /connections do imobOS Core.
-    Retorna apenas booleanos e contagens agregadas (zero segredos, zero PII, zero nomes de instância).
-    """
+def _verify_imobos_status_bearer(request: Request) -> JSONResponse | None:
     expected = _read_imobos_status_token()
     if not expected:
         return JSONResponse(
@@ -635,6 +631,17 @@ async def imobos_connections_status(request: Request):
             status_code=401,
             headers={"Cache-Control": "no-store"},
         )
+    return None
+
+
+@app.get("/imobos/v1/connections", include_in_schema=False)
+async def imobos_connections_status(request: Request):
+    """Adaptador somente leitura v1 para o painel /connections do imobOS Core.
+    Retorna apenas booleanos e contagens agregadas (zero segredos, zero PII, zero nomes de instância).
+    """
+    auth_err = _verify_imobos_status_bearer(request)
+    if auth_err is not None:
+        return auth_err
 
     vals = list(instances.values())
     total_instances = len(vals)
@@ -731,6 +738,41 @@ async def imobos_connections_status(request: Request):
         status_code=200,
         headers={"Cache-Control": "no-store"},
     )
+
+
+@app.get("/imobos/v1/leads-summary", include_in_schema=False)
+async def imobos_leads_summary(request: Request, hours: int = 24, instance_id: str = ""):
+    """Resumo operacional somente leitura de leads novos para o imobOS Neural (Mobo).
+    Retorna apenas contagens e primeiro nome dos mais recentes (zero telefone, e-mail, BSUID ou segredos).
+    """
+    auth_err = _verify_imobos_status_bearer(request)
+    if auth_err is not None:
+        return auth_err
+    from services import crm_service as crm_svc
+    from services.imobos_summary_service import build_leads_summary
+
+    leads = crm_svc.get_leads()
+    columns = crm_svc.get_columns()
+    summary = build_leads_summary(leads, columns, hours=hours, instance_id=instance_id)
+    return JSONResponse(summary, status_code=200, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/imobos/v1/ads-summary", include_in_schema=False)
+async def imobos_ads_summary(request: Request, date_preset: str = "last_7d", instance_id: str = ""):
+    """Ranking operacional somente leitura de anúncios Meta Ads ativos para o imobOS Neural (Mobo).
+    Retorna apenas métricas agregadas, conta mascarada e alertas (zero tokens ou IDs completos).
+    """
+    auth_err = _verify_imobos_status_bearer(request)
+    if auth_err is not None:
+        return auth_err
+    from services.imobos_summary_service import build_ads_summary
+
+    with instances_lock:
+        snapshot = {k: dict(v) for k, v in instances.items()}
+    summary = await run_in_threadpool(
+        build_ads_summary, snapshot, date_preset=date_preset, instance_id=instance_id
+    )
+    return JSONResponse(summary, status_code=200, headers={"Cache-Control": "no-store"})
 
 
 @app.middleware("http")
