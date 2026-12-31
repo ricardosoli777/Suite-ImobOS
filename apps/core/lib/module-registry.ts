@@ -57,7 +57,7 @@ export const SUITE_NAVIGATION: readonly SuiteModuleItem[] = Object.freeze([
   {
     order: 2,
     id: "studio",
-    label: "Conteúdo",
+    label: "Studio",
     description: "Estúdio criativo de vídeo, cortes e artes",
     module: "studio",
     subdomain: "studio",

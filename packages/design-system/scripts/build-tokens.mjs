@@ -137,7 +137,7 @@ const NAV_META = {
   },
   studio: {
     id: "studio",
-    label: "Conteúdo",
+    label: "Studio",
     description: "Estúdio criativo de vídeo, cortes e artes",
     module: "studio",
     subdomain: "studio",
