@@ -15,7 +15,16 @@ import { EFEITOS } from '../motor/efeitos.mjs';
 import { MUSICAS as MUSICAS_PROGRAMA } from '../motor/musica.mjs';
 import { TEMAS, TEMA_PADRAO, limparTema } from '../motor/temas.mjs';
 import { criarEditor } from './edicao-claude.mjs';
-import { escolha as escolhaClaude, salvarEscolha as salvarEscolhaClaude, infoIA, usoIA, nomeIA } from './ias.mjs';
+import {
+  escolha as escolhaClaude,
+  salvarEscolha as salvarEscolhaClaude,
+  infoIA,
+  usoIA,
+  nomeIA,
+  temChaveProvedor,
+  temCatalogoProvedor,
+  atualizarCatalogoProvedor,
+} from './ias.mjs';
 import { gerarRoteiro } from './roteiro-claude.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -1446,14 +1455,23 @@ const servidor = http.createServer(async (req, res) => {
     if (me && req.method === 'GET') return enviarArquivo(req, res, path.join(pastaDoEstilo(me[1]), 'exemplo.mp4'), url.searchParams.has('baixar') ? `estilo-${me[1]}.mp4` : null);
 
     // ---------- "Editar agora": o Claude Code edita o vídeo ----------
-    // GET /api/claude — a IA escolhida (Gemini CLI, Claude Code, Codex, Antigravity), as instaladas e os modelos/esforços dela (interface\ias.mjs)
-    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, infoIA(), { 'Cache-Control': 'no-store' });
+    // GET /api/claude — a IA escolhida (Gemini, OpenAI, Anthropic), as configuradas e todos os modelos dela
+    if (rota === '/api/claude' && req.method === 'GET') {
+      const atualIa = escolhaClaude().ia;
+      if (MODO_SERVIDOR && temChaveProvedor(atualIa) && !temCatalogoProvedor(atualIa)) {
+        try { await atualizarCatalogoProvedor(atualIa); } catch {}
+      }
+      return json(res, 200, infoIA(), { 'Cache-Control': 'no-store' });
+    }
     // GET /api/ia/uso — mostrador: quanto sobra da conta da IA escolhida (se ela informa)
     if (rota === '/api/ia/uso' && req.method === 'GET') return json(res, 200, await usoIA());
     // POST /api/claude/escolha { ia?, modelo?, esforco? } — IA, modelo e esforço que valem para TUDO que o app pede à IA
     if (rota === '/api/claude/escolha' && req.method === 'POST') {
       let d = {}; try { d = JSON.parse((await lerCorpo(req, 10_000)) || '{}'); } catch {}
-      salvarEscolhaClaude(d);
+      const nova = salvarEscolhaClaude(d);
+      if (MODO_SERVIDOR && temChaveProvedor(nova.ia) && !temCatalogoProvedor(nova.ia)) {
+        try { await atualizarCatalogoProvedor(nova.ia); } catch {}
+      }
       return json(res, 200, infoIA(), { 'Cache-Control': 'no-store' });
     }
     if (await aoVivo.rotas(req, res, rota, { json, lerCorpo, slug })) return;

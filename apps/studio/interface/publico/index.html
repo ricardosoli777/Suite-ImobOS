@@ -675,7 +675,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>
     Saúde do programa
   </button>
-  <button class="menu-item" data-tela="atualizacao">
+  <button class="menu-item" data-tela="atualizacao" data-desktop-only="1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v5l3 2"/></svg>
     Atualizações
   </button>
@@ -690,9 +690,12 @@
     <div class="lm-corpo">
     <div class="menu-titulo" style="padding:0 0 6px">Assistente de IA</div>
     <select class="campo sel-ia" title="Qual IA faz tudo que você pede no programa (edição, cortes, roteiro, YouTube). Precisa estar instalada e com a sua conta conectada."></select>
-    <div class="menu-titulo tit-modelo" style="padding:10px 0 6px">Modelo do Claude</div>
+    <div class="menu-titulo" style="padding:10px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+      <span class="tit-modelo">Modelo</span>
+      <button type="button" id="lm-refresh-modelos" class="ci-link" style="font-size:11px;padding:0;margin:0;cursor:pointer;background:none;border:none;color:var(--verde)" title="Recarregar todos os modelos da API">↻ Atualizar</button>
+    </div>
     <select class="campo sel-modelo" title="Qual modelo da IA faz tudo que você pede no programa"></select>
-    <div class="menu-titulo tit-esforco" style="padding:10px 0 6px">Esforço do Claude</div>
+    <div class="menu-titulo tit-esforco" style="padding:10px 0 6px">Esforço</div>
     <select class="campo sel-esforco" title="Quanto a IA pensa antes de fazer: mais esforço = mais caprichado, mais demorado e gasta mais"></select>
     <div class="uso-ia" title="Quanto já foi usado da sua conta (quando a IA informa)"></div>
     </div>
@@ -2754,9 +2757,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <p class="dica" style="margin-left:0">O programa confere sozinho uma vez por dia. Recebeu o pacote <b>Editor-de-Conteudo-x.y.z.zip</b> por outro caminho? Use "Tenho o arquivo .zip".</p>
         <h2 style="margin-top:22px">🔧 Algo não funciona?</h2>
         <p class="dica" style="margin-left:0">Fecha o programa, reinstala as bibliotecas, confere tudo e abre de novo.</p>
-        <div class="at-acoes"><button class="botao fantasma btn-consertar">Consertar o Editor de Conteúdo</button></div>
-        <h2 style="margin-top:22px">⭐ Kit Premium</h2>
-        <p class="dica" id="kit-status" style="margin-left:0">Conferindo…</p>
+        <div class="at-acoes" data-desktop-only="1"><button class="botao fantasma btn-consertar">Consertar o Editor de Conteúdo</button></div>
         <div class="msg-fonte" id="at-msg"></div>
       </div>
       <div class="bloco escondido" id="at-nova">
@@ -2791,9 +2792,9 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <!-- ================= ASSISTENTES DE IA (interface\contas-ia.mjs; tela no programa.js, módulo CI) ================= -->
   <section class="tela" id="tela-ias">
     <h1>Assistentes de <em>IA</em></h1>
-    <p class="sub">A IA monta a edição dos seus vídeos. Você só precisa de uma: instale, entre na sua conta e clique em "Usar esta".</p>
+    <p class="sub" id="ci-subtitulo">Configure as chaves de API do Google Gemini (AI Studio), OpenAI ou Anthropic. Ao salvar a chave, todos os modelos LLM disponíveis são carregados automaticamente para você escolher o que preferir.</p>
     <div class="ci-grade" id="ci-grade"></div>
-    <p style="margin-top:18px"><button class="ci-link" id="ci-todas">Instalar todas as que faltam</button></p>
+    <p style="margin-top:18px" data-desktop-only="1"><button class="ci-link" id="ci-todas">Instalar todas as que faltam</button></p>
   </section>
 
   <!-- ================= SAÚDE DO PROGRAMA (interface\saude.mjs; tela no programa.js, módulo SD) ================= -->
@@ -2806,9 +2807,11 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <div class="at-acoes"><button class="botao fantasma" id="sd-conferir">Conferir de novo</button></div>
       </div>
       <div class="bloco">
-        <h2>🔧 Consertar tudo</h2>
-        <p class="dica" style="margin-left:0">Fecha o programa, reinstala as bibliotecas, confere tudo e abre de novo. Seus vídeos, projetos e contas não são mexidos.</p>
-        <div class="at-acoes"><button class="botao btn-consertar">Consertar o Editor de Conteúdo</button><button class="botao fantasma" id="sd-atalho">Criar atalho na Área de Trabalho</button></div>
+        <div data-desktop-only="1">
+          <h2>🔧 Consertar tudo</h2>
+          <p class="dica" style="margin-left:0">Fecha o programa, reinstala as bibliotecas, confere tudo e abre de novo. Seus vídeos, projetos e contas não são mexidos.</p>
+          <div class="at-acoes"><button class="botao btn-consertar">Consertar o Editor de Conteúdo</button><button class="botao fantasma" id="sd-atalho">Criar atalho na Área de Trabalho</button></div>
+        </div>
         <h2 style="margin-top:22px">🧾 Relatório para o suporte</h2>
         <p class="dica" style="margin-left:0">Junta a versão, o que está faltando e os últimos erros. Seu nome de usuário, e-mails, chaves e nomes de projeto são tirados.</p>
         <div class="at-acoes"><button class="botao fantasma" id="sd-relatorio">Copiar relatório do problema</button><span id="sd-copiado" class="dica" style="margin:0"></span></div>
@@ -5810,12 +5813,14 @@ async function montarModelos() {
   porNomeIA(curto);
   // seletor da IA (menu lateral): troca = o servidor devolve os modelos e esforços da IA nova e tudo é montado de novo
   $$('.sel-ia').forEach(s => {
-    const ias = INFO_CLAUDE?.ias || { gemini: { nome: 'Gemini CLI', empresa: 'Google', instalado: true } };
-    s.innerHTML = Object.entries(ias).map(([v, x]) => `<option value="${esc(v)}" title="${esc(x.nome)} (${esc(x.empresa || '')})">${esc(x.nome)}${x.instalado ? '' : ' (não instalado)'}</option>`).join('');
+    const ias = INFO_CLAUDE?.ias || { gemini: { nome: 'Google Gemini (AI Studio)', empresa: 'Google', instalado: true } };
+    s.innerHTML = Object.entries(ias).map(([v, x]) => {
+      const semCfg = x.porChave ? (x.temChave ? '' : ' (sem chave)') : (x.instalado ? '' : ' (não instalado)');
+      return `<option value="${esc(v)}" title="${esc(x.nome)} (${esc(x.empresa || '')})">${esc(x.nome)}${semCfg}</option>`;
+    }).join('');
     s.value = IA || 'gemini';
     s.onchange = async () => {
       IA = s.value; MODELO = ''; ESFORCO = '';
-      // os números da IA anterior não valem para a nova (a troca leva alguns segundos: o programa pergunta modelos, login e cota)
       USO_PCT = null; $$('.uso-ia').forEach(c => { c.innerHTML = '<div class="menu-titulo" style="padding:4px 0 0">Uso da conta</div><small>Carregando…</small>'; });
       try { localStorage.setItem('volktra-ia', IA); localStorage.setItem('volktra-modelo', ''); localStorage.setItem('volktra-esforco', ''); } catch {}
       const r = await avisarEscolhaClaude();
@@ -5823,13 +5828,44 @@ async function montarModelos() {
       montarModelos();
     };
   });
-  $$('.tit-modelo').forEach(t => { t.textContent = `Modelo do ${curto}`; });
-  $$('.tit-esforco').forEach(t => { t.textContent = `Esforço do ${curto}`; });
-  // não instalada, ou instalada mas sem a conta conectada (conectado === false; null = não dá para saber)
+  const btnRefMod = $('#lm-refresh-modelos');
+  if (btnRefMod) {
+    btnRefMod.style.display = INFO_CLAUDE?.porChave ? '' : 'none';
+    btnRefMod.onclick = async () => {
+      btnRefMod.disabled = true;
+      const oldTxt = btnRefMod.textContent;
+      btnRefMod.textContent = '…';
+      try {
+        const ses = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
+        const resp = await fetch('/api/ias/modelos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Volktra-Sessao': ses },
+          body: JSON.stringify({ ia: IA || 'gemini', forcar: true }),
+        });
+        const j = await resp.json().catch(() => ({}));
+        if (!resp.ok || !j.ok) throw new Error(j.erro || 'Não consegui atualizar os modelos.');
+        INFO_CLAUDE = j.info || null;
+        await montarModelos();
+      } catch (e) { avisar(e.message); }
+      btnRefMod.textContent = oldTxt;
+      btnRefMod.disabled = false;
+    };
+  }
+  if (INFO_CLAUDE?.modoServidor) {
+    $$('[data-desktop-only="1"]').forEach(el => { el.style.display = 'none'; });
+  }
+  $$('.tit-modelo').forEach(t => { t.textContent = `Modelo (${curto})`; });
+  $$('.tit-esforco').forEach(t => { t.textContent = `Esforço (${curto})`; });
   const avisoIA = !INFO_CLAUDE ? '' : !INFO_CLAUDE.instalado ? textoSemIA(INFO_CLAUDE)
-    : INFO_CLAUDE.conectado === false ? `⚠ O ${INFO_CLAUDE.nome} não está conectado à sua conta. Clique aqui para entrar.` : '';
+    : INFO_CLAUDE.conectado === false ? (INFO_CLAUDE.porChave ? `⚠ Cole a chave da API de ${INFO_CLAUDE.nome}. Clique aqui.` : `⚠ O ${INFO_CLAUDE.nome} não está conectado à sua conta. Clique aqui para entrar.`) : '';
   $$('.aviso-ia').forEach(a => { a.style.display = avisoIA ? '' : 'none'; a.textContent = avisoIA; a.style.cursor = 'pointer'; a.onclick = () => irPara('ias'); });
+  const temEsforco = Object.keys(esforcos).length > 1;
   const semEsforco = INFO_CLAUDE && INFO_CLAUDE.instalado && INFO_CLAUDE.esforcoSuportado === false;
+  if (INFO_CLAUDE?.porChave && !temEsforco) {
+    $$('#lateral-ia .tit-esforco, #lateral-ia .sel-esforco').forEach(el => { el.style.display = 'none'; });
+  } else {
+    $$('#lateral-ia .tit-esforco, #lateral-ia .sel-esforco').forEach(el => { el.style.display = ''; });
+  }
   // cada seletor de modelo ganha o de esforço do lado (o do menu lateral já está no HTML)
   $$('.sel-modelo').forEach(s => {
     if (s.closest('.lateral-modelo') || s.nextElementSibling?.classList.contains('sel-esforco')) return;

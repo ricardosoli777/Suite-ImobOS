@@ -92,7 +92,7 @@ test('1. Nova instalação assume Gemini como padrão e preserva escolha salva a
   try {
     assert.equal(DEFAULT_NEW_IA, 'gemini');
     assert.equal(IAS[0], 'gemini');
-    assert.deepEqual([...IAS].sort(), ['antigravity', 'claude', 'codex', 'gemini']);
+    assert.deepEqual([...IAS].sort(), ['anthropic', 'antigravity', 'claude', 'codex', 'gemini', 'openai']);
 
     definirArquivoEscolha(file);
     resetarEscolhaParaTeste();

@@ -109,7 +109,7 @@ export function classifyModelCategory(provider, rawItem = {}) {
   ) {
     return 'embeddings';
   }
-  if (/imagen|dall-e|gpt-image|image-gen|stable-diffusion|banana/.test(id)) {
+  if (/imagen|dall-e|gpt-image|image-gen|-image(?:-|$)|stable-diffusion|banana/.test(id)) {
     return 'image';
   }
   if (/veo|sora|video-gen|\bvideo\b/.test(id)) {
@@ -196,6 +196,18 @@ function normalizeModelEntry(provider, rawItem = {}) {
   };
 }
 
+function extractGeminiVersionRank(id = '') {
+  const clean = String(id).toLowerCase();
+  const isSpecialized = /deep-research|robotics|computer-use|antigravity/.test(clean) ? 1 : 0;
+  const family = clean.startsWith('gemini') ? 0 : clean.startsWith('gemma') ? 1 : 2;
+  const verMatch = clean.match(/(?:gemini|gemma)-(\d+)(?:\.(\d+))?/);
+  const major = verMatch ? Number.parseInt(verMatch[1], 10) : 0;
+  const minor = verMatch && verMatch[2] ? Number.parseInt(verMatch[2], 10) : 0;
+  const isExperimental = /exp|preview|thinking|tuned|001|002|latest/.test(clean) ? 1 : 0;
+  const tier = clean.includes('pro') ? 0 : clean.includes('flash-lite') ? 2 : clean.includes('flash') ? 1 : 3;
+  return { isSpecialized, family, major, minor, isExperimental, tier };
+}
+
 /**
  * Ordenação determinística: createdAt decrescente quando fornecido pela API;
  * caso contrário, id ascendente (proibido inferir data pelo nome).
@@ -209,6 +221,49 @@ function sortModelsDeterministic(models) {
     }
     if (aHas !== bHas) {
       return aHas ? -1 : 1;
+    }
+    return a.id.localeCompare(b.id, 'en');
+  });
+}
+
+function parseModelTimestampMs(m) {
+  if (typeof m?.createdAtMs === 'number' && Number.isFinite(m.createdAtMs)) return m.createdAtMs;
+  if (typeof m?.createdAt === 'string' && m.createdAt.trim()) {
+    const parsed = Date.parse(m.createdAt);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+  return null;
+}
+
+/**
+ * Ordena modelos LLM para seleção direta via API:
+ * mantém createdAt decrescente (OpenAI/Anthropic) e, para Gemini (sem createdAt),
+ * prioriza versões mais novas e modelos padrão de chat acima de especializados.
+ */
+export function ordenarModelosLlmRecentes(models = []) {
+  const llm = (Array.isArray(models) ? models : []).filter(
+    (m) => m && typeof m.id === 'string' && m.category === 'llm'
+  );
+  return llm.sort((a, b) => {
+    const aMs = parseModelTimestampMs(a);
+    const bMs = parseModelTimestampMs(b);
+    const aHas = aMs !== null;
+    const bHas = bMs !== null;
+    if (aHas && bHas && aMs !== bMs) {
+      return bMs - aMs;
+    }
+    if (aHas !== bHas) {
+      return aHas ? -1 : 1;
+    }
+    if (a.provider === 'gemini' || b.provider === 'gemini') {
+      const ra = extractGeminiVersionRank(a.id);
+      const rb = extractGeminiVersionRank(b.id);
+      if (ra.isSpecialized !== rb.isSpecialized) return ra.isSpecialized - rb.isSpecialized;
+      if (ra.family !== rb.family) return ra.family - rb.family;
+      if (ra.major !== rb.major) return rb.major - ra.major;
+      if (ra.minor !== rb.minor) return rb.minor - ra.minor;
+      if (ra.isExperimental !== rb.isExperimental) return ra.isExperimental - rb.isExperimental;
+      if (ra.tier !== rb.tier) return ra.tier - rb.tier;
     }
     return a.id.localeCompare(b.id, 'en');
   });
@@ -512,20 +567,24 @@ export async function fetchDynamicModelCatalog({
 /**
  * Mescla opções estáticas do CLI do Studio com todos os modelos LLM descobertos na API (sem teto de 5),
  * preservando a escolha salva mesmo se o modelo estiver ausente/retirado do catálogo atual.
+ * Em `apiMode: true`, exibe apenas os modelos reais da API (mais novos primeiro), sem rótulos legados de CLI.
  */
-export function mergeStudioCatalogModels(staticModels = {}, catalog = null, savedModelId = '') {
-  const merged = { ...staticModels };
+export function mergeStudioCatalogModels(staticModels = {}, catalog = null, savedModelId = '', { apiMode = false } = {}) {
   const items = Array.isArray(catalog?.models) ? catalog.models : [];
-  for (const m of items) {
-    if (!m || typeof m.id !== 'string' || m.category !== 'llm') continue;
+  const llmItems = apiMode
+    ? ordenarModelosLlmRecentes(items)
+    : items.filter((m) => m && typeof m.id === 'string' && m.category === 'llm');
+  const merged = apiMode && llmItems.length > 0 ? {} : { ...staticModels };
+
+  for (const m of llmItems) {
     if (!Object.hasOwn(merged, m.id)) {
       const label = m.displayName && m.displayName !== m.id ? `${m.displayName} (${m.id})` : m.id;
-      merged[m.id] = `${label} — API (compat. CLI não confirmada)`;
+      merged[m.id] = apiMode ? label : `${label} — API (compat. CLI não confirmada)`;
     }
   }
   const saved = String(savedModelId || '').trim();
   if (saved && !Object.hasOwn(merged, saved) && MODEL_ID_PATTERN.test(saved)) {
-    merged[saved] = `${saved} (salvo — verificar disponibilidade no catálogo)`;
+    return { [saved]: `${saved} (salvo — verificar disponibilidade no catálogo)`, ...merged };
   }
   return merged;
 }

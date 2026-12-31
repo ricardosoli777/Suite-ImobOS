@@ -46,7 +46,7 @@ export function promptMescla(RAIZ, versao) { // versao = id da pasta (versão ou
   ].join('\n');
 }
 
-export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRodando, log = console.log }) {
+export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRodando, log = console.log, modoServidor = (process.env.STUDIO_SERVER_MODE === '1' || process.env.STUDIO_SERVER_MODE === 'true') }) {
   const mescla = criarEditor(RAIZ, path.join(RAIZ, 'projetos'), {
     prefixo: 'atualizacao-', saida: 'mesclado.md', textoPronto: 'Suas mudanças voltaram!',
     prompt: (id) => promptMescla(RAIZ, id),
@@ -55,17 +55,23 @@ export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRoda
   let verificando = null;
 
   async function verificar() {
+    if (modoServidor) return null;
     if (!verificando) verificando = AT.verificarOnline().finally(() => { verificando = null; });
     return verificando;
   }
-  // confere sozinho 1x por dia (15 s depois de abrir; sem internet não incomoda)
-  setTimeout(() => {
-    const v = AT.ultimaVerificacao();
-    if (!v || Date.now() - Date.parse(v.conferidoEm) > UM_DIA) verificar().catch((e) => log(`[atualização] ${e.message}`));
-  }, 15_000).unref?.();
+  // confere sozinho 1x por dia apenas no modo desktop (no servidor Docker Swarm não busca 3.1.4 do GitHub externo)
+  if (!modoServidor) {
+    setTimeout(() => {
+      const v = AT.ultimaVerificacao();
+      if (!v || Date.now() - Date.parse(v.conferidoEm) > UM_DIA) verificar().catch((e) => log(`[atualização] ${e.message}`));
+    }, 15_000).unref?.();
+  }
 
   function estado() {
     const instalada = AT.versaoDe(RAIZ);
+    if (modoServidor) {
+      return { instalada, modoServidor: true, voltar: false, online: null, preparada: null, baixando: null, ultima: null, mescla: null };
+    }
     let online = AT.ultimaVerificacao();
     if (online) online = { ...online, disponivel: AT.aindaDisponivel(online, RAIZ) };
     const ultima = AT.ultima();

@@ -8,21 +8,25 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import {
+  API_PROVIDERS,
   IAS,
+  iasAtivas,
   adaptador,
-  atualizarCatalogoGemini,
+  atualizarCatalogoProvedor,
   conferirIA,
   esquecerIA,
   somarPastasIA,
   escolha,
   infoIA,
   modelosDe,
+  primeiroModeloLlm,
   pararIA,
   resumoCatalogo,
   rodarIA,
+  salvarEscolha,
   traduzirErroIA,
-  usarChaveGemini,
-  temChaveGemini,
+  usarChaveProvedor,
+  temChaveProvedor,
   temClaudeDesktop,
 } from './ias.mjs';
 import { SUPPORTED_CATALOG_PROVIDERS, fetchDynamicModelCatalog } from './modelos-ia.mjs';
@@ -38,8 +42,11 @@ const PLANO = {
   claude: 'Precisa do plano Claude Pro ou Max.',
   codex: 'Precisa de um plano do ChatGPT (Plus, Pro ou Business).',
   antigravity: 'Tem plano grátis com limite semanal: basta uma conta Google pessoal.',
-  gemini: 'Usa uma chave da API do Gemini, criada de graça no Google AI Studio (poucos pedidos por dia).',
+  gemini: 'Use sua chave da API do Google AI Studio. Carrega automaticamente os modelos mais recentes.',
+  openai: 'Use sua chave da API da OpenAI (GPT, o1/o3/o4, etc.). Carrega automaticamente os modelos mais recentes.',
+  anthropic: 'Use sua chave da API da Anthropic (família Claude). Carrega automaticamente os modelos mais recentes.',
 };
+const MODO_SERVIDOR = process.env.STUDIO_SERVER_MODE === '1' || process.env.STUDIO_SERVER_MODE === 'true';
 const limparTexto = (t) => String(t).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
 
 export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log = console.log, fetchImpl = globalThis.fetch }) {
@@ -47,27 +54,55 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
   const situacao = new Map(); // ia → { instalado, versao, conectado }
   let conferindo = null;
 
-  // ---------------------------------------------------------------- chave do Gemini (cofre do Windows)
+  // ---------------------------------------------------------------- chaves de API (cofre AES-256-GCM no Linux / DPAPI no Windows)
   const pastaCofre = path.join(PASTA_APP, 'ias'), arqCofre = path.join(pastaCofre, 'cofre.dat');
   const cofre = criarCofre({ arquivo: arqCofre, area: 'Assistentes de IA', entropia: 'VolktraEditor-IAs-v1' });
   const pronto = (async () => {
     if (!fs.existsSync(arqCofre)) return;
-    try { usarChaveGemini(await cofre.ler('gemini')); } catch (e) { log(`[ias] ${e.message}`); }
+    for (const pid of API_PROVIDERS) {
+      try {
+        const val = await cofre.ler(pid);
+        if (val) {
+          usarChaveProvedor(pid, val);
+          atualizarCatalogoProvedor(pid, { fetchImpl }).catch(() => {});
+        }
+      } catch (e) { log(`[ias] ${pid}: ${e.message}`); }
+    }
   })();
 
   // ---------------------------------------------------------------- situação de cada uma
   function conferirTodas() {
-    return (conferindo ||= pronto.then(() => Promise.all(IAS.map(async (id) => situacao.set(id, await conferirIA(id))))).finally(() => { conferindo = null; }));
+    return (conferindo ||= pronto.then(() => Promise.all(iasAtivas().map(async (id) => situacao.set(id, await conferirIA(id))))).finally(() => { conferindo = null; }));
   }
   const publica = ({ proc, ...t } = {}) => (t.tipo ? t : null);
   function estado() {
-    const atual = escolha().ia;
-    return { escolhida: atual, conferindo: !!conferindo, ias: IAS.map((id) => {
-      const A = adaptador(id), s = situacao.get(id) || {};
-      return { id, nome: A.nome, empresa: A.empresa, conta: A.conta, plano: PLANO[id], emTeste: !!A.emTeste, porChave: !!A.porChave, temChave: id === 'gemini' && temChaveGemini(),
-        podeSair: !!A.sair, temCodigo: !!A.entrarComCodigo, instalado: !!s.instalado, soDesktop: id === 'claude' && !s.instalado && temClaudeDesktop(), versao: s.versao || '', conectado: s.conectado ?? null, escolhida: id === atual, tarefa: publica(tarefas.get(id)),
-        catalogo: id === 'gemini' ? resumoCatalogo('gemini') : null };
-    }) };
+    const g = escolha();
+    const listaIds = iasAtivas();
+    return {
+      modoServidor: MODO_SERVIDOR,
+      escolhida: g.ia,
+      conferindo: !!conferindo,
+      ias: listaIds.map((id) => {
+        const A = adaptador(id), s = situacao.get(id) || {};
+        const cat = A.apiDireta ? resumoCatalogo(id) : null;
+        return {
+          id, nome: A.nome, empresa: A.empresa, conta: A.conta, plano: PLANO[id] || '',
+          emTeste: !!A.emTeste, porChave: !!A.porChave, apiDireta: !!A.apiDireta,
+          linkChave: A.linkChave || '', textoLinkChave: A.textoLinkChave || '',
+          temChave: A.porChave ? temChaveProvedor(id) : false,
+          podeSair: !!A.sair, temCodigo: !!A.entrarComCodigo,
+          instalado: A.apiDireta && (MODO_SERVIDOR || id !== 'gemini') ? true : !!s.instalado,
+          soDesktop: id === 'claude' && !s.instalado && temClaudeDesktop(),
+          versao: s.versao || (A.apiDireta && MODO_SERVIDOR ? 'API' : ''),
+          conectado: A.porChave && (MODO_SERVIDOR || id !== 'gemini') ? temChaveProvedor(id) : (s.conectado ?? null),
+          escolhida: id === g.ia,
+          modeloAtual: id === g.ia ? g.modelo : '',
+          modelos: A.apiDireta ? modelosDe(id) : null,
+          tarefa: publica(tarefas.get(id)),
+          catalogo: cat,
+        };
+      }),
+    };
   }
   async function reconferir(id) { somarPastasIA(); esquecerIA(id); const s = await conferirIA(id); situacao.set(id, s); return s; }
 
@@ -144,11 +179,25 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
   }
 
   async function testar(id, t) {
-    const r = rodarIA({ ia: id, modo: 'pergunta', prompt: 'Responda somente com a palavra: pronto', cwd: os.tmpdir(), modelo: id === 'claude' ? 'haiku' : '' });
+    await pronto;
+    const g = escolha();
+    const aliasesCli = ['pro', 'flash', 'flash-lite', 'auto'];
+    let modeloTeste = g.ia === id && g.modelo && !(MODO_SERVIDOR && id === 'gemini' && aliasesCli.includes(g.modelo))
+      ? g.modelo
+      : '';
+    if (!modeloTeste && adaptador(id).apiDireta) {
+      if (!primeiroModeloLlm(id) && temChaveProvedor(id)) {
+        try { await atualizarCatalogoProvedor(id, { fetchImpl }); } catch {}
+      }
+      modeloTeste = primeiroModeloLlm(id);
+    } else if (!modeloTeste && id === 'claude') {
+      modeloTeste = 'haiku';
+    }
+    const r = rodarIA({ ia: id, modo: 'pergunta', prompt: 'Responda somente com a palavra: pronto', cwd: os.tmpdir(), modelo: modeloTeste });
     t.proc = r.proc;
     const timer = setTimeout(() => pararIA(r.proc), 120_000);
     const f = await r.fim; clearTimeout(timer);
-    if (f.ok && f.texto) return `Respondeu em ${Math.max(1, Math.round((Date.now() - t.inicio) / 1000))} s. Está funcionando!`;
+    if (f.ok && f.texto) return `Respondeu em ${Math.max(1, Math.round((Date.now() - t.inicio) / 1000))} s (${modeloTeste || 'padrão'}). Está funcionando!`;
     throw new Error(traduzirErroIA(id, [...f.erros, f.stderr, f.texto].filter(Boolean).join('\n')) || 'Não respondeu. Tente de novo em alguns minutos.');
   }
 
@@ -179,23 +228,19 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
         }
         const scopeId = String(d.escopo || 'studio-default').trim() || 'studio-default';
         const forceRefresh = Boolean(d.forcar);
-        const catalogo = provider === 'gemini'
-          ? await atualizarCatalogoGemini({ scopeId, forceRefresh, fetchImpl })
-          : await fetchDynamicModelCatalog({
-              provider,
-              apiKey: String(d.chave || '').trim(),
-              scopeId,
-              forceRefresh,
-              fetchImpl,
-            });
+        const keyOverride = String(d.chave || '').trim();
+        const catalogo = await atualizarCatalogoProvedor(provider, {
+          scopeId,
+          forceRefresh,
+          apiKey: keyOverride,
+          fetchImpl,
+        });
         const ok = catalogo.status === 'ok' || catalogo.status === 'empty_catalog';
         const statusCode = ok ? 200 : catalogo.errorCode === 'missing_key' ? 400 : 502;
-        if (provider === 'gemini') {
-          const msg = ok
-            ? `${catalogo.modelCount} modelo(s) LLM encontrado(s) (${catalogo.totalDiscovered} no total). Lista da API não garante compatibilidade no CLI.`
-            : catalogo.errorMessage || 'Falha ao consultar modelos.';
-          tarefas.set('gemini', { tipo: 'modelos', estado: ok ? 'ok' : 'erro', texto: msg, inicio: Date.now() });
-        }
+        const msg = ok
+          ? `${catalogo.modelCount} modelo(s) LLM encontrado(s) (${catalogo.totalDiscovered} no total).`
+          : catalogo.errorMessage || 'Falha ao consultar modelos.';
+        tarefas.set(provider, { tipo: 'modelos', estado: ok ? 'ok' : 'erro', texto: msg, inicio: Date.now() });
         res.setHeader?.('Cache-Control', 'no-store');
         json(
           res,
@@ -203,8 +248,8 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
           {
             ok,
             catalogo,
-            modelos: provider === 'gemini' ? modelosDe('gemini') : undefined,
-            info: provider === 'gemini' ? infoIA() : undefined,
+            modelos: modelosDe(provider),
+            info: infoIA(),
             erro: ok ? undefined : catalogo.errorMessage,
           },
           { 'Cache-Control': 'no-store' }
@@ -242,14 +287,34 @@ export function criarContasIA({ lerCorpo, json, sessaoOk, trabalhoRodando, log =
       else if (acao === 'sair') {
         livre();
         if (d.confirmado !== true) throw new Error('Confirme a saída da conta.');
-        if (id === 'gemini') { if (fs.existsSync(arqCofre)) await cofre.apagar('gemini'); usarChaveGemini(''); await reconferir(id); tarefas.delete(id); }
-        else comecar(id, 'sair', 'Saindo da conta…', async (x) => { const r = await rodar(x, `${A.comando} ${A.sair}`, [], { limite: 60_000 }); const s = await reconferir(id); if (s.conectado) throw new Error(`Não consegui sair da conta. ${r.fim.slice(-160)}`); return 'Você saiu da conta.'; });
+        if (A.porChave) {
+          if (fs.existsSync(arqCofre)) await cofre.apagar(id);
+          usarChaveProvedor(id, '');
+          await reconferir(id);
+          tarefas.delete(id);
+        } else comecar(id, 'sair', 'Saindo da conta…', async (x) => { const r = await rodar(x, `${A.comando} ${A.sair}`, [], { limite: 60_000 }); const s = await reconferir(id); if (s.conectado) throw new Error(`Não consegui sair da conta. ${r.fim.slice(-160)}`); return 'Você saiu da conta.'; });
       } else if (acao === 'chave') {
         const c = String(d.chave || '').trim();
-        if (id !== 'gemini') throw new Error('Só o Gemini CLI usa chave.');
-        if (!/^[\w.-]{20,200}$/.test(c)) throw new Error('Essa chave não parece certa. Copie de novo no Google AI Studio.');
-        fs.mkdirSync(pastaCofre, { recursive: true }); await cofre.gravar('gemini', c); usarChaveGemini(c); await reconferir(id);
-        tarefas.set(id, { tipo: 'chave', estado: 'ok', texto: 'Chave guardada. Clique em "Testar" para conferir.', inicio: Date.now() });
+        if (!A.porChave) throw new Error(`${A.nome} não usa chave de API.`);
+        if (c.length < 16 || c.length > 300 || /[\s\r\n\x00-\x1f]/.test(c)) throw new Error('Essa chave não parece válida. Copie a chave completa sem espaços.');
+        fs.mkdirSync(pastaCofre, { recursive: true });
+        await cofre.gravar(id, c);
+        usarChaveProvedor(id, c);
+        await reconferir(id);
+        const cat = await atualizarCatalogoProvedor(id, { forceRefresh: true, fetchImpl });
+        const okCat = cat.status === 'ok' && cat.modelCount > 0;
+        if (okCat && escolha().ia === id && (!escolha().modelo || (MODO_SERVIDOR && id === 'gemini' && ['pro', 'flash', 'flash-lite', 'auto'].includes(escolha().modelo)))) {
+          const first = primeiroModeloLlm(id);
+          if (first) salvarEscolha({ ia: id, modelo: first });
+        }
+        const texto = okCat
+          ? `Chave guardada! ${cat.modelCount} modelos carregados. Escolha o modelo desejado e clique em "Testar".`
+          : cat.status === 'empty_catalog'
+            ? 'Chave guardada, mas nenhum modelo LLM foi retornado pela API.'
+            : `Chave guardada, mas falhou ao listar modelos: ${cat.errorMessage || 'erro desconhecido'}.`;
+        tarefas.set(id, { tipo: 'chave', estado: okCat ? 'ok' : 'erro', texto, inicio: Date.now() });
+        json(res, 200, { ...estado(), catalogo: cat, modelos: modelosDe(id), info: infoIA() });
+        return true;
       } else if (acao === 'testar') comecar(id, 'testar', 'Fazendo uma pergunta curta…', (x) => testar(id, x));
       else { json(res, 404, { erro: 'Rota não encontrada.' }); return true; }
       json(res, 200, estado());

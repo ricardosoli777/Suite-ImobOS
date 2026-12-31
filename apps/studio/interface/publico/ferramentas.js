@@ -2378,6 +2378,13 @@ const AT = (() => {
   function desenhar() {
     if (!d) return;
     $('#at-instalada').textContent = 'Editor de Conteúdo ' + d.instalada;
+    if (d.modoServidor) {
+      $('#at-status').textContent = ' · gerenciado pelo imobOS no servidor';
+      marcarMenu(false);
+      mostra('#at-nova', false);
+      mostra('#at-ultima', false);
+      return;
+    }
     const on = d.online, prep = d.preparada, bx = d.baixando;
     const nova = prep || (on?.disponivel ? on : null);
     marcarMenu(!!nova);
@@ -2476,7 +2483,7 @@ const AT = (() => {
   $('#at-mesclar-parar').onclick = async () => { try { d = await chamar('/api/atualizacao/mesclar/cancelar', { method: 'POST' }); desenhar(); } catch {} };
 
   // ao abrir o programa: só o ponto no menu (sem perguntar nada à internet daqui; o servidor confere 1x por dia)
-  setTimeout(() => fetch('/api/atualizacao').then((r) => r.json()).then((x) => { d = x; marcarMenu(x.preparada || x.online?.disponivel); }).catch(() => {}), 20_000);
+  setTimeout(() => fetch('/api/atualizacao').then((r) => r.json()).then((x) => { d = x; if (x.modoServidor) { marcarMenu(false); return; } marcarMenu(x.preparada || x.online?.disponivel); }).catch(() => {}), 20_000);
 
   return { abrir: carregar, parar: () => clearTimeout(timer) };
 })();

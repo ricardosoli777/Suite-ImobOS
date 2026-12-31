@@ -24,10 +24,16 @@ import {
   fetchDynamicModelCatalog,
   invalidateModelCatalogCache,
   mergeStudioCatalogModels,
+  ordenarModelosLlmRecentes,
 } from './modelos-ia.mjs';
+import { rodarApiLlm } from './api-llm.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_NEW_IA = 'gemini';
+export const API_PROVIDERS = Object.freeze(['gemini', 'openai', 'anthropic']);
+const ALIASES_CLI_GEMINI = new Set(['pro', 'flash', 'flash-lite', 'auto']);
+const MODO_SERVIDOR = process.env.STUDIO_SERVER_MODE === '1' || process.env.STUDIO_SERVER_MODE === 'true';
+export const iasAtivas = () => (MODO_SERVIDOR ? [...API_PROVIDERS] : Object.keys(ADAPTADORES));
 
 // Pastas onde os instaladores oficiais põem cada IA. Logo depois de instalar, o programa (e o .bat) que já estava aberto ainda
 // não enxerga a pasta nova no PATH ("não é reconhecido"): acrescenta aqui, só para este processo e os que ele abre.
@@ -106,9 +112,10 @@ function* tentativasVersao(A) {
 }
 /** computador lento ou antivírus conferindo: o programa existe, só não respondeu a tempo = instalado (pergunta de novo em 1 min) */
 const juntarVersao = (r, demorou) => (r.ok && r.saida ? r : demorou ? { ok: true, saida: '', lento: true } : { ok: false, saida: '' });
-/** a IA está instalada? (cache: 10 min se achou, 1 min se não achou) → { ok, versao } */
+/** a IA está instalada? (provedores API direta estão sempre prontos no servidor) */
 export function versaoIA(id) {
   const A = ADAPTADORES[id]; if (!A) return { ok: false, versao: '' };
+  if (A.apiDireta && (MODO_SERVIDOR || id !== 'gemini')) return { ok: true, versao: 'API' };
   const c = cacheVersao.get(id);
   if (c && Date.now() - c.em < (c.ok && !c.lento ? 600_000 : 60_000)) return c;
   let r = { ok: false, saida: '' }, demorou = false;
@@ -124,7 +131,9 @@ export const iaInstalada = (id) => versaoIA(id).ok;
 /** está conectada à conta? true / false / null (não dá para saber). Cache de 2 min (false: 20 s, para ver logo depois de entrar). */
 const cacheConta = new Map();
 export function conectadoIA(id, { semCache = false } = {}) {
-  const A = ADAPTADORES[id]; if (!A?.lerConta || !iaInstalada(id)) return null;
+  const A = ADAPTADORES[id]; if (!A) return null;
+  if (A.porChave && (MODO_SERVIDOR || id !== 'gemini')) return temChaveProvedor(id);
+  if (!A.lerConta || !iaInstalada(id)) return null;
   const c = cacheConta.get(id);
   if (!semCache && c && Date.now() - c.em < (c.v === false ? 20_000 : 120_000)) return c.v;
   let v = null; try { v = A.lerConta(A.statusConta ? rodarCurto(A.comando, A.statusConta) : null); } catch {}
@@ -134,6 +143,9 @@ export function conectadoIA(id, { semCache = false } = {}) {
 /** pergunta de novo, sem travar: instalada? conectada? → { instalado, versao, conectado } (atualiza os caches de cima) */
 export async function conferirIA(id, { soConta = false } = {}) {
   const A = ADAPTADORES[id];
+  if (A?.apiDireta && (MODO_SERVIDOR || id !== 'gemini')) {
+    return { instalado: true, versao: 'API', conectado: temChaveProvedor(id) };
+  }
   let v = cacheVersao.get(id);
   if (!soConta || !v?.ok) {
     let r = { ok: false, saida: '' }, demorou = false;
@@ -149,19 +161,30 @@ export function esquecerIA(id) {
   for (const c of [cacheVersao, cacheConta, cacheModelos, cacheCota]) c.delete(id);
   for (const k of [...cacheAjuda.keys()]) if (k.startsWith(`${id} `)) cacheAjuda.delete(k);
 }
-/** chave da API do Gemini guardada no cofre (interface\contas-ia.mjs): só o Gemini CLI recebe, nunca as outras IAs */
-let chaveGemini = '';
+/** Chaves de API guardadas no cofre (interface\contas-ia.mjs): Gemini, OpenAI e Anthropic */
+const chavesProvedores = new Map();
+const ENV_KEYS = { gemini: 'GEMINI_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY' };
 const catalogoDinamico = new Map();
-export const usarChaveGemini = (chave) => {
-  chaveGemini = String(chave || '');
-  cacheConta.delete('gemini');
-  catalogoDinamico.delete('gemini');
-  invalidateModelCatalogCache({ provider: 'gemini' });
+export const usarChaveProvedor = (id, chave) => {
+  const prov = String(id || '').trim().toLowerCase();
+  const clean = String(chave || '').trim();
+  if (clean) chavesProvedores.set(prov, clean);
+  else chavesProvedores.delete(prov);
+  cacheConta.delete(prov);
+  catalogoDinamico.delete(prov);
+  invalidateModelCatalogCache({ provider: prov });
 };
-export const obterChaveGemini = () => chaveGemini;
-export const temChaveGemini = () => !!chaveGemini;
+export const obterChaveProvedor = (id) => {
+  const prov = String(id || '').trim().toLowerCase();
+  return chavesProvedores.get(prov) || String(process.env[ENV_KEYS[prov] || ''] || '').trim();
+};
+export const temChaveProvedor = (id) => !!obterChaveProvedor(id);
+export const usarChaveGemini = (chave) => usarChaveProvedor('gemini', chave);
+export const obterChaveGemini = () => obterChaveProvedor('gemini');
+export const temChaveGemini = () => temChaveProvedor('gemini');
 const ambiente = (ia, modo = '') => {
-  const e = { ...process.env, ...(ia === 'gemini' && chaveGemini ? { GEMINI_API_KEY: chaveGemini } : {}) };
+  const gk = obterChaveProvedor('gemini');
+  const e = { ...process.env, ...(ia === 'gemini' && gk ? { GEMINI_API_KEY: gk } : {}) };
   if (modo === 'imagem') { delete e.OPENAI_API_KEY; delete e.GEMINI_API_KEY; delete e.GOOGLE_API_KEY; } // desenha pela conta do usuário, nunca por API cobrada
   return e;
 };
@@ -221,14 +244,15 @@ const ADAPTADORES = {
   // Pedido pela entrada + "-p" curto (o -p é somado ao que vem pela entrada), andamento em stream-json.
   // Agente = --approval-mode yolo (sem janela, o "default" recusa todo comando). Lê GEMINI.md, não o CLAUDE.md.
   gemini: {
-    nome: 'Gemini CLI', curto: 'Gemini', empresa: 'Google', comando: 'gemini', versao: [['--version']],
-    conta: 'conta Google ou chave da API do Gemini',
+    nome: 'Google Gemini (AI Studio)', curto: 'Gemini', empresa: 'Google', comando: 'gemini', versao: [['--version']],
+    conta: 'chave da API do Google AI Studio',
+    linkChave: 'https://aistudio.google.com/apikey',
+    textoLinkChave: 'Criar chave no Google AI Studio',
     instalar: 'npm.cmd install -g @google/gemini-cli',
-    entrar: 'gemini', // não tem comando de login: abre e pede para entrar (depois /quit)
-    // sem comando de status: login do Google guardado em %USERPROFILE%\.gemini\oauth_creds.json, ou chave da API no ambiente
-    lerConta: () => temChaveGemini() || !!process.env.GEMINI_API_KEY || fs.existsSync(path.join(os.homedir(), '.gemini', 'oauth_creds.json')) || null,
-    atualizar: 'npm.cmd install -g @google/gemini-cli@latest', porChave: true, emTeste: true,
-    modelos: { '': 'Automático (padrão)', pro: 'Pro — mais caprichado', flash: 'Flash — mais rápido', 'flash-lite': 'Flash-Lite — o mais rápido, gasta menos' },
+    entrar: 'gemini',
+    lerConta: () => temChaveProvedor('gemini') || fs.existsSync(path.join(os.homedir(), '.gemini', 'oauth_creds.json')) || null,
+    atualizar: 'npm.cmd install -g @google/gemini-cli@latest', porChave: true, apiDireta: true, emTeste: false,
+    modelos: MODO_SERVIDOR ? {} : { '': 'Automático (padrão)', pro: 'Pro — mais caprichado', flash: 'Flash — mais rápido', 'flash-lite': 'Flash-Lite — o mais rápido, gasta menos' },
     esforcos: { '': 'Padrão do modelo' },
     esforcoOk: () => false,
     args(modo, { modelo }) {
@@ -253,6 +277,34 @@ const ADAPTADORES = {
       }
       return ev;
     },
+  },
+
+  openai: {
+    nome: 'OpenAI', curto: 'OpenAI', empresa: 'OpenAI', comando: '', versao: [],
+    conta: 'chave da API da OpenAI',
+    linkChave: 'https://platform.openai.com/api-keys',
+    textoLinkChave: 'Criar chave na OpenAI',
+    porChave: true, apiDireta: true,
+    lerConta: () => temChaveProvedor('openai'),
+    modelos: {},
+    esforcos: { '': 'Padrão do modelo' },
+    esforcoOk: () => false,
+    args: () => [],
+    ler: () => [],
+  },
+
+  anthropic: {
+    nome: 'Anthropic (Claude)', curto: 'Anthropic', empresa: 'Anthropic', comando: '', versao: [],
+    conta: 'chave da API da Anthropic',
+    linkChave: 'https://console.anthropic.com/settings/keys',
+    textoLinkChave: 'Criar chave na Anthropic',
+    porChave: true, apiDireta: true,
+    lerConta: () => temChaveProvedor('anthropic'),
+    modelos: {},
+    esforcos: { '': 'Padrão do modelo' },
+    esforcoOk: () => false,
+    args: () => [],
+    ler: () => [],
   },
 
   claude: {
@@ -417,43 +469,67 @@ function listarModelos(id, args) {
   cacheModelos.set(id, { em: Date.now(), lista });
   return lista;
 }
+export const temCatalogoProvedor = (id) => {
+  const cat = catalogoDinamico.get(String(id || '').toLowerCase());
+  return Boolean(cat && cat.status === 'ok' && cat.modelCount > 0);
+};
+export const primeiroModeloLlm = (id) => {
+  const cat = catalogoDinamico.get(String(id || '').toLowerCase());
+  const first = ordenarModelosLlmRecentes(cat?.models || [])[0];
+  return first?.id || '';
+};
 export const modelosDe = (id) => {
-  const base = { ...adaptador(id).modelos, ...(adaptador(id).modelosDoPrograma?.() || {}) };
-  if (id === 'gemini') {
-    const saved = escolha().ia === 'gemini' ? escolha().modelo : '';
-    return mergeStudioCatalogModels(base, catalogoDinamico.get('gemini') || null, saved);
+  const prov = String(id || '').toLowerCase();
+  const A = adaptador(prov);
+  const saved = escolha().ia === prov ? escolha().modelo : '';
+  if (A.apiDireta && (MODO_SERVIDOR || prov !== 'gemini')) {
+    const cat = catalogoDinamico.get(prov) || null;
+    if (cat && cat.modelCount > 0) {
+      return mergeStudioCatalogModels({}, cat, saved, { apiMode: true });
+    }
+    if (saved && MODEL_ID_PATTERN.test(saved)) {
+      return { [saved]: `${saved} (salvo — clique em Atualizar modelos)` };
+    }
+    return { '': temChaveProvedor(prov) ? 'Clique em Atualizar modelos para listar' : 'Cadastre a chave da API em Assistentes de IA' };
+  }
+  const base = { ...A.modelos, ...(A.modelosDoPrograma?.() || {}) };
+  if (prov === 'gemini') {
+    return mergeStudioCatalogModels(base, catalogoDinamico.get('gemini') || null, saved, { apiMode: false });
   }
   return base;
 };
 export const esforcosDe = (id) => ({ ...adaptador(id).esforcos });
 
 /**
- * Consulta o catálogo dinâmico completo de modelos do Gemini (GET /models apenas, sem teto de 5).
+ * Consulta o catálogo dinâmico completo de modelos (Gemini, OpenAI ou Anthropic) via GET /models.
  * Nunca expõe a chave nem altera automaticamente a escolha salva.
  */
-export async function atualizarCatalogoGemini({
+export async function atualizarCatalogoProvedor(id = 'gemini', {
   scopeId = 'studio-default',
   forceRefresh = false,
   apiKey = '',
   fetchImpl = globalThis.fetch,
 } = {}) {
-  const key = String(apiKey || chaveGemini || process.env.GEMINI_API_KEY || '').trim();
-  const saved = escolha().ia === 'gemini' ? escolha().modelo : '';
+  const prov = String(id || 'gemini').trim().toLowerCase();
+  const key = String(apiKey || obterChaveProvedor(prov) || '').trim();
+  const saved = escolha().ia === prov ? escolha().modelo : '';
   const resultado = await fetchDynamicModelCatalog({
-    provider: 'gemini',
+    provider: prov,
     apiKey: key,
     scopeId,
     forceRefresh,
     savedModelId: saved,
     fetchImpl,
   });
-  catalogoDinamico.set('gemini', resultado);
+  catalogoDinamico.set(prov, resultado);
   return resultado;
 }
+export const atualizarCatalogoGemini = (opts = {}) => atualizarCatalogoProvedor('gemini', opts);
 
 export function resumoCatalogo(id = 'gemini') {
-  const cat = catalogoDinamico.get(id);
-  const saved = escolha().ia === id ? escolha().modelo : '';
+  const prov = String(id || 'gemini').toLowerCase();
+  const cat = catalogoDinamico.get(prov);
+  const saved = escolha().ia === prov ? escolha().modelo : '';
   if (!cat) return null;
   const foundIds = new Set((cat.models || []).map((m) => m.id));
   const savedModelUnavailable =
@@ -478,14 +554,17 @@ export function resumoCatalogo(id = 'gemini') {
 
 // ---------------------------------------------------------------- a escolha do usuário (IA + modelo + esforço)
 const aceitaModeloDinamico = (ia, m) =>
-  ia === 'gemini' ? MODEL_ID_PATTERN.test(m) && MODELO_OK.test(m) : Boolean(adaptador(ia).modelosDoPrograma && MODELO_OK.test(m));
+  (API_PROVIDERS.includes(ia) && MODEL_ID_PATTERN.test(m) && MODELO_OK.test(m)) ||
+  Boolean(adaptador(ia).modelosDoPrograma && MODELO_OK.test(m));
 
 const limpar = (d = {}) => {
-  const ia = IAS.includes(String(d.ia || '')) ? String(d.ia) : DEFAULT_NEW_IA;
-  const m = String(d.modelo ?? ''), e = String(d.esforco ?? '');
+  const permitidas = iasAtivas();
+  const rawIa = String(d.ia || '');
+  const ia = permitidas.includes(rawIa) ? rawIa : DEFAULT_NEW_IA;
+  let m = String(d.modelo ?? ''), e = String(d.esforco ?? '');
+  if (MODO_SERVIDOR && ia === 'gemini' && ALIASES_CLI_GEMINI.has(m)) m = '';
   return {
     ia,
-    // modelo listado pelo programa ou catálogo dinâmico Gemini só é conferido pelo formato seguro
     modelo: Object.hasOwn(adaptador(ia).modelos, m) || aceitaModeloDinamico(ia, m) ? m : '',
     esforco: Object.hasOwn(adaptador(ia).esforcos, e) ? e : '',
   };
@@ -515,9 +594,10 @@ export function salvarEscolha(d = {}) {
 /** IA, modelo e esforço que valem para um pedido: o que veio no pedido (se servir para a IA escolhida) ou, se vazio, a escolha guardada */
 export function resolver(modelo = '', esforco = '') {
   const g = escolha();
-  // aqui só vale modelo que a IA escolhida conhece (ou ID dinâmico válido do Gemini)
-  const cand = String(modelo || '');
-  const m = cand && (Object.hasOwn(modelosDe(g.ia), cand) || (g.ia === 'gemini' && MODELO_OK.test(cand))) ? cand : g.modelo;
+  // aqui só vale modelo que a IA escolhida conhece (ou ID dinâmico válido de provedor API)
+  let cand = String(modelo || '');
+  if (MODO_SERVIDOR && g.ia === 'gemini' && ALIASES_CLI_GEMINI.has(cand)) cand = '';
+  const m = cand && (Object.hasOwn(modelosDe(g.ia), cand) || (API_PROVIDERS.includes(g.ia) && MODELO_OK.test(cand))) ? cand : g.modelo;
   const e = esforco && Object.hasOwn(esforcosDe(g.ia), String(esforco)) ? String(esforco) : g.esforco;
   return { ia: g.ia, modelo: m, esforco: e };
 }
@@ -529,11 +609,34 @@ export const nomeEsforco = (ia, e) => String(esforcosDe(ia)[e] || 'Padrão do mo
 /** tudo que a tela precisa para os seletores (GET /api/claude) */
 export function infoIA() {
   const g = escolha(), A = adaptador(g.ia), v = versaoIA(g.ia);
-  const ias = Object.fromEntries(IAS.map((id) => { const x = ADAPTADORES[id], vi = versaoIA(id);
-    return [id, { nome: x.nome, curto: x.curto, empresa: x.empresa, instalado: vi.ok, versao: vi.versao, soDesktop: id === 'claude' && !vi.ok && temClaudeDesktop(), conta: x.conta, instalar: x.instalar, entrar: comandoEntrar(id) }]; }));
-  return { ia: g.ia, nome: A.nome, curto: A.curto, instalado: v.ok, versao: v.versao, conectado: v.ok ? conectadoIA(g.ia) : null, entrar: comandoEntrar(g.ia), modelos: modelosDe(g.ia), esforcos: esforcosDe(g.ia),
-    esforcoSuportado: v.ok && Object.keys(A.esforcos).length > 1 && A.esforcoOk(), ias, escolha: g,
-    catalogo: g.ia === 'gemini' ? resumoCatalogo('gemini') : null };
+  const listaIds = iasAtivas();
+  const ias = Object.fromEntries(listaIds.map((id) => {
+    const x = ADAPTADORES[id], vi = versaoIA(id);
+    return [id, {
+      nome: x.nome, curto: x.curto, empresa: x.empresa,
+      instalado: vi.ok, versao: vi.versao,
+      porChave: !!x.porChave, temChave: x.porChave ? temChaveProvedor(id) : false,
+      linkChave: x.linkChave || '', textoLinkChave: x.textoLinkChave || '',
+      soDesktop: id === 'claude' && !vi.ok && temClaudeDesktop(),
+      conta: x.conta, instalar: x.instalar || '', entrar: comandoEntrar(id) || '',
+      catalogo: x.apiDireta ? resumoCatalogo(id) : null,
+    }];
+  }));
+  return {
+    modoServidor: MODO_SERVIDOR,
+    ia: g.ia, nome: A.nome, curto: A.curto,
+    instalado: v.ok, versao: v.versao,
+    conectado: v.ok ? conectadoIA(g.ia) : null,
+    porChave: !!A.porChave,
+    temChave: A.porChave ? temChaveProvedor(g.ia) : false,
+    entrar: comandoEntrar(g.ia) || '',
+    modelos: modelosDe(g.ia),
+    esforcos: esforcosDe(g.ia),
+    esforcoSuportado: v.ok && Object.keys(A.esforcos).length > 1 && A.esforcoOk(),
+    ias,
+    escolha: g,
+    catalogo: A.apiDireta ? resumoCatalogo(g.ia) : null,
+  };
 }
 
 /** erro do programa → frase para o usuário */
@@ -542,8 +645,10 @@ export function traduzirErroIA(ia, txt) {
   // Antigravity grátis: o Google pede para confirmar a conta (telefone/idade) antes de liberar o plano pessoal
   if (/verification is required|verify your account/i.test(t))
     return `O Google pediu para confirmar a sua conta antes de liberar o ${A.nome}. Abra um terminal, digite  ${comandoEntrar(ia)} , abra o link de confirmação que aparecer (ou entre em myaccount.google.com), confirme e rode o comando de novo. Se não der, use outra conta Google pessoal.`;
-  if (A.porChave && /auth method|api.?key|\b40[013]\b/i.test(t))
-    return `O ${A.nome} não aceitou a chave da API (falta, está errada ou foi apagada no Google). Abra o menu "Assistentes de IA", apague a chave guardada e cole uma nova.`;
+  if (A.porChave && /API_KEY_INVALID|invalid[ _-]?api[ _-]?key|incorrect api key|auth method|\b401\b|\b403\b/i.test(t))
+    return `O ${A.nome} não aceitou a chave da API (falta, está errada ou foi revogada em ${A.empresa}). Abra o menu "Assistentes de IA", confira a chave guardada e tente de novo.`;
+  if (/\b404\b|no longer available|not found|not supported by the model/i.test(t))
+    return `O modelo selecionado não está disponível para esta operação na sua conta (${A.nome}). Escolha outro modelo na lista e clique em "Testar". (${t.slice(0, 220)})`;
   if (/not logged in|\/login|authenticat|unauthori[sz]ed|invalid api key|oauth|sign ?in|login required|\b401\b/i.test(t))
     return `O ${A.nome} não está conectado à sua conta. Abra o menu "Assistentes de IA", clique em "Entrar na conta" e entre com a sua ${A.conta}. Depois tente de novo.`;
   if (/usage limit|rate limit|limit reached|hit your (\w+ )?limit|limit[^\n]{0,40}resets|out of (extra )?usage|credit balance is too low|quota|overloaded|resource.?exhausted|\b429\b/i.test(t))
@@ -657,6 +762,21 @@ export async function usoIA(ia = escolha().ia) {
  */
 export function rodarIA({ ia, modo = 'pergunta', prompt, cwd, modelo = '', esforco = '', sessao = '', imagens = [], aoEvento = () => {} }) {
   const A = adaptador(ia);
+  if (A.apiDireta && (MODO_SERVIDOR || ia !== 'gemini' || temChaveProvedor(ia))) {
+    const rawModelo = String(modelo || '').trim();
+    const modelEscolhido = rawModelo && !(ia === 'gemini' && ALIASES_CLI_GEMINI.has(rawModelo))
+      ? rawModelo
+      : primeiroModeloLlm(ia);
+    return rodarApiLlm({
+      provider: ia,
+      apiKey: obterChaveProvedor(ia),
+      model: modelEscolhido,
+      modo,
+      prompt,
+      cwd,
+      aoEvento,
+    });
+  }
   const texto = (A.preambulo && modo === 'agente' && !sessao ? PREAMBULO_OUTRAS(A.nome) : '') + prompt;
   const proc = spawn(A.comando, A.args(modo, { modelo, esforco, imagens, sessao: A.retoma ? sessao : '' }), { cwd, shell: true, windowsHide: true, env: ambiente(ia, modo) });
   const s = {};

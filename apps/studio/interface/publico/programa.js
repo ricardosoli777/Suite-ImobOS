@@ -8,7 +8,13 @@ const PROG = (() => {
     if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
     return j;
   }
-  return { chamar, abrirLink: (url) => chamar('/api/abrir-link', { url }) };
+  return {
+    chamar,
+    abrirLink: (url) => {
+      try { window.open(url, '_blank', 'noopener,noreferrer'); return Promise.resolve({ ok: true }); }
+      catch { return chamar('/api/abrir-link', { url }); }
+    },
+  };
 })();
 
 /* ================= ASSISTENTES DE IA ================= */
@@ -18,7 +24,7 @@ const CI = (() => {
   function cartao(x) {
     const t = x.tarefa, rodando = t?.estado === 'rodando';
     const [cls, sit] = !x.instalado ? ['nao', 'Não instalada'] : x.conectado === true ? ['ok', x.porChave ? 'Pronta (chave guardada)' : 'Pronta para usar']
-      : x.conectado === false || x.porChave ? ['falta', x.porChave ? 'Falta a chave' : 'Falta entrar na conta'] : ['nao', 'Não sei se a conta está conectada'];
+      : x.conectado === false || x.porChave ? ['falta', x.porChave ? 'Falta a chave da API' : 'Falta entrar na conta'] : ['nao', 'Não sei se a conta está conectada'];
     const b = (acao, nome, forte) => `<button class="botao${forte ? '' : ' fantasma'}" data-acao="${acao}">${nome}</button>`;
     const l = (acao, nome) => `<button class="ci-link" data-acao="${acao}">${nome}</button>`;
     const botoes = [], links = [];
@@ -28,13 +34,29 @@ const CI = (() => {
       if (x.conectado !== true && !x.porChave) botoes.push(b('entrar', 'Entrar na conta', true));
       if (!x.escolhida) botoes.push(b('usar', 'Usar esta', x.conectado === true));
       if (x.conectado !== false) botoes.push(b('testar', 'Testar'));
-      links.push(l('atualizar', 'Procurar atualização'));
+      if (!x.apiDireta && !dados?.modoServidor) links.push(l('atualizar', 'Procurar atualização'));
       if (x.temCodigo && x.conectado !== true) links.push(l('entrar-codigo', 'Entrar com código'));
       if (x.podeSair && x.conectado === true) links.push(l('trocar', 'Trocar de conta'), l('sair', 'Sair da conta'));
-      if (x.temChave) botoes.push(b('modelos', 'Atualizar modelos'));
-      if (x.temChave) links.push(l('sair', 'Apagar a chave'));
+      if (x.porChave && x.temChave) botoes.push(b('modelos', 'Atualizar modelos'));
+      if (x.porChave && x.temChave) links.push(l('sair', 'Apagar a chave'));
     }
-    const pedeChave = x.porChave && x.instalado && x.conectado !== true && !rodando;
+    const mostraChave = x.porChave && x.instalado && !rodando;
+    const linkCriar = x.linkChave
+      ? `<div class="ci-links"><a class="ci-link" href="${esc(x.linkChave)}" target="_blank" rel="noopener noreferrer">${esc(x.textoLinkChave || 'Criar chave de API')}</a></div>`
+      : '';
+    const modelosObj = x.modelos && typeof x.modelos === 'object' ? x.modelos : null;
+    const modelEntries = modelosObj ? Object.entries(modelosObj) : [];
+    const totalCat = x.catalogo?.modelCount || 0;
+    const seletorModelo = (x.porChave && x.temChave && modelEntries.length > 0)
+      ? `<div style="margin:10px 0 6px">`
+        + `<div style="font-size:11px;color:var(--texto-2);margin-bottom:4px;display:flex;justify-content:space-between;gap:6px">`
+        + `<span>Modelo selecionado</span>`
+        + (totalCat ? `<span style="color:var(--verde);font-weight:600">${totalCat} disponíveis</span>` : '')
+        + `</div>`
+        + `<select class="campo" data-campo-modelo style="width:100%">`
+        + modelEntries.map(([v, rot]) => `<option value="${esc(v)}"${v === (x.modeloAtual || '') ? ' selected' : ''}>${esc(rot)}</option>`).join('')
+        + `</select></div>`
+      : '';
     return `<div class="ci-topo"><b>${esc(x.nome)}</b><small>${esc(x.empresa)}${x.versao ? ` · ${esc(x.versao)}` : ''}</small></div>`
       + `<div class="ci-situacao ${cls}">${sit}${x.escolhida ? ' · em uso' : ''}</div>`
       + `<p class="ci-plano">${esc(x.plano)}${x.emTeste ? ' No Editor de Conteúdo, ainda está em teste.' : ''}</p>`
@@ -42,7 +64,8 @@ const CI = (() => {
       + (t ? `<div class="ci-tarefa ${t.estado}">${esc(t.texto)}<span class="ci-linha">${esc(t.linha || '')}</span></div>` : '')
       + (rodando && t.url ? `<div class="ci-links">${l('abrir', 'Abrir a página de login de novo')}</div>` : '')
       + (rodando && t.pedeCodigo ? '<div class="ci-codigo"><input class="campo" data-campo="codigo" autocomplete="off" placeholder="Se a página mostrar um código, cole aqui"><button class="botao" data-acao="codigo">Enviar</button></div>' : '')
-      + (pedeChave ? `<div class="ci-codigo"><input class="campo" type="password" data-campo="chave" autocomplete="off" placeholder="Cole a chave da API"><button class="botao" data-acao="chave">Guardar</button></div><div class="ci-links">${l('criar-chave', 'Criar a chave no Google AI Studio')}</div>` : '')
+      + (mostraChave ? `<div class="ci-codigo"><input class="campo" type="password" data-campo="chave" autocomplete="off" placeholder="${x.temChave ? 'Trocar chave da API…' : 'Cole a chave da API'}"><button class="botao" data-acao="chave">Guardar</button></div>${linkCriar}` : '')
+      + seletorModelo
       + `<div class="ci-acoes">${botoes.join('')}</div>${links.length ? `<div class="ci-links">${links.join('')}</div>` : ''}`;
   }
   function desenhar() {
@@ -101,11 +124,28 @@ const CI = (() => {
     if (acao === 'codigo' || acao === 'chave') { const campo = c.querySelector(`[data-campo="${acao}"]`); corpo[acao] = campo.value; }
     dados = await PROG.chamar(`/api/ias/${acao}`, corpo);
     const campo = c.querySelector('[data-campo]'); if (campo && ['codigo', 'chave'].includes(acao)) campo.value = '';
+    if (acao === 'chave') {
+      INFO_CLAUDE = dados.info || null;
+      await montarModelos();
+    }
     desenhar(); carregar();
   }
   /** mostra os cartões dentro de um elemento (a tela do menu ou as boas-vindas) */
   function mostrar(el, mudou = null) {
     parar(); lugar = el; aoMudar = mudou; el.innerHTML = '';
+    el.onchange = async (ev) => {
+      const sel = ev.target.closest('[data-campo-modelo]');
+      if (!sel) return;
+      const c = sel.closest('[data-ia]');
+      const id = c?.dataset?.ia;
+      if (!id) return;
+      try {
+        const info = await PROG.chamar('/api/claude/escolha', { ia: id, modelo: sel.value });
+        INFO_CLAUDE = info || null;
+        await montarModelos();
+        carregar();
+      } catch (e) { avisar(e.message); }
+    };
     el.onclick = async (ev) => {
       const b = ev.target.closest('[data-acao]'); if (!b) return;
       const c = b.closest('[data-ia]'); b.disabled = true;
