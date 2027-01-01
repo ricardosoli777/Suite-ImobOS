@@ -440,7 +440,7 @@ export function buildOpenModuleObservation(
 
   if (!openedInNewTab) {
     if (modKey === "dmflow" && secKey === "fluxos") {
-      return "Atalho de Fluxos do DMFlow destacado na barra (o navegador bloqueou a nova aba). Clique no atalho para abrir /flows, onde ficam Criar com IA, Novo fluxo e Templates; o Mobo ainda não cria fluxos diretamente na API do DMFlow.";
+      return "Atalho de Fluxos do DMFlow destacado na barra (o navegador bloqueou a nova aba). Clique no atalho para abrir /flows, onde ficam Criar com IA, Novo fluxo e Templates; se o senhor pediu para criar um rascunho de fluxo, você pode usar criar_rascunho_fluxo_dmflow para salvar em modo draft lá dentro para revisão humana.";
     }
     return "Atalho destacado na barra. Caso o navegador bloqueie pop-ups, clique no atalho para abrir em nova aba.";
   }

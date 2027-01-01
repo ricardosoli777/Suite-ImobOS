@@ -96,10 +96,67 @@ export async function manageStudioPublish(body: Record<string, unknown>, options
   return callModuleJson("POST", `${moduleBaseUrl("studio", root)}/imobos/v1/mobo/publicar`, body, options, 30_000);
 }
 
+export function sanitizeDmflowDraftBody(body: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (body.nome !== undefined) out.nome = String(body.nome ?? "").trim();
+  if (body.mensagem_abertura !== undefined) out.mensagem_abertura = String(body.mensagem_abertura ?? "").trim();
+
+  for (const key of ["palavra_chave", "pergunta_qualificacao", "mensagem_final"] as const) {
+    const raw = typeof body[key] === "string" ? body[key].trim() : "";
+    if (raw) out[key] = raw;
+  }
+
+  if (typeof body.campo_captura === "string") {
+    let field = body.campo_captura
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (field && /^[0-9]/.test(field)) field = `campo_${field}`;
+    field = field.slice(0, 41);
+    if (/^[a-zA-Z][a-zA-Z0-9_]{0,40}$/.test(field)) {
+      out.campo_captura = field;
+    }
+  }
+
+  if (typeof body.link_url === "string") {
+    const rawUrl = body.link_url.trim();
+    if (rawUrl) {
+      let parsed: URL | null = null;
+      try {
+        const candidate = new URL(rawUrl);
+        if (candidate.protocol === "https:") parsed = candidate;
+      } catch {
+        if (
+          !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl) &&
+          /^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(rawUrl)
+        ) {
+          try {
+            const candidate = new URL(`https://${rawUrl}`);
+            if (candidate.protocol === "https:") parsed = candidate;
+          } catch {
+            parsed = null;
+          }
+        }
+      }
+      if (parsed) out.link_url = parsed.toString();
+    }
+  }
+
+  return out;
+}
+
 export async function createDmflowFlowDraft(body: Record<string, unknown>, options: MoboActionOptions = {}) {
   const env = options.env ?? (typeof process !== "undefined" ? process.env : {});
   const root = normalizeRootDomain(options.rootDomain ?? env.NEXT_PUBLIC_SUITE_ROOT_DOMAIN);
-  return callModuleJson("POST", `${moduleBaseUrl("dmflow", root)}/imobos/v1/flow-drafts`, body, options, 12_000);
+  return callModuleJson(
+    "POST",
+    `${moduleBaseUrl("dmflow", root)}/api/imobos/v1/flow-drafts`,
+    sanitizeDmflowDraftBody(body),
+    options,
+    12_000
+  );
 }
 
 export async function createMadisonProposal(body: Record<string, unknown>, options: MoboActionOptions = {}) {

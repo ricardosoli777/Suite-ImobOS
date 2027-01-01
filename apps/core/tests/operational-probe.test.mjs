@@ -8,6 +8,7 @@ import {
   fetchYouTubeSummary,
   formatBriefingForWhatsApp,
 } from "../lib/operational-probe.ts";
+import { createDmflowFlowDraft } from "../lib/mobo-actions.ts";
 
 test("sem IMOBOS_STATUS_TOKEN degrada graciosamente sem vazar erro interno", async () => {
   const res = await fetchLeadsSummary({ hours: 24 }, { env: {}, rootDomain: "imobos.win" });
@@ -88,4 +89,48 @@ test("fetchAdsSummary, fetchContentSummary e fetchYouTubeSummary tratam HTTP 500
   assert.equal(ads.ok, false);
   assert.equal(cnt.ok, false);
   assert.equal(yt.ok, false);
+});
+
+test("createDmflowFlowDraft chama /api/imobos/v1/flow-drafts e sanitiza campos opcionais", async () => {
+  const token = "tok-dmflow-teste";
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({ url: String(url), method: init?.method, auth: init?.headers?.Authorization, body: JSON.parse(String(init?.body ?? "{}")) });
+    return new Response(JSON.stringify({ ok: true, id: "flw_1", state: "draft" }), {
+      status: 201,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+
+  const r1 = await createDmflowFlowDraft(
+    {
+      nome: " Fluxo Teste ",
+      mensagem_abertura: " Olá! Como posso ajudar? ",
+      palavra_chave: "  ",
+      campo_captura: "Orçamento do Cliente",
+      mensagem_final: "",
+      link_url: "imobos.win/imovel",
+    },
+    { env: { IMOBOS_STATUS_TOKEN: token }, fetchImpl: fakeFetch, rootDomain: "imobos.win" }
+  );
+  assert.equal(r1.ok, true);
+  assert.equal(calls[0].method, "POST");
+  assert.equal(calls[0].url, "https://dmflow.imobos.win/api/imobos/v1/flow-drafts");
+  assert.equal(calls[0].auth, `Bearer ${token}`);
+  assert.deepEqual(calls[0].body, {
+    nome: "Fluxo Teste",
+    mensagem_abertura: "Olá! Como posso ajudar?",
+    campo_captura: "Orcamento_do_Cliente",
+    link_url: "https://imobos.win/imovel",
+  });
+
+  await createDmflowFlowDraft(
+    {
+      nome: "Fluxo Link HTTP",
+      mensagem_abertura: "Oi",
+      link_url: "http://invalido",
+    },
+    { env: { IMOBOS_STATUS_TOKEN: token }, fetchImpl: fakeFetch, rootDomain: "imobos.win" }
+  );
+  assert.equal("link_url" in calls[1].body, false);
 });
