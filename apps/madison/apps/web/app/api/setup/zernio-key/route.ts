@@ -7,7 +7,7 @@ import { switchToKey } from '@madison/core/madison/zernio-login/install-switch';
 
 import { NO_STORE, readJsonBody, withApiErrors } from '@/libs/api/route';
 import { endOtherSessions, refreshOwnerName } from '@/libs/auth';
-import { isLocalAuth } from '@/libs/auth/config';
+import { isLocalAuth, isOidcAuth } from '@/libs/auth/config';
 import { requireSetupChange } from '@/libs/setup/require-setup-api';
 
 export const maxDuration = 60;
@@ -21,7 +21,12 @@ export const PUT = withApiErrors('setup/zernio-key', async (request: Request) =>
   const seen = await lookAtInstall(getDb());
   await requireSetupChange(request);
   const { canStore } = await loadZernioKey(getDb);
-  const key = await switchToKey(getDb(), await readJsonBody(request), { canStore, settings: process.env, seen });
+  const key = await switchToKey(getDb(), await readJsonBody(request), {
+    canStore,
+    settings: process.env,
+    seen,
+    allowWorkspaceSwitch: isOidcAuth(),
+  });
   // Only in local mode does the Zernio API key sign the owner in: keep SSO sessions and Keycloak profile intact in oidc mode.
   if (isLocalAuth()) {
     await endOtherSessions();

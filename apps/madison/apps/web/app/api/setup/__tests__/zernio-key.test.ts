@@ -12,7 +12,17 @@ const nothing = vi.hoisted(() => () => {
   }) as Record<'from' | 'where' | 'orderBy' | 'limit', () => unknown>;
   return query;
 });
+const selectWith = vi.hoisted(() => (rows: () => unknown[]) => () => {
+  const query = Object.assign(Promise.resolve(rows()), {
+    from: () => query,
+    where: () => query,
+    orderBy: () => query,
+    limit: () => query,
+  }) as Record<'from' | 'where' | 'orderBy' | 'limit', () => unknown>;
+  return query;
+});
 const h = vi.hoisted(() => ({
+  auditRows: [] as Array<{ id?: string; detail: Record<string, unknown> }>,
   db: {
     select: nothing,
     transaction: (run: (tx: object) => unknown) => run({ select: nothing, execute: async () => ({ rows: [{ held: 'zernio' }] }) }),
@@ -23,6 +33,7 @@ const h = vi.hoisted(() => ({
   rows: new Map<string, { sealed: string; last4: string }>(),
   put: vi.fn(),
   tellAgent: vi.fn(),
+  removeAccount: vi.fn(),
   log: vi.fn(),
   accounts: [] as object[],
 }));
@@ -48,7 +59,13 @@ vi.mock('@madison/core/madison/repositories/secrets.repository', () => ({
   NO_WORKSPACE_ID: '*',
   OWNER_OPEN: 'zernio-owner-open',
 }));
-vi.mock('@madison/core/madison/services/agent-client', () => ({ tellAgentZernioKeyChanged: h.tellAgent }));
+vi.mock('@madison/core/madison/services/agent-client', () => ({
+  tellAgentZernioKeyChanged: h.tellAgent,
+  removeCompanyAdAccount: h.removeAccount,
+}));
+vi.mock('@madison/core/madison/repositories/own-rules.repository', () => ({
+  findAllOwnRuleIds: async () => [],
+}));
 // The real services, without the rest of the index.
 vi.mock('@madison/core/madison', async () => ({
   ...(await import('@madison/core/madison/secrets/zernio-key')),
@@ -80,6 +97,9 @@ const refusal =
 beforeEach(() => {
   vi.resetAllMocks();
   h.rows.clear();
+  h.auditRows = [];
+  h.accounts = [];
+  h.db.select = selectWith(() => h.auditRows);
   vi.stubEnv('MADISON_AUTH', 'local');
   vi.stubEnv('MADISON_SECRET_KEY', 'ab'.repeat(32));
   vi.stubEnv('MADISON_AGENT_CALLBACK_TOKEN', TOKEN);
@@ -87,6 +107,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', zernio);
   h.requireStaffApi.mockResolvedValue({ workspaceId: 'zernio' });
   h.tellAgent.mockResolvedValue(true);
+  h.removeAccount.mockResolvedValue({ ok: true, agentKnows: true });
   h.put.mockImplementation(
     async (_db: unknown, { name, sealed, last4 }: { name: string; sealed: string; last4: string }) =>
       void h.rows.set(name, { sealed, last4 }),
@@ -200,6 +221,39 @@ describe('the Zernio key that a person types', () => {
     expect((await PUT(request('PUT'))).status).toBe(200);
     expect(h.rows.size).toBe(1);
     expect(h.log.mock.calls.flat().join(' ')).toContain('did not take the changed Zernio key');
+  });
+  it('permite trocar para outro workspace Zernio em modo OIDC e limpa contas antigas', async () => {
+    vi.stubEnv('MADISON_AUTH', 'oidc');
+    h.auditRows = [{ id: 'aud-1', detail: { name: 'zernio-api-key', zernioWorkspaceId: 'zw-1' } }];
+    h.accounts = [{ platform: 'meta', customerId: 'act_1', socialAccountId: 'old_1' }];
+    zernio.mockImplementation(async (input) =>
+      Response.json(
+        String(input instanceof Request ? input.url : input).endsWith('/auth/verify')
+          ? {
+              user: { id: 'u2' },
+              workspace: { id: 'zw-2', name: 'Nova Conta' },
+              key: { permission: 'read-write', scope: 'full', disabledResourceGroups: [] },
+              access: { restricted: false },
+            }
+          : { data: [] },
+      ),
+    );
+    const response = await PUT(request('PUT'));
+    expect(response.status).toBe(200);
+    expect(h.put).toHaveBeenCalledOnce();
+    expect(h.removeAccount).toHaveBeenCalledWith('meta', { undo: true });
+    expect(h.endOtherSessions).not.toHaveBeenCalled();
+  });
+  it('retorna mensagem clara quando a conta Zernio está pausada por pagamento pendente (402)', async () => {
+    zernio.mockImplementation(async () =>
+      Response.json({ error: 'Account paused: payment required', code: 'PAYMENT_REQUIRED' }, { status: 402 }),
+    );
+    const response = await PUT(request('PUT'));
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error).toContain('pagamento pendente');
+    expect(body.error).toContain('zernio.com/dashboard/billing');
+    expect(h.put).not.toHaveBeenCalled();
   });
   it('has no way to remove it: the key is how the owner logs in', () => {
     expect(Object.keys(keyRoute).filter((name) => ['DELETE', 'PATCH', 'POST'].includes(name))).toEqual([]);

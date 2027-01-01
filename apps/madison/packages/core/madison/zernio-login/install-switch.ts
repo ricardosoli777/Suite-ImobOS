@@ -4,9 +4,11 @@ import { ApiError } from '@madison/core/api/errors';
 import { ErrorCodes } from '@madison/core/api/error-codes';
 import { logger } from '@madison/core/logger';
 import { envZernioKey, noteZernioKeyChange, setStoredZernioKey } from '../../zernio-api/client';
-import { activeWorkspaceId } from '../active-workspace';
+import { activeCompanyConfig, activeWorkspaceId } from '../active-workspace';
+import { refreshAccounts } from '../config';
+import { deleteSecret } from '../repositories/secrets.repository';
 import { deleteTypedZernioKey, loadZernioKey, putTypedZernioKey, readTypedZernioKey } from '../secrets/zernio-key';
-import { tellAgentZernioKeyChanged } from '../services/agent-client';
+import { removeCompanyAdAccount, tellAgentZernioKeyChanged } from '../services/agent-client';
 import { changeZernioKey, checkZernioKey, isKeyWithoutAccounts } from '../setup/change-zernio-key';
 import type { MadisonDb } from '../types';
 import { revokeZernioToken, type ZernioTokens } from './client';
@@ -238,17 +240,32 @@ async function keepsNow(
 export async function switchToKey(
   db: MadisonDb,
   input: unknown,
-  { canStore, settings, seen, signsIn = false }: { canStore: boolean; settings: Settings; seen: InstallLook; signsIn?: boolean },
+  {
+    canStore,
+    settings,
+    seen,
+    signsIn = false,
+    allowWorkspaceSwitch = false,
+  }: { canStore: boolean; settings: Settings; seen: InstallLook; signsIn?: boolean; allowWorkspaceSwitch?: boolean },
 ): Promise<string> {
   const workspaceId = activeWorkspaceId();
   const owner = await readInstallOwner(db, workspaceId, settings);
   const tie = await readTie(db, await keyOnFile(db, settings), settings);
   let before: ZernioLogin | null = null;
   let given: GivenWorkspace = { zernioWorkspaceId: null, reached: [] };
+  let switchedWorkspace = false;
 
   const allow = async (key: string) => {
     const typed = await readTypedKey(zernioSite(settings), key);
     if (typeof typed === 'object') given = { zernioWorkspaceId: typed.zernioWorkspaceId, reached: [] };
+    if (allowWorkspaceSwitch) {
+      if (typed === 'no-key') throw refuse(400, 'This is not a Zernio API key', ErrorCodes.INVALID_FIELD_VALUE);
+      switchedWorkspace =
+        Boolean(tie.known && (typeof typed !== 'object' || !given.zernioWorkspaceId || tie.known !== given.zernioWorkspaceId)) ||
+        (owner.state !== 'none' && (typeof typed !== 'object' || owner.state === 'unreadable' || owner.zernioUserId !== typed.zernioUserId)) ||
+        Boolean(tie.everConnected && !tie.known && typeof typed === 'object' && given.zernioWorkspaceId);
+      return;
+    }
     if (owner.state === 'none' && !(tie.everConnected && inUse(tie.use))) return;
     if (typed === 'unknown')
       throw refuse(502, 'Zernio did not say whose key this is, so it is not saved. Try again', ErrorCodes.TEMPORARILY_UNAVAILABLE);
@@ -271,8 +288,11 @@ export async function switchToKey(
       // Somebody connected, or scripts/new-owner ran, since the request came: this key was not compared with that owner.
       if (!(await sameInstall(tx, seen)))
         throw refuse(409, 'The Zernio connection changed meanwhile, so the key is not saved. Try again', ErrorCodes.INVALID_RESOURCE_STATE);
-      if (!(await keepsNow(tx, tie, given, settings))) throw refusePerson('other_workspace');
+      if (!allowWorkspaceSwitch && !(await keepsNow(tx, tie, given, settings))) throw refusePerson('other_workspace');
       const stored = await readZernioLogin(tx, workspaceId, settings);
+      if (allowWorkspaceSwitch && owner.state !== 'none') {
+        await deleteSecret(tx, { workspaceId, name: 'zernio-owner' });
+      }
       await putTypedZernioKey(tx, key, settings, given.zernioWorkspaceId);
       if (stored.state !== 'none') await removeZernioLogin(tx, workspaceId);
       await newOwnerCame(tx);
@@ -284,6 +304,15 @@ export async function switchToKey(
   const key = await changeZernioKey(input, { canStore, env: settings, allow, store });
   const ended = before as ZernioLogin | null;
   if (ended) await revokeZernioToken(installClientOf(settings)(ended.clientId), ended.refreshToken);
+  if (allowWorkspaceSwitch && switchedWorkspace) {
+    const platforms = [...new Set((activeCompanyConfig().accounts ?? []).map((account) => account.platform))];
+    for (const platform of platforms) {
+      await removeCompanyAdAccount(platform, { undo: true }).catch((error) =>
+        logger.warn('[madison/setup] could not clear previous ad account after Zernio account switch', { platform, error }),
+      );
+    }
+    refreshAccounts();
+  }
   return key;
 }
 

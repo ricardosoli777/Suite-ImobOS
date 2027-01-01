@@ -63,6 +63,12 @@ export async function checkZernioKey(key: string, env: Env): Promise<void> {
         'Zernio does not accept this key. Copy it again from zernio.com/dashboard/api-keys',
         ErrorCodes.INVALID_FIELD_VALUE,
       );
+    if (error instanceof ZernioApiError && error.details.status === 402)
+      throw refuse(
+        400,
+        'Esta conta Zernio está pausada por pagamento pendente. Regularize em zernio.com/dashboard/billing ou use uma chave de outra conta ativa.',
+        ErrorCodes.INVALID_FIELD_VALUE,
+      );
     throw refuse(502, 'Zernio gave no clear answer about this key, so it is not saved. Try again', ErrorCodes.TEMPORARILY_UNAVAILABLE);
   }
 }
